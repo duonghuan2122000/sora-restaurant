@@ -1,0 +1,25 @@
+[package]
+name = "sora-restaurant-be"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+publish = false
+
+[lib]
+# Laravel và test import code dưới tên `app` (vd. `use app::models::User`). Giữ nguyên tên này.
+name = "app"
+path = "src/lib.rs"
+
+[[bin]]
+name = "sora-restaurant-be"
+path = "src/main.rs"
+
+[dependencies]
+# Ghim đúng phiên bản: Laravel for Rust đang beta (0.x), bản mới có thể đổi API.
+laravel = { package = "laravel-rust", version = "=0.1.6", default-features = false, features = [
+    "database-mysql",
+    "s3",
+    "reverb",
+] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
