@@ -1,0 +1,296 @@
+# Nghiệp vụ Sora Restaurant — App thực đơn QR
+
+Cập nhật: 04/12/2026
+
+## 1. Tổng quan
+
+Sora Restaurant là app web cho phép khách ngồi tại bàn quét mã QR để xem thực đơn và tự gọi món trên điện thoại, không cần cài app; chủ quán tự cập nhật món, giá, tình trạng hết món cho một hoặc nhiều chi nhánh/cửa hàng, và thay đổi hiển thị cho khách ngay lập tức.
+
+**Mục tiêu**
+
+- Giảm thời gian chờ nhân viên đưa menu và ghi order; giảm sai sót khi ghi món.
+- Chủ quán đổi giá, thêm món, báo hết món trong vài giây, không phải in lại menu giấy.
+- Đơn đi thẳng xuống bếp/quầy theo bàn, có trạng thái rõ ràng.
+
+**Phạm vi MVP**
+
+- Trong phạm vi: menu số theo bàn, giỏ hàng, gửi đơn, gọi thêm món, gọi nhân viên; trang quản trị menu, giá, bàn, QR, đơn; màn hình bếp; báo cáo bán hàng cơ bản; **đa chi nhánh/cửa hàng** dưới một thương hiệu (menu chung, giá và tình trạng món riêng từng chi nhánh, báo cáo theo chi nhánh).
+- Ngoài phạm vi MVP (giai đoạn sau): mang đi đặt trước, tích điểm, in phiếu bếp qua máy in nhiệt, menu 2 ngôn ngữ.
+
+**Đối tượng dùng**: hệ thống nội bộ cho chuỗi quán của chúng ta (một thương hiệu, nhiều chi nhánh, 5–50 bàn mỗi điểm), không bán dạng SaaS cho thương hiệu khác; khách dùng điện thoại bất kỳ có camera và trình duyệt.
+
+## 2. Vai trò & phân quyền
+
+Có 5 vai trò, phân quyền theo phạm vi thương hiệu hoặc chi nhánh; khách không cần đăng nhập, mọi vai trò nội bộ đăng nhập bằng số điện thoại/email + mật khẩu.
+
+| Vai trò | Phạm vi | Được làm | Không được làm |
+| --- | --- | --- | --- |
+| Chủ chuỗi (Owner) | Mọi chi nhánh | Toàn quyền: tạo/đóng chi nhánh, menu chung, giá chung và giá chi nhánh, **duyệt món riêng của chi nhánh**, bàn, QR, nhân viên, cài đặt, báo cáo tổng hợp | — |
+| Quản lý chi nhánh (Manager) | Chi nhánh được giao (1 hoặc nhiều) | Giá và tình trạng món tại chi nhánh, **đề xuất món riêng** (chỉ lên menu sau khi Owner duyệt), bàn & QR, nhân viên chi nhánh, xử lý đơn, hủy món, báo cáo chi nhánh | Sửa menu chung, tự đưa món mới lên menu, xem chi nhánh khác, cài đặt chuỗi |
+| Nhân viên phục vụ (Staff) | 1 chi nhánh | Xem & xác nhận đơn, phục vụ, nhận yêu cầu gọi nhân viên, đóng bàn khi khách về, báo hết món | Sửa giá, sửa menu, xem báo cáo |
+| Bếp / Bar (Kitchen) | 1 chi nhánh, 1 trạm | Xem món cần làm theo trạm, đổi trạng thái món: đang làm → xong; báo hết món | Mọi thứ khác |
+| Khách (Guest) | Bàn đã quét | Xem menu của chi nhánh đó, gọi món cho bàn đã quét, xem đơn của bàn, gọi nhân viên | Xem bàn khác, sửa đơn đã được bếp nhận |
+
+Nhân viên và bếp làm việc tại 1 chi nhánh mỗi lần đăng nhập (chọn chi nhánh nếu được giao nhiều). Mọi thao tác sửa giá, hủy món, đóng bàn đều ghi nhật ký (ai, chi nhánh nào, lúc nào, giá trị cũ → mới).
+
+## 3. Luồng nghiệp vụ của khách
+
+Khách quét QR → vào thẳng menu của đúng chi nhánh và đúng bàn → chọn món → gửi đơn → theo dõi → gọi thêm hoặc gọi nhân viên; không đăng ký, không cài app.
+
+1. **Quét QR tại bàn**
+    - QR chứa URL dạng `https://<tên-miền>/m/<mã-chi-nhánh>/<token-bàn>`; token ngẫu nhiên, không đoán được (không dùng số bàn trần).
+    - Hệ thống kiểm tra: thương hiệu và chi nhánh đang hoạt động, token hợp lệ và thuộc đúng chi nhánh, bàn đang bật. Sai → trang báo lỗi thân thiện “Mã QR không còn hiệu lực, vui lòng gọi nhân viên”.
+    - Nếu bàn chưa có phiên (session) đang mở → tạo phiên mới; nếu đã có → khách tham gia phiên đó (nhiều người cùng bàn gọi chung).
+    - Ngoài giờ mở cửa của chi nhánh: vẫn xem menu, nút gọi món bị khóa, hiện giờ mở cửa.
+2. **Xem thực đơn**
+    - Đầu trang: logo thương hiệu, tên chi nhánh, số bàn, giờ mở cửa, ghi chú (Wi-Fi, thông báo).
+    - Menu hiển thị là menu của chi nhánh: món chung của thương hiệu được bật tại chi nhánh + món riêng của chi nhánh, với giá và tình trạng của chi nhánh đó (mục 4.7).
+    - Thanh danh mục dính trên cùng, cuộn tới danh mục khi bấm; ô tìm kiếm theo tên món (bỏ dấu vẫn tìm được: “bun bo” → “Bún bò”).
+    - Mỗi món: ảnh, tên, mô tả ngắn, giá, nhãn (Món mới, Bán chạy, Cay, Chay). Món hết hiện mờ + nhãn “Tạm hết”, không thêm vào giỏ được. Món ẩn thì không hiện.
+    - Món ngoài khung giờ bán (vd. bữa sáng 6h–10h) hiện “Bán từ 6:00” và không gọi được.
+3. **Chọn món & tùy chọn**
+    - Bấm món → mở chi tiết: chọn biến thể (size Nhỏ/Vừa/Lớn — chọn 1, bắt buộc), topping/thêm (chọn nhiều, mỗi cái có giá cộng thêm), ghi chú tự do (“ít cay”, “không hành”, tối đa 200 ký tự), số lượng.
+    - Giá dòng = (giá biến thể + tổng giá topping) × số lượng, cập nhật ngay khi đổi lựa chọn.
+    - Cùng món + cùng tùy chọn + cùng ghi chú → gộp dòng, cộng số lượng; khác bất kỳ thứ gì → dòng riêng.
+4. **Giỏ hàng**
+    - Giỏ lưu trên máy khách (theo phiên bàn), mất mạng hoặc tải lại trang không mất.
+    - Sửa số lượng, xóa dòng, sửa ghi chú; hiện tổng tiền các món trong giỏ.
+    - Giỏ của mỗi người là riêng; chỉ khi gửi mới gộp vào đơn chung của bàn.
+5. **Gửi đơn (gọi món)**
+    - Bấm “Gửi đơn” → màn xác nhận tóm tắt món + tổng → xác nhận.
+    - Server kiểm tra lại từng món theo chi nhánh của bàn: còn bán, đúng khung giờ, giá hiện tại. Giá luôn lấy từ server, không tin giá từ máy khách.
+    - Có món vừa hết hoặc đổi giá → không gửi, báo rõ món nào, khách chỉnh rồi gửi lại.
+    - Thành công → tạo 1 “lượt gọi” (order batch) trong phiên bàn, trạng thái Chờ xác nhận, giỏ được xóa, nhân viên chi nhánh nhận thông báo.
+    - Chống gửi trùng: mỗi lần gửi kèm khóa idempotency; bấm 2 lần chỉ tạo 1 đơn.
+6. **Theo dõi & gọi thêm**
+    - Trang “Đơn của bàn”: tất cả lượt gọi trong phiên, trạng thái từng món (Chờ xác nhận / Đang làm / Sẵn sàng / Đã phục vụ / Đã hủy), tổng tiền các món đã gọi để khách tham khảo; cập nhật thời gian thực.
+    - Khách được tự hủy món khi món còn Chờ xác nhận; từ Đang làm trở đi phải nhờ nhân viên.
+    - Gọi thêm món không giới hạn số lượt cho tới khi bàn đóng.
+7. **Gọi nhân viên**
+    - Nút nhanh: “Gọi phục vụ”, “Xin thêm đá/khăn/chén”, “Khác” (ghi chú). Mỗi loại chỉ 1 yêu cầu đang mở/bàn, chống spam 30 giây.
+8. **Kết thúc phiên**
+    - Khi khách rời bàn, nhân viên bấm “Đóng bàn” → phiên chuyển Đã đóng, không gọi thêm được.
+    - Trang khách đang mở hiện “Cảm ơn quý khách”; lần quét sau tạo phiên mới cho khách mới.
+
+## 4. Quản lý thực đơn (chủ quán)
+
+Chủ quán tự sửa món và giá trên trang quản trị (dùng tốt trên điện thoại); bấm Lưu là khách thấy ngay, không cần duyệt.
+
+**4.1 Danh mục**
+
+- Thêm / sửa tên / ẩn / xóa danh mục; kéo thả để sắp thứ tự hiển thị.
+- Không xóa được danh mục còn món — phải chuyển hoặc xóa món trước.
+- Khung giờ hiển thị tùy chọn cho cả danh mục (vd. "Bữa sáng" 6:00–10:00).
+
+**4.2 Món ăn**
+
+| Trường | Bắt buộc | Quy tắc |
+| --- | --- | --- |
+| Tên món | Có | 1–80 ký tự, không trùng trong cùng danh mục |
+| Danh mục | Có | Một món thuộc 1 danh mục |
+| Giá (VNĐ) | Có | Số nguyên ≥ 0, làm tròn tới 1.000 đ (cấu hình được); 0 = món tặng kèm |
+| Giá gốc (gạch ngang) | Không | Phải lớn hơn giá bán; dùng để hiện khuyến mãi |
+| Ảnh | Không | JPG/PNG/WebP ≤ 5 MB, tự nén về ≤ 300 KB, cắt vuông |
+| Mô tả | Không | ≤ 300 ký tự |
+| Nhãn | Không | Món mới, Bán chạy, Cay, Chay, Đặc biệt |
+| Trạm chế biến | Có | Bếp / Bar / Quầy — quyết định món hiện ở màn hình bếp nào |
+| Trạng thái | Có | Đang bán · Tạm hết · Ẩn |
+| Khung giờ bán | Không | Mặc định theo danh mục / cả ngày |
+
+- Sắp thứ tự món trong danh mục bằng kéo thả; nhân bản món để tạo nhanh món tương tự.
+- Xóa món = xóa mềm (ẩn khỏi menu, giữ trong lịch sử đơn và báo cáo).
+
+**4.3 Biến thể & tùy chọn thêm**
+
+- Nhóm tùy chọn gắn vào món, mỗi nhóm có: tên, kiểu chọn (1 hoặc nhiều), bắt buộc hay không, số lượng chọn tối đa.
+- Mỗi lựa chọn có giá cộng thêm (có thể 0) và trạng thái hết riêng (vd. hết trân châu nhưng trà sữa vẫn bán).
+- Nhóm tùy chọn dùng chung được cho nhiều món (vd. "Mức đường", "Mức đá").
+
+**4.4 Báo hết món nhanh**
+
+- Màn hình riêng liệt kê toàn bộ món với một công tắc Đang bán / Tạm hết; nhân viên và bếp cũng bật/tắt được.
+- Tùy chọn "Tự mở bán lại vào đầu ngày mai" để không quên bật lại.
+
+**4.5 Sửa giá**
+
+- Giá mới áp dụng cho các lượt gọi gửi sau thời điểm lưu; món đã gửi giữ nguyên giá lúc gọi (đơn lưu ảnh chụp giá — snapshot).
+- Khách đang để món trong giỏ sẽ được báo "Giá đã thay đổi" khi gửi đơn.
+- Lưu lịch sử giá: thời điểm, người sửa, giá cũ → mới.
+- Sửa giá hàng loạt: tăng/giảm theo % hoặc số tiền cho cả danh mục, có màn xem trước trước khi áp dụng.
+
+**4.6 Thông tin thương hiệu & chi nhánh**
+
+- Thương hiệu: tên, logo, ảnh bìa, màu chủ đạo dùng chung cho mọi chi nhánh.
+- Từng chi nhánh: tên, địa chỉ, số điện thoại, giờ mở cửa theo thứ trong tuần, ngày nghỉ, thông báo đầu menu.
+- Cấu hình theo chi nhánh: bật/tắt cho khách tự gọi món (tắt = menu chỉ để xem), tự động xác nhận đơn, ngưỡng cảnh báo bếp.
+
+**4.7 Đa chi nhánh / cửa hàng**
+
+Một thương hiệu có nhiều chi nhánh; menu soạn một lần ở cấp thương hiệu, mỗi chi nhánh chỉnh phần khác biệt của mình.
+
+- **Menu chung**: danh mục, món, tùy chọn, ảnh, mô tả, giá chuẩn do Owner quản lý; sửa một lần áp dụng cho mọi chi nhánh đang bán món đó.
+- **Ghi đè theo chi nhánh**: bật/tắt bán món tại chi nhánh, giá riêng, trạng thái Tạm hết riêng, khung giờ bán riêng, hết tùy chọn riêng (vd. chi nhánh A hết trân châu).
+- **Món riêng chi nhánh**: Manager đề xuất món chỉ bán tại chi nhánh mình (đặc sản địa phương), không hiện ở chi nhánh khác. Món phải được Owner duyệt mới lên menu: Nháp → Chờ duyệt → Đã duyệt (hiện cho khách) hoặc Từ chối (bắt buộc lý do, Manager sửa rồi gửi lại). Owner nhận thông báo khi có món chờ duyệt. Sửa tên, giá, ảnh, mô tả của món đã duyệt cũng phải duyệt lại; trong lúc chờ, khách vẫn thấy bản đã duyệt. Báo hết/mở bán lại món riêng không cần duyệt.
+- **Giá hiệu lực** = giá riêng của chi nhánh nếu có, ngược lại là giá chung. Đổi giá chung không ghi đè các chi nhánh đã đặt giá riêng; trang quản trị hiện rõ chi nhánh nào đang dùng giá riêng và cho “Trở về giá chung”.
+- **Món mới trong menu chung**: Owner chọn áp dụng cho tất cả chi nhánh hay một số chi nhánh; mặc định tất cả.
+- **Đổi giá hàng loạt** chọn được phạm vi: giá chung, hoặc giá riêng của một/nhiều chi nhánh.
+- **Sao chép chi nhánh**: tạo chi nhánh mới từ chi nhánh có sẵn (ghi đè menu, khu vực, cấu hình), rồi chỉnh sửa.
+- **Tạm đóng chi nhánh**: mọi QR của chi nhánh đó hiện thông báo tạm nghỉ, dữ liệu giữ nguyên.
+
+## 5. Quản lý bàn & mã QR
+
+Mỗi bàn có một mã QR cố định in sẵn; đơn gắn đúng bàn nhờ token trong QR, khách không phải chọn bàn.
+
+- **Khu vực & bàn** (theo chi nhánh): tạo khu vực (Tầng 1, Sân vườn, Phòng VIP); tạo bàn lẻ hoặc hàng loạt (vd. B01–B20); mỗi bàn có tên, khu vực, số ghế, trạng thái bật/tắt. Tên bàn chỉ cần không trùng trong cùng chi nhánh.
+- **Sinh QR**: mỗi bàn một token ngẫu nhiên (≥ 12 ký tự), gắn cố định với chi nhánh. Tải về PNG/SVG từng bàn hoặc PDF in hàng loạt theo chi nhánh (mẫu standee A6 có logo, tên chi nhánh, tên bàn, dòng hướng dẫn "Quét để xem menu & gọi món").
+- **Đổi QR (thu hồi)**: tạo token mới khi QR bị lạm dụng (chụp về nhà gọi bậy); token cũ hết hiệu lực ngay. Phải in lại QR.
+- **QR chung của chi nhánh** (tùy chọn): dán cửa ra vào, chỉ để xem menu, không gọi món được.
+- **Sơ đồ bàn trực tiếp** (cho nhân viên chi nhánh): lưới bàn theo khu vực, màu theo trạng thái — Trống · Có khách · Có món chờ xác nhận · Gọi nhân viên; kèm thời gian ngồi và tổng tiền món đã gọi.
+- **Thao tác trên bàn**: mở bàn thủ công (nhân viên gọi hộ khách không dùng điện thoại), chuyển bàn, gộp bàn, đóng bàn.
+    - Chuyển bàn: chuyển toàn bộ phiên sang bàn đang trống cùng chi nhánh; khách đang mở trang ở bàn cũ được báo và chuyển theo.
+    - Gộp bàn: các phiên gộp thành 1 phiên; QR của các bàn đều vào cùng phiên. Không chuyển/gộp bàn giữa hai chi nhánh.
+
+## 6. Xử lý đơn
+
+Đơn đi theo từng món: nhân viên xác nhận lượt gọi, món tự chia về đúng màn hình Bếp hoặc Bar, bếp bấm xong, nhân viên bưng ra và đánh dấu đã phục vụ.
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    state "Trạng thái từng món" as item {
+        [*] --> ChoXacNhan
+        ChoXacNhan: Chờ xác nhận
+        DangLam: Đang làm
+        SanSang: Sẵn sàng
+        DaPhucVu: Đã phục vụ
+        DaHuy: Đã hủy
+        ChoXacNhan --> DangLam: NV xác nhận
+        DangLam --> SanSang: Bếp làm xong
+        SanSang --> DaPhucVu: Bưng ra bàn
+        ChoXacNhan --> DaHuy: khách hoặc NV hủy
+        DangLam --> DaHuy: NV hủy, ghi lý do
+    }
+    state "Phiên bàn" as session {
+        [*] --> DangMo
+        DangMo: Đang mở
+        DaDong: Đã đóng
+        DangMo --> DaDong: NV đóng bàn khi khách về
+    }
+```
+
+Món hủy không tính vào tổng nhưng vẫn lưu kèm người hủy và lý do. Sau khi phiên Đã đóng, lần quét QR tiếp theo mở phiên mới. Mọi đơn, KDS và thông báo chỉ trong phạm vi chi nhánh của bàn.
+
+**Xác nhận đơn**
+
+- Chế độ mặc định: nhân viên xác nhận từng lượt gọi trước khi xuống bếp (chặn khách gọi đùa). Chủ quán có thể bật **Tự động xác nhận** để đơn xuống bếp ngay.
+- Lượt gọi chờ quá 3 phút chưa xác nhận → nhắc lại bằng âm thanh và tô đỏ trên màn hình nhân viên.
+- Nhân viên có thể sửa lượt gọi trước khi xác nhận (bớt món, sửa ghi chú) và thêm món hộ khách.
+
+**Màn hình bếp (KDS)**
+
+- Mỗi trạm (Bếp, Bar) chỉ thấy món thuộc trạm mình; thẻ theo lượt gọi: số bàn, giờ gọi, thời gian đã chờ, món + tùy chọn + ghi chú (ghi chú tô nổi).
+- Sắp xếp cũ nhất lên đầu; thẻ quá 15 phút đổi màu cảnh báo (ngưỡng cấu hình được).
+- Bấm từng món hoặc cả thẻ để chuyển Đang làm → Sẵn sàng; có nút Hoàn tác trong 10 giây.
+- Chế độ gộp món: "Phở bò × 7" tổng hợp từ nhiều bàn để bếp nấu theo mẻ.
+
+**Thông báo thời gian thực**
+
+| Sự kiện | Ai nhận | Cách báo |
+| --- | --- | --- |
+| Lượt gọi mới | Nhân viên phục vụ của chi nhánh | Âm thanh + thẻ trên sơ đồ bàn |
+| Lượt gọi được xác nhận | Bếp/Bar liên quan của chi nhánh | Thẻ mới trên KDS + âm thanh |
+| Món sẵn sàng | Nhân viên phục vụ | Danh sách "Chờ bưng" |
+| Gọi nhân viên | Nhân viên phục vụ | Âm thanh + bàn nhấp nháy |
+| Đổi trạng thái món, hủy món, đóng bàn | Khách tại bàn | Cập nhật trang "Đơn của bàn" |
+| Món vừa báo hết hoặc đổi giá | Mọi khách đang xem menu của chi nhánh đó | Món cập nhật ngay trên menu |
+
+**Đóng bàn**
+
+- Nhân viên đóng bàn khi khách rời đi; phiên lưu lại toàn bộ món đã gọi, món hủy và tổng tiền các món đã phục vụ.
+- Bàn còn món Chờ xác nhận hoặc Đang làm → cảnh báo, nhân viên phải xác nhận lại hoặc hủy các món đó trước.
+- Mở lại phiên vừa đóng nhầm: trong 10 phút, chỉ Manager/Owner, ghi nhật ký.
+
+## 7. Quy tắc nghiệp vụ & tình huống biên
+
+Nguyên tắc chung: giá và tình trạng món luôn lấy từ server tại thời điểm gửi; mọi thay đổi giá và hủy món đều có người chịu trách nhiệm và để lại dấu vết.
+
+| Mã | Tình huống | Xử lý |
+| --- | --- | --- |
+| BR-01 | Món hết giữa lúc khách đang chọn | Menu cập nhật thời gian thực; nếu đã nằm trong giỏ, khi gửi báo "Món X vừa hết" và cho bỏ món đó |
+| BR-02 | Đổi giá khi khách đã có món trong giỏ | Khi gửi báo giá mới, khách xác nhận lại; món đã gửi giữ giá cũ |
+| BR-03 | Khách bấm Gửi nhiều lần / mạng chập chờn | Khóa idempotency theo lượt gửi; server chỉ tạo 1 lượt gọi |
+| BR-04 | Ai đó chụp QR về nhà rồi gọi bậy | Bước xác nhận của nhân viên chặn; tùy chọn chỉ cho gọi khi bàn đã được mở; có thể đổi QR |
+| BR-05 | Nhiều người cùng bàn gọi cùng lúc | Mỗi người giỏ riêng, gửi thành các lượt gọi riêng trong cùng phiên |
+| BR-06 | Khách còn mở trang sau khi bàn đã đóng | Trang hiện "Cảm ơn quý khách", không gọi được; quét lại QR mới tạo phiên mới |
+| BR-07 | Ngoài giờ mở cửa / ngày nghỉ của chi nhánh | Menu chỉ xem; nút gọi món khóa, hiện giờ mở cửa tiếp theo |
+| BR-08 | Món có khung giờ bán | Ngoài khung giờ: hiện nhưng không gọi được, ghi "Bán từ 6:00" |
+| BR-09 | Hủy món đã nấu | Chỉ Manager/Owner; bắt buộc lý do (khách đổi ý, làm sai, hết nguyên liệu); tính vào báo cáo hủy |
+| BR-10 | Xóa món / danh mục đang có trong phiên chưa đóng | Cho xóa mềm; phiên đang mở vẫn hiện tên và giá cũ |
+| BR-11 | Phiên bàn mở quá lâu không hoạt động | Sau 6 giờ không có lượt gọi và chưa có món → tự đóng; có món → chỉ cảnh báo, không tự đóng |
+| BR-12 | Khách mất mạng khi đang chọn | Giỏ lưu trên máy; trang hiện "Mất kết nối", tự kết nối lại và đồng bộ |
+| BR-13 | Owner đổi giá chung khi chi nhánh đã có giá riêng | Giá riêng được giữ; màn xác nhận liệt kê các chi nhánh không bị ảnh hưởng, cho chọn áp dụng đè lên cả giá riêng |
+| BR-14 | Owner xóa/ẩn món trong menu chung | Món biến mất ở mọi chi nhánh; phiên đang mở giữ nguyên món đã gọi |
+| BR-15 | QR của chi nhánh A bị mang sang chi nhánh B | QR luôn mở menu và gửi đơn về chi nhánh A theo token; không suy theo vị trí |
+| BR-16 | Chi nhánh tạm đóng còn phiên đang mở | Không cho tạm đóng tới khi mọi phiên đã đóng |
+| BR-17 | Giới hạn mỗi lượt gọi | Tối đa 50 dòng và 99 phần/dòng; vượt → hỏi lại khách để tránh gõ nhầm |
+
+## 8. Mô hình dữ liệu
+
+Hệ thống dùng riêng cho một chuỗi (không phải SaaS) nên không cần cột tenant: thông tin thương hiệu là một bản ghi cấu hình duy nhất. Dữ liệu vận hành gắn `branch_id`; mọi truy vấn của Manager, Staff, Kitchen lọc theo chi nhánh được giao.
+
+| Bảng | Trường chính | Ghi chú |
+| --- | --- | --- |
+| brand_settings | name, logo_url, cover_url, brand_color | 1 bản ghi duy nhất |
+| branches | id, code, name, address, phone, opening_hours (JSON), holidays (JSON), ordering_enabled, auto_confirm, status | auto_confirm mặc định false; status: active / paused / closed |
+| users | id, name, phone/email, password_hash, role, active | role: owner / manager / staff / kitchen |
+| user_branches | user_id, branch_id, station | Chi nhánh được giao; station cho vai trò bếp |
+| areas | id, branch_id, name, sort | Khu vực |
+| tables | id, branch_id, area_id, name, seats, qr_token (unique), active | Đổi QR = sinh token mới |
+| categories | id, branch_id (null = chung), name, sort, visible, time_from, time_to | |
+| menu_items | id, branch_id (null = món chung), category_id, name, description, price, compare_price, image_url, tags[], station, status, approval_status, time_from, time_to, sort, deleted_at | status: available / sold_out / hidden; approval_status chỉ cho món riêng: draft / pending / approved / rejected |
+| item_approvals | id, item_id, proposed (JSON), submitted_by, submitted_at, decision, decided_by, decided_at, reject_reason | Mỗi lần gửi duyệt món riêng hoặc sửa món đã duyệt |
+| branch_item_overrides | branch_id, item_id, enabled, price, status, time_from, time_to | Null = dùng giá trị chung |
+| option_groups | id, name, min_select, max_select | min=1 nghĩa là bắt buộc |
+| options | id, group_id, name, price_delta, sold_out, sort | |
+| branch_option_overrides | branch_id, option_id, sold_out | Hết tùy chọn theo chi nhánh |
+| item_option_groups | item_id, group_id, sort | Nhiều-nhiều |
+| table_sessions | id, branch_id, table_id, status, opened_at, closed_at, items_total, closed_by | status: open / closed / void |
+| order_batches | id, session_id, idempotency_key (unique), source, status, note, created_at, confirmed_by | source: guest / staff |
+| order_items | id, batch_id, item_id, item_name_snapshot, unit_price_snapshot, qty, options_snapshot (JSON), note, line_total, status, cancel_reason, cancelled_by | Snapshot để đổi giá/tên không ảnh hưởng đơn cũ |
+| service_requests | id, session_id, type, note, status, created_at, handled_by | type: call_staff / need_item / other |
+| price_history | id, item_id, branch_id (null = giá chung), old_price, new_price, changed_by, changed_at | |
+| audit_logs | id, branch_id, user_id, action, entity, entity_id, before (JSON), after (JSON), at | Hủy món, đóng bàn, sửa menu, sửa giá, duyệt món |
+
+Tiền lưu bằng số nguyên VNĐ (không dùng số thực). Giá hiệu lực của món tại chi nhánh = `COALESCE(override.price, menu_items.price)`; menu khách được cache theo chi nhánh và xóa cache khi menu chung hoặc ghi đè thay đổi.
+
+## 9. Báo cáo, yêu cầu phi chức năng & lộ trình
+
+**Báo cáo (Owner/Manager)**
+
+- Giá trị món đã phục vụ theo ngày / tuần / tháng; số phiên, số món và giá trị trung bình mỗi bàn.
+- Xem theo từng chi nhánh hoặc tổng hợp toàn chuỗi; so sánh các chi nhánh cạnh nhau (Owner). Manager chỉ thấy chi nhánh mình.
+- Top món bán chạy / bán ế theo số lượng và giá trị; theo danh mục, khung giờ, chi nhánh.
+- Báo cáo hủy món: ai, chi nhánh nào, khi nào, lý do, giá trị.
+- Thời gian phục vụ trung bình: từ lúc gọi → xác nhận → sẵn sàng → phục vụ, theo chi nhánh.
+- Xuất Excel/CSV.
+
+**Yêu cầu phi chức năng**
+
+- Trang menu khách tải xong dưới 2 giây trên 4G; ảnh lazy-load, nén WebP, qua CDN.
+- Thời gian thực bằng WebSocket hoặc SSE; trễ dưới 2 giây từ lúc khách gửi tới lúc nhân viên thấy.
+- Giao diện khách: mobile-first, chữ ≥ 14 px, nút ≥ 44 px, tiếng Việt mặc định, có tiếng Anh (tên món nhập 2 ngôn ngữ — giai đoạn 2).
+- Bảo mật: HTTPS; token QR ngẫu nhiên; rate limit theo IP và theo bàn; phân quyền kiểm tra ở server; mật khẩu bcrypt/argon2; nhật ký thao tác sửa giá, hủy món; nhân viên không truy cập được dữ liệu chi nhánh khác.
+- Dữ liệu: sao lưu hằng ngày, giữ đơn tối thiểu 2 năm.
+- Stack gợi ý: Vue 3 (trang khách + quản trị + KDS), backend Go hoặc .NET, PostgreSQL, Redis cho pub/sub thời gian thực, lưu ảnh S3-compatible.
+
+**Lộ trình**
+
+1. **MVP** — thương hiệu nhiều chi nhánh; menu chung + giá/tình trạng riêng chi nhánh; menu theo bàn, giỏ, gửi đơn, xác nhận, KDS, gọi nhân viên, đóng bàn; quản trị menu/giá/hết món, bàn/QR, nhân viên; báo cáo bán hàng ngày theo chi nhánh.
+2. **Giai đoạn 2** — in phiếu bếp máy in nhiệt, menu 2 ngôn ngữ, sao chép chi nhánh, báo cáo so sánh chi nhánh đầy đủ.
+3. **Giai đoạn 3** — combo & khuyến mãi theo giờ/chi nhánh, tích điểm khách hàng, mang đi đặt trước.
+
+**Quyết định đã chốt**
+
+- Hệ thống nội bộ cho chuỗi của chúng ta, không làm SaaS: không có đăng ký thương hiệu mới, không gói cước, không tách tenant.
+- Manager chi nhánh được đề xuất món riêng, nhưng món chỉ lên menu sau khi Owner duyệt (mục 4.7).
+- Mặc định nhân viên phải xác nhận từng lượt gọi trước khi xuống bếp; tùy chọn tự động xác nhận mặc định tắt cho mọi chi nhánh.
