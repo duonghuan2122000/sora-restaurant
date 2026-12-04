@@ -9,6 +9,7 @@ Trả lời và viết tài liệu, comment, commit message bằng **tiếng Vi�
 | File | Nội dung |
 | --- | --- |
 | `docs/nghiep-vu.md` | Nghiệp vụ đầy đủ: vai trò, luồng khách, menu, đa chi nhánh, xử lý đơn, quy tắc BR-01…BR-17, **mô hình dữ liệu (mục 8)**, báo cáo, lộ trình |
+| `docs/lo-trinh.md` | Lộ trình chia hạng mục dưới 4 giờ theo đợt/làn, phụ thuộc, tiêu chí xong — chọn việc từ đây |
 | `docs/yeu-cau-phi-chuc-nang.md` | Công nghệ, kiến trúc, S3/Garage, broadcasting/Reverb, bảo mật, điểm cần chốt |
 | `prototype/index.html` | Bản chạy thử giao diện (HTML tĩnh) — tham khảo UX/UI cho frontend thật |
 

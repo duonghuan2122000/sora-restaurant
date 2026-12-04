@@ -278,6 +278,8 @@ Yêu cầu phi chức năng (hiệu năng, bảo mật, dữ liệu) và công n
 
 **Lộ trình**
 
+Chia nhỏ thành hạng mục làm song song được: xem [lo-trinh.md](lo-trinh.md).
+
 1. **MVP** — thương hiệu nhiều chi nhánh; menu chung + giá/tình trạng riêng chi nhánh; menu theo bàn, giỏ, gửi đơn, xác nhận, KDS, gọi nhân viên, đóng bàn; quản trị menu/giá/hết món, bàn/QR, nhân viên; báo cáo bán hàng ngày theo chi nhánh.
 2. **Giai đoạn 2** — in phiếu bếp máy in nhiệt, menu 2 ngôn ngữ, sao chép chi nhánh, báo cáo so sánh chi nhánh đầy đủ.
 3. **Giai đoạn 3** — combo & khuyến mãi theo giờ/chi nhánh, tích điểm khách hàng, mang đi đặt trước.
