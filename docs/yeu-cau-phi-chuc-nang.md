@@ -1,16 +1,70 @@
 # Yêu cầu phi chức năng — Sora Restaurant
 
-Cập nhật: 05/12/2026 · Đi kèm [tài liệu nghiệp vụ](nghiep-vu.md)
+Cập nhật: 05/12/2026 · Laravel for Rust 0.1.6 · Đi kèm [tài liệu nghiệp vụ](nghiep-vu.md)
 
 ## 1. Công nghệ sử dụng
 
 | Thành phần | Công nghệ | Ghi chú |
 | --- | --- | --- |
-| Backend | [Laravel for Rust](https://laravel.com/rust/docs/installation) | Framework Rust dựng trên Axum + Tokio: routing, middleware, session, xác thực, validation, queue, notification, broadcasting. Đang **beta**, các bản trước 1.0 có thể thay đổi không tương thích. |
-| Cơ sở dữ liệu | MySQL | Bật feature `database-mysql` của `laravel-rust` trong `Cargo.toml` (mặc định framework dùng PostgreSQL). |
-| Frontend | Vue 3 tạo bằng `create-vue` + shadcn-vue | Một codebase cho 3 bề mặt: trang khách (menu QR), quản trị, màn hình bếp (KDS). Tailwind CSS theo shadcn. |
-| Lưu trữ file | Garage (S3-compatible, tự host) | Ảnh món, logo, ảnh bìa, file QR/PDF in bàn. Truy cập qua API S3. |
-| Thời gian thực | Broadcasting của Laravel for Rust | Đẩy đơn mới, trạng thái món, gọi nhân viên, thông báo. Máy chủ WebSocket cụ thể cần chốt khi dựng khung (mục 7). |
+| Backend (API) | [Laravel for Rust](https://laravel.com/rust/docs/installation) **0.1.6** | Framework Rust dựng trên Axum + Tokio. Bản beta mới nhất trên crates.io (phát hành 03/12/2026). Yêu cầu Rust 1.99 trở lên. |
+| Cơ sở dữ liệu | MySQL | Feature `database-mysql` (mặc định của framework là PostgreSQL). |
+| Frontend | Vue 3 tạo bằng `create-vue` + shadcn-vue | Ứng dụng tách riêng, gọi API của backend. Một codebase cho trang khách (menu QR), quản trị và màn hình bếp (KDS). |
+| Lưu trữ file | Garage (S3-compatible, tự host) | Qua [filesystem S3](https://laravel.com/rust/docs/filesystem) của Laravel for Rust, feature `s3`. |
+| Thời gian thực | [Broadcasting](https://laravel.com/rust/docs/broadcasting) qua Laravel Reverb | Giao thức Pusher; client dùng Laravel Echo + pusher-js. Feature `reverb`. |
+
+### 1.1 Phiên bản backend
+
+Ghim đúng phiên bản vì framework còn beta (trước 1.0 có thể đổi API và cấu hình), và commit `Cargo.lock`:
+
+```toml
+[dependencies]
+laravel = { package = "laravel-rust", version = "=0.1.6", features = ["database-mysql", "s3", "reverb"] }
+```
+
+Nâng phiên bản chỉ khi đã đọc thay đổi và chạy lại toàn bộ test.
+
+### 1.2 Kiến trúc: tách UI, gọi API
+
+- Backend chỉ cung cấp API JSON (không dùng starter Inertia + React mặc định của framework) và endpoint xác thực kênh `POST /broadcasting/auth`.
+- Frontend Vue build tĩnh, gọi API qua HTTPS; cấu hình CORS cho tên miền frontend.
+- Ba bề mặt dùng chung một bộ API: khách (không đăng nhập, xác định bàn bằng token QR), quản trị và KDS (đăng nhập theo vai trò).
+
+### 1.3 Lưu file trên Garage
+
+Cấu hình theo trang filesystem của Laravel for Rust; Garage dùng như một endpoint S3-compatible (cùng cách với MinIO mà tài liệu nêu):
+
+```dotenv
+FILESYSTEM_DISK=s3
+AWS_ACCESS_KEY_ID=<key Garage>
+AWS_SECRET_ACCESS_KEY=<secret Garage>
+AWS_DEFAULT_REGION=garage          # khớp s3_region trong cấu hình Garage
+AWS_BUCKET=sora-media
+AWS_ENDPOINT=https://s3.sora.internal
+AWS_USE_PATH_STYLE_ENDPOINT=true
+AWS_URL=https://media.sora.vn      # domain công khai/CDN phục vụ ảnh
+```
+
+- Ảnh món, logo, ảnh bìa: bucket cho phép đọc công khai, URL tạo bằng `storage::disk("s3")?.url(...)` (dùng `AWS_URL`). Framework không tự đổi ACL; quyền đọc do chính sách bucket trên Garage quyết định.
+- File nội bộ (xuất báo cáo, PDF in QR): bucket riêng tư, phát URL tạm bằng `storage::temporary_url(..., 5.minutes())`.
+- Tải ảnh từ trình duyệt: dùng `storage::temporary_upload_url` để trình duyệt tải thẳng lên Garage; backend kiểm tra loại file và kích thước, rồi nén về WebP ≤ 300 KB.
+
+### 1.4 Thời gian thực bằng Broadcasting + Reverb
+
+- Backend phát sự kiện qua queue tới Reverb; Reverb giữ kết nối WebSocket với trình duyệt. Cần chạy cả queue worker và Reverb (`laravel reverb:start`).
+- Sự kiện cần đẩy ngay (đơn mới, gọi nhân viên) dùng tùy chọn `immediately` để không phải chờ queue.
+- Kênh dự kiến:
+
+| Kênh | Loại | Ai nghe | Sự kiện |
+| --- | --- | --- | --- |
+| `branch.{id}.service` | private | Phục vụ, Quản lý của chi nhánh | Lượt gọi mới, gọi nhân viên, món sẵn sàng |
+| `branch.{id}.kitchen` | private | Bếp / Bar của chi nhánh | Lượt gọi đã xác nhận, hủy món |
+| `branch.{id}.menu` | public | Khách đang xem menu chi nhánh | Món hết, đổi giá |
+| `session.{token}` | public, tên kênh chứa token phiên ngẫu nhiên | Khách tại bàn | Trạng thái món, đóng bàn |
+| `user.{id}` | private | Từng người dùng | Thông báo cá nhân (duyệt món, giá chung thay đổi) |
+
+- Kênh private được ủy quyền trong `src/routes/channels.rs` theo vai trò và chi nhánh được giao; kênh không đăng ký thì không ai nghe được.
+- Frontend: `laravel-echo` + `pusher-js` với `broadcaster: 'reverb'`; theo dõi trạng thái kết nối để tự nối lại và đồng bộ.
+- Biến môi trường: `BROADCAST_CONNECTION=reverb`, `REVERB_APP_ID`, `REVERB_APP_KEY`, `REVERB_APP_SECRET` (chỉ ở server), `REVERB_HOST`, `REVERB_PORT`, `REVERB_SCHEME`; frontend chỉ nhận app key, host, port, scheme.
 
 ## 2. Hiệu năng
 
@@ -47,7 +101,8 @@ Cập nhật: 05/12/2026 · Đi kèm [tài liệu nghiệp vụ](nghiep-vu.md)
 
 ## 7. Điểm cần chốt khi dựng khung
 
-- Laravel for Rust đang beta: ghim phiên bản cụ thể và theo dõi thay đổi trước khi nâng cấp.
-- Trang tài liệu cài đặt của Laravel for Rust chưa nói tới lưu trữ S3: cần kiểm tra framework có driver S3 sẵn hay dùng thư viện S3 của Rust để nói chuyện với Garage.
-- Starter mặc định của Laravel for Rust là Inertia + React; dự án dùng Vue riêng (create-vue), nên cần chọn: frontend tách riêng gọi API, hay Inertia với Vue.
-- Máy chủ WebSocket cho broadcasting khi tự host.
+- Tài liệu broadcasting khuyến nghị Reverb được quản lý trên Laravel Cloud cho môi trường production; cần xác nhận cách tự host Reverb ổn định (chạy như service riêng, sau reverse proxy có TLS).
+- Ví dụ client trong tài liệu dùng `@laravel/echo-react`; với Vue dùng `laravel-echo` + `pusher-js` trực tiếp (hoặc gói Echo cho Vue nếu tương thích).
+- Xác thực cho frontend tách riêng (cookie session cùng tên miền hay token) để gọi API và `POST /broadcasting/auth`.
+- Driver queue cho broadcasting (bảng queue trong MySQL hay Redis).
+- Tài liệu filesystem nêu R2, Spaces, MinIO nhưng chưa nêu Garage: cần chạy thử upload, URL công khai và URL tạm với Garage trước khi chốt.

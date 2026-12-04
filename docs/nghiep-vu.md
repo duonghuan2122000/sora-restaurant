@@ -274,7 +274,7 @@ Tiền lưu bằng số nguyên VNĐ (không dùng số thực). Giá hiệu l�
 - Thời gian phục vụ trung bình: từ lúc gọi → xác nhận → sẵn sàng → phục vụ, theo chi nhánh.
 - Xuất Excel/CSV.
 
-Yêu cầu phi chức năng (hiệu năng, bảo mật, dữ liệu) và công nghệ sử dụng nằm ở file riêng [yeu-cau-phi-chuc-nang.md](yeu-cau-phi-chuc-nang.md). Công nghệ đã chốt: backend Laravel for Rust, MySQL, frontend create-vue + shadcn-vue, lưu file trên Garage (S3).
+Yêu cầu phi chức năng (hiệu năng, bảo mật, dữ liệu) và công nghệ sử dụng nằm ở file riêng [yeu-cau-phi-chuc-nang.md](yeu-cau-phi-chuc-nang.md). Công nghệ đã chốt: backend Laravel for Rust 0.1.6 (API), MySQL, frontend create-vue + shadcn-vue tách riêng gọi API, lưu file trên Garage (S3), thời gian thực qua Broadcasting + Reverb.
 
 **Lộ trình**
 
