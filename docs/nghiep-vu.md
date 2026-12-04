@@ -1,6 +1,6 @@
 # Nghiệp vụ Sora Restaurant — App thực đơn QR
 
-Cập nhật: 04/12/2026
+Cập nhật: 05/12/2026
 
 ## 1. Tổng quan
 
@@ -263,7 +263,7 @@ Hệ thống dùng riêng cho một chuỗi (không phải SaaS) nên không c�
 
 Tiền lưu bằng số nguyên VNĐ (không dùng số thực). Giá hiệu lực của món tại chi nhánh = `COALESCE(override.price, menu_items.price)`; menu khách được cache theo chi nhánh và xóa cache khi menu chung hoặc ghi đè thay đổi.
 
-## 9. Báo cáo, yêu cầu phi chức năng & lộ trình
+## 9. Báo cáo & lộ trình
 
 **Báo cáo (Owner/Manager)**
 
@@ -274,14 +274,7 @@ Tiền lưu bằng số nguyên VNĐ (không dùng số thực). Giá hiệu l�
 - Thời gian phục vụ trung bình: từ lúc gọi → xác nhận → sẵn sàng → phục vụ, theo chi nhánh.
 - Xuất Excel/CSV.
 
-**Yêu cầu phi chức năng**
-
-- Trang menu khách tải xong dưới 2 giây trên 4G; ảnh lazy-load, nén WebP, qua CDN.
-- Thời gian thực bằng WebSocket hoặc SSE; trễ dưới 2 giây từ lúc khách gửi tới lúc nhân viên thấy.
-- Giao diện khách: mobile-first, chữ ≥ 14 px, nút ≥ 44 px, tiếng Việt mặc định, có tiếng Anh (tên món nhập 2 ngôn ngữ — giai đoạn 2).
-- Bảo mật: HTTPS; token QR ngẫu nhiên; rate limit theo IP và theo bàn; phân quyền kiểm tra ở server; mật khẩu bcrypt/argon2; nhật ký thao tác sửa giá, hủy món; nhân viên không truy cập được dữ liệu chi nhánh khác.
-- Dữ liệu: sao lưu hằng ngày, giữ đơn tối thiểu 2 năm.
-- Stack gợi ý: Vue 3 (trang khách + quản trị + KDS), backend Go hoặc .NET, PostgreSQL, Redis cho pub/sub thời gian thực, lưu ảnh S3-compatible.
+Yêu cầu phi chức năng (hiệu năng, bảo mật, dữ liệu) và công nghệ sử dụng nằm ở file riêng [yeu-cau-phi-chuc-nang.md](yeu-cau-phi-chuc-nang.md). Công nghệ đã chốt: backend Laravel for Rust, MySQL, frontend create-vue + shadcn-vue, lưu file trên Garage (S3).
 
 **Lộ trình**
 
