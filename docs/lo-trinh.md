@@ -77,7 +77,7 @@ Phần lớn độc lập với nhau, làn nào cũng bắt đầu được ngay
 | ✅ N-02 | Spike Garage: URL tải lên tạm, URL công khai, URL tạm 5 phút | BE | 3 | — | Cả ba chạy được với Garage; ghi cấu hình vào docs |
 | ✅ N-03 | Spike Reverb tự host + queue worker, chốt driver queue | BE | 3 | — | Phát 1 sự kiện từ API tới Reverb; ghi cách chạy |
 | ✅ N-04 | Spike Echo trên Vue nhận sự kiện | FE | 2 | N-03 | Trang Vue nhận sự kiện của N-03; ghi lại cấu hình client |
-| N-05 | Spike `POST /broadcasting/auth` với cách xác thực đã chốt | BE+FE | 2 | N-01, N-04 | Kênh private nghe được khi đăng nhập, bị từ chối khi chưa |
+| ✅ N-05 | Spike `POST /broadcasting/auth` với cách xác thực đã chốt | BE+FE | 2 | N-01, N-04 | Kênh private nghe được khi đăng nhập, bị từ chối khi chưa |
 | ✅ N-06 | MySQL cho test, bật `.refresh_database()` | BE | 2 | — | `cargo test` chạy trên DB sạch, có hướng dẫn trong CLAUDE.md |
 | ✅ N-07 | Tách `routes/api` thành module theo làn | BE | 1 | — | `route:list` không đổi; có module rỗng cho từng làn |
 | N-08 | Migration `brand_settings`, `branches` | BE | 2 | N-06 | Đúng cột mục 8; `auto_confirm` mặc định false |
@@ -363,7 +363,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [x] `N-02` — Spike Garage: URL tải lên tạm, URL công khai, URL tạm 5 phút
 - [x] `N-03` — Spike Reverb tự host + queue worker, chốt driver queue
 - [x] `N-04` — Spike Echo trên Vue nhận sự kiện
-- [ ] `N-05` — Spike `POST /broadcasting/auth` với cách xác thực đã chốt
+- [x] `N-05` — Spike `POST /broadcasting/auth` với cách xác thực đã chốt
 - [x] `N-06` — MySQL cho test, bật `.refresh_database()`
 - [x] `N-07` — Tách `routes/api` thành module theo làn
 - [ ] `N-08` — Migration `brand_settings`, `branches`

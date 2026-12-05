@@ -13,3 +13,10 @@ pub struct BroadcastSpikeQueued {
 pub struct BroadcastSpikeImmediate {
     pub message: String,
 }
+
+/// Sự kiện thử cho spike N-05: phát lên kênh riêng tư `private-spike.private`.
+#[derive(Event, Serialize)]
+#[event(broadcast(private = "spike.private", immediately))]
+pub struct BroadcastSpikePrivate {
+    pub message: String,
+}
