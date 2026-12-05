@@ -12,6 +12,7 @@ use serde_json::{Map, Value};
 
 pub const VALIDATION_FAILED: &str = "validation_failed";
 pub const UNAUTHENTICATED: &str = "unauthenticated";
+pub const INVALID_CREDENTIALS: &str = "invalid_credentials";
 pub const FORBIDDEN: &str = "forbidden";
 pub const NOT_FOUND: &str = "not_found";
 pub const METHOD_NOT_ALLOWED: &str = "method_not_allowed";

@@ -82,5 +82,14 @@ Nguồn: `.specify/specs/N-21/` (spec, plan, tasks, evidence), code `app/be/src/
 ## [2026-12-05] ingest | N-19 CI backend
 Nguồn: `.specify/specs/N-19/`, code `.github/workflows/be-ci.yml`, `app/be/CLAUDE.md`. Workflow chuyển từ `app/be/.github` (không được GitHub đọc) lên gốc repo; fmt + clippy `-D warnings` + test trên MySQL 8. Lần chạy CI thật đầu tiên lỗi ở test `brand_settings_and_branches` (đọc tên cột qua `information_schema` phân biệt hoa/thường giữa MariaDB cục bộ và MySQL 8.4 thật); sửa dùng `AnyConnection::schema().has_columns()` cross-dialect của framework, không phụ thuộc cách driver trả tên cột. Cập nhật [[trang-thai-code]].
 
+## [2026-12-05] ingest | A-01 Đăng nhập, đăng xuất, thông tin người đang đăng nhập
+Nguồn: `.specify/specs/A-01/` (spec, plan, research, tasks, quickstart, evidence), code `app/be/src/models/user.rs`, `src/http/handlers/auth.rs`, `src/app.rs`, `src/http/error.rs`, `tests/auth.rs`. Kết luận: đăng nhập bằng phone hoặc email qua provider `Accounts` lọc `active`; lỗi chung `invalid_credentials` 422; route giữ ở nhóm `web` (plan ban đầu đề xuất `/api/auth` là sai vì `api` không có session); băm bcrypt cost 12 thay vì argon2. Tạo page mới [[dang-nhap-va-phien]]. Cập nhật: [[trang-thai-code]], [[kien-truc-cong-nghe]], [[vai-tro-va-quyen]], [[lo-trinh-trien-khai]], [[index]].
+
+## [2026-12-05] ingest | N-10 Migration audit_logs + hàm ghi nhật ký
+Nguồn: `.specify/specs/N-10/` (spec, plan, research, data-model, tasks, evidence), code `app/be/src/audit.rs`, migration `..._000007_create_audit_logs_table.rs`, `tests/audit_logs.rs`. Kết luận: FK nullable `null_on_delete` để giữ nhật ký; `before`/`after` là từ khóa dành riêng cần backtick; chỉ ghi thêm, chưa có API xem. Cập nhật [[mo-hinh-du-lieu]], [[trang-thai-code]].
+
+## [2026-12-05] ingest | N-11 Seeder mẫu
+Nguồn: `.specify/specs/N-11/` (spec, plan, tasks, evidence), code `app/be/database/seeders/` (`mod.rs`, `branches.rs`, `users.rs`), `tests/seeders.rs`. Kết luận: 1 `brand_settings`, 2 chi nhánh `sora-q1`/`sora-q3` (`auto_confirm=false`), 4 user `owner|manager|staff|kitchen@sora.test` (mật khẩu mẫu `password`, chỉ dev/test, băm bcrypt), phân công manager→cả 2 chi nhánh, staff/kitchen→`sora-q1`, owner không phân công; seed dùng query builder trực tiếp (không tạo model mới) để giữ phạm vi nhỏ. Đã kiểm chứng thật: `cargo test --test seeders` (3 test) và `cargo run -- migrate:fresh --seed` + `db:seed` lần hai không tạo trùng, trên MariaDB cục bộ (user `sora`, DB `sora_restaurant_test`/`sora_restaurant`). Cập nhật: [[trang-thai-code]].
+
 ## [2026-12-05] ingest | N-22 Nén ảnh WebP ≤ 300 KB, cắt vuông
 Nguồn: `.specify/specs/N-22/`, code `app/be/src/services/images.rs`, `handlers/uploads.rs`, `tests/uploads.rs`. Kết luận: nén đồng bộ trong confirm, lossy qua libwebp (image chỉ lossless), cạnh tối đa 1200 px, WebP nhỏ giữ nguyên; path trả về đổi đuôi `.webp`. Cập nhật: [[luu-tru-file]], [[trang-thai-code]].
