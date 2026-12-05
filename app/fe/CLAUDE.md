@@ -35,3 +35,8 @@ CI: `.github/workflows/fe.yml` chạy oxlint, eslint (không `--fix`), `npm run 
 - Layout quản trị: `components/admin/AdminLayout.vue` (thanh bên cố định từ 768px, dưới đó là drawer mở bằng nút menu) bọc mọi route con của `/admin` trong `router/admin.ts`; thêm màn hình = thêm route con + (nếu cần) mục trong `lib/admin-nav.ts` (mục chưa có route tự hiển thị mờ).
 - Chế độ sáng/tối: `src/lib/theme.ts` (`useTheme`, `initTheme`), điều khiển `components/ThemeToggle.vue`; lưu `localStorage` khóa `sora-theme`, mặc định theo hệ thống.
 - Layout KDS: `src/layouts/KdsLayout.vue` (toàn màn hình, nền tối ép bằng class `dark` ở gốc, chữ lớn, slot `actions` ở đầu trang); mọi route `/kds` là con của layout này trong `router/kds.ts`.
+
+## Xử lý lỗi API
+
+- `api()`/`web()` ném `ApiError` theo quy ước N-12: `status`, `code`, `message` (tiếng Việt), `errors` (tên trường → mảng thông báo). Phản hồi sai quy ước → thông báo chung tiếng Việt, mã `unknown_error`; mất mạng → status 0, mã `network_error`.
+- Form dùng `useFormErrors()` (`src/lib/formErrors.ts`): `setFromError(e)` trong `catch`, `clearField(name)` khi sửa ô, `clear()` trước khi gửi; hiện lỗi dưới ô bằng `<FieldError :errors="form.all('tên')" />`. Lỗi của trường không có ô: `orphans(form.errors, [...các trường])`.
