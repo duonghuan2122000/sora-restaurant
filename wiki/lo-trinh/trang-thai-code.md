@@ -2,7 +2,7 @@
 title: Trạng thái code hiện tại
 date: 2026-12-05
 tags: [trang-thai, code, scaffold]
-sources: [app/be, app/fe]
+sources: [app/be, app/fe, .specify/specs/N-03/]
 ---
 
 # Trạng thái code hiện tại
@@ -20,6 +20,7 @@ app/be/
   build.rs                theo dõi database/migrations/
   src/
     main.rs, lib.rs, app.rs   configure(): with_migrations + with_routing (api + channels)
+    events.rs               BroadcastSpikeQueued / BroadcastSpikeImmediate (spike N-03, kênh spike.reverb)
     config/
       cors.rs, database.rs, mod.rs
     http/
@@ -28,15 +29,16 @@ app/be/
     routes/
       api.rs                  /health + gọi routes() của 14 module làn (N-07)
       api/                    accounts, brand, menu, tables, overrides, customer, orders,
-                              service, kds, calls, realtime, reports, pricing, approvals — đều RỖNG
+                              service, kds, calls, reports, pricing, approvals — đều RỖNG;
+                              realtime.rs có route thử N-03 (POST /api/realtime/spike/queued, /immediate, tạm)
       channels.rs             fn routes(_channel: &mut Channels) {}  — RỖNG, chưa ủy quyền kênh nào
       mod.rs
     testing.rs
-  database/migrations/.gitkeep   CHƯA CÓ MIGRATION NÀO
-  tests/api.rs
+  database/migrations/    users (N-01), jobs (N-03: bảng hàng đợi driver database)
+  tests/api.rs, tests/broadcast_spike.rs (3 test dùng broadcast::fake, N-03)
 ```
 
-- Không có bảng nào trong [[mo-hinh-du-lieu]] đã thành migration thật.
+- Bảng nghiệp vụ nào trong [[mo-hinh-du-lieu]] cũng chưa thành migration; chỉ có `users` (N-01) và `jobs` (N-03, hạ tầng queue).
 - `.refresh_database()` trong `src/testing.rs` đã bật (N-06): test chạy trên MySQL, mỗi test một DB sạch; cấu hình qua `.env.testing` (mẫu `.env.testing.example`), smoke test `tests/database.rs`.
 - Tương ứng: N-06 xong; N-07…N-11 (Đợt 0) chưa làm.
 
@@ -64,7 +66,7 @@ app/fe/
 - Chưa có store Pinia nghiệp vụ nào.
 
 ## Đối chiếu lộ trình
-N-01 (spike xác thực cookie session) đã xong. Code mới: BE có bảng `users` tối thiểu (migration `2026_12_05_000001_create_users_table`), model `User` (`src/models/user.rs`), session guard trong `src/app.rs`, `src/routes/web.rs` + `src/http/handlers/auth.rs` (`/auth/csrf`, `/auth/login`, `/auth/me`, `/auth/logout`), CORS thêm `auth/*`, `tests/auth.rs` (4 test), `refresh_database` bật trong `testing.rs`; FE có `lib/api.ts` (`web()`, XSRF), `stores/auth.ts`, `views/AuthSpikeView.vue` (route `/spike/auth`), `__tests__/auth.spec.ts`. Bảng `users` sẽ được N-09 mở rộng. Việc kế tiếp: N-02…N-05 và migration N-06…N-11.
+N-01 (spike xác thực cookie session) đã xong. Code mới: BE có bảng `users` tối thiểu (migration `2026_12_05_000001_create_users_table`), model `User` (`src/models/user.rs`), session guard trong `src/app.rs`, `src/routes/web.rs` + `src/http/handlers/auth.rs` (`/auth/csrf`, `/auth/login`, `/auth/me`, `/auth/logout`), CORS thêm `auth/*`, `tests/auth.rs` (4 test), `refresh_database` bật trong `testing.rs`; FE có `lib/api.ts` (`web()`, XSRF), `stores/auth.ts`, `views/AuthSpikeView.vue` (route `/spike/auth`), `__tests__/auth.spec.ts`. Bảng `users` sẽ được N-09 mở rộng. N-03 (spike Reverb + queue, 2026-12-05) cũng đã xong: driver queue `database`, migration `jobs`, sự kiện và route thử; kiểm chứng thật với Reverb local (xem [[thoi-gian-thuc]]). Việc kế tiếp: N-04 (Echo trên Vue), N-05 và migration N-08…N-11.
 
 ## Liên quan
-[[lo-trinh-trien-khai]] · [[kien-truc-cong-nghe]] · [[mo-hinh-du-lieu]] · [[thoi-gian-thuc]] (channels.rs rỗng)
+[[lo-trinh-trien-khai]] · [[kien-truc-cong-nghe]] · [[mo-hinh-du-lieu]] · [[thoi-gian-thuc]] (channels.rs rỗng; kết quả N-03) · [[kien-truc-cong-nghe]]

@@ -41,4 +41,5 @@ Catalog toàn bộ page trong wiki. Đọc page này trước khi trả lời c�
 | `docs/yeu-cau-phi-chuc-nang.md` | 2026-12-05 | Nguồn thẩm quyền công nghệ/phi chức năng |
 | `prototype/index.html`, `prototype/README.md` | 2026-12-05 | Tham khảo UX/UI |
 | `app/be/**` (scaffold) | 2026-12-05 | Trạng thái code backend |
+| `.specify/specs/N-03/` | 2026-12-05 | Kết quả spike Reverb + queue (driver database, `--sleep=1`) |
 | `app/fe/**` (scaffold) | 2026-12-05 | Trạng thái code frontend |

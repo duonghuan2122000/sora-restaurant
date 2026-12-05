@@ -1,0 +1,2 @@
+Processing jobs from `database:default`. Press Ctrl+C to stop.
+events::BroadcastSpikeQueued  19.3ms
