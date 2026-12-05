@@ -3,13 +3,13 @@
 //! Owner thấy và thao tác trên mọi nhân viên (trừ tài khoản owner). Manager chỉ trên người được giao ít nhất
 //! một chi nhánh của mình, chỉ tạo staff/kitchen và chỉ giao chi nhánh trong phạm vi. Nhân viên bếp (A-08) thuộc
 //! đúng một chi nhánh và có một trạm chế biến.
-//! Khóa/mở tài khoản và mật khẩu thuộc A-09.
+//! Khóa/mở tài khoản và đặt lại mật khẩu (A-09) cũng nằm ở đây.
 
 use std::collections::BTreeMap;
 
 use laravel::auth::Authenticated;
 use laravel::db;
-use laravel::hash::Password;
+use laravel::hash::{self, Password};
 use laravel::model::create;
 use laravel::prelude::*;
 use laravel::validation::{InvalidInput, Sometimes};
@@ -108,6 +108,13 @@ pub struct UpdateStaff {
     role: Sometimes<String>,
     branches: Sometimes<Vec<i64>>,
     stations: Sometimes<Vec<StationAssignment>>,
+}
+
+#[laravel::input]
+#[validate(anyone)]
+pub struct ResetPassword {
+    #[validate(required, password)]
+    password: Password,
 }
 
 /// Email lưu chữ thường (đăng nhập tra cứu chữ thường); rỗng → `None`.
@@ -590,6 +597,88 @@ pub async fn update(
     .await?;
 
     Ok(Json(account))
+}
+
+/// Nạp nhân viên mà `actor` được phép khóa/mở/đặt lại mật khẩu (A-09).
+///
+/// Owner: id không có → 404. Manager: ngoài phạm vi hoặc không tồn tại → 403, chỉ staff/kitchen.
+/// Không ai tác động tài khoản owner hoặc chính mình.
+async fn load_manageable(actor: &User, id: i64) -> laravel::Result<StaffAccount> {
+    let actor_is_owner = is_owner(&actor.role);
+    let scope = branch_scope(actor).await?;
+
+    let Some(target) = load_accounts(&[id]).await?.pop() else {
+        return Err(if actor_is_owner {
+            ApiError::not_found("Không tìm thấy nhân viên.")
+        } else {
+            forbidden_scope()
+        });
+    };
+    if is_owner(&target.role) || target.id == actor.id {
+        return Err(ApiError::forbidden("Không thể thao tác trên tài khoản này."));
+    }
+    if !actor_is_owner
+        && (!target.branches.iter().any(|b| scope.contains(b.id)) || !MANAGER_ROLES.contains(&target.role.as_str()))
+    {
+        return Err(forbidden_scope());
+    }
+    Ok(target)
+}
+
+async fn set_active(actor: User, id: i64, active: bool) -> laravel::Result<Json<StaffAccount>> {
+    let before = load_manageable(&actor, id).await?;
+    db::query!("UPDATE users SET active = {active}, updated_at = NOW() WHERE id = {id}")
+        .update()
+        .await?;
+    let account = load_account(id).await?;
+    let action = if active { "user.activate" } else { "user.deactivate" };
+    audit::record(
+        AuditEntry::new(action, "user")
+            .user(actor.id)
+            .entity_id(id)
+            .before(json!({ "active": before.active }))
+            .after(json!({ "active": account.active })),
+    )
+    .await?;
+    Ok(Json(account))
+}
+
+/// POST /users/{user}/deactivate — khóa tài khoản (không đăng nhập được, phiên bị đăng xuất ở yêu cầu kế tiếp).
+pub async fn deactivate(
+    Authenticated(actor): Authenticated<User>,
+    Params(id): Params<i64>,
+) -> laravel::Result<Json<StaffAccount>> {
+    set_active(actor, id, false).await
+}
+
+/// POST /users/{user}/activate — mở khóa tài khoản.
+pub async fn activate(
+    Authenticated(actor): Authenticated<User>,
+    Params(id): Params<i64>,
+) -> laravel::Result<Json<StaffAccount>> {
+    set_active(actor, id, true).await
+}
+
+/// POST /users/{user}/password — đặt lại mật khẩu; hủy "ghi nhớ đăng nhập"; nhật ký không chứa mật khẩu.
+pub async fn reset_password(
+    Authenticated(actor): Authenticated<User>,
+    Params(id): Params<i64>,
+    Valid(form): Valid<ResetPassword>,
+) -> laravel::Result<Json<StaffAccount>> {
+    let target = load_manageable(&actor, id).await?;
+    let hash = hash::make(&form.password).await?;
+    db::query!("UPDATE users SET password = {hash}, remember_token = NULL, updated_at = NOW() WHERE id = {id}")
+        .update()
+        .await?;
+    audit::record(
+        AuditEntry::new("user.reset_password", "user")
+            .user(actor.id)
+            .entity_id(id)
+            .before(json!({ "active": target.active }))
+            .after(json!({ "active": target.active })),
+    )
+    .await?;
+    Ok(Json(load_account(id).await?))
 }
 
 #[cfg(test)]

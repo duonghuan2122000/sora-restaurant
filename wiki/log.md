@@ -129,3 +129,6 @@ Nguồn: `.specify/specs/A-08/`, code `users.rs`, `tests/staff_accounts.rs`, `do
 
 ## [2026-12-05] ingest | B-03 API danh sách / tạo / sửa chi nhánh
 Nguồn: `.specify/specs/B-03/` (spec, plan, tasks, evidence), code `app/be/src/http/handlers/branches.rs`, `src/services/branches.rs`, `routes/web.rs`, `tests/branches.rs`, `docs/nghiep-vu.md` mục 4.6. Tạo [[api-chi-nhanh]]; cập nhật index, [[trang-thai-code]], [[lo-trinh-trien-khai]].
+
+## [2026-12-05] ingest | A-09 API khóa/mở tài khoản, đặt lại mật khẩu
+Nguồn: `.specify/specs/A-09/` (spec, plan, research, contracts, tasks, evidence), code `app/be/src/http/handlers/users.rs`, `routes/web.rs`, `tests/staff_status.rs`, `docs/yeu-cau-phi-chuc-nang.md`. Cập nhật [[api-nhan-vien]], index, [[trang-thai-code]], [[lo-trinh-trien-khai]].
