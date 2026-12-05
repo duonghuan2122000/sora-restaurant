@@ -45,5 +45,7 @@ Hệ thống dùng riêng cho một chuỗi (không SaaS) → **không có cột
 ## Trạng thái triển khai thực tế
 Cập nhật 2026-12-05 (N-08): `brand_settings` và `branches` **đã thành migration** (`app/be/database/migrations/2026_12_05_000003_create_brand_settings_table.rs`, `..._000004_create_branches_table.rs`) đúng cột ở bảng trên — chỉ tạo bảng, chưa có API/màn hình (B-01, B-03, B-05 sẽ thêm). Các bảng còn lại của mục 8 vẫn ở dạng thiết kế, chưa thành schema SQL. Xem [[trang-thai-code]] và hạng mục N-09, N-10 trong [[lo-trinh-trien-khai]] (migration `users`/`user_branches`, `audit_logs` là các migration tiếp theo dự kiến).
 
+Cập nhật 2026-12-05 (N-09): `users` được mở rộng (`app/be/database/migrations/2026_12_05_000005_alter_users_add_role_phone_active.rs`): `phone` và `email` nullable + unique, `role` enum owner/manager/staff/kitchen mặc định `staff`, `active` mặc định true; giữ cột `password` và `remember_token` của spike N-01. `user_branches` (`..._000006_create_user_branches_table.rs`): FK cascade tới users và branches, `station` nullable, unique (user_id, branch_id). Quy tắc "có phone hoặc email", "manager ≥ 1 chi nhánh" thuộc tầng nghiệp vụ (A-xx).
+
 ## Liên quan
 [[menu-va-da-chi-nhanh]] · [[xu-ly-don-va-kds]] · [[ban-va-qr]] · [[mon-rieng-va-duyet]] · [[vai-tro-va-quyen]] · [[lo-trinh-trien-khai]]
