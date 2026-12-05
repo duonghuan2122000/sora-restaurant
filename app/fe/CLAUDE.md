@@ -22,6 +22,8 @@ npm run format
 - Thêm component: `npx shadcn-vue@latest add <tên>`.
 - Nếu `npm install` (npm 10) lỗi `Cannot read properties of null (reading 'edgesOut')`, dùng `npx npm@11 install`.
 
+CI: `.github/workflows/fe.yml` chạy oxlint, eslint (không `--fix`), `npm run build`, `npx vitest run` trên mỗi PR đụng `app/fe/**`.
+
 ## Trước khi báo xong
 
 - `npm run build`, `npm run test:unit`, `npm run lint` đều qua.

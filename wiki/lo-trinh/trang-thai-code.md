@@ -50,6 +50,7 @@ app/be/
 Scaffold `create-vue` + shadcn-vue mặc định, mới thêm 1 component UI:
 
 ```
+.github/workflows/fe.yml  CI frontend (N-20): oxlint, eslint, build, vitest trên mỗi PR đụng app/fe
 app/fe/
   components.json          style new-york, màu neutral, icon lucide
   src/
