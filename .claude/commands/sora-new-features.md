@@ -2,7 +2,7 @@
 description: Chạy song song /sora-new-feature cho một danh sách hạng mục trong docs/lo-trinh.md — mỗi hạng mục 1 agent trong 1 git worktree + nhánh riêng, tự commit/push/tạo PR, rồi tổng hợp kết quả báo người dùng
 argument-hint: <mã-1> [mã-2] [mã-3] ...
 allowed-tools: Read, Grep, Glob, Bash(git:*), Agent
-model: claude-sonnet-5-5
+model: claude-haiku-5-5
 effort: medium
 ---
 
