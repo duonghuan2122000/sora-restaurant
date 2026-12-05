@@ -108,3 +108,6 @@ Nguồn: `.specify/specs/A-02/` (spec, plan, research, tasks, contracts, evidenc
 
 ## [2026-12-05] ingest | A-05 Helper kiểm chi nhánh được giao
 Nguồn: `.specify/specs/A-05/` (spec, plan, research, tasks, evidence), code `app/be/src/http/middleware/branches.rs`, `handlers/auth.rs`, `routes/web.rs`, `tests/branches_access.rs`, `docs/yeu-cau-phi-chuc-nang.md`. Owner mọi chi nhánh (404 nếu không tồn tại), người khác chỉ chi nhánh được giao (403, không lộ tồn tại), kiểm mỗi yêu cầu; `branch_scope` cho danh sách; endpoint `GET /auth/branches/{branch}`. Tạo [[kiem-chi-nhanh]]; cập nhật [[kiem-vai-tro]], [[vai-tro-va-quyen]], [[trang-thai-code]], [[lo-trinh-trien-khai]], index.
+
+## [2026-12-05] ingest | A-06 Chọn chi nhánh làm việc
+Nguồn: `.specify/specs/A-06/` (spec, plan, tasks, evidence), code `app/fe/src/stores/auth.ts`, `router/guard.ts`, `router/branch.ts`, `views/BranchSelectView.vue`, `components/BranchSwitcher.vue`. Kết luận: lựa chọn lưu sessionStorage, chọn lại mỗi lần đăng nhập; owner không bị bắt buộc; chỉ FE. Cập nhật [[dang-nhap-va-phien]], [[trang-thai-code]].
