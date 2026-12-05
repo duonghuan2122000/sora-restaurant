@@ -123,8 +123,9 @@ AWS_URL=https://media.sora.vn      # domain công khai/CDN phục vụ ảnh
 
 ## 7. Điểm cần chốt khi dựng khung
 
-- Tài liệu broadcasting khuyến nghị Reverb được quản lý trên Laravel Cloud cho môi trường production; cần xác nhận cách tự host Reverb ổn định (chạy như service riêng, sau reverse proxy có TLS).
+- ~~Tài liệu broadcasting khuyến nghị Reverb được quản lý trên Laravel Cloud~~ — **đã chốt ở N-03** (kết quả thử, bằng chứng `.specify/specs/N-03/evidence/`): dev chạy `reverb:start` local; production có thể tự host Reverb như một tiến trình riêng (`laravel reverb:start`, biến `REVERB_SERVER_HOST`/`REVERB_SERVER_PORT`), đặt sau reverse proxy có TLS (`REVERB_SERVER_PATH` nếu proxy gắn tiền tố), hoặc dùng Reverb trên Laravel Cloud nếu muốn không tự vận hành. Chưa kiểm chứng: cấu hình reverse proxy/TLS thực tế và giám sát tiến trình (làm khi dựng production).
 - Ví dụ client trong tài liệu dùng `@laravel/echo-react`; với Vue dùng `laravel-echo` + `pusher-js` trực tiếp (hoặc gói Echo cho Vue nếu tương thích).
 - ~~Xác thực cho frontend tách riêng~~ — **đã chốt ở N-01**: cookie session, xem mục 1.5.
-- Driver queue cho broadcasting (bảng queue trong MySQL hay Redis).
+- ~~Driver queue cho broadcasting (bảng queue trong MySQL hay Redis)~~ — **đã chốt ở N-03**: driver `database` (bảng `jobs` trong MySQL, migration `2026_12_05_000002_create_jobs_table.rs`). Lý do: đã có MySQL, không thêm dịch vụ vận hành; kết quả thử: sự kiện qua queue tới client trong ~0.29 s với worker `--sleep=1`, không mất khi worker tắt (job chờ trong `jobs` rồi được gửi khi bật lại). Sự kiện cần đẩy ngay (`immediately`) tới client trong ~3 ms, không phụ thuộc worker. Redis chỉ cân nhắc nếu lưu lượng vượt khả năng của bảng `jobs`.
+- **Cách chạy thử N-03 (dev)**, theo thứ tự: MySQL → `cargo run -- migrate` → `cargo run -- queue:work --sleep=1` → `cargo run -- reverb:start` → API `cargo run`. `--sleep=1` là bắt buộc để đạt dưới 2 giây; mặc định là 3 giây. Route thử tạm: `POST /api/realtime/spike/queued` và `/immediate` (phát lên kênh `spike.reverb`); **gỡ trước khi lên production**.
 - ~~Garage chưa được tài liệu filesystem nêu~~ — đã chạy thử (N-02, Garage 2.6.0): tải lên tạm, URL công khai, URL tạm 5 phút đều chạy; xem mục 1.3.

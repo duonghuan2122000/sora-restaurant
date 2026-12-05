@@ -36,3 +36,6 @@ Ingest `.specify/specs/N-07/` (spec, plan, tasks, evidence). `api.rs` giờ ch�
 
 ## [2026-12-05] ingest | N-06 MySQL cho test
 Bật `.refresh_database()`, thêm `.env.testing.example`, `tests/database.rs`, hướng dẫn trong `app/be/CLAUDE.md`. Cập nhật `lo-trinh/trang-thai-code.md`. Spec: `.specify/specs/N-06/`.
+
+## [2026-12-05] ingest | N-03 Spike Reverb tự host + queue worker
+Nguồn: `.specify/specs/N-03/` (spec, plan, research, tasks, quickstart, evidence), code `app/be` (events.rs, routes/api/realtime.rs tạm, migration `jobs`, tests/broadcast_spike.rs), `docs/yeu-cau-phi-chuc-nang.md` mục 1.4 và 7. Kết luận: driver queue `database`; dev dùng `queue:work --sleep=1` (mặc định 3 s làm trễ ~3 s); qua queue ~0,29 s, immediately ~3 ms; sự kiện giữ khi worker tắt. Cập nhật: [[thoi-gian-thuc]], [[trang-thai-code]], [[kien-truc-cong-nghe]], [[lo-trinh-trien-khai]], index. Route thử `/api/realtime/spike/*` cần gỡ trước production.

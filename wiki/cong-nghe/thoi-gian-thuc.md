@@ -2,7 +2,7 @@
 title: Thời gian thực (Broadcasting + Reverb)
 date: 2026-12-05
 tags: [cong-nghe, realtime, reverb, broadcasting]
-sources: [docs/yeu-cau-phi-chuc-nang.md#14-thời-gian-thực-bằng-broadcasting--reverb, app/be/src/routes/channels.rs]
+sources: [docs/yeu-cau-phi-chuc-nang.md#14-thời-gian-thực-bằng-broadcasting--reverb, app/be/src/routes/channels.rs, .specify/specs/N-03/]
 ---
 
 # Thời gian thực (Broadcasting + Reverb)
@@ -26,8 +26,18 @@ Backend phát sự kiện qua queue tới Reverb; Reverb giữ kết nối WebSo
 - Biến môi trường: `BROADCAST_CONNECTION=reverb`, `REVERB_APP_ID`, `REVERB_APP_KEY`, `REVERB_APP_SECRET` (chỉ server), `REVERB_HOST`, `REVERB_PORT`, `REVERB_SCHEME`; frontend chỉ nhận app key, host, port, scheme.
 - `REVERB_APP_SECRET` **phải có giá trị** — nếu trống app không khởi động, kể cả lúc `key:generate`.
 
+## Kết quả spike N-03 (đã chốt)
+
+- **Driver queue: `database`** (bảng `jobs` trong MySQL, migration `2026_12_05_000002_create_jobs_table`). Không thêm Redis; Redis chỉ cân nhắc nếu lưu lượng vượt bảng `jobs`.
+- **Dev chạy đúng thứ tự**: `queue:work --sleep=1` → `reverb:start` → API. `--sleep=1` là bắt buộc: mặc định worker chờ 3 giây giữa các lần kiểm tra, làm sự kiện qua queue trễ ~3 s.
+- **Độ trễ đo được** (Reverb local, cùng máy): qua queue ~0,29 s (worker `--sleep=1`); `immediately` ~3 ms, không cần worker. Cả hai đạt SC-001 (dưới 2 s).
+- **Độ bền**: worker tắt → job nằm trong `jobs`, gửi lại sau khi bật worker. `immediately` vẫn tới client khi worker tắt.
+- **Tự host Reverb**: chạy như tiến trình riêng bằng `reverb:start`; production đặt sau reverse proxy TLS (`REVERB_SERVER_PATH` nếu có tiền tố), hoặc dùng Reverb trên Laravel Cloud. Chưa kiểm chứng: reverse proxy/TLS và giám sát tiến trình.
+- **Sự kiện và route thử (tạm)**: `BroadcastSpikeQueued`/`BroadcastSpikeImmediate` trên kênh public `spike.reverb`; route `POST /api/realtime/spike/queued` và `/immediate`, chưa có xác thực. **Phải gỡ trước khi lên production.**
+- Bằng chứng: `.specify/specs/N-03/evidence/` (log, `ws-client.mjs`, `testcase.md`).
+
 ## Trạng thái code hiện tại
-`app/be/src/routes/channels.rs` mới chỉ có hàm `routes(_channel: &mut Channels) {}` rỗng — chưa ủy quyền kênh nào. Việc này thuộc N-05 (spike `POST /broadcasting/auth`) và RT-01/RT-02 (ủy quyền `branch.{id}.service`, `branch.{id}.kitchen`, `user.{id}`) trong [[lo-trinh-trien-khai]].
+`app/be/src/routes/channels.rs` mới chỉ có hàm `routes(_channel: &mut Channels) {}` rỗng — chưa ủy quyền kênh nào. Đường phát sự kiện đã thông (N-03) qua `src/events.rs` và `src/routes/api/realtime.rs`, chỉ dùng kênh thử `spike.reverb`. Việc này thuộc N-05 (spike `POST /broadcasting/auth`) và RT-01/RT-02 (ủy quyền `branch.{id}.service`, `branch.{id}.kitchen`, `user.{id}`) trong [[lo-trinh-trien-khai]].
 
 ## Mục tiêu hiệu năng
 Trễ dưới 2 giây từ lúc khách gửi đơn tới lúc nhân viên thấy; tương tự cho trạng thái món và thông báo.

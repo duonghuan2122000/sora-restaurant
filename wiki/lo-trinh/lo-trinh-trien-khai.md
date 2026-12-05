@@ -45,7 +45,7 @@ flowchart LR
 
 | Đợt | Làn | Bảng sở hữu | Nội dung |
 | --- | --- | --- | --- |
-| 0 — Nền tảng | — | — | Spike (auth, Garage, Reverb, Echo), migration gốc (`brand_settings`, `branches`, `users`, `user_branches`, `audit_logs`), seeder, quy ước lỗi, layout FE, CI |
+| 0 — Nền tảng | — | — | Spike (auth ✅, Garage ✅, Reverb + queue ✅ N-03, Echo còn lại), migration gốc (`brand_settings`, `branches`, `users`, `user_branches`, `audit_logs`), seeder, quy ước lỗi, layout FE, CI |
 | 1 — Dữ liệu gốc | A Tài khoản & phân quyền | `users`, `user_branches` | |
 | 1 | B Thương hiệu & chi nhánh | `brand_settings`, `branches` | |
 | 1 | C Menu chung | `categories`, `menu_items`, `option_groups`, `options`, `item_option_groups` | |

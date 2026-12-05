@@ -76,12 +76,12 @@ Nếu `npm install` (npm 10) lỗi `Cannot read properties of null (reading 'edg
 - Giữ dữ liệu đơn tối thiểu 2 năm.
 - Tiền lưu số nguyên VNĐ.
 
-## Điểm cần chốt khi dựng khung (còn lại sau N-01: spike N-02…N-05)
-- Tự host Reverb ổn định (service riêng, sau reverse proxy TLS) — tài liệu khuyến nghị Laravel Cloud cho production.
+## Điểm cần chốt khi dựng khung (còn lại sau N-03: spike N-04, N-05)
+- ~~Tự host Reverb ổn định~~ — **đã chốt (N-03)**: `reverb:start` là tiến trình riêng, production đặt sau reverse proxy TLS hoặc dùng Reverb trên Laravel Cloud. Chi tiết: [[thoi-gian-thuc]].
 - Client Vue dùng `laravel-echo` + `pusher-js` trực tiếp (tài liệu mẫu dùng `@laravel/echo-react`).
 - ~~Xác thực cho frontend tách riêng~~ — **đã chốt (N-01)**: cookie session nhóm `web` + CSRF, FE và API cùng site. `/api/*` không có session nên API cần đăng nhập nằm trong nhóm `web`; `/broadcasting/auth` cũng ở nhóm `web` nên N-05 dùng chung. FE: `credentials: 'include'` + header `X-XSRF-TOKEN`. Chi tiết: `docs/yeu-cau-phi-chuc-nang.md` mục 1.5, bằng chứng `.specify/specs/N-01/evidence/`.
-- Driver queue cho broadcasting: bảng queue MySQL hay Redis? (N-03)
+- ~~Driver queue cho broadcasting~~ — **đã chốt (N-03)**: driver `database` (bảng `jobs` trong MySQL), dev chạy `queue:work --sleep=1`. Redis chỉ cân nhắc khi lưu lượng vượt bảng `jobs`.
 - Garage không có ví dụ chính thức trong tài liệu filesystem, nhưng đã chạy thử đạt (N-02): xem [[luu-tru-file]].
 
 ## Liên quan
-[[thoi-gian-thuc]] · [[luu-tru-file]] · [[trang-thai-code]] · [[lo-trinh-trien-khai]] (Đợt 0 — spike N-01…N-05)
+[[thoi-gian-thuc]] · [[luu-tru-file]] · [[trang-thai-code]] · [[lo-trinh-trien-khai]] (Đợt 0 — spike N-04, N-05 còn lại)

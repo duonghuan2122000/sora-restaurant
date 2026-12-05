@@ -1,0 +1,8 @@
+Server running at `http://127.0.0.1:8000`. Press Ctrl+C to stop.
+GET     200  /api/health  0.5ms
+POST    204  /api/realtime/spike/queued  4.6ms
+POST    204  /api/realtime/spike/immediate  19.0ms
+POST    204  /api/realtime/spike/queued  2.3ms
+POST    204  /api/realtime/spike/queued  2.7ms
+POST    204  /api/realtime/spike/immediate  2.8ms
+Stopping. Waiting up to 20s for the work in progress.
