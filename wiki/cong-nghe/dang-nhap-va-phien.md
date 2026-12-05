@@ -29,7 +29,7 @@ Bcrypt, cost 12 (mặc định framework, `BCRYPT_ROUNDS`). Lộ trình ghi "arg
 
 ## Ngoài phạm vi A-01
 
-Giới hạn số lần sai (A-02, khóa tạm theo IP và tài khoản), màn hình đăng nhập và store phía FE (A-03), kiểm vai trò theo nhóm route (A-04).
+Giới hạn số lần sai (A-02, khóa tạm theo IP và tài khoản), màn hình đăng nhập và store phía FE (A-03), kiểm vai trò theo nhóm route (A-04, đã xong: [[kiem-vai-tro]]).
 
 ## Kiểm chứng
 
