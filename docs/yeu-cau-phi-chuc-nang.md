@@ -48,6 +48,15 @@ AWS_URL=https://media.sora.vn      # domain công khai/CDN phục vụ ảnh
 - File nội bộ (xuất báo cáo, PDF in QR): bucket riêng tư, phát URL tạm bằng `storage::temporary_url(..., 5.minutes())`.
 - Tải ảnh từ trình duyệt: dùng `storage::temporary_upload_url` để trình duyệt tải thẳng lên Garage; backend kiểm tra loại file và kích thước, rồi nén về WebP ≤ 300 KB.
 
+**Đã kiểm chứng với Garage 2.6.0 (spike N-02, bằng chứng ở `.specify/specs/N-02/evidence/`, test `app/be/tests/garage_spike.rs`):**
+
+- Dùng hai bucket: `sora-media` (công khai) và `sora-private`; một key có quyền đọc/ghi cả hai (`garage bucket allow --read --write --owner <bucket> --key <key>`).
+- **Đọc công khai**: S3 API của Garage không có ACL/policy công khai kiểu AWS. Bật `garage bucket website --allow sora-media`; ảnh được phục vụ qua **web endpoint** của Garage (`[s3_web]`, mặc định cổng 3902, chọn bucket theo Host `<bucket>.<root_domain>`). Vì vậy `AWS_URL` phải trỏ tới tên miền công khai chuyển tiếp (reverse proxy/CDN) về web endpoint với Host đúng tên bucket, ví dụ `AWS_URL=http://sora-media.web.garage.localhost:3902` khi thử cục bộ. `disk.url(path)` ghép `AWS_URL` + đường dẫn, không ký.
+- **URL tải lên tạm**: `temporary_upload_url(path, 5.minutes())` trả URL presigned SigV4 + method `PUT` + headers; client phải gửi nguyên method/headers. Garage nhận bình thường (cần `AWS_DEFAULT_REGION=garage` khớp `s3_region`, và path-style).
+- **URL tạm 5 phút** cho bucket riêng: `temporary_url(path, 5.minutes())` đọc được; bỏ chữ ký thì bị từ chối; URL quá hạn bị từ chối. `X-Amz-Expires` có thể là 299 hoặc 300 giây.
+- Cấu hình Garage tối thiểu: `s3_region = "garage"`, `[s3_api]` cổng 3900 (đây là `AWS_ENDPOINT`), `[s3_web]` cổng 3902, `replication_factor = 1` cho môi trường thử.
+- Chạy lại test: `GARAGE_PUBLIC_BUCKET=… GARAGE_PRIVATE_BUCKET=… GARAGE_PUBLIC_URL=… cargo test --test garage_spike -- --ignored` (cần Garage đang chạy và `AWS_*` đã đặt).
+
 ### 1.4 Thời gian thực bằng Broadcasting + Reverb
 
 - Backend phát sự kiện qua queue tới Reverb; Reverb giữ kết nối WebSocket với trình duyệt. Cần chạy cả queue worker và Reverb (`laravel reverb:start`).
@@ -65,6 +74,19 @@ AWS_URL=https://media.sora.vn      # domain công khai/CDN phục vụ ảnh
 - Kênh private được ủy quyền trong `src/routes/channels.rs` theo vai trò và chi nhánh được giao; kênh không đăng ký thì không ai nghe được.
 - Frontend: `laravel-echo` + `pusher-js` với `broadcaster: 'reverb'`; theo dõi trạng thái kết nối để tự nối lại và đồng bộ.
 - Biến môi trường: `BROADCAST_CONNECTION=reverb`, `REVERB_APP_ID`, `REVERB_APP_KEY`, `REVERB_APP_SECRET` (chỉ ở server), `REVERB_HOST`, `REVERB_PORT`, `REVERB_SCHEME`; frontend chỉ nhận app key, host, port, scheme.
+
+### 1.5 Xác thực cho frontend tách riêng (đã chốt ở N-01)
+
+**Quyết định: cookie session (nhóm route `web`) + CSRF, frontend và API cùng site.** Bằng chứng: `.specify/specs/N-01/evidence/`.
+
+- Lý do: `POST /broadcasting/auth` do `routing.channels` đăng ký **trong nhóm `web`** (session + CSRF) nên N-05 dùng chung cơ chế, không cần nối thêm; không để token trong JS (tránh XSS đánh cắp); đăng xuất và đổi mật khẩu thu hồi ngay; ít code tùy biến nhất.
+- Phương án token (`RequestGuard` + `Authenticate::via`, bearer) hoạt động được trên nhóm `api` (stateless) nhưng phải tự lưu/xoay/thu hồi token và tự đăng ký `Channels` cho `/broadcasting/auth`. Chỉ cân nhắc nếu sau này có app di động riêng.
+- Route nhóm `api` (`/api/*`) **không có session**. Mọi API cần đăng nhập phải nằm trong nhóm `web` (không có tiền tố `/api`; spike dùng `/auth/csrf`, `/auth/login`, `/auth/me`, `/auth/logout`) hoặc thêm middleware session vào nhóm `api` — hạng mục A-01 chọn khi dựng API thật.
+- Luồng: FE gọi `GET /auth/csrf` (nhận cookie `XSRF-TOKEN` đọc được từ JS và cookie session `HttpOnly`), rồi gửi `fetch(..., { credentials: 'include' })` kèm header `X-XSRF-TOKEN` = giá trị cookie `XSRF-TOKEN` (giải mã URL). Thiếu CSRF → 419; sai mật khẩu → 422; chưa đăng nhập → 401. Mã: `app/fe/src/lib/api.ts` (`web()`), `app/fe/src/stores/auth.ts`.
+- Cấu hình BE: `FRONTEND_URL` (CORS `origins`, `credentials: true`, paths gồm `auth/*` và `broadcasting/auth` trong `src/config/cors.rs`); `auth.session::<model::Users<User>>()` trong `src/app.rs`; `SESSION_DRIVER=database` khi chạy thật (bảng `sessions`), cookie `SameSite=Lax`, `Secure` tự bật khi `APP_URL` là https.
+- Điều kiện triển khai: FE và API phải **cùng site** (ví dụ `app.example.com` và `api.example.com`) vì cookie `SameSite=Lax`; khi khác subdomain đặt `SESSION_DOMAIN=.example.com` để cookie `XSRF-TOKEN` đọc được từ FE. Dev: `localhost:5173` ↔ `localhost:8000` (cùng site, khác cổng) chạy được trong Chrome.
+- Cho N-05: Echo dùng `authEndpoint: <API>/broadcasting/auth`, `withCredentials: true` và header `X-XSRF-TOKEN`.
+- Rủi ro còn lại: framework beta; cần giữ `Accept: application/json` để nhận 401 thay vì chuyển hướng; chưa kiểm thử hết hạn phiên và giới hạn tần suất đăng nhập (làm ở A-01).
 
 ## 2. Hiệu năng
 
@@ -103,6 +125,6 @@ AWS_URL=https://media.sora.vn      # domain công khai/CDN phục vụ ảnh
 
 - Tài liệu broadcasting khuyến nghị Reverb được quản lý trên Laravel Cloud cho môi trường production; cần xác nhận cách tự host Reverb ổn định (chạy như service riêng, sau reverse proxy có TLS).
 - Ví dụ client trong tài liệu dùng `@laravel/echo-react`; với Vue dùng `laravel-echo` + `pusher-js` trực tiếp (hoặc gói Echo cho Vue nếu tương thích).
-- Xác thực cho frontend tách riêng (cookie session cùng tên miền hay token) để gọi API và `POST /broadcasting/auth`.
+- ~~Xác thực cho frontend tách riêng~~ — **đã chốt ở N-01**: cookie session, xem mục 1.5.
 - Driver queue cho broadcasting (bảng queue trong MySQL hay Redis).
-- Tài liệu filesystem nêu R2, Spaces, MinIO nhưng chưa nêu Garage: cần chạy thử upload, URL công khai và URL tạm với Garage trước khi chốt.
+- ~~Garage chưa được tài liệu filesystem nêu~~ — đã chạy thử (N-02, Garage 2.6.0): tải lên tạm, URL công khai, URL tạm 5 phút đều chạy; xem mục 1.3.

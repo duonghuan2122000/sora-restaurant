@@ -26,7 +26,9 @@ app/be/
       handlers/health.rs      duy nhất 1 handler: GET /health
       handlers/mod.rs, middleware/mod.rs (rỗng), mod.rs
     routes/
-      api.rs                  chỉ route.get("/health", health::show)
+      api.rs                  /health + gọi routes() của 14 module làn (N-07)
+      api/                    accounts, brand, menu, tables, overrides, customer, orders,
+                              service, kds, calls, realtime, reports, pricing, approvals — đều RỖNG
       channels.rs             fn routes(_channel: &mut Channels) {}  — RỖNG, chưa ủy quyền kênh nào
       mod.rs
     testing.rs
@@ -62,7 +64,7 @@ app/fe/
 - Chưa có store Pinia nghiệp vụ nào.
 
 ## Đối chiếu lộ trình
-Không có hạng mục nào trong `docs/lo-trinh.md` được đánh dấu 🚧 hoặc ✅ tại thời điểm này — dự án **chưa bắt đầu Đợt 0**. Việc đầu tiên hợp lý: các spike N-01…N-05 (auth, Garage, Reverb/Echo) và migration N-06…N-11.
+N-01 (spike xác thực cookie session) đã xong. Code mới: BE có bảng `users` tối thiểu (migration `2026_12_05_000001_create_users_table`), model `User` (`src/models/user.rs`), session guard trong `src/app.rs`, `src/routes/web.rs` + `src/http/handlers/auth.rs` (`/auth/csrf`, `/auth/login`, `/auth/me`, `/auth/logout`), CORS thêm `auth/*`, `tests/auth.rs` (4 test), `refresh_database` bật trong `testing.rs`; FE có `lib/api.ts` (`web()`, XSRF), `stores/auth.ts`, `views/AuthSpikeView.vue` (route `/spike/auth`), `__tests__/auth.spec.ts`. Bảng `users` sẽ được N-09 mở rộng. Việc kế tiếp: N-02…N-05 và migration N-06…N-11.
 
 ## Liên quan
 [[lo-trinh-trien-khai]] · [[kien-truc-cong-nghe]] · [[mo-hinh-du-lieu]] · [[thoi-gian-thuc]] (channels.rs rỗng)

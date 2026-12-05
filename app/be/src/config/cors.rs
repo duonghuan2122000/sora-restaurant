@@ -10,7 +10,7 @@ fn cors(env: &Env) -> Cors {
         .unwrap_or_else(|| "http://localhost:5173".to_owned());
 
     Cors {
-        paths: vec!["api/*".to_owned(), "broadcasting/auth".to_owned()],
+        paths: vec!["api/*".to_owned(), "auth/*".to_owned(), "broadcasting/auth".to_owned()],
         methods: Allowed::Any,
         origins: Allowed::only([frontend.as_str()]),
         origin_patterns: Vec::new(),

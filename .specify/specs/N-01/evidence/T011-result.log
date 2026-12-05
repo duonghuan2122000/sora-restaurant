@@ -1,0 +1,12 @@
+> sora-restaurant-fe@0.0.0 test:unit
+> vitest --run
+
+
+ RUN  v4.1.12 /home/user/sora-restaurant/.claude/worktrees/agent-a006837fb76808a1a/app/fe
+
+
+ Test Files  2 passed (2)
+      Tests  6 passed (6)
+   Start at  03:07:35
+   Duration  566ms (transform 71ms, setup 0ms, import 143ms, tests 19ms, environment 786ms)
+
