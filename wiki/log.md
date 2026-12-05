@@ -135,3 +135,6 @@ Nguồn: `.specify/specs/A-09/` (spec, plan, research, contracts, tasks, evidenc
 
 ## [2026-12-05] update | Lộ trình: thêm hạng mục xử lý việc còn treo
 Nguồn: `docs/lo-trinh.md`. Thêm A-12 (thu hồi phiên khi khóa/đặt lại mật khẩu, đóng lệch spec FR-003 của A-09), A-13 (chốt ngưỡng khóa đăng nhập sai + bộ đếm dùng chung, từ A-02), A-14 và B-10 (ảnh bằng chứng giao diện trên backend thật cho A-06, B-02); C-03 thêm tiêu chí nối `count_items` của C-01 vào bảng món thật. Chưa thay đổi gì ở [[lo-trinh-trien-khai]] vì các mã mới không nằm trong mốc M1–M4.
+
+## [2026-12-05] ingest | D-01 Migration areas + API
+Nguồn: `.specify/specs/D-01/` (spec, plan, research, data-model, contracts, tasks, evidence), code `areas.rs` (handler, service), migration `000009`, `tests/areas.rs`, `docs/nghiep-vu.md` mục 8. Tạo [[api-khu-vuc]]; cập nhật [[mo-hinh-du-lieu]], index, [[trang-thai-code]].

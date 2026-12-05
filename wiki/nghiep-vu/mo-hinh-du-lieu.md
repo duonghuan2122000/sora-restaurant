@@ -19,7 +19,7 @@ Hệ thống dùng riêng cho một chuỗi (không SaaS) → **không có cột
 | `branches` | id, code, name, address, phone, opening_hours (JSON), holidays (JSON), ordering_enabled, auto_confirm, status | `auto_confirm` mặc định false; status: active / paused / closed |
 | `users` | id, name, phone/email, password_hash, role, active | role: owner / manager / staff / kitchen |
 | `user_branches` | user_id, branch_id, station | Chi nhánh được giao; station cho vai trò bếp |
-| `areas` | id, branch_id, name, sort | Khu vực |
+| `areas` | id, branch_id, name, name_key, sort | Khu vực; `name_key` unique theo chi nhánh, xóa cứng (D-01, xem [[api-khu-vuc]]) |
 | `tables` | id, branch_id, area_id, name, seats, qr_token (unique), active | Đổi QR = sinh token mới |
 | `categories` | id, branch_id (null=chung), name, sort, visible, time_from, time_to | |
 | `menu_items` | id, branch_id (null=món chung), category_id, name, description, price, compare_price, image_url, tags[], station, status, approval_status, time_from, time_to, sort, deleted_at | status: available/sold_out/hidden; approval_status chỉ cho món riêng: draft/pending/approved/rejected |
