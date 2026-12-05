@@ -1,0 +1,9 @@
+
+ RUN  v4.1.12 /home/user/sora-restaurant/app/fe
+
+
+ Test Files  22 passed (22)
+      Tests  157 passed (157)
+   Start at  22:46:07
+   Duration  7.11s (transform 1.72s, setup 0ms, import 7.34s, tests 1.47s, environment 9.96s)
+

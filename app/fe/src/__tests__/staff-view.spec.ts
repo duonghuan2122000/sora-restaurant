@@ -48,6 +48,7 @@ const page = (data: staff.StaffMember[], total = data.length): staff.StaffPage =
 })
 
 async function mountIt() {
+  setActivePinia(createPinia())
   const w = mount(StaffListView)
   await flushPromises()
   return w

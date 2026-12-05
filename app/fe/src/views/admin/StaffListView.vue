@@ -1,9 +1,15 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import { Button } from '@/components/ui/button'
+import StaffConfirmDialog from '@/components/admin/StaffConfirmDialog.vue'
+import StaffFormDialog from '@/components/admin/StaffFormDialog.vue'
+import StaffPasswordDialog from '@/components/admin/StaffPasswordDialog.vue'
 import { ApiError } from '@/lib/api'
+import { useAuthStore } from '@/stores/auth'
 import {
   FILTER_ROLES,
+  canManage,
+  setStaffActive,
   ROLE_LABELS,
   emptyFilters,
   fetchBranches,
@@ -14,6 +20,17 @@ import {
 } from '@/lib/staff'
 
 const SEARCH_DELAY = 300
+
+const auth = useAuthStore()
+const actorRole = computed<'owner' | 'manager'>(() =>
+  auth.user?.role === 'owner' ? 'owner' : 'manager',
+)
+type Dialog =
+  | { kind: 'form'; member: StaffMember | null }
+  | { kind: 'toggle'; member: StaffMember }
+  | { kind: 'password'; member: StaffMember }
+const dialog = ref<Dialog | null>(null)
+const notice = ref('')
 
 const filters = reactive(emptyFilters())
 const search = ref('')
@@ -72,6 +89,36 @@ function reset() {
 function go(page: number) {
   filters.page = page
   void load()
+}
+
+function closeDialog() {
+  dialog.value = null
+}
+
+function onSaved(created: boolean) {
+  closeDialog()
+  notice.value = created ? 'Đã thêm nhân viên.' : 'Đã lưu thay đổi.'
+  void load()
+}
+
+async function toggle(member: StaffMember) {
+  const updated = await setStaffActive(member.id, !member.active)
+  const i = rows.value.findIndex((r) => r.id === member.id)
+  if (i >= 0) rows.value[i] = updated
+}
+
+async function toggleCurrent() {
+  if (dialog.value?.kind === 'toggle') await toggle(dialog.value.member)
+}
+
+function onToggled(member: StaffMember) {
+  closeDialog()
+  notice.value = member.active ? 'Đã khóa tài khoản.' : 'Đã mở khóa tài khoản.'
+}
+
+function onPasswordDone() {
+  closeDialog()
+  notice.value = 'Đã đặt lại mật khẩu.'
 }
 
 function branchLabel(m: StaffMember): string {
@@ -134,6 +181,11 @@ const activeOptions: { value: ActiveFilter; label: string }[] = [
       </select>
     </form>
 
+    <div class="sora-staff__bar">
+      <Button @click="dialog = { kind: 'form', member: null }">Thêm nhân viên</Button>
+      <p v-if="notice" class="sora-staff__notice" role="status">{{ notice }}</p>
+    </div>
+
     <p v-if="loading" class="sora-staff__state" role="status">Đang tải danh sách nhân viên…</p>
     <div v-else-if="error" class="sora-staff__state" role="alert">
       <p>{{ error }}</p>
@@ -157,11 +209,20 @@ const activeOptions: { value: ActiveFilter; label: string }[] = [
             <span v-if="m.email">{{ m.email }}</span>
             <span v-if="m.phone">{{ m.phone }}</span>
           </div>
-          <span
-            class="sora-staff__badge"
-            :class="{ 'sora-staff__badge--locked': !m.active }"
-            >{{ m.active ? 'Hoạt động' : 'Đã khóa' }}</span
-          >
+          <span class="sora-staff__badge" :class="{ 'sora-staff__badge--locked': !m.active }">{{
+            m.active ? 'Hoạt động' : 'Đã khóa'
+          }}</span>
+          <div v-if="canManage(auth.user, m)" class="sora-staff__actions">
+            <Button size="sm" variant="outline" @click="dialog = { kind: 'form', member: m }"
+              >Sửa</Button
+            >
+            <Button size="sm" variant="outline" @click="dialog = { kind: 'toggle', member: m }">{{
+              m.active ? 'Khóa' : 'Mở khóa'
+            }}</Button>
+            <Button size="sm" variant="outline" @click="dialog = { kind: 'password', member: m }"
+              >Đặt lại mật khẩu</Button
+            >
+          </div>
         </li>
       </ul>
       <nav v-if="pages > 1" class="sora-staff__pager" aria-label="Phân trang">
@@ -174,6 +235,34 @@ const activeOptions: { value: ActiveFilter; label: string }[] = [
         >
       </nav>
     </template>
+
+    <StaffFormDialog
+      v-if="dialog?.kind === 'form'"
+      :member="dialog.member"
+      :branches="branches"
+      :actor-role="actorRole"
+      @saved="onSaved(dialog.member === null)"
+      @close="closeDialog"
+    />
+    <StaffConfirmDialog
+      v-else-if="dialog?.kind === 'toggle'"
+      :title="dialog.member.active ? 'Khóa tài khoản' : 'Mở khóa tài khoản'"
+      :message="
+        dialog.member.active
+          ? `Khóa tài khoản của ${dialog.member.name}? Người này sẽ không đăng nhập được.`
+          : `Mở khóa tài khoản của ${dialog.member.name}?`
+      "
+      :confirm-label="dialog.member.active ? 'Khóa' : 'Mở khóa'"
+      :action="toggleCurrent"
+      @done="onToggled(dialog.member)"
+      @close="closeDialog"
+    />
+    <StaffPasswordDialog
+      v-else-if="dialog?.kind === 'password'"
+      :member="dialog.member"
+      @done="onPasswordDone"
+      @close="closeDialog"
+    />
   </div>
 </template>
 
@@ -203,6 +292,31 @@ const activeOptions: { value: ActiveFilter; label: string }[] = [
     border-radius: var(--radius-md);
     background: var(--background);
     color: var(--foreground);
+  }
+
+  &__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  &__notice {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--muted-foreground);
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.25rem;
+
+    @media (min-width: 768px) {
+      grid-column: 1 / -1;
+      margin-top: 0;
+    }
   }
 
   &__state {

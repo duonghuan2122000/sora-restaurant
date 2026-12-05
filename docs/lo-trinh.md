@@ -113,7 +113,7 @@ Phần lớn độc lập với nhau, làn nào cũng bắt đầu được ngay
 | ✅ A-08 | Quy tắc Manager chỉ tạo staff/kitchen chi nhánh mình; gán trạm cho bếp | BE | 2 | A-07 | Test các trường hợp bị chặn |
 | ✅ A-09 | API khóa/mở tài khoản, đặt lại mật khẩu | BE | 2 | A-07 | Ghi nhật ký |
 | ✅ A-10 | Màn danh sách nhân viên (lọc vai trò, chi nhánh) | FE | 3 | A-07 (hđ), N-17 | Owner/Manager lọc được theo vai trò, chi nhánh (thêm trạng thái, tìm kiếm); staff/kitchen không vào được |
-| A-11 | Form tạo/sửa nhân viên, khóa, đặt lại mật khẩu | FE | 3 | A-10 | Lỗi theo trường hiện đúng chỗ |
+| ✅ A-11 | Form tạo/sửa nhân viên, khóa, đặt lại mật khẩu | FE | 3 | A-10 | Lỗi theo trường hiện đúng chỗ |
 | A-12 | Thu hồi phiên đăng nhập đang mở khi khóa tài khoản hoặc đặt lại mật khẩu (đóng FR-003 của A-09) | BE | 2 | A-09 | Khóa hoặc đặt lại mật khẩu → mọi phiên đang mở của người đó bị đăng xuất ở yêu cầu kế tiếp, kể cả phiên đã đăng nhập từ trước; có test; phiên của người khác không bị ảnh hưởng |
 | A-13 | Chốt ngưỡng khóa đăng nhập sai và đưa bộ đếm sang kho dùng chung | BE | 2 | A-02 | Chủ dự án xác nhận ngưỡng hiện tại (5 lần / tài khoản + IP, 20 lần / IP, trong 15 phút) hoặc đổi, rồi ghi vào `yeu-cau-phi-chuc-nang.md`; bộ đếm không mất khi khởi động lại và dùng chung giữa nhiều tiến trình (database hoặc redis, không còn `CACHE_STORE=memory`); có test |
 | A-14 | Chụp bằng chứng giao diện trên backend thật: màn chọn chi nhánh và bộ chọn chi nhánh trên thanh trên (A-06) | FE | 1 | A-06, A-07 | Ảnh ở 390 / 820 / 1280 px cho `/chon-chi-nhanh` và `BranchSwitcher` (admin + KDS) với tài khoản được giao nhiều chi nhánh từ seeder, lưu ở `.specify/specs/A-06/evidence/`; ghi lỗi nếu có |
@@ -399,7 +399,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [x] `A-08` — Quy tắc Manager chỉ tạo staff/kitchen chi nhánh mình; gán trạm cho bếp
 - [x] `A-09` — API khóa/mở tài khoản, đặt lại mật khẩu
 - [x] `A-10` — Màn danh sách nhân viên (lọc vai trò, chi nhánh)
-- [ ] `A-11` — Form tạo/sửa nhân viên, khóa, đặt lại mật khẩu
+- [x] `A-11` — Form tạo/sửa nhân viên, khóa, đặt lại mật khẩu
 - [ ] `A-12` — Thu hồi phiên đăng nhập đang mở khi khóa tài khoản hoặc đặt lại mật khẩu
 - [ ] `A-13` — Chốt ngưỡng khóa đăng nhập sai và đưa bộ đếm sang kho dùng chung
 - [ ] `A-14` — Chụp bằng chứng giao diện trên backend thật: màn chọn chi nhánh và bộ chọn chi nhánh (A-06)

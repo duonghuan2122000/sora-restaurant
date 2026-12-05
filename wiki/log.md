@@ -147,3 +147,6 @@ Nguồn: `.specify/specs/B-05/` (spec, plan, tasks, evidence), code `app/be/src/
 
 ## [2026-12-05] ingest | A-10 Màn danh sách nhân viên
 Nguồn: `.specify/specs/A-10/` (spec, plan, tasks, evidence), code `app/fe/src/views/admin/StaffListView.vue`, `lib/staff.ts`, `router/admin.ts`, `router/guard.ts`, `lib/admin-nav.ts`. Cập nhật [[api-nhan-vien]], index, [[trang-thai-code]], [[lo-trinh-trien-khai]].
+
+## [2026-12-05] ingest | A-11 Form nhân viên, khóa, đặt lại mật khẩu
+Nguồn: `.specify/specs/A-11/` (spec, plan, tasks, evidence), code `app/fe/src/lib/staff.ts`, `components/admin/Staff{Form,Confirm,Password}Dialog.vue`, `views/admin/StaffListView.vue`. Cập nhật [[api-nhan-vien]], index, [[trang-thai-code]], [[lo-trinh-trien-khai]].

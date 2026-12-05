@@ -26,7 +26,7 @@ Catalog toàn bộ page trong wiki. Đọc page này trước khi trả lời c�
 - [[thoi-gian-thuc]] — Broadcasting + Reverb, các kênh (`branch.{id}.service`, `.kitchen`, `.menu`, `session.{token}`, `user.{id}`; spike ủy quyền kênh private N-05)
 - [[luu-tru-file]] — Garage/S3, cấu hình đã kiểm chứng (N-02), quy tắc ảnh công khai vs file riêng tư
 - [[dang-nhap-va-phien]] — đăng nhập phone/email, provider `Accounts` lọc `active`, lỗi chung `invalid_credentials`, bcrypt (A-01); khóa tạm khi sai nhiều lần theo login+IP và IP (A-02); phía FE: store, guard, `/login` (A-03)
-- [[api-nhan-vien]] — `GET/POST /users`, `PATCH /users/{user}`: Owner thấy mọi người, Manager trong phạm vi chi nhánh, tạo staff/kitchen (A-07), trạm bếp (A-08); khóa/mở tài khoản, đặt lại mật khẩu (A-09); màn danh sách FE (A-10)
+- [[api-nhan-vien]] — `GET/POST /users`, `PATCH /users/{user}`: Owner thấy mọi người, Manager trong phạm vi chi nhánh, tạo staff/kitchen (A-07), trạm bếp (A-08); khóa/mở tài khoản, đặt lại mật khẩu (A-09); màn danh sách FE (A-10) Form tạo/sửa, khóa, đặt lại mật khẩu trên FE (A-11).
 - [[kiem-chi-nhanh]] — `require_branch` / `branch_access` / `branch_scope`: Owner mọi chi nhánh, người khác chỉ chi nhánh được giao (403), `GET /auth/branches/{branch}` (A-05)
 - [[api-thuong-hieu]] — `GET /api/brand` công khai, `PUT /brand` chỉ Owner, validate tên/màu/URL, một bản ghi `brand_settings` (B-01; màn quản trị B-02)
 - [[api-chi-nhanh]] — `GET/POST/PUT /branches`: Owner tạo/sửa, Manager chỉ xem chi nhánh được giao, mã chi nhánh an toàn URL và duy nhất (B-03)
