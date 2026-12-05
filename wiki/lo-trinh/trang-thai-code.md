@@ -40,7 +40,7 @@ app/be/
 
 - Bảng nghiệp vụ nào trong [[mo-hinh-du-lieu]] cũng chưa thành migration; chỉ có `users` (N-01) và `jobs` (N-03, hạ tầng queue).
 - `.refresh_database()` trong `src/testing.rs` đã bật (N-06): test chạy trên MySQL, mỗi test một DB sạch; cấu hình qua `.env.testing` (mẫu `.env.testing.example`), smoke test `tests/database.rs`.
-- Tương ứng: N-06 xong; N-07…N-11 (Đợt 0) chưa làm.
+- Tương ứng: N-06 xong; N-07…N-11 (Đợt 0) chưa làm. N-12 (quy ước lỗi JSON) xong: `src/http/error.rs`, `tests/errors.rs`.
 
 ## Frontend (`app/fe`) — tại 2026-12-05
 
@@ -51,11 +51,12 @@ app/fe/
   components.json          style new-york, màu neutral, icon lucide
   src/
     App.vue, main.ts
-    router/index.ts         chưa tách theo bề mặt (khách/admin/kds) — N-15 chưa làm; có 2 route spike tạm: /spike/auth, /spike/echo, /spike/echo-private
+    router/index.ts         ghép route từ customer.ts (/m), admin.ts (/admin), kds.ts (/kds) + 3 route spike tạm (/spike/auth, /spike/echo, /spike/echo-private) + NotFound (N-15 xong); view tạm ở views/placeholder/; lib/theme.ts + components/ThemeToggle.vue (sáng/tối/theo hệ thống, lưu localStorage `sora-theme`)
     lib/
       api.ts                 gọi backend qua VITE_API_URL
       echo.ts                 Laravel Echo + pusher-js, broadcaster reverb, createEcho() (N-04) + channelAuthorizer cho kênh private (N-05)
       utils.ts
+      format.ts               formatVnd/formatTime/formatDate/formatDateTime/formatTimeRange/formatSellFrom, múi giờ Asia/Ho_Chi_Minh, rỗng → "—" (N-14)
     components/ui/button/    DUY NHẤT 1 component shadcn-vue đã thêm: Button
     views/HomeView.vue       view mặc định của create-vue, chưa phải màn nghiệp vụ
     views/AuthSpikeView.vue  spike N-01 (đăng nhập cookie session), tạm, sẽ gỡ

@@ -16,7 +16,7 @@ sources: [docs/yeu-cau-phi-chuc-nang.md#1-công-nghệ-sử-dụng, app/be/Cargo
 | Thời gian thực | Broadcasting + Laravel Reverb | Giao thức Pusher; client Echo + pusher-js, feature `reverb` — xem [[thoi-gian-thuc]] |
 
 ## Kiến trúc: tách UI, gọi API
-- Backend **chỉ là API JSON** — không dùng starter Inertia+React mặc định của framework. Route `src/routes/api.rs` (tự có tiền tố `/api`) chỉ giữ `/health` và gọi module từng làn trong `src/routes/api/` (N-07); kênh broadcasting `src/routes/channels.rs` (`POST /broadcasting/auth`).
+- Backend **chỉ là API JSON** — không dùng starter Inertia+React mặc định của framework. Route `src/routes/api.rs` (tự có tiền tố `/api`) chỉ giữ `/health` và gọi module từng làn trong `src/routes/api/` (N-07); kênh broadcasting `src/routes/channels.rs` (`POST /broadcasting/auth`). Mọi lỗi API có dạng `{ code, message, errors? }` (N-12, `src/http/error.rs`, `ApiError`, mục 8 `docs/yeu-cau-phi-chuc-nang.md`); thông báo validation mặc định của khung là tiếng Anh nên mỗi `#[validate]` phải đặt `.message(...)` tiếng Việt.
 - Frontend Vue build tĩnh, gọi API qua HTTPS; CORS cấu hình cho domain frontend (xem `app/be/src/config/cors.rs`).
 - Ba bề mặt dùng chung một bộ API: khách (không đăng nhập, bàn xác định qua token QR), quản trị, KDS (đăng nhập theo vai trò).
 

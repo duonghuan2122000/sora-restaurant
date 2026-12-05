@@ -131,3 +131,43 @@ AWS_URL=https://media.sora.vn      # domain công khai/CDN phục vụ ảnh
 - ~~Driver queue cho broadcasting (bảng queue trong MySQL hay Redis)~~ — **đã chốt ở N-03**: driver `database` (bảng `jobs` trong MySQL, migration `2026_12_05_000002_create_jobs_table.rs`). Lý do: đã có MySQL, không thêm dịch vụ vận hành; kết quả thử: sự kiện qua queue tới client trong ~0.29 s với worker `--sleep=1`, không mất khi worker tắt (job chờ trong `jobs` rồi được gửi khi bật lại). Sự kiện cần đẩy ngay (`immediately`) tới client trong ~3 ms, không phụ thuộc worker. Redis chỉ cân nhắc nếu lưu lượng vượt khả năng của bảng `jobs`.
 - **Cách chạy thử N-03 (dev)**, theo thứ tự: MySQL → `cargo run -- migrate` → `cargo run -- queue:work --sleep=1` → `cargo run -- reverb:start` → API `cargo run`. `--sleep=1` là bắt buộc để đạt dưới 2 giây; mặc định là 3 giây. Route thử tạm: `POST /api/realtime/spike/queued` và `/immediate` (phát lên kênh `spike.reverb`); **gỡ trước khi lên production**.
 - ~~Garage chưa được tài liệu filesystem nêu~~ — đã chạy thử (N-02, Garage 2.6.0): tải lên tạm, URL công khai, URL tạm 5 phút đều chạy; xem mục 1.3.
+
+## 8. Quy ước lỗi API (N-12)
+
+Mọi lỗi của API (route `/api/*` hoặc client gửi `Accept: application/json`) có cùng dạng, do `app/be/src/http/error.rs` chuẩn hóa qua `with_errors`:
+
+```json
+{
+  "code": "validation_failed",
+  "message": "Dữ liệu không hợp lệ.",
+  "errors": { "email": ["Email không đúng định dạng."] }
+}
+```
+
+- `code`: chuỗi chữ thường gạch dưới, **ổn định** — FE phân nhánh theo `code`, không theo `message`.
+- `message`: tiếng Việt, hiển thị được cho người dùng. Lỗi 5xx luôn là thông báo chung, không lộ chi tiết nội bộ (kể cả khi `APP_DEBUG=true` ở phản hồi API).
+- `errors`: chỉ có khi `validation_failed`; khóa là tên trường (lồng nhau dùng dấu chấm), giá trị là mảng thông báo.
+
+| code | HTTP | Khi nào |
+|---|---|---|
+| `validation_failed` | 422 | Dữ liệu gửi lên sai (có `errors`) |
+| `unauthenticated` | 401 | Chưa đăng nhập |
+| `forbidden` | 403 | Không đủ quyền |
+| `not_found` | 404 | Không có tài nguyên / đường dẫn |
+| `method_not_allowed` | 405 | Sai phương thức |
+| `conflict` | 409 | Xung đột trạng thái |
+| `too_many_requests` | 429 | Giới hạn tần suất |
+| `server_error` | 5xx | Lỗi hệ thống |
+
+**Thêm lỗi nghiệp vụ** (mỗi làn tự đặt mã riêng, ví dụ `table_closed`):
+
+```rust
+use crate::http::error::ApiError;
+
+return Err(ApiError::abort(409, "table_closed", "Bàn đã đóng."));
+// hoặc ApiError::conflict / forbidden / not_found(message) cho mã chung
+```
+
+**Lỗi theo trường**: dùng `Valid<T>` hoặc `invalid!(field => "...")` của khung; **mỗi `#[validate(...)]` phải đặt `.message("...")` tiếng Việt** (và `label`) vì thông báo mặc định của khung là tiếng Anh và lớp chuẩn hóa không dịch.
+
+Giới hạn đã biết: header như `Retry-After` của phản hồi gốc chưa được giữ lại trên phản hồi chuẩn hóa; thêm khi làm hạng mục giới hạn tần suất.
