@@ -49,3 +49,5 @@ Cập nhật 2026-12-05 (N-09): `users` được mở rộng (`app/be/database/m
 
 ## Liên quan
 [[menu-va-da-chi-nhanh]] · [[xu-ly-don-va-kds]] · [[ban-va-qr]] · [[mon-rieng-va-duyet]] · [[vai-tro-va-quyen]] · [[lo-trinh-trien-khai]]
+
+Cập nhật 2026-12-05 (N-10): `audit_logs` đã thành migration (`app/be/database/migrations/2026_12_05_000007_create_audit_logs_table.rs`): `branch_id`/`user_id` nullable, FK `null_on_delete` (giữ lịch sử khi xóa), `entity_id` là chuỗi, `before`/`after` JSON nullable, `at` mặc định thời điểm hiện tại, chỉ mục `(branch_id, at)` và `(entity, entity_id)`. Hàm dùng chung `app::audit::record(AuditEntry::new(action, entity).user(..).branch(..).entity_id(..).before(..).after(..))` trong `app/be/src/audit.rs`. Lưu ý: `before`/`after` là từ khóa dành riêng của MySQL/MariaDB nên SQL tay phải đặt trong dấu backtick.
