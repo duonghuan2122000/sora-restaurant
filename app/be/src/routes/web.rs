@@ -1,6 +1,6 @@
 use laravel::prelude::*;
 
-use crate::http::handlers::{auth, brand, categories, uploads, users};
+use crate::http::handlers::{auth, branches, brand, categories, uploads, users};
 use crate::http::middleware::branches::require_branch;
 use crate::http::middleware::roles::{MANAGEMENT, OWNER, STAFF_ANY, require_roles};
 
@@ -36,6 +36,21 @@ pub fn routes(route: &mut Router) {
     route.middleware(require_roles(OWNER)).group(|route| {
         route.put("/brand", brand::update);
     });
+
+    // Chi nhánh (B-03): Owner tạo/sửa; Owner + Manager xem (Manager chỉ chi nhánh được giao).
+    route.middleware(require_roles(OWNER)).group(|route| {
+        route.post("/branches", branches::store);
+        route.put("/branches/{branch}", branches::update);
+    });
+    route.middleware(require_roles(MANAGEMENT)).group(|route| {
+        route.get("/branches", branches::index);
+    });
+    route
+        .middleware(require_roles(MANAGEMENT))
+        .middleware(require_branch)
+        .group(|route| {
+            route.get("/branches/{branch}", branches::show);
+        });
 
     // Danh mục menu chung (C-01): chỉ Owner.
     route.middleware(require_roles(OWNER)).group(|route| {

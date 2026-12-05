@@ -121,7 +121,7 @@ Phần lớn độc lập với nhau, làn nào cũng bắt đầu được ngay
 | --- | --- | --- | --- | --- | --- |
 | ✅ B-01 | API đọc/sửa thông tin thương hiệu | BE | 2 | N-08, A-04 | Chỉ Owner sửa; đọc công khai cho trang khách |
 | ✅ B-02 | Màn thông tin thương hiệu (tên, màu, logo, ảnh bìa) | FE | 3 | B-01 (hđ), N-23 | Owner xem/sửa 4 trường, lỗi theo ô; vai trò khác không vào được |
-| B-03 | API danh sách / tạo / sửa chi nhánh | BE | 3 | N-08, A-05 | Mã chi nhánh duy nhất, dạng an toàn cho URL |
+| ✅ B-03 | API danh sách / tạo / sửa chi nhánh | BE | 3 | N-08, A-05 | Mã chi nhánh duy nhất, dạng an toàn cho URL |
 | B-04 | Màn danh sách + form chi nhánh | FE | 3 | B-03 (hđ), N-17 | |
 | B-05 | Hàm `is_open(branch, at)` + "giờ mở cửa tiếp theo" | BE | 3 | N-08 | Test giờ VN, qua nửa đêm, ngày nghỉ (BR-07) |
 | B-06 | Giờ mở cửa theo thứ + ngày nghỉ: API và form | BE+FE | 3 | B-03, B-05 | |
@@ -401,7 +401,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 
 - [x] `B-01` — API đọc/sửa thông tin thương hiệu
 - [x] `B-02` — Màn thông tin thương hiệu (tên, màu, logo, ảnh bìa)
-- [ ] `B-03` — API danh sách / tạo / sửa chi nhánh
+- [x] `B-03` — API danh sách / tạo / sửa chi nhánh
 - [ ] `B-04` — Màn danh sách + form chi nhánh
 - [ ] `B-05` — Hàm `is_open(branch, at)` + "giờ mở cửa tiếp theo"
 - [ ] `B-06` — Giờ mở cửa theo thứ + ngày nghỉ: API và form

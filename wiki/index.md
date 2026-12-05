@@ -29,6 +29,7 @@ Catalog toàn bộ page trong wiki. Đọc page này trước khi trả lời c�
 - [[api-nhan-vien]] — `GET/POST /users`, `PATCH /users/{user}`: Owner thấy mọi người, Manager trong phạm vi chi nhánh, tạo staff/kitchen, trạm bếp (A-07, A-08)
 - [[kiem-chi-nhanh]] — `require_branch` / `branch_access` / `branch_scope`: Owner mọi chi nhánh, người khác chỉ chi nhánh được giao (403), `GET /auth/branches/{branch}` (A-05)
 - [[api-thuong-hieu]] — `GET /api/brand` công khai, `PUT /brand` chỉ Owner, validate tên/màu/URL, một bản ghi `brand_settings` (B-01; màn quản trị B-02)
+- [[api-chi-nhanh]] — `GET/POST/PUT /branches`: Owner tạo/sửa, Manager chỉ xem chi nhánh được giao, mã chi nhánh an toàn URL và duy nhất (B-03)
 - [[danh-muc-menu]] — bảng `categories` + API Owner `/menu/categories` (thêm/sửa/ẩn/xóa mềm, khung giờ HH:MM, 409 khi còn món) (C-01)
 - [[kiem-vai-tro]] — middleware `require_roles(<nhóm>)` khai báo vai trò theo nhóm route, 401/403, nhóm OWNER/MANAGEMENT/SERVICE/KITCHEN/STAFF_ANY (A-04)
 
@@ -58,3 +59,4 @@ Catalog toàn bộ page trong wiki. Đọc page này trước khi trả lời c�
 | `.specify/specs/A-08/` | 2026-12-05 | Quy tắc Manager tạo nhân viên + gán trạm cho bếp (spec, plan, tasks, evidence) |
 | `.specify/specs/A-05/` | 2026-12-05 | Kiểm chi nhánh được giao (spec, plan, research, tasks, evidence) |
 | `.specify/specs/C-01/` | 2026-12-05 | Danh mục menu: migration + API (spec, plan, research, data-model, contracts, tasks, evidence) |
+| `.specify/specs/B-03/` | 2026-12-05 | API danh sách / tạo / sửa chi nhánh (spec, plan, tasks, evidence) |

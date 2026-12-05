@@ -1,4 +1,5 @@
 pub mod auth;
+pub mod branches;
 pub mod brand;
 pub mod categories;
 pub mod health;
