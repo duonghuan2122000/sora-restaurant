@@ -2,7 +2,7 @@
 title: Trạng thái code hiện tại
 date: 2026-12-05
 tags: [trang-thai, code, scaffold]
-sources: [app/be, app/fe, .specify/specs/N-03/]
+sources: [app/be, app/fe, .specify/specs/N-03/, .specify/specs/N-04/]
 ---
 
 # Trạng thái code hiện tại
@@ -51,13 +51,15 @@ app/fe/
   components.json          style new-york, màu neutral, icon lucide
   src/
     App.vue, main.ts
-    router/index.ts         chưa tách theo bề mặt (khách/admin/kds) — N-15 chưa làm
+    router/index.ts         chưa tách theo bề mặt (khách/admin/kds) — N-15 chưa làm; có 2 route spike tạm: /spike/auth, /spike/echo
     lib/
       api.ts                 gọi backend qua VITE_API_URL
-      echo.ts                 Laravel Echo + pusher-js, broadcaster reverb
+      echo.ts                 Laravel Echo + pusher-js, broadcaster reverb, createEcho() (kiểm chứng ở N-04)
       utils.ts
     components/ui/button/    DUY NHẤT 1 component shadcn-vue đã thêm: Button
     views/HomeView.vue       view mặc định của create-vue, chưa phải màn nghiệp vụ
+    views/AuthSpikeView.vue  spike N-01 (đăng nhập cookie session), tạm, sẽ gỡ
+    views/EchoSpikeView.vue  spike N-04 (Echo nhận sự kiện kênh spike.reverb của N-03), tạm, sẽ gỡ
     __tests__/utils.spec.ts
 ```
 
@@ -66,7 +68,7 @@ app/fe/
 - Chưa có store Pinia nghiệp vụ nào.
 
 ## Đối chiếu lộ trình
-N-01 (spike xác thực cookie session) đã xong. Code mới: BE có bảng `users` tối thiểu (migration `2026_12_05_000001_create_users_table`), model `User` (`src/models/user.rs`), session guard trong `src/app.rs`, `src/routes/web.rs` + `src/http/handlers/auth.rs` (`/auth/csrf`, `/auth/login`, `/auth/me`, `/auth/logout`), CORS thêm `auth/*`, `tests/auth.rs` (4 test), `refresh_database` bật trong `testing.rs`; FE có `lib/api.ts` (`web()`, XSRF), `stores/auth.ts`, `views/AuthSpikeView.vue` (route `/spike/auth`), `__tests__/auth.spec.ts`. Bảng `users` sẽ được N-09 mở rộng. N-03 (spike Reverb + queue, 2026-12-05) cũng đã xong: driver queue `database`, migration `jobs`, sự kiện và route thử; kiểm chứng thật với Reverb local (xem [[thoi-gian-thuc]]). Việc kế tiếp: N-04 (Echo trên Vue), N-05 và migration N-08…N-11.
+N-01 (spike xác thực cookie session) đã xong. Code mới: BE có bảng `users` tối thiểu (migration `2026_12_05_000001_create_users_table`), model `User` (`src/models/user.rs`), session guard trong `src/app.rs`, `src/routes/web.rs` + `src/http/handlers/auth.rs` (`/auth/csrf`, `/auth/login`, `/auth/me`, `/auth/logout`), CORS thêm `auth/*`, `tests/auth.rs` (4 test), `refresh_database` bật trong `testing.rs`; FE có `lib/api.ts` (`web()`, XSRF), `stores/auth.ts`, `views/AuthSpikeView.vue` (route `/spike/auth`), `__tests__/auth.spec.ts`. Bảng `users` sẽ được N-09 mở rộng. N-03 (spike Reverb + queue, 2026-12-05) cũng đã xong: driver queue `database`, migration `jobs`, sự kiện và route thử; kiểm chứng thật với Reverb local (xem [[thoi-gian-thuc]]). N-04 (Echo trên Vue, 2026-12-05) đã xong: FE kết nối Echo qua `createEcho()`, nhận event kênh `spike.reverb` của N-03 trong `EchoSpikeView.vue` (route `/spike/echo`), chốt quy tắc `.listen('.TênEvent', ...)` (dấu `.` ở đầu, xem [[thoi-gian-thuc]]). Việc kế tiếp: N-05 (`POST /broadcasting/auth`) và migration N-08…N-11.
 
 ## Liên quan
 [[lo-trinh-trien-khai]] · [[kien-truc-cong-nghe]] · [[mo-hinh-du-lieu]] · [[thoi-gian-thuc]] (channels.rs rỗng; kết quả N-03) · [[kien-truc-cong-nghe]]

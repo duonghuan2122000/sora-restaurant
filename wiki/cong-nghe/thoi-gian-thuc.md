@@ -2,7 +2,7 @@
 title: Thời gian thực (Broadcasting + Reverb)
 date: 2026-12-05
 tags: [cong-nghe, realtime, reverb, broadcasting]
-sources: [docs/yeu-cau-phi-chuc-nang.md#14-thời-gian-thực-bằng-broadcasting--reverb, app/be/src/routes/channels.rs, .specify/specs/N-03/]
+sources: [docs/yeu-cau-phi-chuc-nang.md#14-thời-gian-thực-bằng-broadcasting--reverb, app/be/src/routes/channels.rs, .specify/specs/N-03/, .specify/specs/N-04/]
 ---
 
 # Thời gian thực (Broadcasting + Reverb)
@@ -36,8 +36,18 @@ Backend phát sự kiện qua queue tới Reverb; Reverb giữ kết nối WebSo
 - **Sự kiện và route thử (tạm)**: `BroadcastSpikeQueued`/`BroadcastSpikeImmediate` trên kênh public `spike.reverb`; route `POST /api/realtime/spike/queued` và `/immediate`, chưa có xác thực. **Phải gỡ trước khi lên production.**
 - Bằng chứng: `.specify/specs/N-03/evidence/` (log, `ws-client.mjs`, `testcase.md`).
 
+## Kết quả spike N-04 (đã chốt) — Echo trên Vue
+
+- **Thư viện client đã chốt**: `laravel-echo` + `pusher-js` trực tiếp (không dùng `@laravel/echo-react` vì đó là ví dụ cho React trong tài liệu gốc), qua hàm `createEcho()` (`app/fe/src/lib/echo.ts`), cấu hình bằng `VITE_REVERB_APP_KEY`, `VITE_REVERB_HOST`, `VITE_REVERB_PORT`, `VITE_REVERB_SCHEME`, `VITE_API_URL`.
+- **Phát hiện quan trọng — tiền tố namespace khi `.listen()`**: backend laravel-rust phát tên event trần (`BroadcastSpikeQueued`, không có `App\Events\`), nhưng Echo mặc định tự thêm tiền tố namespace kiểu Laravel PHP khi tên event không bắt đầu bằng dấu `.`. Phải gọi `echo.channel(...).listen('.BroadcastSpikeQueued', ...)` (**có dấu `.` ở đầu**) thì mới nhận được sự kiện; thiếu dấu `.` thì không nhận được gì mà không báo lỗi. Quy tắc này áp dụng cho mọi event sau này (RT-01/RT-02…), không riêng spike.
+- **Độ trễ đo được**: sự kiện tới client Echo trong dưới 2 giây (đạt SC-001 của N-04), khớp số liệu N-03.
+- **Quản lý trạng thái kết nối**: bind `connection.bind('connected' | 'unavailable' | 'failed' | 'error', ...)` để phân biệt đang kết nối / đã kết nối / lỗi — không chỉ dựa vào việc có nhận được event hay không.
+- **Dọn kết nối khi rời trang**: gọi `echo.leaveChannel(<kênh>)` rồi `echo.disconnect()` trong `onUnmounted`, tránh để lại kết nối WebSocket treo.
+- **Trang kiểm chứng (tạm, sẽ gỡ)**: `app/fe/src/views/EchoSpikeView.vue`, route `/spike/echo` (`app/fe/src/router/index.ts`), dùng lại kênh thử `spike.reverb` và hai event của N-03.
+- Bằng chứng: `.specify/specs/N-04/evidence/` (log Node dùng chính `laravel-echo`/`pusher-js`, không phải browser thật do môi trường agent không có GUI — xem `testcase.md`).
+
 ## Trạng thái code hiện tại
-`app/be/src/routes/channels.rs` mới chỉ có hàm `routes(_channel: &mut Channels) {}` rỗng — chưa ủy quyền kênh nào. Đường phát sự kiện đã thông (N-03) qua `src/events.rs` và `src/routes/api/realtime.rs`, chỉ dùng kênh thử `spike.reverb`. Việc này thuộc N-05 (spike `POST /broadcasting/auth`) và RT-01/RT-02 (ủy quyền `branch.{id}.service`, `branch.{id}.kitchen`, `user.{id}`) trong [[lo-trinh-trien-khai]].
+`app/be/src/routes/channels.rs` mới chỉ có hàm `routes(_channel: &mut Channels) {}` rỗng — chưa ủy quyền kênh nào. Đường phát sự kiện đã thông (N-03) qua `src/events.rs` và `src/routes/api/realtime.rs`, chỉ dùng kênh thử `spike.reverb`. Phía frontend, client Echo đã dựng xong và kiểm chứng được (N-04) qua `EchoSpikeView.vue`, nhưng chỉ với kênh public thử — chưa có `authEndpoint` thật hoạt động vì `POST /broadcasting/auth` chưa triển khai. Việc này thuộc N-05 (spike `POST /broadcasting/auth`) và RT-01/RT-02 (ủy quyền `branch.{id}.service`, `branch.{id}.kitchen`, `user.{id}`) trong [[lo-trinh-trien-khai]].
 
 ## Mục tiêu hiệu năng
 Trễ dưới 2 giây từ lúc khách gửi đơn tới lúc nhân viên thấy; tương tự cho trạng thái món và thông báo.

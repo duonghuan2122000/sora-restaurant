@@ -10,6 +10,11 @@ const router = createRouter({
       name: 'auth-spike',
       component: () => import('../views/AuthSpikeView.vue'),
     },
+    {
+      path: '/spike/echo',
+      name: 'echo-spike',
+      component: () => import('../views/EchoSpikeView.vue'),
+    },
   ],
 })
 
