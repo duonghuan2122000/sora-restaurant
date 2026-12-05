@@ -90,9 +90,9 @@ Phần lớn độc lập với nhau, làn nào cũng bắt đầu được ngay
 | ✅ N-15 | Router tách file theo bề mặt + chế độ sáng/tối | FE | 2 | — | `/m/...`, `/admin`, `/kds` mỗi nhánh một file |
 | N-16 | Layout khách (theo prototype) | FE | 2 | N-15 | Đầu trang, vùng nội dung, thanh dưới; đẹp ở 390 px |
 | ✅ N-17 | Layout quản trị: thanh bên/thanh trên, thu gọn trên điện thoại | FE | 3 | N-15 | Dùng được ở 390 / 820 / 1280 px |
-| N-18 | Layout KDS toàn màn hình | FE | 1 | N-15 | Chữ lớn, nền tối |
+| ✅ N-18 | Layout KDS toàn màn hình | FE | 1 | N-15 | Chữ lớn, nền tối |
 | N-19 | CI backend: fmt, clippy, test với MySQL | BE | 2 | N-06 | Chạy trên mỗi PR |
-| N-20 | CI frontend: build, lint, test | FE | 1 | — | Chạy trên mỗi PR |
+| ✅ N-20 | CI frontend: build, lint, test | FE | 1 | — | Chạy trên mỗi PR |
 | N-21 | API cấp URL tải ảnh lên + xác nhận ảnh (loại, ≤ 5 MB) | BE | 3 | N-02 | Từ chối file sai loại/quá cỡ; trả đường dẫn ảnh |
 | N-22 | Nén ảnh về WebP ≤ 300 KB, cắt vuông | BE | 3 | N-21 | Test với ảnh mẫu lớn |
 | N-23 | Component tải ảnh dùng chung (chọn, xem trước, tiến độ) | FE | 3 | N-21 (hđ) | Dùng được cho logo, ảnh bìa, ảnh món |
@@ -376,9 +376,9 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [x] `N-15` — Router tách file theo bề mặt + chế độ sáng/tối
 - [ ] `N-16` — Layout khách (theo prototype)
 - [x] `N-17` — Layout quản trị: thanh bên/thanh trên, thu gọn trên điện thoại
-- [ ] `N-18` — Layout KDS toàn màn hình
+- [x] `N-18` — Layout KDS toàn màn hình
 - [ ] `N-19` — CI backend: fmt, clippy, test với MySQL
-- [ ] `N-20` — CI frontend: build, lint, test
+- [x] `N-20` — CI frontend: build, lint, test
 - [ ] `N-21` — API cấp URL tải ảnh lên + xác nhận ảnh (loại, ≤ 5 MB)
 - [ ] `N-22` — Nén ảnh về WebP ≤ 300 KB, cắt vuông
 - [ ] `N-23` — Component tải ảnh dùng chung (chọn, xem trước, tiến độ)

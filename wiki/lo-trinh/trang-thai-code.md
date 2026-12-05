@@ -50,10 +50,12 @@ app/be/
 Scaffold `create-vue` + shadcn-vue mặc định, mới thêm 1 component UI:
 
 ```
+.github/workflows/fe.yml  CI frontend (N-20): oxlint, eslint, build, vitest trên mỗi PR đụng app/fe
 app/fe/
   components.json          style new-york, màu neutral, icon lucide
   src/
     App.vue, main.ts
+    layouts/KdsLayout.vue   layout KDS toàn màn hình, nền tối ép bằng class `dark`, chữ lớn; route /kds là con của layout (N-18 xong)
     router/index.ts         ghép route từ customer.ts (/m), admin.ts (/admin), kds.ts (/kds) + 3 route spike tạm (/spike/auth, /spike/echo, /spike/echo-private) + NotFound (N-15 xong); view tạm ở views/placeholder/; lib/theme.ts + components/ThemeToggle.vue (sáng/tối/theo hệ thống, lưu localStorage `sora-theme`); AdminLayout (components/admin/AdminLayout.vue, lib/admin-nav.ts) bọc route con /admin: thanh bên cố định từ 768px, drawer trên điện thoại (N-17 xong)
     lib/
       api.ts                 gọi backend qua VITE_API_URL

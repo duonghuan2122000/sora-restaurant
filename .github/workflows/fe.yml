@@ -1,0 +1,40 @@
+name: Frontend CI
+
+on:
+  pull_request:
+    paths:
+      - "app/fe/**"
+      - ".github/workflows/fe.yml"
+  push:
+    branches: [main]
+    paths:
+      - "app/fe/**"
+      - ".github/workflows/fe.yml"
+
+concurrency:
+  group: fe-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  fe:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app/fe
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app/fe/package-lock.json
+      - run: npm ci
+      # Lint chỉ kiểm tra, không dùng --fix như script cục bộ
+      - name: Lint (oxlint)
+        run: npx oxlint .
+      - name: Lint (eslint)
+        run: npx eslint .
+      - name: Build (gồm type-check)
+        run: npm run build
+      - name: Test
+        run: npx vitest run
