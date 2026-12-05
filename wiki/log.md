@@ -1,0 +1,24 @@
+# Log
+
+## [2026-12-05] bootstrap | Tạo wiki mới cho dự án Sora Restaurant
+
+Bootstrap wiki tại `wiki/` trong project root. Ingest toàn bộ nguồn hiện có:
+- `docs/nghiep-vu.md` — nghiệp vụ đầy đủ
+- `docs/lo-trinh.md` — lộ trình triển khai theo đợt/làn
+- `docs/yeu-cau-phi-chuc-nang.md` — công nghệ & yêu cầu phi chức năng
+- `prototype/index.html`, `prototype/README.md` — prototype UI/UX
+- `app/be/**`, `app/fe/**` — trạng thái code thực tế (scaffold, chưa có nghiệp vụ)
+
+Tạo 16 page: `tong-quan-du-an`, `vai-tro-va-quyen`, `luong-khach-goi-mon`, `menu-va-da-chi-nhanh`, `mon-rieng-va-duyet`, `ban-va-qr`, `xu-ly-don-va-kds`, `quy-tac-nghiep-vu`, `mo-hinh-du-lieu`, `bao-cao`, `kien-truc-cong-nghe`, `thoi-gian-thuc`, `luu-tru-file`, `prototype-ui`, `lo-trinh-trien-khai`, `trang-thai-code`. Đã cross-reference giữa các page nghiệp vụ, kiến trúc, lộ trình và trạng thái code.
+
+Nhận định chính: dự án mới ở giai đoạn thiết kế xong, **code backend/frontend chỉ là scaffold trần**, chưa có migration/endpoint/màn hình nghiệp vụ nào — chưa bắt đầu Đợt 0 trong lộ trình. `trang-thai-code.md` sẽ cần cập nhật thường xuyên nhất khi code tiến triển.
+
+## [2026-12-05] reorganize | Chuyển wiki từ cấu trúc phẳng sang cây thư mục theo domain
+
+Theo yêu cầu người dùng: tổ chức lại 16 page từ phẳng ở wiki root sang 4 thư mục domain:
+- `nghiep-vu/` — 10 page (tổng quan, vai trò, luồng khách, menu/đa chi nhánh, món riêng/duyệt, bàn/QR, đơn/KDS, quy tắc BR, mô hình dữ liệu, báo cáo)
+- `cong-nghe/` — 3 page (kiến trúc, thời gian thực, lưu trữ file)
+- `lo-trinh/` — 2 page (lộ trình triển khai, trạng thái code)
+- `prototype/` — 1 page (prototype UI)
+
+`index.md` và `log.md` giữ ở wiki root. Cập nhật `CLAUDE.md` (sơ đồ cây, quy ước thư mục) và `index.md` (ghi path thư mục cạnh từng mục). Link `[[Tên Page]]` giữ nguyên không path vì tên file vẫn duy nhất toàn wiki.

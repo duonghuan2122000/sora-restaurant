@@ -1,0 +1,49 @@
+---
+title: Mô hình dữ liệu
+date: 2026-12-05
+tags: [nghiep-vu, du-lieu, schema]
+sources: [docs/nghiep-vu.md#8-mô-hình-dữ-liệu]
+---
+
+# Mô hình dữ liệu
+
+Hệ thống dùng riêng cho một chuỗi (không SaaS) → **không có cột tenant**; thông tin thương hiệu là một bản ghi cấu hình duy nhất (`brand_settings`). Dữ liệu vận hành gắn `branch_id`; mọi truy vấn của Manager/Staff/Kitchen lọc theo chi nhánh được giao.
+
+**Nguyên tắc chung**: tiền lưu bằng **số nguyên VNĐ** (không số thực). Giá hiệu lực của món tại chi nhánh = `COALESCE(override.price, menu_items.price)`; menu khách được cache theo chi nhánh và xóa cache khi menu chung hoặc ghi đè thay đổi.
+
+## Bảng
+
+| Bảng | Trường chính | Ghi chú |
+| --- | --- | --- |
+| `brand_settings` | name, logo_url, cover_url, brand_color | 1 bản ghi duy nhất |
+| `branches` | id, code, name, address, phone, opening_hours (JSON), holidays (JSON), ordering_enabled, auto_confirm, status | `auto_confirm` mặc định false; status: active / paused / closed |
+| `users` | id, name, phone/email, password_hash, role, active | role: owner / manager / staff / kitchen |
+| `user_branches` | user_id, branch_id, station | Chi nhánh được giao; station cho vai trò bếp |
+| `areas` | id, branch_id, name, sort | Khu vực |
+| `tables` | id, branch_id, area_id, name, seats, qr_token (unique), active | Đổi QR = sinh token mới |
+| `categories` | id, branch_id (null=chung), name, sort, visible, time_from, time_to | |
+| `menu_items` | id, branch_id (null=món chung), category_id, name, description, price, compare_price, image_url, tags[], station, status, approval_status, time_from, time_to, sort, deleted_at | status: available/sold_out/hidden; approval_status chỉ cho món riêng: draft/pending/approved/rejected |
+| `item_approvals` | id, item_id, proposed (JSON), submitted_by, submitted_at, decision, decided_by, decided_at, reject_reason | Mỗi lần gửi duyệt món riêng hoặc sửa món đã duyệt |
+| `branch_item_overrides` | branch_id, item_id, enabled, price, status, time_from, time_to | Null = dùng giá trị chung |
+| `option_groups` | id, name, min_select, max_select | min=1 nghĩa là bắt buộc |
+| `options` | id, group_id, name, price_delta, sold_out, sort | |
+| `branch_option_overrides` | branch_id, option_id, sold_out | Hết tùy chọn theo chi nhánh |
+| `item_option_groups` | item_id, group_id, sort | Nhiều-nhiều |
+| `table_sessions` | id, branch_id, table_id, status, opened_at, closed_at, items_total, closed_by | status: open/closed/void |
+| `order_batches` | id, session_id, idempotency_key (unique), source, status, note, created_at, confirmed_by | source: guest/staff |
+| `order_items` | id, batch_id, item_id, item_name_snapshot, unit_price_snapshot, qty, options_snapshot (JSON), note, line_total, status, cancel_reason, cancelled_by | Snapshot để đổi giá/tên không ảnh hưởng đơn cũ |
+| `service_requests` | id, session_id, type, note, status, created_at, handled_by | type: call_staff/need_item/other |
+| `price_history` | id, item_id, branch_id (null=giá chung), old_price, new_price, changed_by, changed_at | |
+| `audit_logs` | id, branch_id, user_id, action, entity, entity_id, before (JSON), after (JSON), at | Hủy món, đóng bàn, sửa menu, sửa giá, duyệt món |
+
+## Quan hệ đáng chú ý
+- `menu_items.branch_id` null = món chung (Owner sở hữu); không null = món riêng chi nhánh (cần `approval_status`, xem [[mon-rieng-va-duyet]]).
+- Giá hiệu lực: `branch_item_overrides.price` ghi đè `menu_items.price` theo chi nhánh (xem [[menu-va-da-chi-nhanh]]).
+- `order_items` lưu **snapshot** tên/giá/tùy chọn tại thời điểm gọi — không bị ảnh hưởng khi menu/giá đổi sau đó.
+- `table_sessions` ↔ `tables` ↔ `qr_token`: một token cố định 1 bàn; đổi QR = sinh token mới, không đổi bàn (xem [[ban-va-qr]]).
+
+## Trạng thái triển khai thực tế
+Tại thời điểm wiki này được tạo (2026-12-05), **chưa có migration nào** trong `app/be/database/migrations/` (chỉ có `.gitkeep`) — mô hình dữ liệu trên vẫn ở dạng thiết kế, chưa thành schema SQL. Xem [[trang-thai-code]] và hạng mục N-08, N-09, N-10 trong [[lo-trinh-trien-khai]] (migration `brand_settings`/`branches`, `users`/`user_branches`, `audit_logs` là các migration đầu tiên dự kiến).
+
+## Liên quan
+[[menu-va-da-chi-nhanh]] · [[xu-ly-don-va-kds]] · [[ban-va-qr]] · [[mon-rieng-va-duyet]] · [[vai-tro-va-quyen]] · [[lo-trinh-trien-khai]]
