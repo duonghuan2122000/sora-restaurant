@@ -18,7 +18,7 @@ Tài liệu này chia lộ trình ở mục 9 của file nghiệp vụ thành c�
 
 | Chỗ | Cách tránh |
 | --- | --- |
-| `app/be/src/routes/api.rs` | Mỗi làn một module route riêng (`src/routes/api/menu.rs`, `.../orders.rs`…); `api.rs` chỉ gọi các hàm đó — làm ở N-07 |
+| `app/be/src/routes/api.rs` | Mỗi làn một module route riêng (`src/routes/api/menu.rs`, `.../orders.rs`…); `api.rs` chỉ gọi các hàm đó — đã làm ở N-07 (mỗi làn một module rỗng: accounts, brand, menu, tables, overrides, customer, orders, service, kds, calls, realtime, reports, pricing, approvals) |
 | `database/migrations/` | Tên file có tiền tố thời gian; chỉ thêm file mới, không sửa migration đã merge |
 | `app/fe/src/router/index.ts` | Mỗi bề mặt (khách / quản trị / KDS) một file route con — làm ở N-15 |
 | Seeder | Mỗi làn một seeder riêng, seeder tổng chỉ gọi lần lượt |
@@ -79,7 +79,7 @@ Phần lớn độc lập với nhau, làn nào cũng bắt đầu được ngay
 | N-04 | Spike Echo trên Vue nhận sự kiện | FE | 2 | N-03 | Trang Vue nhận sự kiện của N-03; ghi lại cấu hình client |
 | N-05 | Spike `POST /broadcasting/auth` với cách xác thực đã chốt | BE+FE | 2 | N-01, N-04 | Kênh private nghe được khi đăng nhập, bị từ chối khi chưa |
 | N-06 | MySQL cho test, bật `.refresh_database()` | BE | 2 | — | `cargo test` chạy trên DB sạch, có hướng dẫn trong CLAUDE.md |
-| N-07 | Tách `routes/api` thành module theo làn | BE | 1 | — | `route:list` không đổi; có module rỗng cho từng làn |
+| ✅ N-07 | Tách `routes/api` thành module theo làn | BE | 1 | — | `route:list` không đổi; có module rỗng cho từng làn |
 | N-08 | Migration `brand_settings`, `branches` | BE | 2 | N-06 | Đúng cột mục 8; `auto_confirm` mặc định false |
 | N-09 | Migration `users`, `user_branches` | BE | 2 | N-08 | role enum, unique phone/email |
 | N-10 | Migration `audit_logs` + hàm dùng chung ghi nhật ký | BE | 3 | N-08, N-09 | Hàm nhận user, chi nhánh, before/after; có test |
@@ -365,7 +365,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [ ] `N-04` — Spike Echo trên Vue nhận sự kiện
 - [ ] `N-05` — Spike `POST /broadcasting/auth` với cách xác thực đã chốt
 - [ ] `N-06` — MySQL cho test, bật `.refresh_database()`
-- [ ] `N-07` — Tách `routes/api` thành module theo làn
+- [x] `N-07` — Tách `routes/api` thành module theo làn
 - [ ] `N-08` — Migration `brand_settings`, `branches`
 - [ ] `N-09` — Migration `users`, `user_branches`
 - [ ] `N-10` — Migration `audit_logs` + hàm dùng chung ghi nhật ký

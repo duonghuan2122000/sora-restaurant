@@ -26,7 +26,9 @@ app/be/
       handlers/health.rs      duy nhất 1 handler: GET /health
       handlers/mod.rs, middleware/mod.rs (rỗng), mod.rs
     routes/
-      api.rs                  chỉ route.get("/health", health::show)
+      api.rs                  /health + gọi routes() của 14 module làn (N-07)
+      api/                    accounts, brand, menu, tables, overrides, customer, orders,
+                              service, kds, calls, realtime, reports, pricing, approvals — đều RỖNG
       channels.rs             fn routes(_channel: &mut Channels) {}  — RỖNG, chưa ủy quyền kênh nào
       mod.rs
     testing.rs
