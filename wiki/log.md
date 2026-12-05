@@ -45,3 +45,6 @@ Nguồn: `.specify/specs/N-04/` (spec, plan, research, tasks, quickstart, eviden
 
 ## [2026-12-05] ingest | N-14 Định dạng tiền VNĐ, giờ, ngày dùng chung (FE)
 Nguồn: `.specify/specs/N-14/` (spec, plan, tasks, evidence), code `app/fe/src/lib/format.ts` + `__tests__/format.spec.ts`. Quy ước: tiền "45.000 đ" (ghép chuỗi, không dùng Intl currency), giờ không đệm số 0 ("6:00"), ngày dd/MM/yyyy theo Asia/Ho_Chi_Minh, đầu vào rỗng/sai → "—". Cập nhật: [[trang-thai-code]].
+
+## [2026-12-05] ingest | N-15 Router tách theo bề mặt + chế độ sáng/tối
+Nguồn: `.specify/specs/N-15/`, code `app/fe` (`src/router/{customer,admin,kds}.ts`, `src/lib/theme.ts`, `ThemeToggle.vue`, script chống nháy trong `index.html`). Quy ước: thêm route của bề mặt nào chỉ sửa file của bề mặt đó. Cập nhật [[trang-thai-code]].

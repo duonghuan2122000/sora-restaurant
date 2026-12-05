@@ -51,7 +51,7 @@ app/fe/
   components.json          style new-york, màu neutral, icon lucide
   src/
     App.vue, main.ts
-    router/index.ts         chưa tách theo bề mặt (khách/admin/kds) — N-15 chưa làm; có 2 route spike tạm: /spike/auth, /spike/echo
+    router/index.ts         ghép route từ customer.ts (/m), admin.ts (/admin), kds.ts (/kds) + 2 route spike tạm + NotFound (N-15 xong); view tạm ở views/placeholder/; lib/theme.ts + components/ThemeToggle.vue (sáng/tối/theo hệ thống, lưu localStorage `sora-theme`)
     lib/
       api.ts                 gọi backend qua VITE_API_URL
       echo.ts                 Laravel Echo + pusher-js, broadcaster reverb, createEcho() (kiểm chứng ở N-04)
