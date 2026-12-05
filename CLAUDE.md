@@ -6,16 +6,7 @@ Trả lời và viết tài liệu, comment, commit message bằng **tiếng Vi�
 
 ## Tài liệu — đọc trước khi làm
 
-| File | Nội dung |
-| --- | --- |
-| `docs/nghiep-vu.md` | Nghiệp vụ đầy đủ: vai trò, luồng khách, menu, đa chi nhánh, xử lý đơn, quy tắc BR-01…BR-17, **mô hình dữ liệu (mục 8)**, báo cáo, lộ trình |
-| `docs/lo-trinh.md` | Lộ trình chia hạng mục dưới 4 giờ theo đợt/làn, phụ thuộc, tiêu chí xong — chọn việc từ đây |
-| `docs/yeu-cau-phi-chuc-nang.md` | Công nghệ, kiến trúc, S3/Garage, broadcasting/Reverb, bảo mật, điểm cần chốt |
-| `prototype/index.html` | Bản chạy thử giao diện (HTML tĩnh) — tham khảo UX/UI cho frontend thật |
-
-Khi thay đổi nghiệp vụ hoặc công nghệ, cập nhật các file trong `docs/` cho khớp.
-
-**Trước khi bắt đầu một task cần hiểu sâu nghiệp vụ, kiến trúc hoặc lộ trình** (không chỉ sửa 1 dòng nhỏ): đọc `wiki/index.md` trước để biết page nào liên quan, rồi đọc page đó trong `wiki/` (tổ chức theo thư mục `nghiep-vu/`, `cong-nghe/`, `lo-trinh/`, `prototype/`). Wiki là tri thức đã biên soạn từ `docs/`, `prototype/` và trạng thái code thật — đọc nhanh hơn và có cross-reference, nhưng `docs/*.md` vẫn là nguồn thẩm quyền cao nhất khi có mâu thuẫn. Dùng skill `sora-wiki` để ingest nguồn mới hoặc cập nhật wiki sau khi code có tiến triển.
+**Trước khi bắt đầu một task cần hiểu sâu nghiệp vụ, kiến trúc hoặc lộ trình** (không chỉ sửa 1 dòng nhỏ): đọc `wiki/index.md` trước để biết page nào liên quan, rồi đọc page đó trong `wiki/` (tổ chức theo thư mục `nghiep-vu/`, `cong-nghe/`, `lo-trinh/`, `prototype/`). Wiki là tri thức đã biên soạn từ `docs/`, `prototype/` và trạng thái code thật — đọc nhanh hơn và có cross-reference, nhưng `docs/*.md` vẫn là nguồn thẩm quyền cao nhất khi có mâu thuẫn. Khi thay đổi nghiệp vụ hoặc công nghệ, cập nhật `docs/` cho khớp, rồi dùng skill `sora-wiki` để cập nhật wiki theo.
 
 ## Quyết định đã chốt (không tự ý đổi)
 
