@@ -17,4 +17,4 @@ Hạng mục B-01. Dữ liệu ở bảng `brand_settings` (một bản ghi, xem
 - Validate: `name` bắt buộc ≤ 100; `brand_color` dạng `#RRGGBB`; `logo_url`/`cover_url` ≤ 500, rỗng/khoảng trắng hoặc bỏ trường = xóa (NULL). Sai → 422 `validation_failed` kèm `errors.<trường>`, dữ liệu cũ giữ nguyên.
 - Upsert: không có dòng thì INSERT, có thì UPDATE dòng id nhỏ nhất; luôn một bản ghi.
 - Quyết định tự chọn: lưu thay toàn bộ (không patch từng phần); đọc khi trống trả 200 chứ không 404.
-- FE: màn quản trị là B-02; PDF standee (D-08) sẽ dùng logo/tên từ API này.
+- FE: màn quản trị `/admin/brand` (B-02, `views/admin/BrandView.vue`, `lib/brand.ts`, chỉ Owner); PDF standee (D-08) sẽ dùng logo/tên từ API này.

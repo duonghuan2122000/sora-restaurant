@@ -120,3 +120,6 @@ Nguồn: `.specify/specs/C-01/` (spec, plan, research, data-model, contracts, ta
 
 ## [2026-12-05] ingest | A-07 API danh sách / tạo / sửa nhân viên
 Nguồn: `.specify/specs/A-07/` (spec, plan, research, contracts, tasks, evidence), code `app/be/src/http/handlers/users.rs`, `routes/web.rs`, `tests/staff_accounts.rs`, `docs/yeu-cau-phi-chuc-nang.md`. Page mới [[api-nhan-vien]]; cập nhật index, trạng thái code, lộ trình.
+
+## [2026-12-05] ingest | B-02 Màn thông tin thương hiệu
+Nguồn: `.specify/specs/B-02/` (spec, plan, tasks, evidence), code `app/fe/src/views/admin/BrandView.vue`, `lib/brand.ts`, `router/admin.ts`, `router/guard.ts`, `lib/admin-nav.ts`, `docs/nghiep-vu.md` mục 4.6. Màn `/admin/brand` chỉ Owner. Cập nhật [[api-thuong-hieu]], [[trang-thai-code]], [[lo-trinh-trien-khai]], index.
