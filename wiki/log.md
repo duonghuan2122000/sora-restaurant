@@ -60,3 +60,18 @@ Nguồn: `.specify/specs/N-08/` (spec, plan, research, data-model, tasks, quicks
 
 ## [2026-12-05] ingest | N-09 Migration users, user_branches
 Nguồn: `.specify/specs/N-09/` (spec, plan, research, data-model, tasks, quickstart, evidence), code `app/be` (migration `..._000005_alter_users_add_role_phone_active.rs`, `..._000006_create_user_branches_table.rs`, `src/models/user.rs`, `tests/users_and_user_branches.rs`). Kết luận: mở rộng bảng users của spike (không tạo trùng), phone/email nullable unique, role enum default staff, active default true; user_branches unique (user_id, branch_id), cascade delete; model User dùng `#[default]` cho role/active. Cập nhật: [[trang-thai-code]], [[mo-hinh-du-lieu]].
+
+## [2026-12-05] ingest | N-16 Layout khách (theo prototype)
+Nguồn: `.specify/specs/N-16/` (spec, plan, tasks, evidence), code `app/fe` (`layouts/CustomerLayout.vue`, `layouts/useCustomerShell.ts`, `components/customer/CustomerFooter.vue`, `ThemeToggle.vue` prop `compact`, `router/customer.ts`). Quy ước: route khách mới thêm vào `children` của route cha `/m`; thanh dưới dùng `<CustomerFooter>` với `Teleport defer` (không defer thì đích chưa mount); khung tối đa 420 px căn giữa ở từ 768 px. Cập nhật [[trang-thai-code]].
+
+## [2026-12-05] ingest | N-20 CI frontend
+Nguồn: `.specify/specs/N-20/`, code `.github/workflows/fe.yml`. Workflow chạy trên PR đụng `app/fe/**`: npm ci, oxlint, eslint (không `--fix`), `npm run build` (gồm vue-tsc), `npx vitest run`; Node 24, cache npm, hủy lượt cũ. Chưa kiểm chứng trên Actions thật. Cập nhật: [[trang-thai-code]].
+
+## [2026-12-05] ingest | N-18 Layout KDS toàn màn hình
+Nguồn: `.specify/specs/N-18/`, code `app/fe` (`src/layouts/KdsLayout.vue`, `src/router/kds.ts`). Layout ép nền tối bằng class `dark` ở gốc, chữ lớn; `/kds` là route con của layout. Cập nhật [[trang-thai-code]].
+
+## [2026-12-05] ingest | N-17 Layout quản trị
+Nguồn: `.specify/specs/N-17/`, code `app/fe` (`components/admin/AdminLayout.vue`, `lib/admin-nav.ts`, `router/admin.ts`). Quy ước: thanh bên cố định từ 768px, drawer dưới đó; mục điều hướng chưa có route hiển thị mờ; chưa lọc theo vai trò (chờ A-03). Cập nhật [[trang-thai-code]].
+
+## [2026-12-05] ingest | N-13 api.ts đọc lỗi + lỗi theo trường
+Nguồn: `.specify/specs/N-13/` (spec, plan, research, tasks, evidence), code `app/fe/src/lib/api.ts`, `formErrors.ts`, `FieldError.vue`. Kết luận: giữ chữ ký `ApiError(status, message)` cũ, thêm `code`/`errors`; không thêm thư viện form; chưa gắn vào màn nào. Cập nhật: [[kien-truc-cong-nghe]], [[trang-thai-code]].

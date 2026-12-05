@@ -1,10 +1,16 @@
 import type { RouteRecordRaw } from 'vue-router'
 
-/** Bề mặt quản trị (owner/manager/staff): mọi đường dẫn dưới `/admin`. */
+/** Bề mặt quản trị (owner/manager/staff): mọi đường dẫn dưới `/admin`, nằm trong AdminLayout. */
 export const adminRoutes: RouteRecordRaw[] = [
   {
     path: '/admin',
-    name: 'admin-home',
-    component: () => import('../views/placeholder/AdminHomeView.vue'),
+    component: () => import('../components/admin/AdminLayout.vue'),
+    children: [
+      {
+        path: '',
+        name: 'admin-home',
+        component: () => import('../views/placeholder/AdminHomeView.vue'),
+      },
+    ],
   },
 ]

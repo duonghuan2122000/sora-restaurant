@@ -43,7 +43,7 @@ app/be/
 
 - Bảng nghiệp vụ đầu tiên trong [[mo-hinh-du-lieu]] đã thành migration: `brand_settings` và `branches` (N-08) — chỉ tạo bảng, chưa có API/màn hình (sẽ tới ở B-01, B-03, B-05). Các bảng khác của mục 8 vẫn chưa làm; chỉ có thêm `users` (N-01) và `jobs` (N-03, hạ tầng queue).
 - `.refresh_database()` trong `src/testing.rs` đã bật (N-06): test chạy trên MySQL, mỗi test một DB sạch; cấu hình qua `.env.testing` (mẫu `.env.testing.example`), smoke test `tests/database.rs`.
-- Tương ứng: N-06, N-08 xong; N-07 xong (route module theo làn); N-09 xong (users mở rộng + user_branches, `tests/users_and_user_branches.rs` 5 test); N-10, N-11 chưa làm. N-12 (quy ước lỗi JSON) xong: `src/http/error.rs`, `tests/errors.rs`.
+- Tương ứng: N-06, N-08 xong; N-07 xong (route module theo làn); N-09 xong (users mở rộng + user_branches, `tests/users_and_user_branches.rs` 5 test); N-10, N-11 chưa làm. N-12 (quy ước lỗi JSON) xong: `src/http/error.rs`, `tests/errors.rs`. N-13 (FE đọc lỗi) xong: `ApiError` có `code`/`errors` trong `app/fe/src/lib/api.ts`, `useFormErrors` (`src/lib/formErrors.ts`), `components/FieldError.vue`; test `api-error.spec.ts`, `form-errors.spec.ts`.
 - Migration của framework (`laravel-rust` 0.1.6) tiến-only, không có `migrate:rollback`; "hoàn tác" kiểm bằng `migrate:fresh` (drop toàn bộ + chạy lại) — ghi chú cho hạng mục migration sau này.
 
 ## Frontend (`app/fe`) — tại 2026-12-05
@@ -51,11 +51,14 @@ app/be/
 Scaffold `create-vue` + shadcn-vue mặc định, mới thêm 1 component UI:
 
 ```
+.github/workflows/fe.yml  CI frontend (N-20): oxlint, eslint, build, vitest trên mỗi PR đụng app/fe
 app/fe/
   components.json          style new-york, màu neutral, icon lucide
   src/
     App.vue, main.ts
-    router/index.ts         ghép route từ customer.ts (/m), admin.ts (/admin), kds.ts (/kds) + 3 route spike tạm (/spike/auth, /spike/echo, /spike/echo-private) + NotFound (N-15 xong); view tạm ở views/placeholder/; lib/theme.ts + components/ThemeToggle.vue (sáng/tối/theo hệ thống, lưu localStorage `sora-theme`)
+    layouts/CustomerLayout.vue  route cha của /m: đầu trang cố định (logo, thương hiệu, dòng phụ, ThemeToggle compact), vùng nội dung cuộn, thanh dưới cố định (N-16 xong); layouts/useCustomerShell.ts + components/customer/CustomerFooter.vue (Teleport defer) để màn hình con đặt subtitle/nút thanh dưới
+    layouts/KdsLayout.vue   layout KDS toàn màn hình, nền tối ép bằng class `dark`, chữ lớn; route /kds là con của layout (N-18 xong)
+    router/index.ts         ghép route từ customer.ts (/m), admin.ts (/admin), kds.ts (/kds) + 3 route spike tạm (/spike/auth, /spike/echo, /spike/echo-private) + NotFound (N-15 xong); view tạm ở views/placeholder/; lib/theme.ts + components/ThemeToggle.vue (sáng/tối/theo hệ thống, lưu localStorage `sora-theme`); AdminLayout (components/admin/AdminLayout.vue, lib/admin-nav.ts) bọc route con /admin: thanh bên cố định từ 768px, drawer trên điện thoại (N-17 xong)
     lib/
       api.ts                 gọi backend qua VITE_API_URL
       echo.ts                 Laravel Echo + pusher-js, broadcaster reverb, createEcho() (N-04) + channelAuthorizer cho kênh private (N-05)
