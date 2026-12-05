@@ -57,3 +57,6 @@ Nguồn: `.specify/specs/N-15/`, code `app/fe` (`src/router/{customer,admin,kds}
 
 ## [2026-12-05] ingest | N-08 Migration brand_settings, branches
 Nguồn: `.specify/specs/N-08/` (spec, plan, research, data-model, tasks, quickstart, evidence), code `app/be` (`database/migrations/2026_12_05_000003_create_brand_settings_table.rs`, `..._000004_create_branches_table.rs`, `tests/brand_settings_and_branches.rs`). Kết luận: 2 bảng đúng cột mục 8 của `docs/nghiep-vu.md`; `opening_hours`/`holidays` JSON tự do (cấu trúc do B-05 quy định); `code` chi nhánh unique thô (B-03 validate dạng URL); `auto_confirm` default false, `ordering_enabled` default true, `status` enum active/paused/closed default active; không seed sẵn bản ghi `brand_settings` (thuộc B-01/N-11). Migration framework tiến-only, không có `migrate:rollback`; FR-006 (hoàn tác/chạy lại) xác minh bằng `migrate:fresh`. Cập nhật: [[trang-thai-code]], [[mo-hinh-du-lieu]].
+
+## [2026-12-05] ingest | N-20 CI frontend
+Nguồn: `.specify/specs/N-20/`, code `.github/workflows/fe.yml`. Workflow chạy trên PR đụng `app/fe/**`: npm ci, oxlint, eslint (không `--fix`), `npm run build` (gồm vue-tsc), `npx vitest run`; Node 24, cache npm, hủy lượt cũ. Chưa kiểm chứng trên Actions thật. Cập nhật: [[trang-thai-code]].
