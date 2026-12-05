@@ -31,3 +31,8 @@ npm run format
 
 - Route tách theo bề mặt: `src/router/customer.ts` (`/m`), `admin.ts` (`/admin`), `kds.ts` (`/kds`); `index.ts` chỉ ghép. Thêm route chỉ sửa file của bề mặt đó.
 - Chế độ sáng/tối: `src/lib/theme.ts` (`useTheme`, `initTheme`), điều khiển `components/ThemeToggle.vue`; lưu `localStorage` khóa `sora-theme`, mặc định theo hệ thống.
+
+## Xử lý lỗi API
+
+- `api()`/`web()` ném `ApiError` theo quy ước N-12: `status`, `code`, `message` (tiếng Việt), `errors` (tên trường → mảng thông báo). Phản hồi sai quy ước → thông báo chung tiếng Việt, mã `unknown_error`; mất mạng → status 0, mã `network_error`.
+- Form dùng `useFormErrors()` (`src/lib/formErrors.ts`): `setFromError(e)` trong `catch`, `clearField(name)` khi sửa ô, `clear()` trước khi gửi; hiện lỗi dưới ô bằng `<FieldError :errors="form.all('tên')" />`. Lỗi của trường không có ô: `orphans(form.errors, [...các trường])`.
