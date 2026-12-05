@@ -30,4 +30,5 @@ npm run format
 ## Router và giao diện sáng/tối
 
 - Route tách theo bề mặt: `src/router/customer.ts` (`/m`), `admin.ts` (`/admin`), `kds.ts` (`/kds`); `index.ts` chỉ ghép. Thêm route chỉ sửa file của bề mặt đó.
+- Layout quản trị: `components/admin/AdminLayout.vue` (thanh bên cố định từ 768px, dưới đó là drawer mở bằng nút menu) bọc mọi route con của `/admin` trong `router/admin.ts`; thêm màn hình = thêm route con + (nếu cần) mục trong `lib/admin-nav.ts` (mục chưa có route tự hiển thị mờ).
 - Chế độ sáng/tối: `src/lib/theme.ts` (`useTheme`, `initTheme`), điều khiển `components/ThemeToggle.vue`; lưu `localStorage` khóa `sora-theme`, mặc định theo hệ thống.
