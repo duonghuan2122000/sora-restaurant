@@ -1,0 +1,15 @@
+D-04 — tóm tắt kiểm thử (ghi lúc thi công)
+
+cargo fmt                                   : đã chạy, đã định dạng lại file
+cargo clippy --all-targets -- -D warnings   : PASS (không có cảnh báo)
+cargo test --lib services::tables           : PASS 6/6 (gồm 3 test mới cho check_bulk_names)
+
+tests/tables.rs (tao_hang_loat_ca_lo_hoac_khong_ban_nao) : CHƯA CHẠY ĐƯỢC
+  Lý do: test tích hợp cần MySQL + file .env.testing (.env.testing.example có DATABASE_URL
+  tới user 'sora'). Lần chạy đầu lỗi "database connection `postgres` isn't defined" vì thiếu
+  .env.testing. Khi thử tạo DB/user test trên mysqld cục bộ thì thao tác bị từ chối bởi quyền
+  của phiên (cấp quyền user MySQL), nên chưa thể xác minh các test tích hợp.
+  Cần chạy: cd app/be && cargo test --test tables   (sau khi có .env.testing và DB test)
+  Kịch bản đã viết: lô 20 bàn → 201 (token ≥12, unique, thứ tự tên); trùng với DB → 422 nêu tên;
+  trùng trong lô, tên rỗng, khu vực khác chi nhánh, thiếu names → 422 và không ghi gì;
+  manager chi nhánh khác → 403; owner tạo ở chi nhánh khác → 201.

@@ -81,6 +81,7 @@ pub fn routes(route: &mut Router) {
             // Bàn của chi nhánh (D-03).
             route.get("/branches/{branch}/tables", tables::index);
             route.post("/branches/{branch}/tables", tables::store);
+            route.post("/branches/{branch}/tables/bulk", tables::bulk_store);
             route.get("/branches/{branch}/tables/{id}", tables::show);
             route.put("/branches/{branch}/tables/{id}", tables::update);
             route.delete("/branches/{branch}/tables/{id}", tables::destroy);

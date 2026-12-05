@@ -34,6 +34,51 @@ pub fn new_token() -> String {
     str::random(TOKEN_LEN)
 }
 
+/// Số bàn tối đa trong một lô tạo hàng loạt (D-04).
+pub const BULK_MAX: usize = 50;
+
+/// Kiểm cả lô tên bàn (D-04): trả về tên đã làm sạch theo đúng thứ tự gửi lên,
+/// hoặc thông báo lỗi nêu rõ tên nào lỗi/trùng (trùng cả trong chính lô, không phân biệt hoa thường).
+pub fn check_bulk_names(raw: &[String]) -> Result<Vec<String>, String> {
+    if raw.is_empty() {
+        return Err("Danh sách tên bàn không được rỗng.".to_owned());
+    }
+    if raw.len() > BULK_MAX {
+        return Err(format!("Mỗi lần tạo tối đa {BULK_MAX} bàn."));
+    }
+    let mut cleaned = Vec::with_capacity(raw.len());
+    let mut invalid = Vec::new();
+    for name in raw {
+        match clean_name(name) {
+            Ok(name) => cleaned.push(name),
+            Err(_) => invalid.push(format!("\"{}\"", name.trim())),
+        }
+    }
+    if !invalid.is_empty() {
+        return Err(format!("Tên bàn không hợp lệ (1–30 ký tự): {}.", invalid.join(", ")));
+    }
+    // Báo tên ở lần xuất hiện đầu tiên, mỗi tên trùng một lần.
+    let mut first_seen: std::collections::HashMap<String, &str> = std::collections::HashMap::new();
+    let mut duplicated: Vec<&str> = Vec::new();
+    for name in &cleaned {
+        match first_seen.entry(name_key(name)) {
+            std::collections::hash_map::Entry::Occupied(entry) => {
+                let first: &str = entry.get();
+                if !duplicated.contains(&first) {
+                    duplicated.push(first);
+                }
+            }
+            std::collections::hash_map::Entry::Vacant(entry) => {
+                entry.insert(name.as_str());
+            }
+        }
+    }
+    if !duplicated.is_empty() {
+        return Err(format!("Tên bàn bị trùng trong lô: {}.", duplicated.join(", ")));
+    }
+    Ok(cleaned)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -52,6 +97,29 @@ mod tests {
         assert!(check_seats(1).is_ok());
         assert!(check_seats(100).is_ok());
         assert!(check_seats(101).is_err());
+    }
+
+    #[test]
+    fn lo_ten_hop_le_giu_thu_tu() {
+        let names = ["B01", " B02 ", "B03"].map(str::to_owned);
+        assert_eq!(check_bulk_names(&names).unwrap(), vec!["B01", "B02", "B03"]);
+    }
+
+    #[test]
+    fn lo_ten_loi_bao_ro_ten() {
+        let rong: Vec<String> = vec![];
+        assert!(check_bulk_names(&rong).is_err());
+        let qua_nhieu: Vec<String> = (0..=BULK_MAX).map(|i| format!("B{i}")).collect();
+        assert!(check_bulk_names(&qua_nhieu).is_err());
+        let loi = check_bulk_names(&["B01".to_owned(), "  ".to_owned()]).unwrap_err();
+        assert!(loi.contains("\"\""), "{loi}");
+    }
+
+    #[test]
+    fn lo_ten_trung_trong_lo_bao_ro_ten() {
+        let names = ["B01", "b01", "B02", "B02"].map(str::to_owned);
+        let loi = check_bulk_names(&names).unwrap_err();
+        assert!(loi.contains("B01") && loi.contains("B02"), "{loi}");
     }
 
     #[test]
