@@ -54,3 +54,6 @@ Nguồn: `.specify/specs/N-14/` (spec, plan, tasks, evidence), code `app/fe/src/
 
 ## [2026-12-05] ingest | N-15 Router tách theo bề mặt + chế độ sáng/tối
 Nguồn: `.specify/specs/N-15/`, code `app/fe` (`src/router/{customer,admin,kds}.ts`, `src/lib/theme.ts`, `ThemeToggle.vue`, script chống nháy trong `index.html`). Quy ước: thêm route của bề mặt nào chỉ sửa file của bề mặt đó. Cập nhật [[trang-thai-code]].
+
+## [2026-12-05] ingest | N-08 Migration brand_settings, branches
+Nguồn: `.specify/specs/N-08/` (spec, plan, research, data-model, tasks, quickstart, evidence), code `app/be` (`database/migrations/2026_12_05_000003_create_brand_settings_table.rs`, `..._000004_create_branches_table.rs`, `tests/brand_settings_and_branches.rs`). Kết luận: 2 bảng đúng cột mục 8 của `docs/nghiep-vu.md`; `opening_hours`/`holidays` JSON tự do (cấu trúc do B-05 quy định); `code` chi nhánh unique thô (B-03 validate dạng URL); `auto_confirm` default false, `ordering_enabled` default true, `status` enum active/paused/closed default active; không seed sẵn bản ghi `brand_settings` (thuộc B-01/N-11). Migration framework tiến-only, không có `migrate:rollback`; FR-006 (hoàn tác/chạy lại) xác minh bằng `migrate:fresh`. Cập nhật: [[trang-thai-code]], [[mo-hinh-du-lieu]].

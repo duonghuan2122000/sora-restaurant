@@ -43,7 +43,7 @@ Hệ thống dùng riêng cho một chuỗi (không SaaS) → **không có cột
 - `table_sessions` ↔ `tables` ↔ `qr_token`: một token cố định 1 bàn; đổi QR = sinh token mới, không đổi bàn (xem [[ban-va-qr]]).
 
 ## Trạng thái triển khai thực tế
-Tại thời điểm wiki này được tạo (2026-12-05), **chưa có migration nào** trong `app/be/database/migrations/` (chỉ có `.gitkeep`) — mô hình dữ liệu trên vẫn ở dạng thiết kế, chưa thành schema SQL. Xem [[trang-thai-code]] và hạng mục N-08, N-09, N-10 trong [[lo-trinh-trien-khai]] (migration `brand_settings`/`branches`, `users`/`user_branches`, `audit_logs` là các migration đầu tiên dự kiến).
+Cập nhật 2026-12-05 (N-08): `brand_settings` và `branches` **đã thành migration** (`app/be/database/migrations/2026_12_05_000003_create_brand_settings_table.rs`, `..._000004_create_branches_table.rs`) đúng cột ở bảng trên — chỉ tạo bảng, chưa có API/màn hình (B-01, B-03, B-05 sẽ thêm). Các bảng còn lại của mục 8 vẫn ở dạng thiết kế, chưa thành schema SQL. Xem [[trang-thai-code]] và hạng mục N-09, N-10 trong [[lo-trinh-trien-khai]] (migration `users`/`user_branches`, `audit_logs` là các migration tiếp theo dự kiến).
 
 ## Liên quan
 [[menu-va-da-chi-nhanh]] · [[xu-ly-don-va-kds]] · [[ban-va-qr]] · [[mon-rieng-va-duyet]] · [[vai-tro-va-quyen]] · [[lo-trinh-trien-khai]]
