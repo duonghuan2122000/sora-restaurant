@@ -18,6 +18,15 @@ Có ba cách gọi. Mã PBI dùng cho `/sora-spec`, `/sora-plan`, `/sora-task`, 
 - **Mã hạng mục có trong `docs/lo-trinh.md`** (dạng `N-01`, `A-05`, `RT-03`…) → làm đúng hạng mục đó, dùng mã này làm mã PBI.
 - **Mã tự chọn không có trong `docs/lo-trinh.md`** (cùng dạng `<1-2 chữ viết hoa>-<2-3 số>`, ví dụ `X-01`) **+ mô tả** → làm tính năng ngoài lộ trình, dùng mã tự chọn làm mã PBI, bỏ qua bước chọn từ `docs/lo-trinh.md` và bước 6.
 
+## Chế độ chạy (tiết kiệm token)
+
+- **`--batch`** (cờ tùy chọn trong đầu vào, do `/sora-new-features` truyền cho các agent song song; bỏ cờ khỏi mã/mô tả trước khi xử lý): **không đụng file dùng chung** — không sửa `docs/lo-trinh.md` (kể cả đổi `🚧`/`✅` và checklist mục 10), không chạy skill `sora-wiki`, không sửa `wiki/`. Thay vào đó, ở bước 5 ghi `.specify/specs/<mã>/wiki-note.md` (≤ 25 dòng: đã làm gì, file code chính, quyết định/quy tắc mới, trang wiki nên cập nhật). Việc wiki và lộ trình do `/sora-new-features` làm một lần sau khi các agent xong, tránh xung đột merge và đọc lại tài liệu nhiều lần. Sửa `docs/nghiep-vu.md` / `docs/yeu-cau-phi-chuc-nang.md` khi nghiệp vụ/công nghệ đổi vẫn làm trong PR của hạng mục (chỉ sửa đúng mục liên quan).
+- **Chế độ gọn** (mặc định khi hạng mục theo lộ trình có cột Giờ ≤ 2 và spec không còn `[CẦN LÀM RÕ]`): sau `/sora-spec`, **không** gọi `/sora-plan` và `/sora-task` riêng. Thay vào đó đọc `spec.md` một lần và viết trong cùng một lượt:
+  - `plan.md` ngắn (≤ 30 dòng): file sẽ thêm/sửa, quyết định kỹ thuật chính, điểm rủi ro/BR liên quan;
+  - `tasks.md` đúng định dạng của `/sora-task` (`- [ ] T001 [P?] mô tả kèm đường dẫn file`, T00n tuần tự, có task test và task chụp bằng chứng) để `/sora-implement` đọc được như bình thường.
+  Hạng mục Giờ ≥ 3, chạm nhiều làn (BE+FE), hoặc còn điểm cần làm rõ → chạy đủ `/sora-plan` và `/sora-task`.
+- Khi chạy test/build, chỉ đưa vào ngữ cảnh phần kết quả (ví dụ `... 2>&1 | tail -40`, hoặc ghi log ra `.specify/specs/<mã>/evidence/` rồi trích dòng tổng kết); chỉ xem toàn bộ log khi có lỗi.
+
 ## Cách đọc `docs/lo-trinh.md`
 
 - Hạng mục là các dòng bảng có cột đầu là mã dạng `X-nn` (mục 3–7 của file). Các cột: Mã · Hạng mục · Phạm vi · Giờ · Phụ thuộc · Tiêu chí xong. Bảng "Giai đoạn 2 và 3" không có mã → không chọn.
@@ -53,7 +62,7 @@ Trước khi làm bước "Xác định hạng mục cần làm", quét toàn b�
    - Phạm vi (BE/FE/BE+FE), ước lượng giờ, phụ thuộc, tiêu chí xong — lấy nguyên từ dòng bảng.
    - Ghi chú: "Phạm vi chỉ gồm đúng hạng mục này, phải làm xong dưới 4 giờ; đọc nghiệp vụ liên quan trong docs/nghiep-vu.md (các mục/BR được nhắc tới)."
    - Yêu cầu ghi dòng `**Hạng mục lộ trình**: <mã>` ngay dưới `**Mã PBI**` trong spec.md.
-5. Khi làm theo hạng mục lộ trình (nhánh 1/2): đổi ô Mã của dòng đó thành `🚧 <mã>` trong `docs/lo-trinh.md` (nếu chưa), rồi thông báo: "Chọn từ docs/lo-trinh.md: `<mã> — <tên hạng mục>` → mã PBI `<mã>`." trước khi chạy tiếp.
+5. Khi làm theo hạng mục lộ trình (nhánh 1/2) và **không có `--batch`**: đổi ô Mã của dòng đó thành `🚧 <mã>` trong `docs/lo-trinh.md` (nếu chưa), rồi thông báo: "Chọn từ docs/lo-trinh.md: `<mã> — <tên hạng mục>` → mã PBI `<mã>`." trước khi chạy tiếp.
 
 ## Kiểm tra đầu vào
 
@@ -72,11 +81,11 @@ Chạy tuần tự. **Retry từng bước tối đa 3 lần** nếu bước đ�
 Các bước:
 
 1. `/sora-spec <mã-pbi> <mô-tả-tính-năng>` (`<mã-pbi>` = mã hạng mục lộ trình hoặc mã tự chọn, theo phần "Xác định hạng mục cần làm")
-2. `/sora-plan <mã-pbi>`
-3. `/sora-task <mã-pbi>`
+2. `/sora-plan <mã-pbi>` — **bỏ qua ở chế độ gọn** (xem "Chế độ chạy")
+3. `/sora-task <mã-pbi>` — **bỏ qua ở chế độ gọn** (plan.md + tasks.md đã viết một lượt)
 4. `/sora-implement <mã-pbi>` (bước này đã bao gồm yêu cầu chụp ảnh kết quả test + file test case làm bằng chứng, xem `/sora-implement`)
-5. **Cập nhật knowledge-base**: gọi skill `sora-wiki` để ingest kết quả tính năng vừa làm (spec.md, plan.md, tasks.md, bằng chứng test và các thay đổi code chính) vào wiki dự án — coi các file này là nguồn mới cần ingest, tạo/cập nhật page liên quan, cập nhật `index.md` và `log.md`. Nếu project chưa có wiki, để skill tự hỏi bootstrap; không tự bỏ qua bước này.
-6. **Cập nhật docs/lo-trinh.md** (chỉ khi làm theo hạng mục lộ trình): khi đã implement xong và mọi kiểm tra trong mục "Trước khi báo xong" của `CLAUDE.md` đều qua, đổi ô Mã từ `🚧 <mã>` thành `✅ <mã>`. Không đánh `✅` khi còn task/test chưa qua.
+5. **Cập nhật knowledge-base** (với `--batch`: chỉ ghi `wiki-note.md`, xem "Chế độ chạy"): gọi skill `sora-wiki` để ingest kết quả tính năng vừa làm (spec.md, plan.md, tasks.md, bằng chứng test và các thay đổi code chính) vào wiki dự án — coi các file này là nguồn mới cần ingest, tạo/cập nhật page liên quan, cập nhật `index.md` và `log.md`. Nếu project chưa có wiki, để skill tự hỏi bootstrap; không tự bỏ qua bước này.
+6. **Cập nhật docs/lo-trinh.md** (chỉ khi làm theo hạng mục lộ trình; **bỏ qua hoàn toàn với `--batch`**, `/sora-new-features` sẽ làm): khi đã implement xong và mọi kiểm tra trong mục "Trước khi báo xong" của `CLAUDE.md` đều qua, đổi ô Mã từ `🚧 <mã>` thành `✅ <mã>`. Không đánh `✅` khi còn task/test chưa qua.
    - Nếu khi làm phát hiện hạng mục vượt 4 giờ và đã tách nhỏ (theo nguyên tắc ở mục 1 của docs/lo-trinh.md) → thêm các dòng `<mã>a`, `<mã>b`… ngay dưới dòng gốc, đánh dấu phần đã xong, ghi chú ngắn ở cột Tiêu chí xong.
    - Nếu làm thay đổi nghiệp vụ hoặc công nghệ → cập nhật `docs/nghiep-vu.md` / `docs/yeu-cau-phi-chuc-nang.md` cho khớp.
    - Đồng bộ mục "10. Checklist tiến độ thi công" ở cuối file: tick `- [ ]` thành `- [x]` cho đúng dòng `<mã>` (và bỏ hậu tố "🚧 (đang làm)" nếu có). Nếu vừa tách nhỏ hạng mục ở trên, thêm dòng checkbox tương ứng cho `<mã>a`, `<mã>b`… vào đúng mục làn.
