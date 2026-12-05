@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { Button } from '@/components/ui/button'
 import BranchFormDialog from '@/components/admin/BranchFormDialog.vue'
+import BranchHoursDialog from '@/components/admin/BranchHoursDialog.vue'
 import { ApiError } from '@/lib/api'
 import { fetchBranchList, statusLabel, type Branch } from '@/lib/branches'
 import { useAuthStore } from '@/stores/auth'
@@ -36,6 +37,13 @@ function onSaved() {
   void load()
 }
 
+const hoursFor = ref<Branch | null>(null)
+
+function onHoursSaved() {
+  hoursFor.value = null
+  notice.value = 'Đã lưu giờ mở cửa.'
+}
+
 onMounted(load)
 </script>
 
@@ -64,9 +72,12 @@ onMounted(load)
         </div>
         <p class="sora-branch-list__meta">{{ b.address || 'Chưa có địa chỉ' }}</p>
         <p class="sora-branch-list__meta">{{ b.phone || 'Chưa có số điện thoại' }}</p>
-        <Button v-if="isOwner" variant="outline" size="sm" @click="dialog = { branch: b }">
-          Sửa
-        </Button>
+        <div class="sora-branch-list__actions">
+          <Button v-if="isOwner" variant="outline" size="sm" @click="dialog = { branch: b }">
+            Sửa
+          </Button>
+          <Button variant="outline" size="sm" @click="hoursFor = b">Giờ mở cửa</Button>
+        </div>
       </li>
     </ul>
 
@@ -75,6 +86,13 @@ onMounted(load)
       :branch="dialog.branch"
       @saved="onSaved"
       @close="dialog = null"
+    />
+    <BranchHoursDialog
+      v-if="hoursFor"
+      :branch="hoursFor"
+      :can-edit="isOwner"
+      @saved="onHoursSaved"
+      @close="hoursFor = null"
     />
   </div>
 </template>
@@ -135,6 +153,11 @@ onMounted(load)
   &__code {
     font-size: 0.8125rem;
     color: var(--muted-foreground);
+  }
+
+  &__actions {
+    display: flex;
+    gap: 0.5rem;
   }
 
   &__status {

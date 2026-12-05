@@ -1,5 +1,6 @@
 pub mod areas;
 pub mod auth;
+pub mod branch_hours;
 pub mod branches;
 pub mod brand;
 pub mod categories;

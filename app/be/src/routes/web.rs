@@ -1,6 +1,8 @@
 use laravel::prelude::*;
 
-use crate::http::handlers::{areas, auth, branches, brand, categories, menu_items, tables, uploads, users};
+use crate::http::handlers::{
+    areas, auth, branch_hours, branches, brand, categories, menu_items, tables, uploads, users,
+};
 use crate::http::middleware::branches::require_branch;
 use crate::http::middleware::roles::{MANAGEMENT, OWNER, STAFF_ANY, require_roles};
 
@@ -46,6 +48,13 @@ pub fn routes(route: &mut Router) {
         route.post("/branches", branches::store);
         route.put("/branches/{branch}", branches::update);
     });
+    // Giờ mở cửa + ngày nghỉ (B-06): Owner sửa, Owner/Manager xem.
+    route
+        .middleware(require_roles(OWNER))
+        .middleware(require_branch)
+        .group(|route| {
+            route.put("/branches/{branch}/hours", branch_hours::update);
+        });
     route.middleware(require_roles(MANAGEMENT)).group(|route| {
         route.get("/branches", branches::index);
     });
@@ -54,6 +63,7 @@ pub fn routes(route: &mut Router) {
         .middleware(require_branch)
         .group(|route| {
             route.get("/branches/{branch}", branches::show);
+            route.get("/branches/{branch}/hours", branch_hours::show);
         });
 
     // Khu vực của chi nhánh (D-01): Owner + Manager, Manager chỉ chi nhánh được giao.

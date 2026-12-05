@@ -1,4 +1,5 @@
 pub mod areas;
+pub mod branch_hours;
 pub mod branches;
 pub mod categories;
 pub mod images;
