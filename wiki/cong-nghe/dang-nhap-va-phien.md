@@ -1,8 +1,8 @@
 ---
 title: Đăng nhập, đăng xuất và phiên
 date: 2026-12-05
-tags: [cong-nghe, auth, phien, a-01]
-sources: [.specify/specs/A-01/spec.md, .specify/specs/A-01/research.md, .specify/specs/A-01/plan.md, app/be/src/models/user.rs, app/be/src/http/handlers/auth.rs, app/be/src/app.rs, app/be/src/http/error.rs, app/be/tests/auth.rs]
+tags: [cong-nghe, auth, phien, a-01, a-02]
+sources: [.specify/specs/A-01/spec.md, .specify/specs/A-01/research.md, .specify/specs/A-01/plan.md, app/be/src/models/user.rs, app/be/src/http/handlers/auth.rs, app/be/src/app.rs, app/be/src/http/error.rs, app/be/tests/auth.rs, .specify/specs/A-02/spec.md, .specify/specs/A-02/research.md, app/be/tests/auth_throttle.rs]
 ---
 
 # Đăng nhập, đăng xuất và phiên
@@ -23,13 +23,22 @@ Cách backend xác thực người dùng nội bộ (owner, manager, staff, kitc
 - Sai mật khẩu, tài khoản không tồn tại, và tài khoản `active = false` đều trả **422** với `code = invalid_credentials`, thông báo "Thông tin đăng nhập không đúng.". Một thông báo chung để không lộ tài khoản có tồn tại.
 - Chưa đăng nhập: 401 `unauthenticated` (quy ước N-12, xem [[kien-truc-cong-nghe]]).
 
+## Giới hạn đăng nhập sai (A-02)
+
+- Dùng `laravel::rate_limit` (`check` → `validate` → `hit` khi sai / `clear` khi đúng), theo mẫu "Throttling login attempts" của framework. Handler `login` nhận `ValidRequest<Login>` để lấy IP.
+- Hai khóa: `login:<login đã chuẩn hóa>|<ip>` — `Limit::per(5, 15 phút)`; `login-ip:<ip>` — `Limit::per(20, 15 phút)`. Limit là token bucket: dùng hết lượt rồi được trả dần (cặp 1 lượt / 3 phút, IP 1 lượt / 45 giây), không phải cửa sổ cố định.
+- Hết lượt → **429** `too_many_requests`, thông báo "Bạn đã thử quá nhiều lần, vui lòng thử lại sau N giây.", header `Retry-After` / `X-RateLimit-*`; chặn trước khi kiểm mật khẩu nên mật khẩu đúng cũng bị từ chối. Tài khoản không tồn tại bị đếm giống tài khoản thật; lỗi validate (thiếu trường) không bị đếm.
+- `src/http/error.rs` chuẩn hóa mọi `TooManyAttempts` (dùng lại được cho rate limit gửi đơn / gọi nhân viên) và chép header rate-limit sang phản hồi chuẩn hóa.
+- Bộ đếm ở cache store mặc định (`CACHE_STORE=memory`): mất khi khởi động lại, không chia sẻ giữa nhiều tiến trình — chạy nhiều bản thì đổi sang database/redis.
+- Ngưỡng 5 / 20 / 15 phút là giả định tự chọn (docs chưa chốt), ghi ở `docs/yeu-cau-phi-chuc-nang.md` mục Bảo mật. 8 test trong `app/be/tests/auth_throttle.rs`; bằng chứng `.specify/specs/A-02/evidence/`.
+
 ## Băm mật khẩu
 
 Bcrypt, cost 12 (mặc định framework, `BCRYPT_ROUNDS`). Lộ trình ghi "argon2/bcrypt"; chọn bcrypt vì framework có sẵn. Framework tự rehash khi tăng cost.
 
 ## Ngoài phạm vi A-01
 
-Giới hạn số lần sai (A-02, khóa tạm theo IP và tài khoản), màn hình đăng nhập và store phía FE (A-03), kiểm vai trò theo nhóm route (A-04, đã xong: [[kiem-vai-tro]]).
+Giới hạn số lần sai (A-02, đã xong — mục trên), màn hình đăng nhập và store phía FE (A-03), kiểm vai trò theo nhóm route (A-04, đã xong: [[kiem-vai-tro]]).
 
 ## Kiểm chứng
 

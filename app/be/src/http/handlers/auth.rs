@@ -2,6 +2,8 @@ use laravel::auth::{Auth, Authenticated};
 use laravel::db;
 use laravel::hash::Password;
 use laravel::prelude::*;
+use laravel::rate_limit::{self, Limit};
+use laravel::validation::ValidRequest;
 use serde::Serialize;
 
 use crate::http::error::{ApiError, INVALID_CREDENTIALS};
@@ -39,10 +41,29 @@ pub async fn csrf() -> StatusCode {
     StatusCode::NO_CONTENT
 }
 
-/// POST /auth/login — phone hoặc email + mật khẩu; sai hoặc tài khoản tắt đều trả 422 `invalid_credentials`.
-pub async fn login(auth: Auth<User>, form: Valid<Login>) -> laravel::Result<Json<User>> {
+/// Mỗi cặp login + IP được sai 5 lần, mỗi IP 20 lần; lượt trả lại dần trong 15 phút (A-02).
+fn login_limit() -> Limit {
+    Limit::per(5, 15.minutes())
+}
+
+fn ip_limit() -> Limit {
+    Limit::per(20, 15.minutes())
+}
+
+/// POST /auth/login — phone hoặc email + mật khẩu; sai hoặc tài khoản tắt đều trả 422 `invalid_credentials`,
+/// sai quá nhiều lần trả 429 `too_many_requests` (kể cả khi mật khẩu đúng).
+pub async fn login(auth: Auth<User>, form: ValidRequest<Login>) -> laravel::Result<Json<User>> {
     let login = form.login.trim().replace(' ', "").to_lowercase();
+    let ip = form.request().ip();
+    let login_key = format!("login:{login}|{ip}");
+    let ip_key = format!("login-ip:{ip}");
+
+    rate_limit::check(&login_key, login_limit()).await??;
+    rate_limit::check(&ip_key, ip_limit()).await??;
+
     let Some(user) = auth.validate(&login, &form.password).await? else {
+        rate_limit::hit(&login_key, login_limit()).await?;
+        rate_limit::hit(&ip_key, ip_limit()).await?;
         return Err(ApiError::abort(
             422,
             INVALID_CREDENTIALS,
@@ -50,6 +71,7 @@ pub async fn login(auth: Auth<User>, form: Valid<Login>) -> laravel::Result<Json
         ));
     };
 
+    rate_limit::clear(&login_key).await?;
     auth.login(&user).await?;
     Ok(Json(user))
 }
