@@ -150,3 +150,6 @@ Nguồn: `.specify/specs/A-10/` (spec, plan, tasks, evidence), code `app/fe/src/
 
 ## [2026-12-05] ingest | A-11 Form nhân viên, khóa, đặt lại mật khẩu
 Nguồn: `.specify/specs/A-11/` (spec, plan, tasks, evidence), code `app/fe/src/lib/staff.ts`, `components/admin/Staff{Form,Confirm,Password}Dialog.vue`, `views/admin/StaffListView.vue`. Cập nhật [[api-nhan-vien]], index, [[trang-thai-code]], [[lo-trinh-trien-khai]].
+
+## [2026-12-05] ingest | Batch B-04, A-14 (kèm trạng thái A-12, A-13)
+Nguồn: wiki-note của `feature/B-04`, `feature/A-14`, `feature/A-12`, `feature/A-13`. Cập nhật [[api-chi-nhanh]], index, [[trang-thai-code]], [[lo-trinh-trien-khai]]. A-12 và A-13 chưa đánh xong (PR chờ duyệt).

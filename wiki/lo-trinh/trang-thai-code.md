@@ -102,3 +102,6 @@ N-01 (spike xác thực cookie session) đã xong. Code mới: BE có bảng `us
 
 ## Liên quan
 [[lo-trinh-trien-khai]] · [[kien-truc-cong-nghe]] · [[mo-hinh-du-lieu]] · [[thoi-gian-thuc]] (channels.rs rỗng; kết quả N-03) · [[kien-truc-cong-nghe]]
+- B-04 (màn danh sách + form chi nhánh) xong: `app/fe/src/views/admin/BranchListView.vue`, `components/admin/BranchFormDialog.vue`, `lib/branches.ts`, route `/admin/branches` (Owner/Manager xem, chỉ Owner thêm/sửa); FE 182 test qua. Chi tiết: [[api-chi-nhanh]].
+- A-14 (bằng chứng giao diện chọn chi nhánh trên BE thật) xong: ảnh ở `.specify/specs/A-06/evidence/`; ghi nhận lỗi L1 (seeder thiếu `users.created_at` → đăng nhập 500), L2 (thanh trên admin vỡ ở 390/820 px), L3 (nút đăng xuất chỉ có icon) ở `.specify/specs/A-14/evidence/loi-phat-hien.md`, chưa có hạng mục sửa.
+- Đang chờ duyệt (PR mở, chưa tính xong): A-12 (test thu hồi phiên, chưa chạy được vì thiếu DB test; cơ chế sẵn có của framework đã thu hồi phiên khi khóa/đặt lại mật khẩu) và A-13 (bộ đếm khóa đăng nhập chuyển sang cache `database`; ngưỡng 5/20 trong 15 phút chờ chủ dự án xác nhận).

@@ -20,3 +20,8 @@ Hạng mục B-03. Dữ liệu ở bảng `branches` (xem [[mo-hinh-du-lieu]]). 
 - Ghi nhật ký `branch.create` / `branch.update` (before/after).
 - Quyết định tự chọn: Manager chỉ xem, không sửa; cho đổi mã; không phân trang.
 - Ngoài phạm vi: giờ mở cửa (B-05/B-06), cấu hình (B-07), tạm đóng (B-08), màn FE (B-04).
+
+## Màn quản lý chi nhánh (B-04, FE)
+
+- Route `/admin/branches` (`views/admin/BranchListView.vue`, `meta.managementOnly`): Owner và Manager xem danh sách (không phân trang/lọc, sắp theo tên); chỉ Owner thêm/sửa qua `components/admin/BranchFormDialog.vue` (hộp thoại, lỗi 422 hiện dưới đúng ô, chống bấm đúp).
+- Logic `lib/branches.ts` (API, validate khớp B-03, ô trống gửi `null`); mục "Chi nhánh" ở `lib/admin-nav.ts` không còn mờ.
