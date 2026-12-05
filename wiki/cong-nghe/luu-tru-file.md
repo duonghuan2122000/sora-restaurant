@@ -2,7 +2,7 @@
 title: Lưu trữ file (Garage / S3)
 date: 2026-12-05
 tags: [cong-nghe, luu-tru, garage, s3]
-sources: [docs/yeu-cau-phi-chuc-nang.md#13-lưu-file-trên-garage, .specify/specs/N-02/spec.md]
+sources: [.specify/specs/N-21/, docs/yeu-cau-phi-chuc-nang.md#13-lưu-file-trên-garage, .specify/specs/N-02/spec.md]
 ---
 
 # Lưu trữ file (Garage / S3)
@@ -33,6 +33,9 @@ Garage 2.6.0 đơn nút, build `app/be/tests/garage_spike.rs` (test `#[ignore]`,
 - **URL tạm 5 phút** (bucket riêng `sora-private`): đọc được; bỏ chữ ký bị từ chối; URL quá hạn bị từ chối. `X-Amz-Expires` có thể là 299 hoặc 300.
 - Hai bucket: `sora-media` (công khai), `sora-private`; một key quyền đọc/ghi cả hai.
 - Lưu ý môi trường: Rust 1.99 không cài được trong sandbox spike; build bằng stable 1.97 + `--ignore-rust-version`, cần xác nhận lại với 1.99 ở CI.
+
+## API tải ảnh (N-21)
+Hai route nhóm `web` (cần session): `POST /uploads/presign` (kiểm loại JPG/PNG/WebP, 1 byte–5 MB, mục đích logo/cover/item; trả key `uploads/<mục đích>/<uuid>.<đuôi>` + URL PUT tạm 5 phút) và `POST /uploads/confirm` (kiểm key đúng mẫu, file tồn tại → 404, dung lượng thật, byte đầu; sai thì xóa file + 422; đúng trả `path`, `url`, `content_type`, `size`). Chưa nén (N-22), chưa phân quyền vai trò. Code `app/be/src/http/handlers/uploads.rs`, test `tests/uploads.rs` dùng `storage::fake("s3")`. Chi tiết: `docs/yeu-cau-phi-chuc-nang.md`.
 
 ## Liên quan
 [[kien-truc-cong-nghe]] · [[menu-va-da-chi-nhanh]] (ảnh món ≤ 5 MB, nén ≤ 300 KB) · [[ban-va-qr]] (PDF in QR hàng loạt)

@@ -1,0 +1,27 @@
+import type { Component } from 'vue'
+import {
+  BarChart3,
+  Building2,
+  ClipboardList,
+  LayoutDashboard,
+  QrCode,
+  UtensilsCrossed,
+  Users,
+} from 'lucide-vue-next'
+
+export interface AdminNavItem {
+  label: string
+  to: string
+  icon: Component
+}
+
+/** Mục điều hướng của bề mặt quản trị. Mục chưa có route sẽ hiển thị mờ. */
+export const adminNav: AdminNavItem[] = [
+  { label: 'Tổng quan', to: '/admin', icon: LayoutDashboard },
+  { label: 'Thực đơn', to: '/admin/menu', icon: UtensilsCrossed },
+  { label: 'Chi nhánh', to: '/admin/branches', icon: Building2 },
+  { label: 'Bàn', to: '/admin/tables', icon: QrCode },
+  { label: 'Nhân viên', to: '/admin/staff', icon: Users },
+  { label: 'Đơn chờ xác nhận', to: '/admin/orders', icon: ClipboardList },
+  { label: 'Báo cáo', to: '/admin/reports', icon: BarChart3 },
+]

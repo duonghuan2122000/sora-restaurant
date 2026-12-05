@@ -58,5 +58,26 @@ Nguồn: `.specify/specs/N-15/`, code `app/fe` (`src/router/{customer,admin,kds}
 ## [2026-12-05] ingest | N-08 Migration brand_settings, branches
 Nguồn: `.specify/specs/N-08/` (spec, plan, research, data-model, tasks, quickstart, evidence), code `app/be` (`database/migrations/2026_12_05_000003_create_brand_settings_table.rs`, `..._000004_create_branches_table.rs`, `tests/brand_settings_and_branches.rs`). Kết luận: 2 bảng đúng cột mục 8 của `docs/nghiep-vu.md`; `opening_hours`/`holidays` JSON tự do (cấu trúc do B-05 quy định); `code` chi nhánh unique thô (B-03 validate dạng URL); `auto_confirm` default false, `ordering_enabled` default true, `status` enum active/paused/closed default active; không seed sẵn bản ghi `brand_settings` (thuộc B-01/N-11). Migration framework tiến-only, không có `migrate:rollback`; FR-006 (hoàn tác/chạy lại) xác minh bằng `migrate:fresh`. Cập nhật: [[trang-thai-code]], [[mo-hinh-du-lieu]].
 
+## [2026-12-05] ingest | N-09 Migration users, user_branches
+Nguồn: `.specify/specs/N-09/` (spec, plan, research, data-model, tasks, quickstart, evidence), code `app/be` (migration `..._000005_alter_users_add_role_phone_active.rs`, `..._000006_create_user_branches_table.rs`, `src/models/user.rs`, `tests/users_and_user_branches.rs`). Kết luận: mở rộng bảng users của spike (không tạo trùng), phone/email nullable unique, role enum default staff, active default true; user_branches unique (user_id, branch_id), cascade delete; model User dùng `#[default]` cho role/active. Cập nhật: [[trang-thai-code]], [[mo-hinh-du-lieu]].
+
+## [2026-12-05] ingest | N-16 Layout khách (theo prototype)
+Nguồn: `.specify/specs/N-16/` (spec, plan, tasks, evidence), code `app/fe` (`layouts/CustomerLayout.vue`, `layouts/useCustomerShell.ts`, `components/customer/CustomerFooter.vue`, `ThemeToggle.vue` prop `compact`, `router/customer.ts`). Quy ước: route khách mới thêm vào `children` của route cha `/m`; thanh dưới dùng `<CustomerFooter>` với `Teleport defer` (không defer thì đích chưa mount); khung tối đa 420 px căn giữa ở từ 768 px. Cập nhật [[trang-thai-code]].
+
+## [2026-12-05] ingest | N-20 CI frontend
+Nguồn: `.specify/specs/N-20/`, code `.github/workflows/fe.yml`. Workflow chạy trên PR đụng `app/fe/**`: npm ci, oxlint, eslint (không `--fix`), `npm run build` (gồm vue-tsc), `npx vitest run`; Node 24, cache npm, hủy lượt cũ. Chưa kiểm chứng trên Actions thật. Cập nhật: [[trang-thai-code]].
+
+## [2026-12-05] ingest | N-18 Layout KDS toàn màn hình
+Nguồn: `.specify/specs/N-18/`, code `app/fe` (`src/layouts/KdsLayout.vue`, `src/router/kds.ts`). Layout ép nền tối bằng class `dark` ở gốc, chữ lớn; `/kds` là route con của layout. Cập nhật [[trang-thai-code]].
+
+## [2026-12-05] ingest | N-17 Layout quản trị
+Nguồn: `.specify/specs/N-17/`, code `app/fe` (`components/admin/AdminLayout.vue`, `lib/admin-nav.ts`, `router/admin.ts`). Quy ước: thanh bên cố định từ 768px, drawer dưới đó; mục điều hướng chưa có route hiển thị mờ; chưa lọc theo vai trò (chờ A-03). Cập nhật [[trang-thai-code]].
+
+## [2026-12-05] ingest | N-13 api.ts đọc lỗi + lỗi theo trường
+Nguồn: `.specify/specs/N-13/` (spec, plan, research, tasks, evidence), code `app/fe/src/lib/api.ts`, `formErrors.ts`, `FieldError.vue`. Kết luận: giữ chữ ký `ApiError(status, message)` cũ, thêm `code`/`errors`; không thêm thư viện form; chưa gắn vào màn nào. Cập nhật: [[kien-truc-cong-nghe]], [[trang-thai-code]].
+
+## [2026-12-05] ingest | N-21 API cấp URL tải ảnh lên + xác nhận ảnh
+Nguồn: `.specify/specs/N-21/` (spec, plan, tasks, evidence), code `app/be/src/http/handlers/uploads.rs`, `src/routes/web.rs`, `tests/uploads.rs`. Kết luận: route đặt nhóm `web` vì `/api/*` không có session; key do server sinh, confirm kiểm byte đầu + dung lượng thật và xóa file sai; chưa phân quyền vai trò, chưa nén (N-22). Cập nhật: [[luu-tru-file]], [[trang-thai-code]].
+
 ## [2026-12-05] ingest | N-19 CI backend
-Nguồn: `.specify/specs/N-19/`, code `.github/workflows/be-ci.yml`, `app/be/CLAUDE.md`. Workflow chuyển từ `app/be/.github` (không được GitHub đọc) lên gốc repo; fmt + clippy `-D warnings` + test trên MySQL 8. Cập nhật [[trang-thai-code]].
+Nguồn: `.specify/specs/N-19/`, code `.github/workflows/be-ci.yml`, `app/be/CLAUDE.md`. Workflow chuyển từ `app/be/.github` (không được GitHub đọc) lên gốc repo; fmt + clippy `-D warnings` + test trên MySQL 8. Lần chạy CI thật đầu tiên lỗi ở test `brand_settings_and_branches` (đọc tên cột qua `information_schema` phân biệt hoa/thường giữa MariaDB cục bộ và MySQL 8.4 thật); sửa dùng `AnyConnection::schema().has_columns()` cross-dialect của framework, không phụ thuộc cách driver trả tên cột. Cập nhật [[trang-thai-code]].

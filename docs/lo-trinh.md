@@ -81,19 +81,19 @@ Phần lớn độc lập với nhau, làn nào cũng bắt đầu được ngay
 | ✅ N-06 | MySQL cho test, bật `.refresh_database()` | BE | 2 | — | `cargo test` chạy trên DB sạch, có hướng dẫn trong CLAUDE.md |
 | ✅ N-07 | Tách `routes/api` thành module theo làn | BE | 1 | — | `route:list` không đổi; có module rỗng cho từng làn |
 | ✅ N-08 | Migration `brand_settings`, `branches` | BE | 2 | N-06 | Đúng cột mục 8; `auto_confirm` mặc định false |
-| N-09 | Migration `users`, `user_branches` | BE | 2 | N-08 | role enum, unique phone/email |
+| ✅ N-09 | Migration `users`, `user_branches` | BE | 2 | N-08 | role enum, unique phone/email |
 | N-10 | Migration `audit_logs` + hàm dùng chung ghi nhật ký | BE | 3 | N-08, N-09 | Hàm nhận user, chi nhánh, before/after; có test |
 | N-11 | Seeder mẫu: 1 thương hiệu, 2 chi nhánh, 1 người mỗi vai trò | BE | 2 | N-09 | `migrate` + seed chạy một lệnh |
 | ✅ N-12 | Quy ước lỗi JSON ở BE (mã lỗi, thông báo tiếng Việt, lỗi theo trường) | BE | 2 | — | Có kiểu lỗi dùng chung + test; mô tả trong docs |
-| N-13 | `api.ts` đọc lỗi theo quy ước + hiện lỗi theo trường trên form | FE | 2 | N-12 (hđ) | Test unit cho phần đọc lỗi |
+| ✅ N-13 | `api.ts` đọc lỗi theo quy ước + hiện lỗi theo trường trên form | FE | 2 | N-12 (hđ) | Test unit cho phần đọc lỗi |
 | ✅ N-14 | Định dạng tiền VNĐ, giờ, ngày dùng chung (FE) | FE | 1 | — | `formatVnd(45000)` → "45.000 đ"; test unit |
 | ✅ N-15 | Router tách file theo bề mặt + chế độ sáng/tối | FE | 2 | — | `/m/...`, `/admin`, `/kds` mỗi nhánh một file |
-| N-16 | Layout khách (theo prototype) | FE | 2 | N-15 | Đầu trang, vùng nội dung, thanh dưới; đẹp ở 390 px |
-| N-17 | Layout quản trị: thanh bên/thanh trên, thu gọn trên điện thoại | FE | 3 | N-15 | Dùng được ở 390 / 820 / 1280 px |
-| N-18 | Layout KDS toàn màn hình | FE | 1 | N-15 | Chữ lớn, nền tối |
+| ✅ N-16 | Layout khách (theo prototype) | FE | 2 | N-15 | Đầu trang, vùng nội dung, thanh dưới; đẹp ở 390 px |
+| ✅ N-17 | Layout quản trị: thanh bên/thanh trên, thu gọn trên điện thoại | FE | 3 | N-15 | Dùng được ở 390 / 820 / 1280 px |
+| ✅ N-18 | Layout KDS toàn màn hình | FE | 1 | N-15 | Chữ lớn, nền tối |
 | ✅ N-19 | CI backend: fmt, clippy, test với MySQL | BE | 2 | N-06 | Chạy trên mỗi PR |
-| N-20 | CI frontend: build, lint, test | FE | 1 | — | Chạy trên mỗi PR |
-| N-21 | API cấp URL tải ảnh lên + xác nhận ảnh (loại, ≤ 5 MB) | BE | 3 | N-02 | Từ chối file sai loại/quá cỡ; trả đường dẫn ảnh |
+| ✅ N-20 | CI frontend: build, lint, test | FE | 1 | — | Chạy trên mỗi PR |
+| ✅ N-21 | API cấp URL tải ảnh lên + xác nhận ảnh (loại, ≤ 5 MB) | BE | 3 | N-02 | Từ chối file sai loại/quá cỡ; trả đường dẫn ảnh |
 | N-22 | Nén ảnh về WebP ≤ 300 KB, cắt vuông | BE | 3 | N-21 | Test với ảnh mẫu lớn |
 | N-23 | Component tải ảnh dùng chung (chọn, xem trước, tiến độ) | FE | 3 | N-21 (hđ) | Dùng được cho logo, ảnh bìa, ảnh món |
 
@@ -367,19 +367,19 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [x] `N-06` — MySQL cho test, bật `.refresh_database()`
 - [x] `N-07` — Tách `routes/api` thành module theo làn
 - [x] `N-08` — Migration `brand_settings`, `branches`
-- [ ] `N-09` — Migration `users`, `user_branches`
+- [x] `N-09` — Migration `users`, `user_branches`
 - [ ] `N-10` — Migration `audit_logs` + hàm dùng chung ghi nhật ký
 - [ ] `N-11` — Seeder mẫu: 1 thương hiệu, 2 chi nhánh, 1 người mỗi vai trò
 - [x] `N-12` — Quy ước lỗi JSON ở BE (mã lỗi, thông báo tiếng Việt, lỗi theo trường)
-- [ ] `N-13` — `api.ts` đọc lỗi theo quy ước + hiện lỗi theo trường trên form
+- [x] `N-13` — `api.ts` đọc lỗi theo quy ước + hiện lỗi theo trường trên form
 - [x] `N-14` — Định dạng tiền VNĐ, giờ, ngày dùng chung (FE)
 - [x] `N-15` — Router tách file theo bề mặt + chế độ sáng/tối
-- [ ] `N-16` — Layout khách (theo prototype)
-- [ ] `N-17` — Layout quản trị: thanh bên/thanh trên, thu gọn trên điện thoại
-- [ ] `N-18` — Layout KDS toàn màn hình
+- [x] `N-16` — Layout khách (theo prototype)
+- [x] `N-17` — Layout quản trị: thanh bên/thanh trên, thu gọn trên điện thoại
+- [x] `N-18` — Layout KDS toàn màn hình
 - [x] `N-19` — CI backend: fmt, clippy, test với MySQL
-- [ ] `N-20` — CI frontend: build, lint, test
-- [ ] `N-21` — API cấp URL tải ảnh lên + xác nhận ảnh (loại, ≤ 5 MB)
+- [x] `N-20` — CI frontend: build, lint, test
+- [x] `N-21` — API cấp URL tải ảnh lên + xác nhận ảnh (loại, ≤ 5 MB)
 - [ ] `N-22` — Nén ảnh về WebP ≤ 300 KB, cắt vuông
 - [ ] `N-23` — Component tải ảnh dùng chung (chọn, xem trước, tiến độ)
 
