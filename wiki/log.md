@@ -81,3 +81,6 @@ Nguồn: `.specify/specs/N-21/` (spec, plan, tasks, evidence), code `app/be/src/
 
 ## [2026-12-05] ingest | N-19 CI backend
 Nguồn: `.specify/specs/N-19/`, code `.github/workflows/be-ci.yml`, `app/be/CLAUDE.md`. Workflow chuyển từ `app/be/.github` (không được GitHub đọc) lên gốc repo; fmt + clippy `-D warnings` + test trên MySQL 8. Lần chạy CI thật đầu tiên lỗi ở test `brand_settings_and_branches` (đọc tên cột qua `information_schema` phân biệt hoa/thường giữa MariaDB cục bộ và MySQL 8.4 thật); sửa dùng `AnyConnection::schema().has_columns()` cross-dialect của framework, không phụ thuộc cách driver trả tên cột. Cập nhật [[trang-thai-code]].
+
+## [2026-12-05] ingest | N-22 Nén ảnh WebP ≤ 300 KB, cắt vuông
+Nguồn: `.specify/specs/N-22/`, code `app/be/src/services/images.rs`, `handlers/uploads.rs`, `tests/uploads.rs`. Kết luận: nén đồng bộ trong confirm, lossy qua libwebp (image chỉ lossless), cạnh tối đa 1200 px, WebP nhỏ giữ nguyên; path trả về đổi đuôi `.webp`. Cập nhật: [[luu-tru-file]], [[trang-thai-code]].

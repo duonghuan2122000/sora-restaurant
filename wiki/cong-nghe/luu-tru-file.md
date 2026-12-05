@@ -39,3 +39,7 @@ Hai route nhóm `web` (cần session): `POST /uploads/presign` (kiểm loại JP
 
 ## Liên quan
 [[kien-truc-cong-nghe]] · [[menu-va-da-chi-nhanh]] (ảnh món ≤ 5 MB, nén ≤ 300 KB) · [[ban-va-qr]] (PDF in QR hàng loạt)
+
+## Nén ảnh (N-22)
+
+Trong `confirm`, sau kiểm tra byte đầu, `services::images::normalize` cắt vuông phần giữa, thu nhỏ ≤ 1200 px, nén WebP lossy (chất lượng 82 giảm dần tới 30, rồi thu nhỏ cạnh) cho tới ≤ 300 KB. Kết quả ghi ở key `.webp` (cùng uuid), xóa ảnh gốc khác đuôi; WebP vuông ≤ 300 KB giữ nguyên; ảnh hỏng bị xóa + 422. Dùng crate `image` + `webp` (libwebp, cần trình biên dịch C). Test: `src/services/images.rs` (4 unit), `tests/uploads.rs` (9).

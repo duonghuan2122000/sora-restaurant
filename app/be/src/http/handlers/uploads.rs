@@ -1,5 +1,5 @@
 //! Tải ảnh lên (N-21): cấp URL tải lên tạm thẳng lên kho (Garage/S3) rồi xác nhận ảnh đã tải.
-//! Nén/cắt ảnh là việc của N-22.
+//! Sau khi kiểm tra, ảnh được cắt vuông và nén WebP ≤ 300 KB (N-22).
 
 use std::collections::BTreeMap;
 
@@ -8,6 +8,8 @@ use laravel::storage;
 use laravel::str;
 use laravel::validation::InvalidInput;
 use serde::Serialize;
+
+use crate::services::images;
 
 /// Dung lượng tối đa của ảnh gốc: 5 MB.
 pub const MAX_SIZE: u64 = 5 * 1024 * 1024;
@@ -162,10 +164,30 @@ pub async fn confirm(
         return Err(invalid("key", "Nội dung file không phải ảnh JPG, PNG hoặc WebP."));
     };
 
+    let Ok(processed) = images::normalize(&bytes) else {
+        disk.delete(&form.key).await?;
+        return Err(invalid("key", "Không đọc được ảnh, file có thể bị hỏng."));
+    };
+    let Some(webp) = processed else {
+        return Ok(Json(ConfirmResponse {
+            path: form.key.clone(),
+            url: disk.url(&form.key).await?,
+            content_type,
+            size,
+        }));
+    };
+
+    let (stem, _) = form.key.rsplit_once('.').unwrap_or((&form.key, ""));
+    let path = format!("{stem}.webp");
+    let size = webp.len() as u64;
+    disk.put(&path, webp).await?;
+    if path != form.key {
+        disk.delete(&form.key).await?;
+    }
     Ok(Json(ConfirmResponse {
-        path: form.key.clone(),
-        url: disk.url(&form.key).await?,
-        content_type,
+        url: disk.url(&path).await?,
+        path,
+        content_type: "image/webp",
         size,
     }))
 }
