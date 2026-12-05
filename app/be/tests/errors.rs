@@ -36,5 +36,5 @@ async fn loi_nhap_lieu_co_loi_theo_truong(app: Application) {
         .assert_status(422)
         .assert_json_path("code", "validation_failed")
         .assert_json_path("message", "Dữ liệu không hợp lệ.")
-        .assert_json_path("errors.email.0", "The email field is required.");
+        .assert_json_path("errors.login.0", "The login field is required.");
 }

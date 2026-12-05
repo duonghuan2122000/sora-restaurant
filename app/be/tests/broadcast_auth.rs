@@ -13,7 +13,7 @@ async fn login(app: &Application) -> laravel::Result<laravel::testing::TestRespo
     .await?;
     Ok(app
         .post("/auth/login")
-        .json(serde_json::json!({"email": "spike@sora.test", "password": "secret-pass"}))
+        .json(serde_json::json!({"login": "spike@sora.test", "password": "secret-pass"}))
         .await)
 }
 
