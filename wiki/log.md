@@ -108,3 +108,6 @@ Nguồn: `.specify/specs/A-02/` (spec, plan, research, tasks, contracts, evidenc
 
 ## [2026-12-05] ingest | A-05 Helper kiểm chi nhánh được giao
 Nguồn: `.specify/specs/A-05/` (spec, plan, research, tasks, evidence), code `app/be/src/http/middleware/branches.rs`, `handlers/auth.rs`, `routes/web.rs`, `tests/branches_access.rs`, `docs/yeu-cau-phi-chuc-nang.md`. Owner mọi chi nhánh (404 nếu không tồn tại), người khác chỉ chi nhánh được giao (403, không lộ tồn tại), kiểm mỗi yêu cầu; `branch_scope` cho danh sách; endpoint `GET /auth/branches/{branch}`. Tạo [[kiem-chi-nhanh]]; cập nhật [[kiem-vai-tro]], [[vai-tro-va-quyen]], [[trang-thai-code]], [[lo-trinh-trien-khai]], index.
+
+## [2026-12-05] ingest | A-07 API danh sách / tạo / sửa nhân viên
+Nguồn: `.specify/specs/A-07/` (spec, plan, research, contracts, tasks, evidence), code `app/be/src/http/handlers/users.rs`, `routes/web.rs`, `tests/staff_accounts.rs`, `docs/yeu-cau-phi-chuc-nang.md`. Page mới [[api-nhan-vien]]; cập nhật index, trạng thái code, lộ trình.

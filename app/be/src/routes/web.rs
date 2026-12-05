@@ -1,6 +1,6 @@
 use laravel::prelude::*;
 
-use crate::http::handlers::{auth, uploads};
+use crate::http::handlers::{auth, uploads, users};
 use crate::http::middleware::branches::require_branch;
 use crate::http::middleware::roles::{MANAGEMENT, STAFF_ANY, require_roles};
 
@@ -18,6 +18,13 @@ pub fn routes(route: &mut Router) {
         .group(|route| {
             route.get("/auth/branches/{branch}", auth::branch);
         });
+
+    // Quản lý nhân viên (A-07): Owner + Manager; phạm vi chi nhánh kiểm trong handler.
+    route.middleware(require_roles(MANAGEMENT)).group(|route| {
+        route.get("/users", users::index);
+        route.post("/users", users::store);
+        route.patch("/users/{user}", users::update);
+    });
 
     // Tải ảnh lên dùng chung (N-21): cần session nên nằm ở nhóm web; chỉ Owner + Manager (A-04).
     route.middleware(require_roles(MANAGEMENT)).group(|route| {
