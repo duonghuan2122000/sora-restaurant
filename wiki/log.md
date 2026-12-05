@@ -58,5 +58,14 @@ Nguồn: `.specify/specs/N-15/`, code `app/fe` (`src/router/{customer,admin,kds}
 ## [2026-12-05] ingest | N-08 Migration brand_settings, branches
 Nguồn: `.specify/specs/N-08/` (spec, plan, research, data-model, tasks, quickstart, evidence), code `app/be` (`database/migrations/2026_12_05_000003_create_brand_settings_table.rs`, `..._000004_create_branches_table.rs`, `tests/brand_settings_and_branches.rs`). Kết luận: 2 bảng đúng cột mục 8 của `docs/nghiep-vu.md`; `opening_hours`/`holidays` JSON tự do (cấu trúc do B-05 quy định); `code` chi nhánh unique thô (B-03 validate dạng URL); `auto_confirm` default false, `ordering_enabled` default true, `status` enum active/paused/closed default active; không seed sẵn bản ghi `brand_settings` (thuộc B-01/N-11). Migration framework tiến-only, không có `migrate:rollback`; FR-006 (hoàn tác/chạy lại) xác minh bằng `migrate:fresh`. Cập nhật: [[trang-thai-code]], [[mo-hinh-du-lieu]].
 
+## [2026-12-05] ingest | N-20 CI frontend
+Nguồn: `.specify/specs/N-20/`, code `.github/workflows/fe.yml`. Workflow chạy trên PR đụng `app/fe/**`: npm ci, oxlint, eslint (không `--fix`), `npm run build` (gồm vue-tsc), `npx vitest run`; Node 24, cache npm, hủy lượt cũ. Chưa kiểm chứng trên Actions thật. Cập nhật: [[trang-thai-code]].
+
+## [2026-12-05] ingest | N-18 Layout KDS toàn màn hình
+Nguồn: `.specify/specs/N-18/`, code `app/fe` (`src/layouts/KdsLayout.vue`, `src/router/kds.ts`). Layout ép nền tối bằng class `dark` ở gốc, chữ lớn; `/kds` là route con của layout. Cập nhật [[trang-thai-code]].
+
+## [2026-12-05] ingest | N-17 Layout quản trị
+Nguồn: `.specify/specs/N-17/`, code `app/fe` (`components/admin/AdminLayout.vue`, `lib/admin-nav.ts`, `router/admin.ts`). Quy ước: thanh bên cố định từ 768px, drawer dưới đó; mục điều hướng chưa có route hiển thị mờ; chưa lọc theo vai trò (chờ A-03). Cập nhật [[trang-thai-code]].
+
 ## [2026-12-05] ingest | N-13 api.ts đọc lỗi + lỗi theo trường
 Nguồn: `.specify/specs/N-13/` (spec, plan, research, tasks, evidence), code `app/fe/src/lib/api.ts`, `formErrors.ts`, `FieldError.vue`. Kết luận: giữ chữ ký `ApiError(status, message)` cũ, thêm `code`/`errors`; không thêm thư viện form; chưa gắn vào màn nào. Cập nhật: [[kien-truc-cong-nghe]], [[trang-thai-code]].
