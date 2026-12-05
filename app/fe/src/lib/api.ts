@@ -71,6 +71,13 @@ export function readXsrfToken(cookies: string = document.cookie): string | null 
   return match ? decodeURIComponent(match.slice('XSRF-TOKEN='.length)) : null
 }
 
+let unauthorizedHandler: (() => void) | null = null
+
+/** Đăng ký hàm chạy khi máy chủ trả 401 ở một yêu cầu thường (trừ các đường dẫn `/auth/*`). */
+export function setUnauthorizedHandler(handler: (() => void) | null) {
+  unauthorizedHandler = handler
+}
+
 async function request<T>(url: string, init: RequestInit = {}): Promise<T> {
   const xsrf = readXsrfToken()
   let response: Response
@@ -88,7 +95,12 @@ async function request<T>(url: string, init: RequestInit = {}): Promise<T> {
   } catch {
     throw new ApiError(0, fallbackMessage(0), { code: 'network_error' })
   }
-  if (!response.ok) throw await parseApiError(response)
+  if (!response.ok) {
+    if (response.status === 401 && !new URL(url, 'http://x').pathname.startsWith('/auth/')) {
+      unauthorizedHandler?.()
+    }
+    throw await parseApiError(response)
+  }
   return response.status === 204 ? (undefined as T) : ((await response.json()) as T)
 }
 

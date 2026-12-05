@@ -4,6 +4,7 @@ import type { RouteRecordRaw } from 'vue-router'
 export const kdsRoutes: RouteRecordRaw[] = [
   {
     path: '/kds',
+    meta: { requiresAuth: true },
     component: () => import('../layouts/KdsLayout.vue'),
     children: [
       {
