@@ -159,3 +159,6 @@ Chủ dự án xác nhận giữ nguyên ngưỡng; A-13 tính là xong. Cập n
 
 ## [2026-12-05] update | A-12 xong
 Test thu hồi phiên qua trên DB cục bộ và CI. Cập nhật [[trang-thai-code]], [[lo-trinh-trien-khai]]. Ghi chú: lỗi `cargo fmt` của `auth_throttle.rs` (từ A-13) đã sửa kèm PR này.
+
+## [2026-12-05] ingest | Batch B-06, C-02, C-04, D-03
+Nguồn: wiki-note của `feature/B-06`, `feature/C-02`, `feature/C-04`, `feature/D-03`. Cập nhật [[trang-thai-code]], [[lo-trinh-trien-khai]].

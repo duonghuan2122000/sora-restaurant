@@ -1,0 +1,299 @@
+//! Món ăn của menu chung (C-04): Owner tạo/sửa/xem món, kiểm theo bảng nghiệp vụ 4.2.
+use laravel::auth::Authenticated;
+use laravel::db;
+use laravel::prelude::*;
+use laravel::validation::InvalidInput;
+use serde::Serialize;
+use serde_json::{Value, json};
+
+use crate::audit::{self, AuditEntry};
+use crate::http::error::ApiError;
+use crate::models::User;
+use crate::services::categories;
+use crate::services::menu_items as rules;
+
+#[derive(Serialize, Clone)]
+pub struct Item {
+    id: i64,
+    category_id: i64,
+    name: String,
+    price: i64,
+    compare_price: Option<i64>,
+    description: Option<String>,
+    labels: Vec<String>,
+    station: String,
+    status: String,
+    time_from: Option<String>,
+    time_to: Option<String>,
+    sort: i64,
+}
+
+async fn find(id: i64) -> laravel::Result<Item> {
+    let row = db::query!(
+        "SELECT id, category_id, name, price, compare_price, description, labels, station, status, \
+         time_from, time_to, sort FROM menu_items WHERE id = {id} AND deleted_at IS NULL AND branch_id IS NULL"
+    )
+    .select_one()
+    .await?;
+    let Some(row) = row else {
+        return Err(ApiError::not_found("Không tìm thấy món."));
+    };
+    let labels: Option<String> = row.try_get("labels")?;
+    Ok(Item {
+        id: row.try_get("id")?,
+        category_id: row.try_get("category_id")?,
+        name: row.try_get("name")?,
+        price: row.try_get("price")?,
+        compare_price: row.try_get("compare_price")?,
+        description: row.try_get("description")?,
+        labels: labels
+            .filter(|l| !l.is_empty())
+            .map(|l| l.split(',').map(str::to_owned).collect())
+            .unwrap_or_default(),
+        station: row.try_get("station")?,
+        status: row.try_get("status")?,
+        time_from: row.try_get("time_from")?,
+        time_to: row.try_get("time_to")?,
+        sort: row.try_get("sort")?,
+    })
+}
+
+fn invalid(field: &str, message: &str) -> laravel::Error {
+    laravel::Error::new(422, InvalidInput::new().with(field, message))
+}
+
+fn text(body: &Value, key: &str, label: &str) -> Result<Option<String>, laravel::Error> {
+    match body.get(key) {
+        None | Some(Value::Null) => Ok(None),
+        Some(Value::String(s)) => Ok(Some(s.clone())),
+        Some(_) => Err(invalid(key, &format!("{label} phải là chuỗi."))),
+    }
+}
+
+/// Số nguyên JSON; `Some(None)` khi gửi null.
+fn money(body: &Value, key: &str) -> Result<Option<Option<i64>>, laravel::Error> {
+    match body.get(key) {
+        None => Ok(None),
+        Some(Value::Null) => Ok(Some(None)),
+        Some(v) => match v.as_i64() {
+            Some(n) => Ok(Some(Some(rules::round_price(n).map_err(|m| invalid(key, m))?))),
+            None => Err(invalid(key, "Giá phải là số nguyên không âm.")),
+        },
+    }
+}
+
+fn choice(
+    body: &Value,
+    key: &str,
+    allowed: &[&str],
+    current: Option<&str>,
+    default: Option<&str>,
+) -> Result<String, laravel::Error> {
+    match body.get(key) {
+        Some(Value::String(s)) if allowed.contains(&s.as_str()) => Ok(s.clone()),
+        Some(_) => Err(invalid(key, "Giá trị không hợp lệ.")),
+        None => current
+            .or(default)
+            .map(str::to_owned)
+            .ok_or_else(|| invalid(key, "Trường này là bắt buộc.")),
+    }
+}
+
+fn time_field(body: &Value, key: &str, current: Option<String>) -> Result<Option<String>, laravel::Error> {
+    match body.get(key) {
+        None => Ok(current),
+        Some(Value::Null) => Ok(None),
+        Some(Value::String(s)) if s.trim().is_empty() => Ok(None),
+        Some(Value::String(s)) => Ok(Some(s.trim().to_owned())),
+        Some(_) => Err(invalid(key, "Giờ phải là chuỗi HH:MM.")),
+    }
+}
+
+struct Draft {
+    category_id: i64,
+    name: String,
+    price: i64,
+    compare_price: Option<i64>,
+    description: Option<String>,
+    labels: Vec<String>,
+    station: String,
+    status: String,
+    window: Option<(String, String)>,
+}
+
+/// Gộp body vào món hiện có (hoặc mặc định khi tạo) rồi kiểm toàn bộ.
+async fn merge(body: &Value, current: Option<&Item>) -> laravel::Result<Draft> {
+    let category_id = match body.get("category_id") {
+        Some(v) => v
+            .as_i64()
+            .ok_or_else(|| invalid("category_id", "Danh mục không hợp lệ."))?,
+        None => current
+            .map(|c| c.category_id)
+            .ok_or_else(|| invalid("category_id", "Danh mục là bắt buộc."))?,
+    };
+    let exists = db::query!(
+        "SELECT COUNT(*) FROM categories WHERE id = {category_id} AND deleted_at IS NULL AND branch_id IS NULL"
+    )
+    .scalar::<i64>()
+    .await?
+    .unwrap_or(0);
+    if exists == 0 {
+        return Err(invalid("category_id", "Danh mục không tồn tại."));
+    }
+
+    let name = match text(body, "name", "Tên món")? {
+        Some(s) => rules::clean_name(&s).map_err(|m| invalid("name", m))?,
+        None => match current {
+            Some(c) if body.get("name").is_none() => c.name.clone(),
+            _ => return Err(invalid("name", "Tên món là bắt buộc.")),
+        },
+    };
+    if rules::name_taken(category_id, &name, current.map(|c| c.id)).await? {
+        return Err(invalid("name", "Tên món đã tồn tại trong danh mục."));
+    }
+
+    let price = match money(body, "price")? {
+        Some(Some(p)) => p,
+        Some(None) => return Err(invalid("price", "Giá là bắt buộc.")),
+        None => current
+            .map(|c| c.price)
+            .ok_or_else(|| invalid("price", "Giá là bắt buộc."))?,
+    };
+    let compare_price = money(body, "compare_price")?.unwrap_or_else(|| current.and_then(|c| c.compare_price));
+    rules::check_compare(price, compare_price).map_err(|m| invalid("compare_price", m))?;
+
+    let description = match body.get("description") {
+        None => current.and_then(|c| c.description.clone()),
+        Some(Value::Null) => None,
+        Some(Value::String(s)) => rules::clean_description(s).map_err(|m| invalid("description", m))?,
+        Some(_) => return Err(invalid("description", "Mô tả phải là chuỗi.")),
+    };
+
+    let labels = match body.get("labels") {
+        None => current.map(|c| c.labels.clone()).unwrap_or_default(),
+        Some(Value::Null) => Vec::new(),
+        Some(Value::Array(list)) => {
+            let list = list
+                .iter()
+                .map(|v| {
+                    v.as_str()
+                        .map(str::to_owned)
+                        .ok_or_else(|| invalid("labels", "Nhãn phải là chuỗi."))
+                })
+                .collect::<Result<Vec<_>, _>>()?;
+            rules::clean_labels(&list).map_err(|m| invalid("labels", m))?
+        }
+        Some(_) => return Err(invalid("labels", "Nhãn phải là danh sách.")),
+    };
+
+    let station = choice(
+        body,
+        "station",
+        &rules::STATIONS,
+        current.map(|c| c.station.as_str()),
+        None,
+    )?;
+    let status = choice(
+        body,
+        "status",
+        &rules::STATUSES,
+        current.map(|c| c.status.as_str()),
+        Some("on_sale"),
+    )?;
+
+    let from = time_field(body, "time_from", current.and_then(|c| c.time_from.clone()))?;
+    let to = time_field(body, "time_to", current.and_then(|c| c.time_to.clone()))?;
+    let window = categories::clean_window(from.as_deref(), to.as_deref()).map_err(|(f, m)| invalid(f, m))?;
+
+    Ok(Draft {
+        category_id,
+        name,
+        price,
+        compare_price,
+        description,
+        labels,
+        station,
+        status,
+        window,
+    })
+}
+
+/// GET /menu/items/{id}
+pub async fn show(Params(id): Params<i64>) -> laravel::Result<Json<Item>> {
+    Ok(Json(find(id).await?))
+}
+
+/// POST /menu/items
+pub async fn store(
+    Authenticated(user): Authenticated<User>,
+    Json(body): Json<Value>,
+) -> laravel::Result<(StatusCode, Json<Item>)> {
+    let d = merge(&body, None).await?;
+    let key = d.name.to_lowercase();
+    let labels = d.labels.join(",");
+    let sort = rules::next_sort(d.category_id).await?;
+    let (from, to) = d.window.clone().unzip();
+
+    db::query!(
+        "INSERT INTO menu_items (category_id, name, name_key, price, compare_price, description, labels, station, \
+         status, time_from, time_to, sort) VALUES ({d.category_id}, {d.name}, {key}, {d.price}, {d.compare_price}, \
+         {d.description}, {labels}, {d.station}, {d.status}, {from}, {to}, {sort})"
+    )
+    .insert()
+    .await?;
+
+    let id = db::query!(
+        "SELECT MAX(id) FROM menu_items WHERE category_id = {d.category_id} AND name_key = {key} AND deleted_at IS NULL"
+    )
+    .scalar::<i64>()
+    .await?
+    .unwrap_or_default();
+    let created = find(id).await?;
+
+    audit::record(
+        AuditEntry::new("menu_item.create", "menu_item")
+            .user(user.id)
+            .entity_id(id)
+            .after(json!(created)),
+    )
+    .await?;
+    Ok((StatusCode::CREATED, Json(created)))
+}
+
+/// PUT /menu/items/{id} — sửa từng phần.
+pub async fn update(
+    Authenticated(user): Authenticated<User>,
+    Params(id): Params<i64>,
+    Json(body): Json<Value>,
+) -> laravel::Result<Json<Item>> {
+    let before = find(id).await?;
+    let d = merge(&body, Some(&before)).await?;
+    let key = d.name.to_lowercase();
+    let labels = d.labels.join(",");
+    let sort = if d.category_id == before.category_id {
+        before.sort
+    } else {
+        rules::next_sort(d.category_id).await?
+    };
+    let (from, to) = d.window.clone().unzip();
+
+    db::query!(
+        "UPDATE menu_items SET category_id = {d.category_id}, name = {d.name}, name_key = {key}, price = {d.price}, \
+         compare_price = {d.compare_price}, description = {d.description}, labels = {labels}, station = {d.station}, \
+         status = {d.status}, time_from = {from}, time_to = {to}, sort = {sort}, updated_at = CURRENT_TIMESTAMP \
+         WHERE id = {id}"
+    )
+    .update()
+    .await?;
+
+    let after = find(id).await?;
+    audit::record(
+        AuditEntry::new("menu_item.update", "menu_item")
+            .user(user.id)
+            .entity_id(id)
+            .before(json!(before))
+            .after(json!(after)),
+    )
+    .await?;
+    Ok(Json(after))
+}

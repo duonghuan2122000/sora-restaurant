@@ -5,6 +5,11 @@ pub const STATIONS: [&str; 3] = ["kitchen", "bar", "counter"];
 pub const STATUSES: [&str; 3] = ["on_sale", "sold_out", "hidden"];
 pub const LABELS: [&str; 5] = ["new", "best", "spicy", "veg", "special"];
 
+pub const NAME_MAX: usize = 80;
+pub const DESCRIPTION_MAX: usize = 300;
+/// Bước làm tròn giá (VNĐ); nghiệp vụ 4.2 cho phép cấu hình, tạm cố định một chỗ.
+pub const PRICE_STEP: i64 = 1000;
+
 /// Món lưu trong bảng `menu_items` (tiền là số nguyên VNĐ).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct MenuItem {
@@ -63,6 +68,69 @@ pub async fn name_taken(category_id: i64, name: &str, except_id: Option<i64>) ->
     Ok(count > 0)
 }
 
+/// Tên hợp lệ: 1–80 ký tự sau khi bỏ khoảng trắng đầu/cuối.
+pub fn clean_name(name: &str) -> Result<String, &'static str> {
+    let name = name.trim();
+    match name.chars().count() {
+        0 => Err("Tên món là bắt buộc."),
+        n if n > NAME_MAX => Err("Tên món tối đa 80 ký tự."),
+        _ => Ok(name.to_owned()),
+    }
+}
+
+/// Làm tròn nửa lên tới bội số của `PRICE_STEP`; giá âm bị từ chối.
+pub fn round_price(value: i64) -> Result<i64, &'static str> {
+    if value < 0 {
+        return Err("Giá phải là số nguyên không âm.");
+    }
+    value
+        .checked_add(PRICE_STEP / 2)
+        .map(|v| v / PRICE_STEP * PRICE_STEP)
+        .ok_or("Giá quá lớn.")
+}
+
+/// Giá gốc (đã làm tròn) phải lớn hơn giá bán.
+pub fn check_compare(price: i64, compare: Option<i64>) -> Result<(), &'static str> {
+    match compare {
+        Some(c) if c <= price => Err("Giá gốc phải lớn hơn giá bán."),
+        _ => Ok(()),
+    }
+}
+
+/// Mô tả tối đa 300 ký tự; rỗng = không có.
+pub fn clean_description(text: &str) -> Result<Option<String>, &'static str> {
+    let text = text.trim();
+    if text.chars().count() > DESCRIPTION_MAX {
+        return Err("Mô tả tối đa 300 ký tự.");
+    }
+    Ok((!text.is_empty()).then(|| text.to_owned()))
+}
+
+/// Nhãn thuộc danh sách cho phép, không lặp.
+pub fn clean_labels(labels: &[String]) -> Result<Vec<String>, &'static str> {
+    let mut out: Vec<String> = Vec::new();
+    for label in labels {
+        if !LABELS.contains(&label.as_str()) {
+            return Err("Nhãn không hợp lệ.");
+        }
+        if out.contains(label) {
+            return Err("Nhãn bị lặp.");
+        }
+        out.push(label.clone());
+    }
+    Ok(out)
+}
+
+/// Thứ tự cuối danh mục cho món mới.
+pub async fn next_sort(category_id: i64) -> laravel::Result<i64> {
+    Ok(db::query!(
+        "SELECT COALESCE(MAX(sort), 0) + 1 FROM menu_items WHERE category_id = {category_id} AND deleted_at IS NULL"
+    )
+    .scalar::<i64>()
+    .await?
+    .unwrap_or(1))
+}
+
 /// Xóa mềm: giữ dữ liệu cho lịch sử đơn (BR-10). Trả true nếu có món bị xóa.
 pub async fn soft_delete(id: i64) -> laravel::Result<bool> {
     let affected =
@@ -70,4 +138,49 @@ pub async fn soft_delete(id: i64) -> laravel::Result<bool> {
             .update()
             .await?;
     Ok(affected > 0)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn ten_1_den_80_ky_tu() {
+        assert_eq!(clean_name("  Phở bò ").unwrap(), "Phở bò");
+        assert!(clean_name("  ").is_err());
+        assert!(clean_name(&"ố".repeat(81)).is_err());
+        assert!(clean_name(&"ố".repeat(80)).is_ok());
+    }
+
+    #[test]
+    fn lam_tron_gia() {
+        assert_eq!(round_price(0), Ok(0));
+        assert_eq!(round_price(55_400), Ok(55_000));
+        assert_eq!(round_price(55_500), Ok(56_000));
+        assert_eq!(round_price(400), Ok(0));
+        assert!(round_price(-1).is_err());
+        assert!(round_price(i64::MAX).is_err());
+    }
+
+    #[test]
+    fn gia_goc_phai_lon_hon() {
+        assert!(check_compare(55_000, None).is_ok());
+        assert!(check_compare(55_000, Some(70_000)).is_ok());
+        assert!(check_compare(55_000, Some(55_000)).is_err());
+        assert!(check_compare(0, Some(0)).is_err());
+    }
+
+    #[test]
+    fn mo_ta_toi_da_300() {
+        assert_eq!(clean_description("  ").unwrap(), None);
+        assert!(clean_description(&"a".repeat(300)).unwrap().is_some());
+        assert!(clean_description(&"a".repeat(301)).is_err());
+    }
+
+    #[test]
+    fn nhan_hop_le_khong_lap() {
+        assert!(clean_labels(&["spicy".into(), "veg".into()]).is_ok());
+        assert!(clean_labels(&["spicy".into(), "spicy".into()]).is_err());
+        assert!(clean_labels(&["hot".into()]).is_err());
+    }
 }
