@@ -75,3 +75,6 @@ Nguồn: `.specify/specs/N-17/`, code `app/fe` (`components/admin/AdminLayout.vu
 
 ## [2026-12-05] ingest | N-13 api.ts đọc lỗi + lỗi theo trường
 Nguồn: `.specify/specs/N-13/` (spec, plan, research, tasks, evidence), code `app/fe/src/lib/api.ts`, `formErrors.ts`, `FieldError.vue`. Kết luận: giữ chữ ký `ApiError(status, message)` cũ, thêm `code`/`errors`; không thêm thư viện form; chưa gắn vào màn nào. Cập nhật: [[kien-truc-cong-nghe]], [[trang-thai-code]].
+
+## [2026-12-05] ingest | N-21 API cấp URL tải ảnh lên + xác nhận ảnh
+Nguồn: `.specify/specs/N-21/` (spec, plan, tasks, evidence), code `app/be/src/http/handlers/uploads.rs`, `src/routes/web.rs`, `tests/uploads.rs`. Kết luận: route đặt nhóm `web` vì `/api/*` không có session; key do server sinh, confirm kiểm byte đầu + dung lượng thật và xóa file sai; chưa phân quyền vai trò, chưa nén (N-22). Cập nhật: [[luu-tru-file]], [[trang-thai-code]].
