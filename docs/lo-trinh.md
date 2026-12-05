@@ -104,7 +104,7 @@ Phần lớn độc lập với nhau, làn nào cũng bắt đầu được ngay
 | Mã | Hạng mục | Phạm vi | Giờ | Phụ thuộc | Tiêu chí xong |
 | --- | --- | --- | --- | --- | --- |
 | ✅ A-01 | API đăng nhập / đăng xuất / thông tin người đang đăng nhập | BE | 3 | N-01, N-09 | Mật khẩu băm argon2/bcrypt; tài khoản `active=false` không vào được |
-| A-02 | Giới hạn số lần đăng nhập sai | BE | 2 | A-01 | Khóa tạm theo IP + tài khoản; có test |
+| ✅ A-02 | Giới hạn số lần đăng nhập sai | BE | 2 | A-01 | Khóa tạm theo IP + tài khoản; có test |
 | ✅ A-03 | Màn đăng nhập + store phiên đăng nhập + chặn route cần đăng nhập | FE | 3 | A-01 (hđ), N-17 | Đăng xuất xóa sạch store |
 | ✅ A-04 | Middleware kiểm vai trò | BE | 2 | A-01 | Khai báo vai trò được phép theo nhóm route |
 | ✅ A-05 | Helper kiểm chi nhánh được giao | BE | 3 | A-04 | Test: staff chi nhánh A đọc dữ liệu chi nhánh B → 403 |
@@ -386,7 +386,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 ### Làn A — Tài khoản & phân quyền
 
 - [x] `A-01` — API đăng nhập / đăng xuất / thông tin người đang đăng nhập
-- [ ] `A-02` — Giới hạn số lần đăng nhập sai
+- [x] `A-02` — Giới hạn số lần đăng nhập sai
 - [x] `A-03` — Màn đăng nhập + store phiên đăng nhập + chặn route cần đăng nhập
 - [x] `A-04` — Middleware kiểm vai trò
 - [x] `A-05` — Helper kiểm chi nhánh được giao

@@ -103,5 +103,8 @@ Nguồn: `.specify/specs/A-03/` (spec, plan, tasks, evidence), code `app/fe/src/
 ## [2026-12-05] ingest | A-04 Middleware kiểm vai trò
 Nguồn: `.specify/specs/A-04/` (spec, plan, research, tasks, evidence), code `app/be/src/http/middleware/roles.rs`, `routes/web.rs`, `tests/roles.rs`. Middleware có tham số `require_roles(&'static [Role])`, 401 chưa đăng nhập / 403 sai vai trò, uploads chỉ Owner + Manager. Tạo [[kiem-vai-tro]]; cập nhật [[dang-nhap-va-phien]], [[luu-tru-file]], [[trang-thai-code]], [[lo-trinh-trien-khai]], index.
 
+## [2026-12-05] ingest | A-02 Giới hạn số lần đăng nhập sai
+Nguồn: `.specify/specs/A-02/` (spec, plan, research, tasks, contracts, evidence), code `app/be/src/http/handlers/auth.rs`, `src/http/error.rs`, `tests/auth_throttle.rs`, `docs/yeu-cau-phi-chuc-nang.md`. Kết luận: `rate_limit` check/hit/clear với 2 khóa (login+IP 5 lần, IP 20 lần, trả dần trong 15 phút — token bucket); 429 `too_many_requests` kèm số giây và `Retry-After` (bỏ "giới hạn đã biết" của N-12). Cập nhật [[dang-nhap-va-phien]], [[trang-thai-code]], [[lo-trinh-trien-khai]], index.
+
 ## [2026-12-05] ingest | A-05 Helper kiểm chi nhánh được giao
 Nguồn: `.specify/specs/A-05/` (spec, plan, research, tasks, evidence), code `app/be/src/http/middleware/branches.rs`, `handlers/auth.rs`, `routes/web.rs`, `tests/branches_access.rs`, `docs/yeu-cau-phi-chuc-nang.md`. Owner mọi chi nhánh (404 nếu không tồn tại), người khác chỉ chi nhánh được giao (403, không lộ tồn tại), kiểm mỗi yêu cầu; `branch_scope` cho danh sách; endpoint `GET /auth/branches/{branch}`. Tạo [[kiem-chi-nhanh]]; cập nhật [[kiem-vai-tro]], [[vai-tro-va-quyen]], [[trang-thai-code]], [[lo-trinh-trien-khai]], index.

@@ -2,7 +2,7 @@
 title: Trạng thái code hiện tại
 date: 2026-12-05
 tags: [trang-thai, code, scaffold]
-sources: [app/be, app/fe, .specify/specs/N-03/, .specify/specs/N-04/, .specify/specs/N-05/, .specify/specs/A-01/]
+sources: [app/be, app/fe, .specify/specs/N-03/, .specify/specs/N-04/, .specify/specs/N-05/, .specify/specs/A-01/, .specify/specs/A-02/]
 ---
 
 # Trạng thái code hiện tại
@@ -46,6 +46,7 @@ app/be/
 - `.refresh_database()` trong `src/testing.rs` đã bật (N-06): test chạy trên MySQL, mỗi test một DB sạch; cấu hình qua `.env.testing` (mẫu `.env.testing.example`), smoke test `tests/database.rs`.
 - CI backend (N-19): `.github/workflows/be-ci.yml` ở gốc repo (workflow scaffold trong `app/be/.github` không chạy được nên đã chuyển); chạy fmt, clippy `-D warnings`, test với service `mysql:8` khi PR/push đụng `app/be/**`; test `brand_settings_and_branches` ban đầu lỗi trên MySQL thật (đọc tên cột qua `information_schema` phân biệt hoa/thường), đã sửa dùng `schema().has_columns()` cross-dialect.
 - A-01 (đăng nhập / đăng xuất / me) xong: provider `Accounts` trong `src/models/user.rs` (tra theo phone hoặc email, chỉ tài khoản `active`), handler trong `src/http/handlers/auth.rs`, route `/auth/*` vẫn ở nhóm `web` (session + CSRF); mã lỗi `invalid_credentials` trong `src/http/error.rs`; `tests/auth.rs` 10 test. Chi tiết: [[dang-nhap-va-phien]].
+- A-02 (giới hạn đăng nhập sai) xong: `rate_limit` trong `auth::login` (5 lần / login+IP, 20 lần / IP, trả dần trong 15 phút), 429 `too_many_requests` kèm `Retry-After` chuẩn hóa trong `src/http/error.rs`; `tests/auth_throttle.rs` 8 test. Chi tiết: [[dang-nhap-va-phien]].
 - A-03 (FE đăng nhập) xong: `stores/auth.ts` (user, init, login, logout, clear), `router/guard.ts` + `router/auth.ts` (`/login`, `requiresAuth` cho `/admin` và `/kds`), `views/LoginView.vue`, `components/LogoutButton.vue`, `setUnauthorizedHandler` trong `lib/api.ts`; 97 test FE. Xem [[dang-nhap-va-phien]].
 - A-04 (kiểm vai trò) xong: `src/http/middleware/roles.rs` (`require_roles`, nhóm `OWNER`/`MANAGEMENT`/`SERVICE`/`KITCHEN`/`STAFF_ANY`), áp `MANAGEMENT` cho `/uploads/*` trong `routes/web.rs`; `tests/roles.rs` 4 test. Chi tiết: [[kiem-vai-tro]].
 - A-05 (kiểm chi nhánh được giao) xong: `src/http/middleware/branches.rs` (`require_branch`, `branch_access`, `branch_scope`), route `GET /auth/branches/{branch}` trong `routes/web.rs`; `tests/branches_access.rs` 7 test. Chi tiết: [[kiem-chi-nhanh]].

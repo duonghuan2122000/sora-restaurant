@@ -6,6 +6,7 @@ use laravel::Error as FrameworkError;
 use laravel::errors::Errors;
 use laravel::http::{Request, Response};
 use laravel::prelude::*;
+use laravel::rate_limit::TooManyAttempts;
 use laravel::validation::InvalidInput;
 use serde::Serialize;
 use serde_json::{Map, Value};
@@ -100,6 +101,18 @@ fn build(error: &FrameworkError) -> (u16, Body) {
         );
     }
 
+    if let Some(throttled) = error.downcast_ref::<TooManyAttempts>() {
+        let seconds = throttled.retry_after().as_millis().div_ceil(1_000).max(1);
+        return (
+            status,
+            Body {
+                code: TOO_MANY_REQUESTS.into(),
+                message: format!("Bạn đã thử quá nhiều lần, vui lòng thử lại sau {seconds} giây."),
+                errors: None,
+            },
+        );
+    }
+
     if let Some(input) = error.downcast_ref::<InvalidInput>() {
         let errors: Map<String, Value> = input
             .errors()
@@ -140,7 +153,14 @@ pub fn configure(errors: &mut Errors) {
         let (status, body) = build(error);
         let status = StatusCode::from_u16(status).unwrap_or(StatusCode::INTERNAL_SERVER_ERROR);
 
-        (status, Json(body)).into_response()
+        let mut normalized = (status, Json(body)).into_response();
+        // Giữ Retry-After / X-RateLimit-* mà framework gắn cho phản hồi 429.
+        for (name, value) in response.headers() {
+            if name == "retry-after" || name.as_str().starts_with("x-ratelimit-") {
+                normalized.headers_mut().insert(name.clone(), value.clone());
+            }
+        }
+        normalized
     });
 }
 
