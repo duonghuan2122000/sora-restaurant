@@ -96,3 +96,6 @@ Nguồn: `.specify/specs/N-22/`, code `app/be/src/services/images.rs`, `handlers
 
 ## [2026-12-05] ingest | N-23 Component tải ảnh dùng chung
 Nguồn: `.specify/specs/N-23/` (spec, plan, tasks, evidence), code `app/fe/src/components/ImageUploader.vue`, `src/lib/imageUpload.ts`. Dùng XHR cho bước PUT vì fetch không có tiến độ upload; logic tách khỏi giao diện để test. Cập nhật [[luu-tru-file]], [[trang-thai-code]].
+
+## [2026-12-05] ingest | A-04 Middleware kiểm vai trò
+Nguồn: `.specify/specs/A-04/` (spec, plan, research, tasks, evidence), code `app/be/src/http/middleware/roles.rs`, `routes/web.rs`, `tests/roles.rs`. Middleware có tham số `require_roles(&'static [Role])`, 401 chưa đăng nhập / 403 sai vai trò, uploads chỉ Owner + Manager. Tạo [[kiem-vai-tro]]; cập nhật [[dang-nhap-va-phien]], [[luu-tru-file]], [[trang-thai-code]], [[lo-trinh-trien-khai]], index.

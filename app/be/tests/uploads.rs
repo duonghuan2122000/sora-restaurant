@@ -22,7 +22,8 @@ async fn login(app: &Application) -> laravel::Result<TestResponse> {
     create!(User {
         name: "Owner",
         email: "owner@sora.test",
-        password: "secret-pass"
+        password: "secret-pass",
+        role: "owner"
     })
     .await?;
     Ok(app

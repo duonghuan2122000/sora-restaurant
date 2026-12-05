@@ -1,0 +1,11 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.18s
+     Running tests/roles.rs (/root/.cargo/build/laravel-rust/debug/deps/roles-d5b409ae161db22b)
+
+running 4 tests
+test khach_chua_dang_nhap_bi_401 ... ok
+test tai_khoan_bi_khoa_giua_phien_bi_401 ... ok
+test owner_va_manager_duoc_qua ... ok
+test staff_va_kitchen_bi_403 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
