@@ -32,5 +32,6 @@ CI: `.github/workflows/fe.yml` chạy oxlint, eslint (không `--fix`), `npm run 
 ## Router và giao diện sáng/tối
 
 - Route tách theo bề mặt: `src/router/customer.ts` (`/m`), `admin.ts` (`/admin`), `kds.ts` (`/kds`); `index.ts` chỉ ghép. Thêm route chỉ sửa file của bề mặt đó.
+- Layout quản trị: `components/admin/AdminLayout.vue` (thanh bên cố định từ 768px, dưới đó là drawer mở bằng nút menu) bọc mọi route con của `/admin` trong `router/admin.ts`; thêm màn hình = thêm route con + (nếu cần) mục trong `lib/admin-nav.ts` (mục chưa có route tự hiển thị mờ).
 - Chế độ sáng/tối: `src/lib/theme.ts` (`useTheme`, `initTheme`), điều khiển `components/ThemeToggle.vue`; lưu `localStorage` khóa `sora-theme`, mặc định theo hệ thống.
 - Layout KDS: `src/layouts/KdsLayout.vue` (toàn màn hình, nền tối ép bằng class `dark` ở gốc, chữ lớn, slot `actions` ở đầu trang); mọi route `/kds` là con của layout này trong `router/kds.ts`.

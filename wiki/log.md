@@ -63,3 +63,6 @@ Nguồn: `.specify/specs/N-20/`, code `.github/workflows/fe.yml`. Workflow chạ
 
 ## [2026-12-05] ingest | N-18 Layout KDS toàn màn hình
 Nguồn: `.specify/specs/N-18/`, code `app/fe` (`src/layouts/KdsLayout.vue`, `src/router/kds.ts`). Layout ép nền tối bằng class `dark` ở gốc, chữ lớn; `/kds` là route con của layout. Cập nhật [[trang-thai-code]].
+
+## [2026-12-05] ingest | N-17 Layout quản trị
+Nguồn: `.specify/specs/N-17/`, code `app/fe` (`components/admin/AdminLayout.vue`, `lib/admin-nav.ts`, `router/admin.ts`). Quy ước: thanh bên cố định từ 768px, drawer dưới đó; mục điều hướng chưa có route hiển thị mờ; chưa lọc theo vai trò (chờ A-03). Cập nhật [[trang-thai-code]].
