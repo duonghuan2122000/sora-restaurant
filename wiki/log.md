@@ -111,3 +111,6 @@ Nguồn: `.specify/specs/A-05/` (spec, plan, research, tasks, evidence), code `a
 
 ## [2026-12-05] ingest | A-06 Chọn chi nhánh làm việc
 Nguồn: `.specify/specs/A-06/` (spec, plan, tasks, evidence), code `app/fe/src/stores/auth.ts`, `router/guard.ts`, `router/branch.ts`, `views/BranchSelectView.vue`, `components/BranchSwitcher.vue`. Kết luận: lựa chọn lưu sessionStorage, chọn lại mỗi lần đăng nhập; owner không bị bắt buộc; chỉ FE. Cập nhật [[dang-nhap-va-phien]], [[trang-thai-code]].
+
+## [2026-12-05] ingest | B-01 API đọc/sửa thông tin thương hiệu
+Nguồn: `.specify/specs/B-01/` (spec, plan, tasks, evidence), code `app/be/src/http/handlers/brand.rs`, `routes/api/brand.rs`, `routes/web.rs`, `tests/brand.rs`, `docs/nghiep-vu.md` mục 4.6. Đọc công khai `GET /api/brand`, sửa `PUT /brand` chỉ Owner (thay toàn bộ, upsert một bản ghi). Tạo [[api-thuong-hieu]]; cập nhật [[trang-thai-code]], [[lo-trinh-trien-khai]], index.
