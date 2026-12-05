@@ -1,6 +1,6 @@
 use laravel::prelude::*;
 
-use crate::http::handlers::{areas, auth, branches, brand, categories, uploads, users};
+use crate::http::handlers::{areas, auth, branches, brand, categories, tables, uploads, users};
 use crate::http::middleware::branches::require_branch;
 use crate::http::middleware::roles::{MANAGEMENT, OWNER, STAFF_ANY, require_roles};
 
@@ -66,6 +66,13 @@ pub fn routes(route: &mut Router) {
             route.post("/branches/{branch}/areas/reorder", areas::reorder);
             route.put("/branches/{branch}/areas/{id}", areas::update);
             route.delete("/branches/{branch}/areas/{id}", areas::destroy);
+
+            // Bàn của chi nhánh (D-03).
+            route.get("/branches/{branch}/tables", tables::index);
+            route.post("/branches/{branch}/tables", tables::store);
+            route.get("/branches/{branch}/tables/{id}", tables::show);
+            route.put("/branches/{branch}/tables/{id}", tables::update);
+            route.delete("/branches/{branch}/tables/{id}", tables::destroy);
         });
 
     // Danh mục menu chung (C-01): chỉ Owner.

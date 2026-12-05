@@ -18,9 +18,12 @@ pub fn name_key(name: &str) -> String {
     name.to_lowercase()
 }
 
-/// Số bàn đang thuộc khu vực. Bảng `tables` đến ở D-03 nên hiện chưa có bàn nào; D-03 đếm thật tại đây.
-pub async fn count_tables(_area_id: i64) -> laravel::Result<i64> {
-    Ok(0)
+/// Số bàn đang thuộc khu vực.
+pub async fn count_tables(area_id: i64) -> laravel::Result<i64> {
+    let count = laravel::db::query!("SELECT COUNT(*) FROM tables WHERE area_id = {area_id}")
+        .scalar::<i64>()
+        .await?;
+    Ok(count.unwrap_or(0))
 }
 
 /// Khu vực còn bàn thì không được xóa.
