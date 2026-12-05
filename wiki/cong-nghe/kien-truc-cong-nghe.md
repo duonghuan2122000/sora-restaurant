@@ -81,7 +81,7 @@ Nếu `npm install` (npm 10) lỗi `Cannot read properties of null (reading 'edg
 - Client Vue dùng `laravel-echo` + `pusher-js` trực tiếp (tài liệu mẫu dùng `@laravel/echo-react`).
 - Xác thực cho frontend tách riêng: cookie session cùng domain hay token? (N-01)
 - Driver queue cho broadcasting: bảng queue MySQL hay Redis? (N-03)
-- Garage chưa có ví dụ chính thức trong tài liệu filesystem (chỉ có R2/Spaces/MinIO) — cần chạy thử trước khi chốt (N-02).
+- Garage không có ví dụ chính thức trong tài liệu filesystem, nhưng đã chạy thử đạt (N-02): xem [[luu-tru-file]].
 
 ## Liên quan
 [[thoi-gian-thuc]] · [[luu-tru-file]] · [[trang-thai-code]] · [[lo-trinh-trien-khai]] (Đợt 0 — spike N-01…N-05)

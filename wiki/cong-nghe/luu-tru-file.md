@@ -2,7 +2,7 @@
 title: Lưu trữ file (Garage / S3)
 date: 2026-12-05
 tags: [cong-nghe, luu-tru, garage, s3]
-sources: [docs/yeu-cau-phi-chuc-nang.md#13-lưu-file-trên-garage]
+sources: [docs/yeu-cau-phi-chuc-nang.md#13-lưu-file-trên-garage, .specify/specs/N-02/spec.md]
 ---
 
 # Lưu trữ file (Garage / S3)
@@ -26,8 +26,13 @@ AWS_URL=https://media.sora.vn      # domain công khai/CDN phục vụ ảnh
 - **File nội bộ** (xuất báo cáo, PDF in QR): bucket riêng tư, phát URL tạm bằng `storage::temporary_url(..., 5.minutes())`.
 - **Tải ảnh từ trình duyệt**: dùng `storage::temporary_upload_url` để trình duyệt tải thẳng lên Garage; backend kiểm loại file + kích thước, rồi nén về WebP ≤ 300 KB.
 
-## Điểm chưa chốt
-Tài liệu filesystem của Laravel for Rust nêu R2, Spaces, MinIO nhưng **chưa nêu Garage** — cần chạy thử upload, URL công khai, URL tạm với Garage trước khi chốt (spike N-02, xem [[lo-trinh-trien-khai]]).
+## Đã kiểm chứng với Garage (spike N-02)
+Garage 2.6.0 đơn nút, build `app/be/tests/garage_spike.rs` (test `#[ignore]`, cần Garage chạy); bằng chứng ở `.specify/specs/N-02/evidence/`.
+- **Tải lên tạm**: `temporary_upload_url` cho URL SigV4 + `PUT` + headers; Garage nhận (cần region `garage`, path-style).
+- **URL công khai**: S3 API Garage không có ACL/policy công khai. Bật `garage bucket website --allow sora-media`, phục vụ qua web endpoint `[s3_web]` (cổng 3902, chọn bucket theo Host). `AWS_URL` phải là tên miền/reverse proxy chuyển về web endpoint với Host đúng tên bucket.
+- **URL tạm 5 phút** (bucket riêng `sora-private`): đọc được; bỏ chữ ký bị từ chối; URL quá hạn bị từ chối. `X-Amz-Expires` có thể là 299 hoặc 300.
+- Hai bucket: `sora-media` (công khai), `sora-private`; một key quyền đọc/ghi cả hai.
+- Lưu ý môi trường: Rust 1.99 không cài được trong sandbox spike; build bằng stable 1.97 + `--ignore-rust-version`, cần xác nhận lại với 1.99 ở CI.
 
 ## Liên quan
 [[kien-truc-cong-nghe]] · [[menu-va-da-chi-nhanh]] (ảnh món ≤ 5 MB, nén ≤ 300 KB) · [[ban-va-qr]] (PDF in QR hàng loạt)
