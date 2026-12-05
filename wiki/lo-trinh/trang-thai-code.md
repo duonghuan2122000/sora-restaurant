@@ -37,6 +37,7 @@ app/be/
   database/migrations/    users (N-01), jobs (N-03: bảng hàng đợi driver database),
                           brand_settings (N-08), branches (N-08),
                           alter users +phone/role/active, user_branches (N-09)
+                          audit_logs (N-10, 000007)
   tests/api.rs, tests/broadcast_spike.rs (3 test dùng broadcast::fake, N-03)
   tests/brand_settings_and_branches.rs (4 test: cột đúng, mặc định chi nhánh, mã trùng bị từ chối, JSON giữ nguyên — N-08)
 ```
@@ -45,7 +46,7 @@ app/be/
 - `.refresh_database()` trong `src/testing.rs` đã bật (N-06): test chạy trên MySQL, mỗi test một DB sạch; cấu hình qua `.env.testing` (mẫu `.env.testing.example`), smoke test `tests/database.rs`.
 - CI backend (N-19): `.github/workflows/be-ci.yml` ở gốc repo (workflow scaffold trong `app/be/.github` không chạy được nên đã chuyển); chạy fmt, clippy `-D warnings`, test với service `mysql:8` khi PR/push đụng `app/be/**`; test `brand_settings_and_branches` ban đầu lỗi trên MySQL thật (đọc tên cột qua `information_schema` phân biệt hoa/thường), đã sửa dùng `schema().has_columns()` cross-dialect.
 - A-01 (đăng nhập / đăng xuất / me) xong: provider `Accounts` trong `src/models/user.rs` (tra theo phone hoặc email, chỉ tài khoản `active`), handler trong `src/http/handlers/auth.rs`, route `/auth/*` vẫn ở nhóm `web` (session + CSRF); mã lỗi `invalid_credentials` trong `src/http/error.rs`; `tests/auth.rs` 10 test. Chi tiết: [[dang-nhap-va-phien]].
-- Tương ứng: N-06, N-08 xong; N-07 xong (route module theo làn); N-09 xong (users mở rộng + user_branches, `tests/users_and_user_branches.rs` 5 test); N-10, N-11 chưa làm. N-12 (quy ước lỗi JSON) xong: `src/http/error.rs`, `tests/errors.rs`. N-13 (FE đọc lỗi) xong: `ApiError` có `code`/`errors` trong `app/fe/src/lib/api.ts`, `useFormErrors` (`src/lib/formErrors.ts`), `components/FieldError.vue`; test `api-error.spec.ts`, `form-errors.spec.ts`. N-21 (API cấp URL tải ảnh + xác nhận) xong: `src/http/handlers/uploads.rs`, route `/uploads/presign` và `/uploads/confirm` trong `web.rs`, `tests/uploads.rs` (8 test); xem [[luu-tru-file]].
+- Tương ứng: N-06, N-08 xong; N-07 xong (route module theo làn); N-09 xong (users mở rộng + user_branches, `tests/users_and_user_branches.rs` 5 test); N-10 xong (`audit_logs` + `app/be/src/audit.rs` hàm `audit::record(AuditEntry)`, `tests/audit_logs.rs` 5 test; chạy test cục bộ trên MariaDB 10.11); N-11 chưa làm. N-12 (quy ước lỗi JSON) xong: `src/http/error.rs`, `tests/errors.rs`. N-13 (FE đọc lỗi) xong: `ApiError` có `code`/`errors` trong `app/fe/src/lib/api.ts`, `useFormErrors` (`src/lib/formErrors.ts`), `components/FieldError.vue`; test `api-error.spec.ts`, `form-errors.spec.ts`. N-21 (API cấp URL tải ảnh + xác nhận) xong: `src/http/handlers/uploads.rs`, route `/uploads/presign` và `/uploads/confirm` trong `web.rs`, `tests/uploads.rs` (8 test); xem [[luu-tru-file]].
 - Migration của framework (`laravel-rust` 0.1.6) tiến-only, không có `migrate:rollback`; "hoàn tác" kiểm bằng `migrate:fresh` (drop toàn bộ + chạy lại) — ghi chú cho hạng mục migration sau này.
 
 ## Frontend (`app/fe`) — tại 2026-12-05
