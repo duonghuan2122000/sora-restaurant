@@ -25,7 +25,7 @@ export const adminNav: AdminNavItem[] = [
   { label: 'Tổng quan', to: '/admin', icon: LayoutDashboard },
   { label: 'Thực đơn', to: '/admin/menu', icon: UtensilsCrossed },
   { label: 'Thương hiệu', to: '/admin/brand', icon: Palette, ownerOnly: true },
-  { label: 'Chi nhánh', to: '/admin/branches', icon: Building2 },
+  { label: 'Chi nhánh', to: '/admin/branches', icon: Building2, managementOnly: true },
   { label: 'Bàn', to: '/admin/tables', icon: QrCode },
   { label: 'Nhân viên', to: '/admin/staff', icon: Users, managementOnly: true },
   { label: 'Đơn chờ xác nhận', to: '/admin/orders', icon: ClipboardList },
