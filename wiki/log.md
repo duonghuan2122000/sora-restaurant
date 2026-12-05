@@ -23,6 +23,13 @@ Theo yêu cầu người dùng: tổ chức lại 16 page từ phẳng ở wiki 
 
 `index.md` và `log.md` giữ ở wiki root. Cập nhật `CLAUDE.md` (sơ đồ cây, quy ước thư mục) và `index.md` (ghi path thư mục cạnh từng mục). Link `[[Tên Page]]` giữ nguyên không path vì tên file vẫn duy nhất toàn wiki.
 
+## [2026-12-05] ingest | N-02 Spike Garage (spec/plan/tasks/evidence + docs mục 1.3)
+Cập nhật [[luu-tru-file]] (mục đã kiểm chứng, bỏ "điểm chưa chốt") và [[kien-truc-cong-nghe]]. Ba khả năng chạy được với Garage 2.6.0; ghi chú URL công khai qua web endpoint.
+
+## [2026-12-05] ingest | Hạng mục N-01 — spike xác thực cho frontend tách riêng
+
+Nguồn: `.specify/specs/N-01/` (spec, plan, research, tasks, evidence), `docs/yeu-cau-phi-chuc-nang.md` mục 1.5, code `app/be` (auth, web routes, User) và `app/fe` (api.ts, auth store). Kết luận: cookie session (nhóm `web`) + CSRF, cùng site; token là phương án dự phòng. Cập nhật: [[kien-truc-cong-nghe]], [[thoi-gian-thuc]], [[trang-thai-code]].
+
 ## [2026-12-06] ingest | N-07 Tách routes/api thành module theo làn
 
 Ingest `.specify/specs/N-07/` (spec, plan, tasks, evidence). `api.rs` giờ chỉ giữ `/health` và gọi 14 module làn rỗng trong `src/routes/api/`; `route:list` không đổi. Cập nhật `lo-trinh/trang-thai-code.md`, `cong-nghe/kien-truc-cong-nghe.md`.
