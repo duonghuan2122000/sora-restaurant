@@ -1,6 +1,6 @@
 # Lộ trình triển khai — Sora Restaurant
 
-Cập nhật: 04/12/2026 · Đi kèm [nghiệp vụ](nghiep-vu.md) và [yêu cầu phi chức năng](yeu-cau-phi-chuc-nang.md)
+Cập nhật: 05/12/2026 · Đi kèm [nghiệp vụ](nghiep-vu.md) và [yêu cầu phi chức năng](yeu-cau-phi-chuc-nang.md)
 
 Tài liệu này chia lộ trình ở mục 9 của file nghiệp vụ thành các **hạng mục dưới 4 giờ** để nhiều người (hoặc nhiều phiên Claude) làm song song mà ít giẫm chân nhau. Nghiệp vụ chi tiết vẫn lấy theo `nghiep-vu.md`; ở đây chỉ ghi phạm vi, ước lượng, phụ thuộc và tiêu chí xong.
 
@@ -114,6 +114,9 @@ Phần lớn độc lập với nhau, làn nào cũng bắt đầu được ngay
 | ✅ A-09 | API khóa/mở tài khoản, đặt lại mật khẩu | BE | 2 | A-07 | Ghi nhật ký |
 | A-10 | Màn danh sách nhân viên (lọc vai trò, chi nhánh) | FE | 3 | A-07 (hđ), N-17 | |
 | A-11 | Form tạo/sửa nhân viên, khóa, đặt lại mật khẩu | FE | 3 | A-10 | Lỗi theo trường hiện đúng chỗ |
+| A-12 | Thu hồi phiên đăng nhập đang mở khi khóa tài khoản hoặc đặt lại mật khẩu (đóng FR-003 của A-09) | BE | 2 | A-09 | Khóa hoặc đặt lại mật khẩu → mọi phiên đang mở của người đó bị đăng xuất ở yêu cầu kế tiếp, kể cả phiên đã đăng nhập từ trước; có test; phiên của người khác không bị ảnh hưởng |
+| A-13 | Chốt ngưỡng khóa đăng nhập sai và đưa bộ đếm sang kho dùng chung | BE | 2 | A-02 | Chủ dự án xác nhận ngưỡng hiện tại (5 lần / tài khoản + IP, 20 lần / IP, trong 15 phút) hoặc đổi, rồi ghi vào `yeu-cau-phi-chuc-nang.md`; bộ đếm không mất khi khởi động lại và dùng chung giữa nhiều tiến trình (database hoặc redis, không còn `CACHE_STORE=memory`); có test |
+| A-14 | Chụp bằng chứng giao diện trên backend thật: màn chọn chi nhánh và bộ chọn chi nhánh trên thanh trên (A-06) | FE | 1 | A-06, A-07 | Ảnh ở 390 / 820 / 1280 px cho `/chon-chi-nhanh` và `BranchSwitcher` (admin + KDS) với tài khoản được giao nhiều chi nhánh từ seeder, lưu ở `.specify/specs/A-06/evidence/`; ghi lỗi nếu có |
 
 ### Làn B — Thương hiệu & chi nhánh · Bảng: `brand_settings`, `branches`
 
@@ -128,6 +131,7 @@ Phần lớn độc lập với nhau, làn nào cũng bắt đầu được ngay
 | B-07 | Cấu hình chi nhánh: cho khách tự gọi, tự xác nhận, ngưỡng cảnh báo bếp | BE+FE | 2 | B-03 | |
 | B-08 | API tạm đóng / mở lại chi nhánh | BE | 2 | B-03, F-01 | Chặn khi còn phiên mở (BR-16); ghi nhật ký |
 | B-09 | Nút tạm đóng + trang QR "tạm nghỉ" cho khách | FE | 2 | B-08, F-03 | |
+| B-10 | Chụp bằng chứng giao diện trên backend thật cho màn thương hiệu (B-02) | FE | 1 | B-02, B-01 | Ảnh `/admin/brand` ở 390 / 820 / 1280 px với Owner từ seeder (xem, sửa, lỗi theo ô, tải logo/ảnh bìa thật), lưu ở `.specify/specs/B-02/evidence/`; vai trò khác không thấy mục "Thương hiệu"; ghi lỗi nếu có |
 
 ### Làn C — Menu chung · Bảng: `categories`, `menu_items`, `option_groups`, `options`, `item_option_groups`
 
@@ -135,7 +139,7 @@ Phần lớn độc lập với nhau, làn nào cũng bắt đầu được ngay
 | --- | --- | --- | --- | --- | --- |
 | ✅ C-01 | Migration `categories` + API thêm/sửa/ẩn/xóa, khung giờ | BE | 3 | A-05 | Không xóa danh mục còn món |
 | C-02 | Màn danh mục | FE | 3 | C-01 (hđ), N-17 | |
-| C-03 | Migration `menu_items` + model | BE | 2 | C-01 | Xóa mềm `deleted_at`; tiền là số nguyên |
+| C-03 | Migration `menu_items` + model | BE | 2 | C-01 | Xóa mềm `deleted_at`; tiền là số nguyên; **nối hàm đếm món của danh mục (`count_items` ở C-01, đang trả 0) vào bảng món thật** và thêm test tích hợp: xóa danh mục còn món → 409 `category_not_empty` |
 | C-04 | API tạo/sửa món + validate | BE | 3 | C-03 | Theo bảng 4.2: tên 1–80 không trùng trong danh mục, giá ≥ 0 làm tròn, giá gốc > giá bán, mô tả ≤ 300 |
 | C-05 | API danh sách món (lọc), xóa mềm, đổi trạng thái | BE | 2 | C-03 | Món xóa mềm vẫn đọc được từ đơn cũ |
 | C-06 | Màn danh sách món (lọc danh mục, trạng thái, tìm) | FE | 3 | C-05 (hđ) | |
@@ -396,6 +400,9 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [x] `A-09` — API khóa/mở tài khoản, đặt lại mật khẩu
 - [ ] `A-10` — Màn danh sách nhân viên (lọc vai trò, chi nhánh)
 - [ ] `A-11` — Form tạo/sửa nhân viên, khóa, đặt lại mật khẩu
+- [ ] `A-12` — Thu hồi phiên đăng nhập đang mở khi khóa tài khoản hoặc đặt lại mật khẩu
+- [ ] `A-13` — Chốt ngưỡng khóa đăng nhập sai và đưa bộ đếm sang kho dùng chung
+- [ ] `A-14` — Chụp bằng chứng giao diện trên backend thật: màn chọn chi nhánh và bộ chọn chi nhánh (A-06)
 
 ### Làn B — Thương hiệu & chi nhánh
 
@@ -408,6 +415,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [ ] `B-07` — Cấu hình chi nhánh: cho khách tự gọi, tự xác nhận, ngưỡng cảnh báo bếp
 - [ ] `B-08` — API tạm đóng / mở lại chi nhánh
 - [ ] `B-09` — Nút tạm đóng + trang QR "tạm nghỉ" cho khách
+- [ ] `B-10` — Chụp bằng chứng giao diện trên backend thật cho màn thương hiệu (B-02)
 
 ### Làn C — Menu chung
 
