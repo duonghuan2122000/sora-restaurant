@@ -153,3 +153,6 @@ Nguồn: `.specify/specs/A-11/` (spec, plan, tasks, evidence), code `app/fe/src/
 
 ## [2026-12-05] ingest | Batch B-04, A-14 (kèm trạng thái A-12, A-13)
 Nguồn: wiki-note của `feature/B-04`, `feature/A-14`, `feature/A-12`, `feature/A-13`. Cập nhật [[api-chi-nhanh]], index, [[trang-thai-code]], [[lo-trinh-trien-khai]]. A-12 và A-13 chưa đánh xong (PR chờ duyệt).
+
+## [2026-12-05] update | A-13 chốt giữ ngưỡng khóa đăng nhập
+Chủ dự án xác nhận giữ nguyên ngưỡng; A-13 tính là xong. Cập nhật [[trang-thai-code]], [[lo-trinh-trien-khai]].
