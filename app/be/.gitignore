@@ -1,10 +1,17 @@
-/.cargo/config.local.toml
+# Rust
 /target
+
+# Node and Vite
+/node_modules
+/.vite
+
+# Vite build output and dev server hot file
+/public/build
+/public/hot
+
+# Vite SSR bundle
+/bootstrap/ssr
+
+# Local environment
 .env
-.env.testing
-/storage/app/*
-!/storage/app/public/
-/storage/app/public/*
-!/storage/app/public/.gitkeep
-/storage/logs/*
-!/storage/logs/.gitkeep
+/.cargo/config.local.toml
