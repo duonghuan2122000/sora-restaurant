@@ -1,0 +1,44 @@
+---
+title: Index — Wiki Sora Restaurant
+date: 2026-12-05
+---
+
+# Index
+
+Catalog toàn bộ page trong wiki. Đọc page này trước khi trả lời câu hỏi (quy ước Query trong `CLAUDE.md`).
+
+## Tổng quan
+- [[tong-quan-du-an]] — `nghiep-vu/tong-quan-du-an.md` — mục tiêu, phạm vi MVP, quyết định đã chốt, cấu trúc repo
+
+## Nghiệp vụ (`nghiep-vu/`)
+- [[vai-tro-va-quyen]] — 5 vai trò (owner/manager/staff/kitchen/guest), phạm vi, được/không được làm
+- [[luong-khach-goi-mon]] — quét QR → xem menu → chọn món → giỏ → gửi đơn → theo dõi → đóng bàn
+- [[menu-va-da-chi-nhanh]] — danh mục, món, biến thể/tùy chọn, sửa giá, menu chung vs ghi đè chi nhánh
+- [[mon-rieng-va-duyet]] — món riêng chi nhánh, vòng đời duyệt draft→pending→approved/rejected
+- [[ban-va-qr]] — khu vực, bàn, token QR, đổi QR, chuyển/gộp bàn, sơ đồ bàn
+- [[xu-ly-don-va-kds]] — vòng đời trạng thái món, xác nhận đơn, màn hình bếp, đóng bàn
+- [[quy-tac-nghiep-vu]] — BR-01…BR-17, tình huống biên
+- [[mo-hinh-du-lieu]] — toàn bộ bảng dữ liệu, quan hệ, trạng thái triển khai thực tế
+- [[bao-cao]] — doanh thu, top món, báo cáo hủy, thời gian phục vụ
+
+## Công nghệ & kiến trúc (`cong-nghe/`)
+- [[kien-truc-cong-nghe]] — stack (Laravel for Rust, MySQL, Vue3+shadcn-vue), lệnh vận hành, bảo mật, hiệu năng
+- [[thoi-gian-thuc]] — Broadcasting + Reverb, các kênh (`branch.{id}.service`, `.kitchen`, `.menu`, `session.{token}`, `user.{id}`)
+- [[luu-tru-file]] — Garage/S3, cấu hình, quy tắc ảnh công khai vs file riêng tư
+
+## Lộ trình & trạng thái (`lo-trinh/`)
+- [[lo-trinh-trien-khai]] — đợt/làn, mốc demo M1-M4, đường găng, giai đoạn 2/3
+- [[trang-thai-code]] — ghi nhận thực tế `app/be`/`app/fe` (cập nhật thường xuyên)
+
+## Prototype (`prototype/`)
+- [[prototype-ui]] — đối chiếu UI/UX mẫu (`prototype/index.html` ở project root) với nghiệp vụ
+
+## Nguồn đã ingest
+| Nguồn | Ngày ingest | Ghi chú |
+| --- | --- | --- |
+| `docs/nghiep-vu.md` | 2026-12-05 | Nguồn thẩm quyền nghiệp vụ |
+| `docs/lo-trinh.md` | 2026-12-05 | Nguồn thẩm quyền lộ trình |
+| `docs/yeu-cau-phi-chuc-nang.md` | 2026-12-05 | Nguồn thẩm quyền công nghệ/phi chức năng |
+| `prototype/index.html`, `prototype/README.md` | 2026-12-05 | Tham khảo UX/UI |
+| `app/be/**` (scaffold) | 2026-12-05 | Trạng thái code backend |
+| `app/fe/**` (scaffold) | 2026-12-05 | Trạng thái code frontend |
