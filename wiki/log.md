@@ -90,3 +90,6 @@ Nguồn: `.specify/specs/N-10/` (spec, plan, research, data-model, tasks, eviden
 
 ## [2026-12-05] ingest | N-11 Seeder mẫu
 Nguồn: `.specify/specs/N-11/` (spec, plan, tasks, evidence), code `app/be/database/seeders/` (`mod.rs`, `branches.rs`, `users.rs`), `tests/seeders.rs`. Kết luận: 1 `brand_settings`, 2 chi nhánh `sora-q1`/`sora-q3` (`auto_confirm=false`), 4 user `owner|manager|staff|kitchen@sora.test` (mật khẩu mẫu `password`, chỉ dev/test, băm bcrypt), phân công manager→cả 2 chi nhánh, staff/kitchen→`sora-q1`, owner không phân công; seed dùng query builder trực tiếp (không tạo model mới) để giữ phạm vi nhỏ. Đã kiểm chứng thật: `cargo test --test seeders` (3 test) và `cargo run -- migrate:fresh --seed` + `db:seed` lần hai không tạo trùng, trên MariaDB cục bộ (user `sora`, DB `sora_restaurant_test`/`sora_restaurant`). Cập nhật: [[trang-thai-code]].
+
+## [2026-12-05] ingest | N-22 Nén ảnh WebP ≤ 300 KB, cắt vuông
+Nguồn: `.specify/specs/N-22/`, code `app/be/src/services/images.rs`, `handlers/uploads.rs`, `tests/uploads.rs`. Kết luận: nén đồng bộ trong confirm, lossy qua libwebp (image chỉ lossless), cạnh tối đa 1200 px, WebP nhỏ giữ nguyên; path trả về đổi đuôi `.webp`. Cập nhật: [[luu-tru-file]], [[trang-thai-code]].
