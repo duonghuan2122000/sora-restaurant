@@ -24,6 +24,10 @@ pub fn routes(route: &mut Router) {
         route.get("/users", users::index);
         route.post("/users", users::store);
         route.patch("/users/{user}", users::update);
+        // Khóa/mở tài khoản, đặt lại mật khẩu (A-09).
+        route.post("/users/{user}/deactivate", users::deactivate);
+        route.post("/users/{user}/activate", users::activate);
+        route.post("/users/{user}/password", users::reset_password);
     });
 
     // Tải ảnh lên dùng chung (N-21): cần session nên nằm ở nhóm web; chỉ Owner + Manager (A-04).
