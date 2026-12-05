@@ -50,9 +50,9 @@ pub fn clean_window(
     }
 }
 
-/// Số món (chưa xóa) trong danh mục. C-03 sẽ đếm từ bảng `menu_items`; hiện chưa có bảng món nên là 0.
-pub async fn count_items(_category_id: i64) -> laravel::Result<i64> {
-    Ok(0)
+/// Số món (chưa xóa) trong danh mục, đếm từ bảng `menu_items` (C-03).
+pub async fn count_items(category_id: i64) -> laravel::Result<i64> {
+    crate::services::menu_items::count_in_category(category_id).await
 }
 
 /// Danh mục còn món thì không được xóa.

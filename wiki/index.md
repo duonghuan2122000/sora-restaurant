@@ -32,6 +32,7 @@ Catalog toàn bộ page trong wiki. Đọc page này trước khi trả lời c�
 - [[api-chi-nhanh]] — `GET/POST/PUT /branches`: Owner tạo/sửa, Manager chỉ xem chi nhánh được giao, mã chi nhánh an toàn URL và duy nhất (B-03)
 - [[gio-mo-cua]] — `is_open` / `next_open` / `status` theo giờ VN, ca qua nửa đêm, ngày nghỉ, định dạng JSON `opening_hours`/`holidays` (B-05)
 - [[danh-muc-menu]] — bảng `categories` + API Owner `/menu/categories` (thêm/sửa/ẩn/xóa mềm, khung giờ HH:MM, 409 khi còn món) (C-01)
+- [[mon-an-menu]] — bảng `menu_items` (giá nguyên VNĐ, xóa mềm), `count_items` nối thật, xóa danh mục còn món 409 (C-03)
 - [[kiem-vai-tro]] — middleware `require_roles(<nhóm>)` khai báo vai trò theo nhóm route, 401/403, nhóm OWNER/MANAGEMENT/SERVICE/KITCHEN/STAFF_ANY (A-04)
 
 ## Lộ trình & trạng thái (`lo-trinh/`)
@@ -60,6 +61,7 @@ Catalog toàn bộ page trong wiki. Đọc page này trước khi trả lời c�
 | `.specify/specs/A-08/` | 2026-12-05 | Quy tắc Manager tạo nhân viên + gán trạm cho bếp (spec, plan, tasks, evidence) |
 | `.specify/specs/A-09/` | 2026-12-05 | API khóa/mở tài khoản, đặt lại mật khẩu (spec, plan, research, contracts, tasks, evidence) |
 | `.specify/specs/A-05/` | 2026-12-05 | Kiểm chi nhánh được giao (spec, plan, research, tasks, evidence) |
+| `.specify/specs/C-03/` | 2026-12-05 | Món ăn menu chung: migration `menu_items` + nối đếm món (spec, plan, research, data-model, tasks, evidence) |
 | `.specify/specs/C-01/` | 2026-12-05 | Danh mục menu: migration + API (spec, plan, research, data-model, contracts, tasks, evidence) |
 | `.specify/specs/B-03/` | 2026-12-05 | API danh sách / tạo / sửa chi nhánh (spec, plan, tasks, evidence) |
 | `.specify/specs/B-05/` | 2026-12-05 | Hàm is_open + giờ mở cửa tiếp theo (spec, plan, tasks, evidence) |
