@@ -117,3 +117,6 @@ Nguồn: `.specify/specs/B-01/` (spec, plan, tasks, evidence), code `app/be/src/
 
 ## [2026-12-05] ingest | C-01 Migration categories + API danh mục
 Nguồn: `.specify/specs/C-01/` (spec, plan, research, data-model, contracts, tasks, evidence), code `app/be/database/migrations/..._create_categories_table.rs`, `src/services/categories.rs`, `src/http/handlers/categories.rs`, `routes/web.rs`, `tests/categories.rs`. Chỉ Owner, danh mục chung, xóa mềm, khung giờ chuỗi HH:MM, 409 khi còn món (chờ C-03 nối bảng món). Tạo [[danh-muc-menu]]; cập nhật [[trang-thai-code]], [[lo-trinh-trien-khai]], index.
+
+## [2026-12-05] ingest | A-07 API danh sách / tạo / sửa nhân viên
+Nguồn: `.specify/specs/A-07/` (spec, plan, research, contracts, tasks, evidence), code `app/be/src/http/handlers/users.rs`, `routes/web.rs`, `tests/staff_accounts.rs`, `docs/yeu-cau-phi-chuc-nang.md`. Page mới [[api-nhan-vien]]; cập nhật index, trạng thái code, lộ trình.

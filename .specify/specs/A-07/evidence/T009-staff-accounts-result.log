@@ -1,0 +1,15 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.18s
+     Running tests/staff_accounts.rs (/tmp/claude-0/s/443645499494/scratchpad/target/debug/deps/staff_accounts-0f8fecc8913368b3)
+
+running 8 tests
+test manager_tao_bi_gioi_han ... ok
+test owner_sua_nhan_vien ... ok
+test loc_va_phan_trang ... ok
+test manager_sua_dung_pham_vi ... ok
+test owner_tao_nhan_vien_va_dang_nhap_duoc ... ok
+test owner_thay_moi_nguoi_manager_chi_thay_chi_nhanh_minh ... ok
+test staff_kitchen_va_khach_bi_chan ... ok
+test tao_du_lieu_sai_bi_422 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
