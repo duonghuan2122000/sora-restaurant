@@ -55,6 +55,7 @@ app/fe/
   src/
     App.vue, main.ts
     router/index.ts         ghép route từ customer.ts (/m), admin.ts (/admin), kds.ts (/kds) + 3 route spike tạm (/spike/auth, /spike/echo, /spike/echo-private) + NotFound (N-15 xong); view tạm ở views/placeholder/; lib/theme.ts + components/ThemeToggle.vue (sáng/tối/theo hệ thống, lưu localStorage `sora-theme`)
+    layouts/CustomerLayout.vue  route cha của /m: đầu trang cố định (logo, thương hiệu, dòng phụ, ThemeToggle compact), vùng nội dung cuộn, thanh dưới cố định (N-16 xong); layouts/useCustomerShell.ts + components/customer/CustomerFooter.vue (Teleport defer) để màn hình con đặt subtitle/nút thanh dưới
     lib/
       api.ts                 gọi backend qua VITE_API_URL
       echo.ts                 Laravel Echo + pusher-js, broadcaster reverb, createEcho() (N-04) + channelAuthorizer cho kênh private (N-05)
