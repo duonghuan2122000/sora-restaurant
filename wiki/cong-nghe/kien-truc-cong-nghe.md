@@ -76,10 +76,10 @@ Nếu `npm install` (npm 10) lỗi `Cannot read properties of null (reading 'edg
 - Giữ dữ liệu đơn tối thiểu 2 năm.
 - Tiền lưu số nguyên VNĐ.
 
-## Điểm cần chốt khi dựng khung (chưa có kết luận cuối — spike N-01…N-05)
+## Điểm cần chốt khi dựng khung (còn lại sau N-01: spike N-02…N-05)
 - Tự host Reverb ổn định (service riêng, sau reverse proxy TLS) — tài liệu khuyến nghị Laravel Cloud cho production.
 - Client Vue dùng `laravel-echo` + `pusher-js` trực tiếp (tài liệu mẫu dùng `@laravel/echo-react`).
-- Xác thực cho frontend tách riêng: cookie session cùng domain hay token? (N-01)
+- ~~Xác thực cho frontend tách riêng~~ — **đã chốt (N-01)**: cookie session nhóm `web` + CSRF, FE và API cùng site. `/api/*` không có session nên API cần đăng nhập nằm trong nhóm `web`; `/broadcasting/auth` cũng ở nhóm `web` nên N-05 dùng chung. FE: `credentials: 'include'` + header `X-XSRF-TOKEN`. Chi tiết: `docs/yeu-cau-phi-chuc-nang.md` mục 1.5, bằng chứng `.specify/specs/N-01/evidence/`.
 - Driver queue cho broadcasting: bảng queue MySQL hay Redis? (N-03)
 - Garage chưa có ví dụ chính thức trong tài liệu filesystem (chỉ có R2/Spaces/MinIO) — cần chạy thử trước khi chốt (N-02).
 

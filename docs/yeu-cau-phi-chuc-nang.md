@@ -66,6 +66,19 @@ AWS_URL=https://media.sora.vn      # domain công khai/CDN phục vụ ảnh
 - Frontend: `laravel-echo` + `pusher-js` với `broadcaster: 'reverb'`; theo dõi trạng thái kết nối để tự nối lại và đồng bộ.
 - Biến môi trường: `BROADCAST_CONNECTION=reverb`, `REVERB_APP_ID`, `REVERB_APP_KEY`, `REVERB_APP_SECRET` (chỉ ở server), `REVERB_HOST`, `REVERB_PORT`, `REVERB_SCHEME`; frontend chỉ nhận app key, host, port, scheme.
 
+### 1.5 Xác thực cho frontend tách riêng (đã chốt ở N-01)
+
+**Quyết định: cookie session (nhóm route `web`) + CSRF, frontend và API cùng site.** Bằng chứng: `.specify/specs/N-01/evidence/`.
+
+- Lý do: `POST /broadcasting/auth` do `routing.channels` đăng ký **trong nhóm `web`** (session + CSRF) nên N-05 dùng chung cơ chế, không cần nối thêm; không để token trong JS (tránh XSS đánh cắp); đăng xuất và đổi mật khẩu thu hồi ngay; ít code tùy biến nhất.
+- Phương án token (`RequestGuard` + `Authenticate::via`, bearer) hoạt động được trên nhóm `api` (stateless) nhưng phải tự lưu/xoay/thu hồi token và tự đăng ký `Channels` cho `/broadcasting/auth`. Chỉ cân nhắc nếu sau này có app di động riêng.
+- Route nhóm `api` (`/api/*`) **không có session**. Mọi API cần đăng nhập phải nằm trong nhóm `web` (không có tiền tố `/api`; spike dùng `/auth/csrf`, `/auth/login`, `/auth/me`, `/auth/logout`) hoặc thêm middleware session vào nhóm `api` — hạng mục A-01 chọn khi dựng API thật.
+- Luồng: FE gọi `GET /auth/csrf` (nhận cookie `XSRF-TOKEN` đọc được từ JS và cookie session `HttpOnly`), rồi gửi `fetch(..., { credentials: 'include' })` kèm header `X-XSRF-TOKEN` = giá trị cookie `XSRF-TOKEN` (giải mã URL). Thiếu CSRF → 419; sai mật khẩu → 422; chưa đăng nhập → 401. Mã: `app/fe/src/lib/api.ts` (`web()`), `app/fe/src/stores/auth.ts`.
+- Cấu hình BE: `FRONTEND_URL` (CORS `origins`, `credentials: true`, paths gồm `auth/*` và `broadcasting/auth` trong `src/config/cors.rs`); `auth.session::<model::Users<User>>()` trong `src/app.rs`; `SESSION_DRIVER=database` khi chạy thật (bảng `sessions`), cookie `SameSite=Lax`, `Secure` tự bật khi `APP_URL` là https.
+- Điều kiện triển khai: FE và API phải **cùng site** (ví dụ `app.example.com` và `api.example.com`) vì cookie `SameSite=Lax`; khi khác subdomain đặt `SESSION_DOMAIN=.example.com` để cookie `XSRF-TOKEN` đọc được từ FE. Dev: `localhost:5173` ↔ `localhost:8000` (cùng site, khác cổng) chạy được trong Chrome.
+- Cho N-05: Echo dùng `authEndpoint: <API>/broadcasting/auth`, `withCredentials: true` và header `X-XSRF-TOKEN`.
+- Rủi ro còn lại: framework beta; cần giữ `Accept: application/json` để nhận 401 thay vì chuyển hướng; chưa kiểm thử hết hạn phiên và giới hạn tần suất đăng nhập (làm ở A-01).
+
 ## 2. Hiệu năng
 
 - Trang menu khách tải xong dưới 2 giây trên mạng 4G.
@@ -103,6 +116,6 @@ AWS_URL=https://media.sora.vn      # domain công khai/CDN phục vụ ảnh
 
 - Tài liệu broadcasting khuyến nghị Reverb được quản lý trên Laravel Cloud cho môi trường production; cần xác nhận cách tự host Reverb ổn định (chạy như service riêng, sau reverse proxy có TLS).
 - Ví dụ client trong tài liệu dùng `@laravel/echo-react`; với Vue dùng `laravel-echo` + `pusher-js` trực tiếp (hoặc gói Echo cho Vue nếu tương thích).
-- Xác thực cho frontend tách riêng (cookie session cùng tên miền hay token) để gọi API và `POST /broadcasting/auth`.
+- ~~Xác thực cho frontend tách riêng~~ — **đã chốt ở N-01**: cookie session, xem mục 1.5.
 - Driver queue cho broadcasting (bảng queue trong MySQL hay Redis).
 - Tài liệu filesystem nêu R2, Spaces, MinIO nhưng chưa nêu Garage: cần chạy thử upload, URL công khai và URL tạm với Garage trước khi chốt.
