@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
+import { createPinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { routes } from '@/router'
 import AdminLayout from '@/components/admin/AdminLayout.vue'
@@ -8,7 +9,12 @@ async function setup(path = '/admin') {
   const router = createRouter({ history: createMemoryHistory(), routes })
   await router.push(path)
   await router.isReady()
-  const wrapper = mount({ template: '<RouterView />' }, { global: { plugins: [router] } })
+  const wrapper = mount(
+    { template: '<RouterView />' },
+    {
+      global: { plugins: [router, createPinia()] },
+    },
+  )
   await flushPromises()
   return { router, wrapper }
 }

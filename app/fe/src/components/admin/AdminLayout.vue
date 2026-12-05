@@ -4,8 +4,11 @@ import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
 import { Menu, X } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
 import ThemeToggle from '@/components/ThemeToggle.vue'
+import LogoutButton from '@/components/LogoutButton.vue'
 import { adminNav } from '@/lib/admin-nav'
+import { useAuthStore } from '@/stores/auth'
 
+const auth = useAuthStore()
 const route = useRoute()
 const router = useRouter()
 const open = ref(false)
@@ -96,7 +99,11 @@ onBeforeUnmount(() => {
           <Menu />
         </Button>
         <h1 class="sora-admin__title">{{ title }}</h1>
+        <span v-if="auth.user" class="sora-admin__user" data-testid="user-name">{{
+          auth.user.name
+        }}</span>
         <ThemeToggle class="sora-admin__theme" />
+        <LogoutButton />
       </header>
       <main class="sora-admin__content">
         <RouterView />
@@ -223,6 +230,19 @@ $bp: 768px;
     font-weight: 600;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  &__user {
+    display: none;
+    max-width: 12rem;
+    overflow: hidden;
+    font-size: 0.875rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    @media (min-width: 640px) {
+      display: inline;
+    }
   }
 
   &__content {

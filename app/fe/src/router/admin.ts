@@ -4,6 +4,7 @@ import type { RouteRecordRaw } from 'vue-router'
 export const adminRoutes: RouteRecordRaw[] = [
   {
     path: '/admin',
+    meta: { requiresAuth: true },
     component: () => import('../components/admin/AdminLayout.vue'),
     children: [
       {

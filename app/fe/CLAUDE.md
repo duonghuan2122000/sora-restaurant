@@ -46,3 +46,10 @@ CI: `.github/workflows/fe.yml` chạy oxlint, eslint (không `--fix`), `npm run 
 
 - `api()`/`web()` ném `ApiError` theo quy ước N-12: `status`, `code`, `message` (tiếng Việt), `errors` (tên trường → mảng thông báo). Phản hồi sai quy ước → thông báo chung tiếng Việt, mã `unknown_error`; mất mạng → status 0, mã `network_error`.
 - Form dùng `useFormErrors()` (`src/lib/formErrors.ts`): `setFromError(e)` trong `catch`, `clearField(name)` khi sửa ô, `clear()` trước khi gửi; hiện lỗi dưới ô bằng `<FieldError :errors="form.all('tên')" />`. Lỗi của trường không có ô: `orphans(form.errors, [...các trường])`.
+
+## Đăng nhập và chặn route (A-03)
+
+- Store `src/stores/auth.ts`: `user` (`AuthUser`: name, email, phone, role, branches), `init()` (khôi phục phiên một lần bằng `/auth/me`), `login(login, password)` (số điện thoại hoặc email), `logout()` và `clear()` luôn xóa store. Phiên nằm ở cookie của máy chủ, không lưu token ở `localStorage`.
+- Route `/login` ở `src/router/auth.ts` (`meta.guestOnly`); `/admin`, `/kds` có `meta.requiresAuth`. Guard ở `src/router/guard.ts` (`installAuthGuard`): chưa đăng nhập → `/login?redirect=…`; đã đăng nhập mở `/login` → trang `redirect` (chỉ đường dẫn nội bộ, `safeRedirect`) hoặc `homeFor(user)` (bếp → `/kds`, còn lại → `/admin`). Route mới cần đăng nhập chỉ cần nằm dưới cha có `requiresAuth`.
+- `lib/api.ts` có `setUnauthorizedHandler`: 401 ở yêu cầu thường (trừ `/auth/*`) → `main.ts` xóa store và đưa về `/login`.
+- Nút đăng xuất: `components/LogoutButton.vue` (thanh trên `AdminLayout`, trang KDS). Chưa phân quyền theo vai trò (A-04) và chưa chọn chi nhánh (A-06).
