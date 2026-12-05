@@ -1,4 +1,6 @@
 //! Bàn của chi nhánh (D-03): CRUD và sinh token QR; quyền chi nhánh đã kiểm bởi `require_branch`.
+use std::collections::HashSet;
+
 use laravel::auth::Authenticated;
 use laravel::db;
 use laravel::prelude::*;
@@ -192,6 +194,112 @@ pub async fn store(
             .after(json!(created)),
     )
     .await?;
+    Ok((StatusCode::CREATED, Json(created)))
+}
+
+/// Tên trong `names` đã có trong chi nhánh (so theo `name_key`).
+async fn clashing_names(branch: i64, names: &[String]) -> laravel::Result<Vec<String>> {
+    let rows = db::query!("SELECT name_key FROM tables WHERE branch_id = {branch}")
+        .select()
+        .await?;
+    let mut keys = HashSet::new();
+    for row in &rows {
+        let key: String = row.try_get("name_key")?;
+        keys.insert(key);
+    }
+    Ok(names
+        .iter()
+        .filter(|name| keys.contains(&rules::name_key(name)))
+        .cloned()
+        .collect())
+}
+
+fn taken_error(names: &[String]) -> laravel::Error {
+    invalid(
+        "names",
+        &format!("Tên bàn đã tồn tại trong chi nhánh: {}.", names.join(", ")),
+    )
+}
+
+/// POST /branches/{branch}/tables/bulk — tạo cả lô hoặc không bàn nào (D-04); token do hệ thống sinh.
+pub async fn bulk_store(
+    Authenticated(user): Authenticated<User>,
+    Params(param): Params<BranchParam>,
+    Json(body): Json<Value>,
+) -> laravel::Result<(StatusCode, Json<Vec<Table>>)> {
+    let branch = param.branch;
+    let area_id = body
+        .get("area_id")
+        .and_then(Value::as_i64)
+        .ok_or_else(|| invalid("area_id", "Khu vực là bắt buộc."))?;
+    let raw = match body.get("names") {
+        Some(Value::Array(items)) => items
+            .iter()
+            .map(|item| {
+                item.as_str()
+                    .map(str::to_owned)
+                    .ok_or_else(|| invalid("names", "Mỗi tên bàn phải là chuỗi."))
+            })
+            .collect::<laravel::Result<Vec<_>>>()?,
+        _ => return Err(invalid("names", "Danh sách tên bàn là bắt buộc.")),
+    };
+    let names = rules::check_bulk_names(&raw).map_err(|m| invalid("names", &m))?;
+
+    let area = db::query!("SELECT id FROM areas WHERE id = {area_id} AND branch_id = {branch}")
+        .select()
+        .await?;
+    if area.is_empty() {
+        return Err(invalid("area_id", "Khu vực không thuộc chi nhánh này."));
+    }
+    let taken = clashing_names(branch, &names).await?;
+    if !taken.is_empty() {
+        return Err(taken_error(&taken));
+    }
+
+    let inserted = db::transaction(async |_tx| {
+        let mut ids = Vec::with_capacity(names.len());
+        for name in &names {
+            let key = rules::name_key(name);
+            let token = rules::new_token();
+            let (seats, active) = (rules::DEFAULT_SEATS, true);
+            db::query!(
+                "INSERT INTO tables (branch_id, area_id, name, name_key, seats, qr_token, active, created_at, updated_at) \
+                 VALUES ({branch}, {area_id}, {name}, {key}, {seats}, {token}, {active}, NOW(), NOW())"
+            )
+            .insert()
+            .await?;
+            let id = db::query!("SELECT id FROM tables WHERE qr_token = {token}")
+                .scalar::<i64>()
+                .await?
+                .unwrap_or_default();
+            ids.push(id);
+        }
+        laravel::Result::Ok(ids)
+    })
+    .await;
+    // Lỗi ghi: nếu do tên đã bị bàn khác chiếm giữa chừng thì báo đúng tên trùng; còn lại thì trả lỗi gốc.
+    let ids = match inserted {
+        Ok(ids) => ids,
+        Err(error) => {
+            let taken = clashing_names(branch, &names).await?;
+            return Err(if taken.is_empty() { error } else { taken_error(&taken) });
+        }
+    };
+
+    let mut created = Vec::with_capacity(ids.len());
+    for id in ids {
+        created.push(find(branch, id).await?);
+    }
+    for table in &created {
+        audit::record(
+            AuditEntry::new("table.create", "table")
+                .user(user.id)
+                .branch(branch)
+                .entity_id(table.id)
+                .after(json!(table)),
+        )
+        .await?;
+    }
     Ok((StatusCode::CREATED, Json(created)))
 }
 

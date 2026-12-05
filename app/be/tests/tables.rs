@@ -252,3 +252,65 @@ async fn phan_quyen_vai_tro_va_chi_nhanh(app: Application) -> laravel::Result<()
         .assert_status(401);
     Ok(())
 }
+
+async fn bulk(app: &Application, s: &TestResponse, branch: i64, body: serde_json::Value) -> TestResponse {
+    app.post(format!("/branches/{branch}/tables/bulk"))
+        .with_cookies_from(s)
+        .header("Accept", "application/json")
+        .json(body)
+        .await
+}
+
+#[laravel::test]
+async fn tao_hang_loat_ca_lo_hoac_khong_ban_nao(app: Application) -> laravel::Result<()> {
+    let (a, b) = (branch("sora-a").await?, branch("sora-b").await?);
+    let (area_a, area_b) = (area(a, "Tầng 1").await?, area(b, "Tầng 1").await?);
+    let manager = login_as(&app, "manager", &[a]).await?;
+    let owner = login_as(&app, "owner", &[]).await?;
+
+    // Lô hợp lệ 20 bàn: 201, giữ thứ tự tên, mỗi bàn token riêng ≥ 12 ký tự.
+    let names: Vec<String> = (1..=20).map(|i| format!("B{i:02}")).collect();
+    let created = bulk(&app, &manager, a, json!({"area_id": area_a, "names": names})).await;
+    created.assert_status(201);
+    let rows = created.json().as_array().unwrap().clone();
+    assert_eq!(rows.len(), 20);
+    assert_eq!(rows[0]["name"], "B01");
+    let tokens: std::collections::HashSet<String> = rows
+        .iter()
+        .map(|r| r["qr_token"].as_str().unwrap().to_owned())
+        .collect();
+    assert_eq!(tokens.len(), 20);
+    assert!(tokens.iter().all(|t| t.len() >= 12));
+
+    // Trùng với bàn đã có: 422 nêu đúng tên, không tạo thêm bàn nào.
+    let taken = bulk(&app, &manager, a, json!({"area_id": area_a, "names": ["B21", "b05"]})).await;
+    taken.assert_status(422);
+    assert!(taken.text().contains("b05"), "{}", taken.text());
+    assert_eq!(list(&app, &manager, a).await.json().as_array().unwrap().len(), 20);
+
+    // Trùng trong chính lô, tên lỗi, khu vực khác chi nhánh, thiếu names: 422, không ghi gì.
+    bulk(&app, &manager, a, json!({"area_id": area_a, "names": ["X1", "x1"]}))
+        .await
+        .assert_status(422);
+    bulk(&app, &manager, a, json!({"area_id": area_a, "names": ["X2", "  "]}))
+        .await
+        .assert_status(422);
+    bulk(&app, &manager, a, json!({"area_id": area_b, "names": ["X3"]}))
+        .await
+        .assert_status(422);
+    bulk(&app, &manager, a, json!({"area_id": area_a}))
+        .await
+        .assert_status(422);
+    assert_eq!(list(&app, &manager, a).await.json().as_array().unwrap().len(), 20);
+
+    // Manager không được gán chi nhánh b → 403.
+    bulk(&app, &manager, b, json!({"area_id": area_b, "names": ["B01"]}))
+        .await
+        .assert_status(403);
+
+    // Owner tạo được ở chi nhánh b, tên giống chi nhánh a vẫn hợp lệ.
+    bulk(&app, &owner, b, json!({"area_id": area_b, "names": ["B01", "B02"]}))
+        .await
+        .assert_status(201);
+    Ok(())
+}
