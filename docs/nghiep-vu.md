@@ -123,6 +123,7 @@ Chủ quán tự sửa món và giá trên trang quản trị (dùng tốt trên
 - Thương hiệu: tên, logo, ảnh bìa, màu chủ đạo dùng chung cho mọi chi nhánh.
   - API (B-01): `GET /api/brand` công khai (chưa có bản ghi thì các trường trống); `PUT /brand` chỉ Owner (session + CSRF), thay toàn bộ 4 trường. Tên bắt buộc ≤ 100 ký tự; màu dạng `#RRGGBB`; logo/ảnh bìa ≤ 500 ký tự, rỗng = xóa. Luôn một bản ghi.
 - Từng chi nhánh: tên, địa chỉ, số điện thoại, giờ mở cửa theo thứ trong tuần, ngày nghỉ, thông báo đầu menu.
+  - API (B-03, nhóm web: session + CSRF): `GET /branches` (Owner: tất cả; Manager: chi nhánh được giao; Staff/Kitchen 403), `GET /branches/{id}` (Manager chỉ chi nhánh được giao), `POST /branches` và `PUT /branches/{id}` chỉ Owner (thay `code, name, address, phone`). Mã chi nhánh duy nhất, 3–50 ký tự, chỉ `a-z 0-9 -`, không bắt đầu/kết thúc bằng `-` (an toàn cho URL); tên bắt buộc ≤ 100; địa chỉ ≤ 255; SĐT 8–15 chữ số (cho phép `+` đầu). Chi nhánh mới: active, tự xác nhận tắt, cho gọi món bật. Ghi nhật ký `branch.create`/`branch.update`.
 - Cấu hình theo chi nhánh: bật/tắt cho khách tự gọi món (tắt = menu chỉ để xem), tự động xác nhận đơn, ngưỡng cảnh báo bếp.
 
 **4.7 Đa chi nhánh / cửa hàng**
