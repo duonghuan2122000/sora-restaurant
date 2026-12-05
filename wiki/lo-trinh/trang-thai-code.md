@@ -42,6 +42,7 @@ app/be/
 
 - Bảng nghiệp vụ đầu tiên trong [[mo-hinh-du-lieu]] đã thành migration: `brand_settings` và `branches` (N-08) — chỉ tạo bảng, chưa có API/màn hình (sẽ tới ở B-01, B-03, B-05). Các bảng khác của mục 8 vẫn chưa làm; chỉ có thêm `users` (N-01) và `jobs` (N-03, hạ tầng queue).
 - `.refresh_database()` trong `src/testing.rs` đã bật (N-06): test chạy trên MySQL, mỗi test một DB sạch; cấu hình qua `.env.testing` (mẫu `.env.testing.example`), smoke test `tests/database.rs`.
+- CI backend (N-19): `.github/workflows/be-ci.yml` ở gốc repo (workflow scaffold trong `app/be/.github` không chạy được nên đã chuyển); chạy fmt, clippy `-D warnings`, test với service `mysql:8` khi PR/push đụng `app/be/**`. Chưa xác minh chạy thật trên GitHub trong phiên làm.
 - Tương ứng: N-06, N-08 xong; N-07 xong (route module theo làn); N-09…N-11 (Đợt 0) chưa làm. N-12 (quy ước lỗi JSON) xong: `src/http/error.rs`, `tests/errors.rs`.
 - Migration của framework (`laravel-rust` 0.1.6) tiến-only, không có `migrate:rollback`; "hoàn tác" kiểm bằng `migrate:fresh` (drop toàn bộ + chạy lại) — ghi chú cho hạng mục migration sau này.
 

@@ -1,9 +1,11 @@
-name: CI
+name: Backend CI
 
 on:
     push:
-        branches: [main, master, 0.x]
+        branches: [main]
+        paths: ['app/be/**', '.github/workflows/be-ci.yml']
     pull_request:
+        paths: ['app/be/**', '.github/workflows/be-ci.yml']
 
 permissions:
     contents: read
@@ -12,16 +14,21 @@ concurrency:
     group: ${{ github.workflow }}-${{ github.ref }}
     cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+defaults:
+    run:
+        working-directory: app/be
+
 jobs:
     rust:
-        name: Rust
+        name: fmt, clippy, test (MySQL)
         runs-on: ubuntu-latest
+        timeout-minutes: 30
         services:
             mysql:
                 image: mysql:8
                 env:
                     MYSQL_ROOT_PASSWORD: password
-                    MYSQL_DATABASE: sora_restaurant
+                    MYSQL_DATABASE: sora_restaurant_test
                 ports:
                     - 3306:3306
                 options: >-
@@ -34,12 +41,17 @@ jobs:
             CARGO_INCREMENTAL: 0
             # Ghi đè build-dir dùng chung trong .cargo/config.toml để rust-cache hoạt động đúng.
             CARGO_BUILD_BUILD_DIR: '{workspace-root}/target'
-            DATABASE_URL: mysql://root:password@127.0.0.1:3306/sora_restaurant
+            # root có quyền tạo bản sao DB cho từng test (.refresh_database()).
+            DATABASE_URL: mysql://root:password@127.0.0.1:3306/sora_restaurant_test
+            APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+            REVERB_APP_SECRET: test
         steps:
-            - uses: actions/checkout@v7
+            - uses: actions/checkout@v4
 
-            - uses: dtolnay/rust-toolchain@stable
+            # Phiên bản khớp rust-toolchain.toml của app/be.
+            - uses: dtolnay/rust-toolchain@master
               with:
+                  toolchain: '1.99'
                   components: rustfmt, clippy
 
             - name: Check formatting
@@ -47,6 +59,7 @@ jobs:
 
             - uses: Swatinem/rust-cache@v2
               with:
+                  workspaces: app/be
                   cache-on-failure: true
 
             - name: Lint

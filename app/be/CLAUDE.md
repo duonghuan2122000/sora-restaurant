@@ -26,6 +26,7 @@ cargo fmt --check && cargo clippy --all-targets
   1. Tạo DB test và user có quyền tạo database: `CREATE DATABASE sora_restaurant_test;` + `GRANT ALL ON *.* TO 'sora'@'%';` (cần quyền tạo bản sao).
   2. `cp .env.testing.example .env.testing` (đặt `APP_KEY`, `DATABASE_URL` trỏ DB test, tách khỏi DB dev), rồi `cargo test`. CI dùng biến `DATABASE_URL` của service MySQL.
   3. Không tạo bảng trong test (`CREATE TABLE` commit transaction) — dùng migration; không hardcode id tự tăng.
+- CI: `.github/workflows/be-ci.yml` (ở gốc repo, chạy khi PR/push đụng `app/be/**`): `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test` với service `mysql:8` (`DATABASE_URL` dùng `root`). Workflow chỉ hoạt động khi nằm ở gốc repo, không đặt trong `app/be/.github`.
 - Lưu file: Garage qua disk `s3` (`AWS_ENDPOINT`, `AWS_USE_PATH_STYLE_ENDPOINT=true`, `AWS_DEFAULT_REGION=garage`).
 - `main.rs` dùng `mimalloc` làm global allocator (khuyến nghị chính thức cho server nhiều request đồng thời).
 - Định dạng theo `rustfmt.toml` (`max_width = 120`); build dùng chung một `build-dir` qua `.cargo/config.toml`.
