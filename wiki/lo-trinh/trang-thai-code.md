@@ -55,6 +55,7 @@ app/fe/
   components.json          style new-york, màu neutral, icon lucide
   src/
     App.vue, main.ts
+    layouts/CustomerLayout.vue  route cha của /m: đầu trang cố định (logo, thương hiệu, dòng phụ, ThemeToggle compact), vùng nội dung cuộn, thanh dưới cố định (N-16 xong); layouts/useCustomerShell.ts + components/customer/CustomerFooter.vue (Teleport defer) để màn hình con đặt subtitle/nút thanh dưới
     layouts/KdsLayout.vue   layout KDS toàn màn hình, nền tối ép bằng class `dark`, chữ lớn; route /kds là con của layout (N-18 xong)
     router/index.ts         ghép route từ customer.ts (/m), admin.ts (/admin), kds.ts (/kds) + 3 route spike tạm (/spike/auth, /spike/echo, /spike/echo-private) + NotFound (N-15 xong); view tạm ở views/placeholder/; lib/theme.ts + components/ThemeToggle.vue (sáng/tối/theo hệ thống, lưu localStorage `sora-theme`); AdminLayout (components/admin/AdminLayout.vue, lib/admin-nav.ts) bọc route con /admin: thanh bên cố định từ 768px, drawer trên điện thoại (N-17 xong)
     lib/
