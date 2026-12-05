@@ -27,6 +27,7 @@ Catalog toàn bộ page trong wiki. Đọc page này trước khi trả lời c�
 - [[luu-tru-file]] — Garage/S3, cấu hình đã kiểm chứng (N-02), quy tắc ảnh công khai vs file riêng tư
 - [[dang-nhap-va-phien]] — đăng nhập phone/email, provider `Accounts` lọc `active`, lỗi chung `invalid_credentials`, bcrypt (A-01); khóa tạm khi sai nhiều lần theo login+IP và IP (A-02); phía FE: store, guard, `/login` (A-03)
 - [[kiem-chi-nhanh]] — `require_branch` / `branch_access` / `branch_scope`: Owner mọi chi nhánh, người khác chỉ chi nhánh được giao (403), `GET /auth/branches/{branch}` (A-05)
+- [[api-thuong-hieu]] — `GET /api/brand` công khai, `PUT /brand` chỉ Owner, validate tên/màu/URL, một bản ghi `brand_settings` (B-01)
 - [[kiem-vai-tro]] — middleware `require_roles(<nhóm>)` khai báo vai trò theo nhóm route, 401/403, nhóm OWNER/MANAGEMENT/SERVICE/KITCHEN/STAFF_ANY (A-04)
 
 ## Lộ trình & trạng thái (`lo-trinh/`)

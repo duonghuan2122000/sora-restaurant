@@ -1,0 +1,14 @@
+   Compiling sora-restaurant-be v0.1.0 (/home/user/sora-restaurant/.claude/worktrees/agent-a7247a26d4bba966f/app/be)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.36s
+     Running tests/brand.rs (/tmp/claude-0/s/443645499494/scratchpad/build/debug/deps/brand-68cc997c3195bcb4)
+
+running 6 tests
+test khach_chua_dang_nhap_sua_bi_401 ... ok
+test khach_doc_khi_chua_co_ban_ghi_thay_truong_trong ... ok
+test owner_luu_lan_dau_va_khach_doc_duoc ... ok
+test luu_nhieu_lan_van_mot_ban_ghi_va_xoa_logo ... ok
+test du_lieu_sai_bi_422_va_giu_nguyen_du_lieu_cu ... ok
+test vai_tro_khac_owner_bi_403_va_khong_doi_du_lieu ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
