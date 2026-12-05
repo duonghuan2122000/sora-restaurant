@@ -40,7 +40,7 @@ app/be/
 
 - Bảng nghiệp vụ nào trong [[mo-hinh-du-lieu]] cũng chưa thành migration; chỉ có `users` (N-01) và `jobs` (N-03, hạ tầng queue).
 - `.refresh_database()` trong `src/testing.rs` đã bật (N-06): test chạy trên MySQL, mỗi test một DB sạch; cấu hình qua `.env.testing` (mẫu `.env.testing.example`), smoke test `tests/database.rs`.
-- Tương ứng: N-06 xong; N-07…N-11 (Đợt 0) chưa làm.
+- Tương ứng: N-06 xong; N-07…N-11 (Đợt 0) chưa làm. N-12 (quy ước lỗi JSON) xong: `src/http/error.rs`, `tests/errors.rs`.
 
 ## Frontend (`app/fe`) — tại 2026-12-05
 
