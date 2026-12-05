@@ -1,6 +1,6 @@
 # Đặc tả tính năng: [TÊN TÍNH NĂNG]
 
-**Mã PBI**: [số]
+**Mã PBI**: [mã hạng mục, ví dụ N-01]
 **Ngày tạo**: [ngày]
 **Trạng thái**: Nháp | Đã làm rõ | Sẵn sàng lập kế hoạch
 

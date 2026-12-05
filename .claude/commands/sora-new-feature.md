@@ -1,6 +1,6 @@
 ---
 description: Chạy lần lượt sora-spec → sora-plan → sora-task → sora-implement cho một hạng mục trong docs/lo-trinh.md (tự chọn hạng mục kế tiếp nếu không truyền), sau đó cập nhật wiki và đánh dấu xong trong docs/lo-trinh.md
-argument-hint: [mã-hạng-mục | mã-pbi mô-tả-tính-năng]
+argument-hint: [mã-hạng-mục | mã-tự-chọn mô-tả-tính-năng]
 allowed-tools: SlashCommand, Skill, Read, Write, Edit, Glob, Grep, Bash
 model: claude-haiku-5-5
 effort: low
@@ -12,11 +12,11 @@ effort: low
 $ARGUMENTS
 ```
 
-Có ba cách gọi:
+Có ba cách gọi. Mã PBI dùng cho `/sora-spec`, `/sora-plan`, `/sora-task`, `/sora-implement` **chính là mã hạng mục** (không còn là số thứ tự riêng):
 
-- **Không truyền gì** → tự chọn hạng mục kế tiếp trong `docs/lo-trinh.md`.
-- **Mã hạng mục** (dạng `N-01`, `A-05`, `RT-03`…) → làm đúng hạng mục đó.
-- **Mã PBI (số nguyên) + mô tả** → làm tính năng ngoài lộ trình, bỏ qua bước chọn từ `docs/lo-trinh.md` và bước 6.
+- **Không truyền gì** → tự chọn hạng mục kế tiếp trong `docs/lo-trinh.md`, dùng mã của hạng mục đó làm mã PBI.
+- **Mã hạng mục có trong `docs/lo-trinh.md`** (dạng `N-01`, `A-05`, `RT-03`…) → làm đúng hạng mục đó, dùng mã này làm mã PBI.
+- **Mã tự chọn không có trong `docs/lo-trinh.md`** (cùng dạng `<1-2 chữ viết hoa>-<2-3 số>`, ví dụ `X-01`) **+ mô tả** → làm tính năng ngoài lộ trình, dùng mã tự chọn làm mã PBI, bỏ qua bước chọn từ `docs/lo-trinh.md` và bước 6.
 
 ## Cách đọc `docs/lo-trinh.md`
 
@@ -39,26 +39,26 @@ Trước khi làm bước "Xác định hạng mục cần làm", quét toàn b�
 
 ## Xác định hạng mục cần làm
 
-1. **Có mã hạng mục** → tìm dòng có mã đó.
-   - Không tìm thấy → dừng, báo: "Không có hạng mục `<mã>` trong docs/lo-trinh.md."
+1. **Có mã hạng mục, và mã đó có trong `docs/lo-trinh.md`** → tìm dòng có mã đó.
+   - Không tìm thấy → coi là mã tự chọn ngoài lộ trình, chuyển sang nhánh 3 (cần có mô tả tính năng kèm theo, nếu không có thì dừng và báo thiếu mô tả).
    - Đã `✅` → dừng, báo hạng mục đã xong.
-   - Đã `🚧` → hỏi người dùng có muốn tiếp tục hạng mục đang làm không (dùng lại PBI cũ, xem bước 3), chỉ chạy tiếp khi được đồng ý.
+   - Đã `🚧` → hỏi người dùng có muốn tiếp tục hạng mục đang làm không (dùng lại spec cũ, xem bước 4), chỉ chạy tiếp khi được đồng ý.
    - Còn phụ thuộc chưa thỏa → liệt kê các phụ thuộc đó và hỏi người dùng có muốn làm tiếp không.
 2. **Không truyền gì** → duyệt các dòng hạng mục theo thứ tự xuất hiện trong file, chọn dòng **đầu tiên** chưa đánh dấu (không `✅`, không `🚧`) mà mọi phụ thuộc đều đã thỏa.
    - Nếu mọi hạng mục đều `✅` → dừng, báo: "Đã hoàn thành mọi hạng mục trong docs/lo-trinh.md."
    - Nếu còn hạng mục nhưng không cái nào đủ phụ thuộc → dừng, liệt kê các hạng mục `🚧` đang chặn.
-3. **Mã PBI**: tìm trong `.specify/specs/*/spec.md` xem đã có spec nào ghi `**Hạng mục lộ trình**: <mã>` chưa; có thì dùng lại số PBI đó, chưa có thì PBI mới = số lớn nhất trong `.specify/specs/<n>/` + 1 (chưa có PBI nào thì bắt đầu từ `1`).
-4. **Mô tả tính năng** truyền cho `/sora-spec` gồm:
+3. **Mã tự chọn ngoài lộ trình + mô tả**: dùng chính mã người dùng truyền làm **mã PBI**, không gán số riêng. Nếu `.specify/specs/<mã>/spec.md` đã tồn tại, `/sora-spec` ở bước 1 của quy trình sẽ tự hỏi cập nhật/ghi đè hay dừng — không cần xử lý thêm ở đây.
+4. **Mô tả tính năng** truyền cho `/sora-spec` (chỉ khi làm theo hạng mục lộ trình, nhánh 1/2) gồm:
    - Dòng đầu: `Hạng mục lộ trình <mã>: <tên hạng mục>`.
    - Phạm vi (BE/FE/BE+FE), ước lượng giờ, phụ thuộc, tiêu chí xong — lấy nguyên từ dòng bảng.
    - Ghi chú: "Phạm vi chỉ gồm đúng hạng mục này, phải làm xong dưới 4 giờ; đọc nghiệp vụ liên quan trong docs/nghiep-vu.md (các mục/BR được nhắc tới)."
    - Yêu cầu ghi dòng `**Hạng mục lộ trình**: <mã>` ngay dưới `**Mã PBI**` trong spec.md.
-5. Đổi ô Mã của dòng đó thành `🚧 <mã>` trong `docs/lo-trinh.md` (nếu chưa), rồi thông báo: "Chọn từ docs/lo-trinh.md: `<mã> — <tên hạng mục>` → PBI `<số>`." trước khi chạy tiếp.
+5. Khi làm theo hạng mục lộ trình (nhánh 1/2): đổi ô Mã của dòng đó thành `🚧 <mã>` trong `docs/lo-trinh.md` (nếu chưa), rồi thông báo: "Chọn từ docs/lo-trinh.md: `<mã> — <tên hạng mục>` → mã PBI `<mã>`." trước khi chạy tiếp.
 
 ## Kiểm tra đầu vào
 
-Sau bước trên, nếu vẫn không có mã PBI hợp lệ (số nguyên) → dừng, báo lỗi:
-> "Thiếu hoặc sai đầu vào. Cách dùng: `/sora-new-feature` (tự chọn từ docs/lo-trinh.md), `/sora-new-feature <mã-hạng-mục>`, hoặc `/sora-new-feature <mã-pbi> <mô-tả-tính-năng>`."
+Sau bước trên, nếu vẫn không có mã PBI hợp lệ (dạng `<1-2 chữ viết hoa>-<2-3 số>`, ví dụ `N-01`) → dừng, báo lỗi:
+> "Thiếu hoặc sai đầu vào. Cách dùng: `/sora-new-feature` (tự chọn từ docs/lo-trinh.md), `/sora-new-feature <mã-hạng-mục>`, hoặc `/sora-new-feature <mã-tự-chọn> <mô-tả-tính-năng>`."
 
 ## Quy trình thực hiện
 
@@ -71,7 +71,7 @@ Chạy tuần tự. **Retry từng bước tối đa 3 lần** nếu bước đ�
 
 Các bước:
 
-1. `/sora-spec <mã-pbi> <mô-tả-tính-năng>`
+1. `/sora-spec <mã-pbi> <mô-tả-tính-năng>` (`<mã-pbi>` = mã hạng mục lộ trình hoặc mã tự chọn, theo phần "Xác định hạng mục cần làm")
 2. `/sora-plan <mã-pbi>`
 3. `/sora-task <mã-pbi>`
 4. `/sora-implement <mã-pbi>` (bước này đã bao gồm yêu cầu chụp ảnh kết quả test + file test case làm bằng chứng, xem `/sora-implement`)
@@ -81,4 +81,4 @@ Các bước:
    - Nếu làm thay đổi nghiệp vụ hoặc công nghệ → cập nhật `docs/nghiep-vu.md` / `docs/yeu-cau-phi-chuc-nang.md` cho khớp.
    - Đồng bộ mục "10. Checklist tiến độ thi công" ở cuối file: tick `- [ ]` thành `- [x]` cho đúng dòng `<mã>` (và bỏ hậu tố "🚧 (đang làm)" nếu có). Nếu vừa tách nhỏ hạng mục ở trên, thêm dòng checkbox tương ứng cho `<mã>a`, `<mã>b`… vào đúng mục làn.
 
-Sau khi cả 6 bước hoàn tất, báo cáo tóm tắt: hạng mục lộ trình (mã + tên), đường dẫn `.specify/specs/<mã-pbi>/`, trạng thái từng bước (spec, plan, tasks, implement, wiki, lộ trình), bằng chứng test (đường dẫn ảnh + file test case), và hạng mục kế tiếp đủ điều kiện làm trong docs/lo-trinh.md.
+Sau khi cả 6 bước hoàn tất, báo cáo tóm tắt: hạng mục lộ trình (mã PBI + tên), đường dẫn `.specify/specs/<mã-pbi>/`, trạng thái từng bước (spec, plan, tasks, implement, wiki, lộ trình), bằng chứng test (đường dẫn ảnh + file test case), và hạng mục kế tiếp đủ điều kiện làm trong docs/lo-trinh.md.

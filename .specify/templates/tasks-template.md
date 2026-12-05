@@ -1,6 +1,6 @@
 # Danh sách Task: [TÊN TÍNH NĂNG]
 
-**Mã PBI**: [số]
+**Mã PBI**: [mã hạng mục, ví dụ N-01]
 **Nguồn**: plan.md, spec.md (và data-model.md / contracts/ / research.md nếu có)
 
 ## Định dạng task

@@ -1,6 +1,6 @@
 ---
 description: Tạo file spec.md cho một PBI dựa trên quy trình Spec-Driven Development (tương đương /speckit.specify)
-argument-hint: <mã-pbi> <mô-tả-bổ-sung>
+argument-hint: <mã-hạng-mục> <mô-tả-bổ-sung>
 allowed-tools: Read, Write, Edit, Glob, Grep, Bash(mkdir:*), Bash(ls:*)
 model: claude-sonnet-5-5
 effort: low
@@ -12,12 +12,12 @@ effort: low
 $ARGUMENTS
 ```
 
-Tham số đầu tiên (`$1`) **luôn luôn** là **Mã PBI** — một chuỗi số (ví dụ `1234`). Toàn bộ phần còn lại của `$ARGUMENTS` (sau `$1`) là **Nội dung mô tả bổ sung** cho tính năng cần đặc tả.
+Tham số đầu tiên (`$1`) **luôn luôn** là **Mã PBI** — mã hạng mục trong `docs/lo-trinh.md` (dạng `N-01`, `A-05`, `RT-03`...), hoặc với tính năng ngoài lộ trình, một mã tự chọn cùng dạng chữ-số viết hoa (ví dụ `X-01`). Toàn bộ phần còn lại của `$ARGUMENTS` (sau `$1`) là **Nội dung mô tả bổ sung** cho tính năng cần đặc tả.
 
 ## Kiểm tra đầu vào
 
-1. Nếu `$1` rỗng hoặc không phải là một số nguyên → dừng lại và báo lỗi:
-   > "Thiếu hoặc sai Mã PBI. Cách dùng: `/sora-spec <mã-pbi> <mô-tả-bổ-sung>`, ví dụ `/sora-spec 1234 Cho phép người dùng đăng nhập bằng Google`."
+1. Nếu `$1` rỗng hoặc không khớp dạng mã (`<1-2 chữ viết hoa>-<2-3 số>`, ví dụ `N-01`, `RT-03`) → dừng lại và báo lỗi:
+   > "Thiếu hoặc sai Mã PBI. Cách dùng: `/sora-spec <mã-hạng-mục> <mô-tả-bổ-sung>`, ví dụ `/sora-spec A-01 Cho phép người dùng đăng nhập bằng Google`. Mã hạng mục lấy từ docs/lo-trinh.md (N-01, A-05, RT-03...)."
 2. Nếu phần mô tả bổ sung rỗng → vẫn tiếp tục nhưng ghi chú rằng đặc tả sẽ dựa hoàn toàn vào ngữ cảnh đã có trong hội thoại (nếu có). Nếu không có ngữ cảnh nào khác, dừng lại và hỏi người dùng mô tả tính năng.
 
 ## Quy trình thực hiện
@@ -110,6 +110,8 @@ Tham số đầu tiên (`$1`) **luôn luôn** là **Mã PBI** — một chuỗi 
    - Đường dẫn file: `.specify/specs/$1/spec.md`
    - Tóm tắt kết quả checklist
    - Gợi ý bước tiếp theo: chạy `/sora-plan $1 <mô tả kỹ thuật nếu có>`
+
+> Nếu `$1` là mã hạng mục có trong `docs/lo-trinh.md`, ghi thêm dòng `**Hạng mục lộ trình**: $1` ngay dưới `**Mã PBI**` trong spec.md.
 
 ## Cấu trúc spec.md mặc định
 

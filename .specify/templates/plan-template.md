@@ -1,6 +1,6 @@
 # Kế hoạch triển khai: [TÊN TÍNH NĂNG]
 
-**Mã PBI**: [số]
+**Mã PBI**: [mã hạng mục, ví dụ N-01]
 **Liên kết spec**: .specify/specs/[mã-pbi]/spec.md
 **Ngày tạo**: [ngày]
 

@@ -1,6 +1,6 @@
 ---
 description: Thi công toàn bộ task trong tasks.md của một PBI, tương đương /speckit.implement
-argument-hint: <mã-pbi>
+argument-hint: <mã-hạng-mục>
 allowed-tools: Read, Write, Edit, Glob, Grep, Bash
 model: claude-opus-5-5
 effort: low
@@ -12,11 +12,11 @@ effort: low
 $ARGUMENTS
 ```
 
-Tham số đầu tiên (`$1`) là **Mã PBI** (bắt buộc).
+Tham số đầu tiên (`$1`) là **Mã PBI** (bắt buộc) — mã hạng mục trong `docs/lo-trinh.md` (dạng `N-01`, `A-05`, `RT-03`...) hoặc mã tự chọn cùng dạng cho tính năng ngoài lộ trình.
 
 ## Kiểm tra đầu vào
 
-1. Nếu `$1` rỗng hoặc không phải số → dừng, báo lỗi cách dùng: `/sora-implement <mã-pbi>`.
+1. Nếu `$1` rỗng hoặc không khớp dạng mã (`<1-2 chữ viết hoa>-<2-3 số>`, ví dụ `N-01`) → dừng, báo lỗi cách dùng: `/sora-implement <mã-hạng-mục>`.
 2. Kiểm tra `.specify/specs/$1/tasks.md` tồn tại:
    - Nếu **không** → dừng lại, báo: "Chưa có tasks.md cho PBI $1. Hãy chạy `/sora-task $1` trước." Không tự bịa task để thi công.
 

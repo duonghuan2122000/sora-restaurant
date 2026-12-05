@@ -1,6 +1,6 @@
 ---
 description: Phân rã spec.md/plan.md của một PBI thành tasks.md — danh sách task đủ nhỏ để thi công, tương đương /speckit.tasks
-argument-hint: <mã-pbi>
+argument-hint: <mã-hạng-mục>
 allowed-tools: Read, Write, Edit, Glob, Grep, Bash(mkdir:*), Bash(ls:*)
 model: claude-sonnet-5-5
 effort: low
@@ -12,13 +12,13 @@ effort: low
 $ARGUMENTS
 ```
 
-Tham số đầu tiên (`$1`) là **Mã PBI** (bắt buộc). Không cần thêm mô tả — lệnh này chỉ đọc dữ liệu đã có trong `.specify/specs/$1/`. Nếu người dùng cung cấp thêm văn bản sau `$1`, coi đó là ghi chú ngữ cảnh bổ sung cho việc chia task (ví dụ ưu tiên story nào trước).
+Tham số đầu tiên (`$1`) là **Mã PBI** (bắt buộc) — mã hạng mục trong `docs/lo-trinh.md` (dạng `N-01`, `A-05`, `RT-03`...) hoặc mã tự chọn cùng dạng cho tính năng ngoài lộ trình. Không cần thêm mô tả — lệnh này chỉ đọc dữ liệu đã có trong `.specify/specs/$1/`. Nếu người dùng cung cấp thêm văn bản sau `$1`, coi đó là ghi chú ngữ cảnh bổ sung cho việc chia task (ví dụ ưu tiên story nào trước).
 
 > **Lưu ý**: Kết quả của lệnh này là file **`tasks.md`**, không phải `spec.md` — không được ghi đè lên spec.md gốc.
 
 ## Kiểm tra đầu vào
 
-1. Nếu `$1` rỗng hoặc không phải số → dừng, báo lỗi cách dùng: `/sora-task <mã-pbi>`.
+1. Nếu `$1` rỗng hoặc không khớp dạng mã (`<1-2 chữ viết hoa>-<2-3 số>`, ví dụ `N-01`) → dừng, báo lỗi cách dùng: `/sora-task <mã-hạng-mục>`.
 2. Kiểm tra bắt buộc phải có:
    - `.specify/specs/$1/spec.md`
    - `.specify/specs/$1/plan.md`
