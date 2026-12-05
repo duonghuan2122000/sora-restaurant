@@ -67,7 +67,7 @@ Nếu `npm install` (npm 10) lỗi `Cannot read properties of null (reading 'edg
 - Token QR ngẫu nhiên ≥ 12 ký tự; đổi QR = thu hồi token cũ ngay.
 - Rate limit theo IP và theo bàn cho gửi đơn/gọi nhân viên.
 - Phân quyền kiểm ở **server** theo vai trò + chi nhánh được giao.
-- Mật khẩu băm bcrypt/argon2.
+- Mật khẩu băm bcrypt, cost 12 (mặc định của framework, `BCRYPT_ROUNDS`). Lộ trình ghi "argon2/bcrypt"; chọn bcrypt vì framework có sẵn và đạt yêu cầu băm an toàn (A-01). Chi tiết đăng nhập: [[dang-nhap-va-phien]].
 - Nhật ký: sửa giá, hủy món, đóng bàn, duyệt món.
 - Bucket Garage không mở công khai ghi; chỉ backend có khóa ghi.
 

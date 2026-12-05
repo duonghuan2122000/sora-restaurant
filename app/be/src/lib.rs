@@ -1,4 +1,5 @@
 mod app;
+pub mod audit;
 mod config;
 pub mod events;
 pub mod http;
