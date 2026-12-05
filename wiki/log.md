@@ -42,3 +42,6 @@ Nguồn: `.specify/specs/N-03/` (spec, plan, research, tasks, quickstart, eviden
 
 ## [2026-12-05] ingest | N-04 Spike Echo trên Vue nhận sự kiện
 Nguồn: `.specify/specs/N-04/` (spec, plan, research, tasks, quickstart, evidence), code `app/fe` (`src/views/EchoSpikeView.vue`, `src/router/index.ts` thêm route `/spike/echo`, `app/fe/package.json` thêm `sass-embedded` để build SCSS), `docs/yeu-cau-phi-chuc-nang.md` mục 7. Kết luận: dùng `laravel-echo` + `pusher-js` qua `createEcho()` có sẵn; nhận event kênh public `spike.reverb` của N-03 trong dưới 2 giây; **phát hiện quan trọng** — phải gọi `.listen('.TênEvent', ...)` (dấu `.` ở đầu) vì Echo tự thêm tiền tố namespace kiểu Laravel PHP, còn backend laravel-rust phát tên trần. Bằng chứng kiểm chứng bằng script Node dùng chính `laravel-echo`/`pusher-js` (không có browser GUI trong môi trường agent). Cập nhật: [[thoi-gian-thuc]], [[trang-thai-code]], [[lo-trinh-trien-khai]].
+
+## [2026-12-05] ingest | N-05 Spike POST /broadcasting/auth
+Nguồn: `.specify/specs/N-05/` (spec, plan, research, tasks, quickstart, evidence), code `app/be` (channels.rs, events.rs, routes/api/realtime.rs, tests/broadcast_auth.rs), `app/fe` (lib/echo.ts, PrivateEchoSpikeView.vue). Cập nhật `cong-nghe/thoi-gian-thuc.md`, `lo-trinh/trang-thai-code.md`, `lo-trinh/lo-trinh-trien-khai.md`, `index.md`.

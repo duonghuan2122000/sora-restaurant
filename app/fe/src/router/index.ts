@@ -15,6 +15,11 @@ const router = createRouter({
       name: 'echo-spike',
       component: () => import('../views/EchoSpikeView.vue'),
     },
+    {
+      path: '/spike/echo-private',
+      name: 'echo-private-spike',
+      component: () => import('../views/PrivateEchoSpikeView.vue'),
+    },
   ],
 })
 
