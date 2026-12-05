@@ -80,3 +80,9 @@ CI: `.github/workflows/fe.yml` chạy oxlint, eslint (không `--fix`), `npm run 
 
 - Route `/admin/branches` (`views/admin/BranchListView.vue`, `meta.managementOnly`); mục "Chi nhánh" trong `adminNav` có cờ `managementOnly`. Chỉ owner thấy nút Thêm/Sửa; manager chỉ xem.
 - Hộp thoại `components/admin/BranchFormDialog.vue` (mã, tên, địa chỉ, SĐT; không route riêng). Logic `lib/branches.ts`: `fetchBranchList`, `createBranch` (`POST /branches`), `updateBranch` (`PUT /branches/{id}`), `validateBranch`, `buildBranchPayload` (ô trống → `null`).
+
+## Màn danh mục (C-02)
+
+- Route `/admin/menu/categories` (`views/admin/CategoryListView.vue`, `meta.ownerOnly`); mục "Danh mục" trong `adminNav` (`ownerOnly`). API C-01 chỉ cho Owner.
+- Hộp thoại `components/admin/CategoryFormDialog.vue` (tên ≤60, khung giờ từ/đến tùy chọn đủ cặp, hiển thị); ẩn/hiện nhanh và xóa có xác nhận ngay trên danh sách (409 `category_not_empty` → thông báo riêng). Kéo thả sắp thứ tự là C-14.
+- Logic `lib/categories.ts`: `fetchCategories`, `createCategory`, `updateCategory`, `setCategoryVisible`, `deleteCategory`, `validateCategory`, `buildCategoryPayload` (giờ trống → `null`), `formatTimeRange`.
