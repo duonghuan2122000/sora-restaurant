@@ -43,5 +43,8 @@ Nguồn: `.specify/specs/N-03/` (spec, plan, research, tasks, quickstart, eviden
 ## [2026-12-05] ingest | N-04 Spike Echo trên Vue nhận sự kiện
 Nguồn: `.specify/specs/N-04/` (spec, plan, research, tasks, quickstart, evidence), code `app/fe` (`src/views/EchoSpikeView.vue`, `src/router/index.ts` thêm route `/spike/echo`, `app/fe/package.json` thêm `sass-embedded` để build SCSS), `docs/yeu-cau-phi-chuc-nang.md` mục 7. Kết luận: dùng `laravel-echo` + `pusher-js` qua `createEcho()` có sẵn; nhận event kênh public `spike.reverb` của N-03 trong dưới 2 giây; **phát hiện quan trọng** — phải gọi `.listen('.TênEvent', ...)` (dấu `.` ở đầu) vì Echo tự thêm tiền tố namespace kiểu Laravel PHP, còn backend laravel-rust phát tên trần. Bằng chứng kiểm chứng bằng script Node dùng chính `laravel-echo`/`pusher-js` (không có browser GUI trong môi trường agent). Cập nhật: [[thoi-gian-thuc]], [[trang-thai-code]], [[lo-trinh-trien-khai]].
 
+## [2026-12-05] ingest | N-14 Định dạng tiền VNĐ, giờ, ngày dùng chung (FE)
+Nguồn: `.specify/specs/N-14/` (spec, plan, tasks, evidence), code `app/fe/src/lib/format.ts` + `__tests__/format.spec.ts`. Quy ước: tiền "45.000 đ" (ghép chuỗi, không dùng Intl currency), giờ không đệm số 0 ("6:00"), ngày dd/MM/yyyy theo Asia/Ho_Chi_Minh, đầu vào rỗng/sai → "—". Cập nhật: [[trang-thai-code]].
+
 ## [2026-12-05] ingest | N-15 Router tách theo bề mặt + chế độ sáng/tối
 Nguồn: `.specify/specs/N-15/`, code `app/fe` (`src/router/{customer,admin,kds}.ts`, `src/lib/theme.ts`, `ThemeToggle.vue`, script chống nháy trong `index.html`). Quy ước: thêm route của bề mặt nào chỉ sửa file của bề mặt đó. Cập nhật [[trang-thai-code]].

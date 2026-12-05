@@ -86,7 +86,7 @@ Phần lớn độc lập với nhau, làn nào cũng bắt đầu được ngay
 | N-11 | Seeder mẫu: 1 thương hiệu, 2 chi nhánh, 1 người mỗi vai trò | BE | 2 | N-09 | `migrate` + seed chạy một lệnh |
 | N-12 | Quy ước lỗi JSON ở BE (mã lỗi, thông báo tiếng Việt, lỗi theo trường) | BE | 2 | — | Có kiểu lỗi dùng chung + test; mô tả trong docs |
 | N-13 | `api.ts` đọc lỗi theo quy ước + hiện lỗi theo trường trên form | FE | 2 | N-12 (hđ) | Test unit cho phần đọc lỗi |
-| N-14 | Định dạng tiền VNĐ, giờ, ngày dùng chung (FE) | FE | 1 | — | `formatVnd(45000)` → "45.000 đ"; test unit |
+| ✅ N-14 | Định dạng tiền VNĐ, giờ, ngày dùng chung (FE) | FE | 1 | — | `formatVnd(45000)` → "45.000 đ"; test unit |
 | ✅ N-15 | Router tách file theo bề mặt + chế độ sáng/tối | FE | 2 | — | `/m/...`, `/admin`, `/kds` mỗi nhánh một file |
 | N-16 | Layout khách (theo prototype) | FE | 2 | N-15 | Đầu trang, vùng nội dung, thanh dưới; đẹp ở 390 px |
 | N-17 | Layout quản trị: thanh bên/thanh trên, thu gọn trên điện thoại | FE | 3 | N-15 | Dùng được ở 390 / 820 / 1280 px |
@@ -372,7 +372,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [ ] `N-11` — Seeder mẫu: 1 thương hiệu, 2 chi nhánh, 1 người mỗi vai trò
 - [ ] `N-12` — Quy ước lỗi JSON ở BE (mã lỗi, thông báo tiếng Việt, lỗi theo trường)
 - [ ] `N-13` — `api.ts` đọc lỗi theo quy ước + hiện lỗi theo trường trên form
-- [ ] `N-14` — Định dạng tiền VNĐ, giờ, ngày dùng chung (FE)
+- [x] `N-14` — Định dạng tiền VNĐ, giờ, ngày dùng chung (FE)
 - [x] `N-15` — Router tách file theo bề mặt + chế độ sáng/tối
 - [ ] `N-16` — Layout khách (theo prototype)
 - [ ] `N-17` — Layout quản trị: thanh bên/thanh trên, thu gọn trên điện thoại
