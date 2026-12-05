@@ -32,6 +32,7 @@ Catalog toàn bộ page trong wiki. Đọc page này trước khi trả lời c�
 - [[api-chi-nhanh]] — `GET/POST/PUT /branches`: Owner tạo/sửa, Manager chỉ xem chi nhánh được giao, mã chi nhánh an toàn URL và duy nhất (B-03)
 - [[gio-mo-cua]] — `is_open` / `next_open` / `status` theo giờ VN, ca qua nửa đêm, ngày nghỉ, định dạng JSON `opening_hours`/`holidays` (B-05)
 - [[danh-muc-menu]] — bảng `categories` + API Owner `/menu/categories` (thêm/sửa/ẩn/xóa mềm, khung giờ HH:MM, 409 khi còn món) (C-01)
+- [[api-khu-vuc]] — `/branches/{branch}/areas`: thêm/đổi tên/sắp xếp lại/xóa khu vực, Owner + Manager chi nhánh được giao, 409 khi còn bàn (D-01)
 - [[mon-an-menu]] — bảng `menu_items` (giá nguyên VNĐ, xóa mềm), `count_items` nối thật, xóa danh mục còn món 409 (C-03)
 - [[kiem-vai-tro]] — middleware `require_roles(<nhóm>)` khai báo vai trò theo nhóm route, 401/403, nhóm OWNER/MANAGEMENT/SERVICE/KITCHEN/STAFF_ANY (A-04)
 

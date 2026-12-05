@@ -158,7 +158,7 @@ Phần lớn độc lập với nhau, làn nào cũng bắt đầu được ngay
 
 | Mã | Hạng mục | Phạm vi | Giờ | Phụ thuộc | Tiêu chí xong |
 | --- | --- | --- | --- | --- | --- |
-| D-01 | Migration `areas` + API | BE | 2 | N-08, A-05 | Theo chi nhánh, có thứ tự |
+| ✅ D-01 | Migration `areas` + API | BE | 2 | N-08, A-05 | Theo chi nhánh, có thứ tự |
 | D-02 | Màn khu vực | FE | 2 | D-01 (hđ), N-17 | |
 | D-03 | Migration `tables` + API CRUD + sinh token | BE | 3 | D-01 | Token ngẫu nhiên ≥ 12 ký tự, unique; tên không trùng trong chi nhánh |
 | D-04 | API tạo bàn hàng loạt (B01–B20) | BE | 2 | D-03 | Báo rõ tên trùng |
@@ -438,7 +438,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 
 ### Làn D — Khu vực, bàn & QR
 
-- [ ] `D-01` — Migration `areas` + API
+- [x] `D-01` — Migration `areas` + API
 - [ ] `D-02` — Màn khu vực
 - [ ] `D-03` — Migration `tables` + API CRUD + sinh token
 - [ ] `D-04` — API tạo bàn hàng loạt (B01–B20)

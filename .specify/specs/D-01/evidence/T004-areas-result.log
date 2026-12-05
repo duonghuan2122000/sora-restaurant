@@ -1,0 +1,8 @@
+test quyen_chi_nhanh_va_vai_tro ... ok
+test manager_them_xem_khu_vuc_theo_thu_tu ... ok
+test doi_ten_va_khong_dung_khu_vuc_chi_nhanh_khac ... ok
+test sap_xep_lai_thu_tu ... ok
+test validate_ten_va_trung_ten_trong_chi_nhanh ... ok
+test staff_kitchen_va_khach_bi_tu_choi ... ok
+test xoa_khu_vuc_va_ghi_nhat_ky ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.36s
