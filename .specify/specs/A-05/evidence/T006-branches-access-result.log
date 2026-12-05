@@ -1,0 +1,14 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.18s
+     Running tests/branches_access.rs (/tmp/claude-0/s/443645499494/scratchpad/build-a05/debug/deps/branches_access-bf855a05d978d0cc)
+
+running 7 tests
+test chua_dang_nhap_bi_401 ... ok
+test kitchen_thay_tram_cua_minh ... ok
+test khong_duoc_giao_hoac_bi_go_giua_phien_bi_403 ... ok
+test manager_nhieu_chi_nhanh ... ok
+test nguoi_khac_khong_biet_chi_nhanh_co_ton_tai ... ok
+test owner_moi_chi_nhanh_va_404_khi_khong_ton_tai ... ok
+test staff_chi_nhanh_a_doc_chi_nhanh_b_bi_403 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+

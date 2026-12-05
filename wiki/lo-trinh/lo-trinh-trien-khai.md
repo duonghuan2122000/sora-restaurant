@@ -70,7 +70,7 @@ flowchart LR
 | **M3 — Vận hành đủ (MVP)** | Mọi hạng mục còn lại đợt 0–3, R-00…R-03 | Chạy thử thật tại 1 chi nhánh |
 | **M4 — Chuỗi** | Đợt 4 còn lại (P, Q, R) | Nhiều chi nhánh, Owner duyệt món, so sánh chi nhánh |
 
-**Đã xong** (theo `docs/lo-trinh.md`): N-01…N-21 trừ N-10, N-11; A-01, A-02, A-04 (2026-12-05). Trạng thái chi tiết: [[trang-thai-code]].
+**Đã xong** (theo `docs/lo-trinh.md`): N-01…N-21 trừ N-10, N-11; A-01, A-02, A-04, A-05 (2026-12-05). Trạng thái chi tiết: [[trang-thai-code]].
 
 **Đường găng tới M2**: N-09 → A-01 → A-04 → A-05 → C-01 → C-03 → C-04 → E-01 → E-03 → E-10 → E-11 → H-02 → H-03 → S-01 → K-01 → K-03.
 

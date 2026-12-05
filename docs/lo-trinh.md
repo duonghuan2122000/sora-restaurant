@@ -107,7 +107,7 @@ Phần lớn độc lập với nhau, làn nào cũng bắt đầu được ngay
 | ✅ A-02 | Giới hạn số lần đăng nhập sai | BE | 2 | A-01 | Khóa tạm theo IP + tài khoản; có test |
 | ✅ A-03 | Màn đăng nhập + store phiên đăng nhập + chặn route cần đăng nhập | FE | 3 | A-01 (hđ), N-17 | Đăng xuất xóa sạch store |
 | ✅ A-04 | Middleware kiểm vai trò | BE | 2 | A-01 | Khai báo vai trò được phép theo nhóm route |
-| A-05 | Helper kiểm chi nhánh được giao | BE | 3 | A-04 | Test: staff chi nhánh A đọc dữ liệu chi nhánh B → 403 |
+| ✅ A-05 | Helper kiểm chi nhánh được giao | BE | 3 | A-04 | Test: staff chi nhánh A đọc dữ liệu chi nhánh B → 403 |
 | A-06 | Chọn chi nhánh làm việc khi được giao nhiều | FE | 2 | A-03 | Chọn sau đăng nhập, đổi được trên thanh trên |
 | A-07 | API danh sách / tạo / sửa nhân viên | BE | 3 | A-05 | Owner thấy mọi người, Manager chỉ người của chi nhánh mình |
 | A-08 | Quy tắc Manager chỉ tạo staff/kitchen chi nhánh mình; gán trạm cho bếp | BE | 2 | A-07 | Test các trường hợp bị chặn |
@@ -389,7 +389,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [x] `A-02` — Giới hạn số lần đăng nhập sai
 - [x] `A-03` — Màn đăng nhập + store phiên đăng nhập + chặn route cần đăng nhập
 - [x] `A-04` — Middleware kiểm vai trò
-- [ ] `A-05` — Helper kiểm chi nhánh được giao
+- [x] `A-05` — Helper kiểm chi nhánh được giao
 - [ ] `A-06` — Chọn chi nhánh làm việc khi được giao nhiều
 - [ ] `A-07` — API danh sách / tạo / sửa nhân viên
 - [ ] `A-08` — Quy tắc Manager chỉ tạo staff/kitchen chi nhánh mình; gán trạm cho bếp
