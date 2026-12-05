@@ -98,6 +98,7 @@ Chủ quán tự sửa món và giá trên trang quản trị (dùng tốt trên
 | Trạng thái | Có | Đang bán · Tạm hết · Ẩn |
 | Khung giờ bán | Không | Mặc định theo danh mục / cả ngày |
 
+- API (C-04): `POST /menu/items`, `GET|PUT /menu/items/{id}`, chỉ Owner. PUT sửa từng phần, kiểm trên dữ liệu đã gộp; giá phải là số nguyên JSON, làm tròn nửa lên tới 1.000 đ; giá gốc làm tròn cùng bước và phải lớn hơn giá bán; tên so trùng không phân biệt hoa thường trong cùng danh mục (bỏ qua món đã xóa); trạng thái mặc định Đang bán. Ghi nhật ký `menu_item.create/update`.
 - Sắp thứ tự món trong danh mục bằng kéo thả; nhân bản món để tạo nhanh món tương tự.
 - Xóa món = xóa mềm (ẩn khỏi menu, giữ trong lịch sử đơn và báo cáo).
 

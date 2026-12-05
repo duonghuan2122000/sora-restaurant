@@ -4,5 +4,6 @@ pub mod branches;
 pub mod brand;
 pub mod categories;
 pub mod health;
+pub mod menu_items;
 pub mod uploads;
 pub mod users;
