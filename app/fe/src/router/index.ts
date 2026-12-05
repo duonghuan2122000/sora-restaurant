@@ -1,6 +1,8 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '../views/HomeView.vue'
 import { adminRoutes } from './admin'
+import { authRoutes } from './auth'
+import { installAuthGuard } from './guard'
 import { customerRoutes } from './customer'
 import { kdsRoutes } from './kds'
 
@@ -21,6 +23,7 @@ export const routes = [
     name: 'echo-private-spike',
     component: () => import('../views/PrivateEchoSpikeView.vue'),
   },
+  ...authRoutes,
   ...customerRoutes,
   ...adminRoutes,
   ...kdsRoutes,
@@ -35,5 +38,7 @@ const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes,
 })
+
+installAuthGuard(router)
 
 export default router

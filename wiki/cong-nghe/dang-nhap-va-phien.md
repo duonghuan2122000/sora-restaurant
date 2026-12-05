@@ -34,3 +34,11 @@ Giới hạn số lần sai (A-02, khóa tạm theo IP và tài khoản), màn h
 ## Kiểm chứng
 
 10 test trong `app/be/tests/auth.rs` trên MySQL, bằng chứng tại `.specify/specs/A-01/evidence/` (`testcase.md`, log test). Toàn bộ `cargo test` đều qua.
+
+## Phía frontend (A-03)
+
+- Phiên ở cookie của máy chủ; FE chỉ giữ `user` (name, email, phone, role, branches) trong store Pinia `auth` và khôi phục sau khi tải lại bằng `GET /auth/me` (`init()` chạy một lần).
+- Màn `/login` nhận số điện thoại hoặc email (gửi trường `login`) và mật khẩu; lỗi `invalid_credentials` hiện thông báo chung.
+- Guard route (`router/guard.ts`): `/admin`, `/kds` yêu cầu đăng nhập; `redirect` chỉ nhận đường dẫn nội bộ; đăng nhập xong bếp vào `/kds`, vai trò khác vào `/admin`. Trang khách `/m` không cần đăng nhập.
+- 401 ở yêu cầu thường (không phải `/auth/*`) xóa store và đưa về `/login`. Đăng xuất luôn xóa store, kể cả khi máy chủ lỗi.
+- Chưa có: phân quyền theo vai trò (A-04), chọn chi nhánh (A-06). Nguồn: `.specify/specs/A-03/`.
