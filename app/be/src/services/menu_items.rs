@@ -140,6 +140,21 @@ pub async fn soft_delete(id: i64) -> laravel::Result<bool> {
     Ok(affected > 0)
 }
 
+/// Thứ tự mới phải gồm đúng các mã hiện có, mỗi mã một lần (dùng cho sắp xếp danh mục và món).
+pub fn check_order(ids: &[i64], existing: &[i64]) -> Result<(), &'static str> {
+    let mut sent = ids.to_vec();
+    sent.sort_unstable();
+    if sent.windows(2).any(|w| w[0] == w[1]) {
+        return Err("Danh sách bị lặp.");
+    }
+    let mut have = existing.to_vec();
+    have.sort_unstable();
+    if sent != have {
+        return Err("Danh sách phải gồm đúng tất cả mục hiện có.");
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

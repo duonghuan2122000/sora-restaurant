@@ -28,16 +28,7 @@ pub struct Item {
     sort: i64,
 }
 
-async fn find(id: i64) -> laravel::Result<Item> {
-    let row = db::query!(
-        "SELECT id, category_id, name, price, compare_price, description, labels, station, status, \
-         time_from, time_to, sort FROM menu_items WHERE id = {id} AND deleted_at IS NULL AND branch_id IS NULL"
-    )
-    .select_one()
-    .await?;
-    let Some(row) = row else {
-        return Err(ApiError::not_found("Không tìm thấy món."));
-    };
+fn from_row(row: &laravel::db::AnyRow) -> laravel::Result<Item> {
     let labels: Option<String> = row.try_get("labels")?;
     Ok(Item {
         id: row.try_get("id")?,
@@ -56,6 +47,20 @@ async fn find(id: i64) -> laravel::Result<Item> {
         time_to: row.try_get("time_to")?,
         sort: row.try_get("sort")?,
     })
+}
+
+/// Món chưa xóa của menu chung theo mã.
+pub async fn find(id: i64) -> laravel::Result<Item> {
+    let row = db::query!(
+        "SELECT id, category_id, name, price, compare_price, description, labels, station, status, \
+         time_from, time_to, sort FROM menu_items WHERE id = {id} AND deleted_at IS NULL AND branch_id IS NULL"
+    )
+    .select_one()
+    .await?;
+    let Some(row) = row else {
+        return Err(ApiError::not_found("Không tìm thấy món."));
+    };
+    from_row(&row)
 }
 
 fn invalid(field: &str, message: &str) -> laravel::Error {
@@ -296,4 +301,102 @@ pub async fn update(
     )
     .await?;
     Ok(Json(after))
+}
+
+#[laravel::query]
+pub struct ItemFilter {
+    category_id: Option<i64>,
+    status: Option<String>,
+    q: Option<String>,
+}
+
+/// GET /menu/items?category_id=&status=&q= — món chưa xóa của menu chung, theo danh mục rồi thứ tự.
+pub async fn index(Query(filter): Query<ItemFilter>) -> laravel::Result<Json<Vec<Item>>> {
+    // Ký tự đại diện của LIKE được escape để tìm đúng chuỗi người dùng nhập.
+    let pattern = filter
+        .q
+        .map(|q| {
+            q.trim()
+                .to_lowercase()
+                .replace('\\', "\\\\")
+                .replace('%', "\\%")
+                .replace('_', "\\_")
+        })
+        .filter(|q| !q.is_empty());
+    let rows = db::query!(
+        "SELECT id, category_id, name, price, compare_price, description, labels, station, status, \
+         time_from, time_to, sort FROM menu_items \
+         WHERE deleted_at IS NULL AND branch_id IS NULL \
+         AND ({filter.category_id} IS NULL OR category_id = {filter.category_id}) \
+         AND ({filter.status} IS NULL OR status = {filter.status}) \
+         AND ({pattern} IS NULL OR name_key LIKE CONCAT('%', {pattern}, '%')) \
+         ORDER BY category_id, sort, id"
+    )
+    .select()
+    .await?;
+    Ok(Json(rows.iter().map(from_row).collect::<laravel::Result<_>>()?))
+}
+
+/// DELETE /menu/items/{id} — xóa mềm (BR-10): đơn cũ vẫn giữ tên/giá snapshot.
+pub async fn destroy(Authenticated(user): Authenticated<User>, Params(id): Params<i64>) -> laravel::Result<StatusCode> {
+    let before = find(id).await?;
+    rules::soft_delete(id).await?;
+
+    audit::record(
+        AuditEntry::new("menu_item.delete", "menu_item")
+            .user(user.id)
+            .entity_id(id)
+            .before(json!(before)),
+    )
+    .await?;
+    Ok(StatusCode::NO_CONTENT)
+}
+
+/// POST /menu/items/reorder — body `{ "category_id": n, "ids": [...] }`: toàn bộ món của danh mục theo thứ tự mới.
+pub async fn reorder(
+    Authenticated(user): Authenticated<User>,
+    Json(body): Json<Value>,
+) -> laravel::Result<Json<Vec<Item>>> {
+    let category_id = body
+        .get("category_id")
+        .and_then(Value::as_i64)
+        .ok_or_else(|| invalid("category_id", "Danh mục không hợp lệ."))?;
+    let ids: Vec<i64> = body
+        .get("ids")
+        .and_then(Value::as_array)
+        .and_then(|items| items.iter().map(Value::as_i64).collect())
+        .ok_or_else(|| invalid("ids", "Danh sách món phải là mảng số."))?;
+
+    let before = list_in_category(category_id).await?;
+    let existing: Vec<i64> = before.iter().map(|item| item.id).collect();
+    rules::check_order(&ids, &existing).map_err(|m| invalid("ids", m))?;
+
+    for (index, id) in ids.iter().enumerate() {
+        let sort = index as i64 + 1;
+        db::query!("UPDATE menu_items SET sort = {sort}, updated_at = CURRENT_TIMESTAMP WHERE id = {id}")
+            .update()
+            .await?;
+    }
+
+    let after = list_in_category(category_id).await?;
+    audit::record(
+        AuditEntry::new("menu_item.reorder", "category")
+            .user(user.id)
+            .entity_id(category_id)
+            .before(json!(before))
+            .after(json!(after)),
+    )
+    .await?;
+    Ok(Json(after))
+}
+
+async fn list_in_category(category_id: i64) -> laravel::Result<Vec<Item>> {
+    let rows = db::query!(
+        "SELECT id, category_id, name, price, compare_price, description, labels, station, status, \
+         time_from, time_to, sort FROM menu_items \
+         WHERE category_id = {category_id} AND deleted_at IS NULL AND branch_id IS NULL ORDER BY sort, id"
+    )
+    .select()
+    .await?;
+    rows.iter().map(from_row).collect()
 }

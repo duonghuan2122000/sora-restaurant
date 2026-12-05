@@ -141,7 +141,7 @@ Phần lớn độc lập với nhau, làn nào cũng bắt đầu được ngay
 | ✅ C-02 | Màn danh mục | FE | 3 | C-01 (hđ), N-17 | |
 | ✅ C-03 | Migration `menu_items` + model | BE | 2 | C-01 | Xóa mềm `deleted_at`; tiền là số nguyên; **nối hàm đếm món của danh mục (`count_items` ở C-01, đang trả 0) vào bảng món thật** và thêm test tích hợp: xóa danh mục còn món → 409 `category_not_empty` |
 | ✅ C-04 | API tạo/sửa món + validate | BE | 3 | C-03 | Theo bảng 4.2: tên 1–80 không trùng trong danh mục, giá ≥ 0 làm tròn, giá gốc > giá bán, mô tả ≤ 300 |
-| C-05 | API danh sách món (lọc), xóa mềm, đổi trạng thái | BE | 2 | C-03 | Món xóa mềm vẫn đọc được từ đơn cũ |
+| ✅ C-05 | API danh sách món (lọc), xóa mềm, đổi trạng thái | BE | 2 | C-03 | Món xóa mềm vẫn đọc được từ đơn cũ |
 | C-06 | Màn danh sách món (lọc danh mục, trạng thái, tìm) | FE | 3 | C-05 (hđ) | |
 | C-07 | Form món: tên, danh mục, giá, giá gốc, mô tả, nhãn, trạm, trạng thái, khung giờ | FE | 3 | C-04 (hđ) | |
 | C-08 | Gắn ảnh vào món (form + lưu) | BE+FE | 2 | C-07, N-23 | |
@@ -149,7 +149,7 @@ Phần lớn độc lập với nhau, làn nào cũng bắt đầu được ngay
 | C-10 | Màn nhóm tùy chọn và lựa chọn | FE | 3 | C-09 (hđ) | |
 | C-11 | Migration `item_option_groups` + API gắn/bỏ/sắp nhóm vào món | BE | 2 | C-03, C-09 | |
 | C-12 | Phần gắn nhóm tùy chọn trong form món | FE | 2 | C-07, C-11 (hđ) | |
-| C-13 | API sắp thứ tự danh mục và món | BE | 1 | C-03 | |
+| ✅ C-13 | API sắp thứ tự danh mục và món | BE | 1 | C-03 | |
 | C-14 | Kéo thả sắp thứ tự (dùng được bằng cảm ứng) | FE | 3 | C-02, C-06, C-13 (hđ) | |
 | C-15 | Nhân bản món (cả nhóm tùy chọn) | BE+FE | 2 | C-11 | Tên thêm "(bản sao)" |
 | C-16 | Áp dụng món mới cho tất cả hoặc một số chi nhánh | BE+FE | 3 | C-04, E-01 | Mặc định tất cả |
@@ -174,7 +174,7 @@ Phần lớn độc lập với nhau, làn nào cũng bắt đầu được ngay
 
 | Mã | Hạng mục | Phạm vi | Giờ | Phụ thuộc | Tiêu chí xong |
 | --- | --- | --- | --- | --- | --- |
-| E-01 | Migration `branch_item_overrides` + API bật/tắt bán món tại chi nhánh | BE | 3 | C-03, B-03 | Owner mọi chi nhánh, Manager chi nhánh mình |
+| ✅ E-01 | Migration `branch_item_overrides` + API bật/tắt bán món tại chi nhánh | BE | 3 | C-03, B-03 | Owner mọi chi nhánh, Manager chi nhánh mình |
 | E-02 | Màn "Menu tại chi nhánh" với công tắc bật/tắt | FE | 3 | E-01 (hđ), C-06 | |
 | E-03 | API giá riêng + "Trở về giá chung" | BE | 2 | E-01, N-10 | Ghi nhật ký |
 | E-04 | UI giá riêng + đánh dấu chi nhánh đang dùng giá riêng | FE | 3 | E-02, E-03 (hđ) | |
@@ -193,7 +193,7 @@ F-04…F-12 làm được bằng dữ liệu giả ngay khi hợp đồng của 
 
 | Mã | Hạng mục | Phạm vi | Giờ | Phụ thuộc | Tiêu chí xong |
 | --- | --- | --- | --- | --- | --- |
-| F-01 | Migration `table_sessions` | BE | 1 | D-03 | status open / closed / void; token phiên ngẫu nhiên |
+| ✅ F-01 | Migration `table_sessions` | BE | 1 | D-03 | status open / closed / void; token phiên ngẫu nhiên |
 | F-02 | API quét QR → kiểm tra → mở hoặc tham gia phiên | BE | 3 | F-01, B-05 | Sai token / bàn tắt / chi nhánh tạm đóng → mã lỗi riêng; BR-15 |
 | F-03 | Khởi tạo phiên ở FE + trang lỗi QR thân thiện | FE | 2 | F-02 (hđ), N-16 | |
 | F-04 | Type + dữ liệu giả menu khách | FE | 1 | E-11 (hđ) | |
@@ -423,7 +423,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [x] `C-02` — Màn danh mục
 - [x] `C-03` — Migration `menu_items` + model
 - [x] `C-04` — API tạo/sửa món + validate
-- [ ] `C-05` — API danh sách món (lọc), xóa mềm, đổi trạng thái
+- [x] `C-05` — API danh sách món (lọc), xóa mềm, đổi trạng thái
 - [ ] `C-06` — Màn danh sách món (lọc danh mục, trạng thái, tìm)
 - [ ] `C-07` — Form món: tên, danh mục, giá, giá gốc, mô tả, nhãn, trạm, trạng thái, khung giờ
 - [ ] `C-08` — Gắn ảnh vào món (form + lưu)
@@ -431,7 +431,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [ ] `C-10` — Màn nhóm tùy chọn và lựa chọn
 - [ ] `C-11` — Migration `item_option_groups` + API gắn/bỏ/sắp nhóm vào món
 - [ ] `C-12` — Phần gắn nhóm tùy chọn trong form món
-- [ ] `C-13` — API sắp thứ tự danh mục và món
+- [x] `C-13` — API sắp thứ tự danh mục và món
 - [ ] `C-14` — Kéo thả sắp thứ tự (dùng được bằng cảm ứng)
 - [ ] `C-15` — Nhân bản món (cả nhóm tùy chọn)
 - [ ] `C-16` — Áp dụng món mới cho tất cả hoặc một số chi nhánh
@@ -450,7 +450,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 
 ### Làn E — Ghi đè theo chi nhánh
 
-- [ ] `E-01` — Migration `branch_item_overrides` + API bật/tắt bán món tại chi nhánh
+- [x] `E-01` — Migration `branch_item_overrides` + API bật/tắt bán món tại chi nhánh
 - [ ] `E-02` — Màn "Menu tại chi nhánh" với công tắc bật/tắt
 - [ ] `E-03` — API giá riêng + "Trở về giá chung"
 - [ ] `E-04` — UI giá riêng + đánh dấu chi nhánh đang dùng giá riêng
@@ -465,7 +465,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 
 ### Làn F — Khách xem menu & giỏ
 
-- [ ] `F-01` — Migration `table_sessions`
+- [x] `F-01` — Migration `table_sessions`
 - [ ] `F-02` — API quét QR → kiểm tra → mở hoặc tham gia phiên
 - [ ] `F-03` — Khởi tạo phiên ở FE + trang lỗi QR thân thiện
 - [ ] `F-04` — Type + dữ liệu giả menu khách

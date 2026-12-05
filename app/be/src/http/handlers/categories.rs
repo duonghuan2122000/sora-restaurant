@@ -10,6 +10,7 @@ use crate::audit::{self, AuditEntry};
 use crate::http::error::ApiError;
 use crate::models::User;
 use crate::services::categories as rules;
+use crate::services::menu_items as menu_rules;
 
 #[derive(Serialize, Clone)]
 pub struct Category {
@@ -97,16 +98,52 @@ async fn merge(body: &Value, current: Option<&Category>) -> laravel::Result<Draf
     Ok(Draft { name, visible, window })
 }
 
-/// GET /menu/categories
-pub async fn index() -> laravel::Result<Json<Vec<Category>>> {
+async fn list() -> laravel::Result<Vec<Category>> {
     let rows = db::query!(
         "SELECT id, name, sort, visible, time_from, time_to FROM categories \
          WHERE deleted_at IS NULL AND branch_id IS NULL ORDER BY sort, id"
     )
     .select()
     .await?;
-    let list = rows.iter().map(from_row).collect::<laravel::Result<Vec<_>>>()?;
-    Ok(Json(list))
+    rows.iter().map(from_row).collect()
+}
+
+/// GET /menu/categories
+pub async fn index() -> laravel::Result<Json<Vec<Category>>> {
+    Ok(Json(list().await?))
+}
+
+/// POST /menu/categories/reorder — `{ "ids": [...] }` là toàn bộ danh mục theo thứ tự mới (C-13).
+pub async fn reorder(
+    Authenticated(user): Authenticated<User>,
+    Json(body): Json<Value>,
+) -> laravel::Result<Json<Vec<Category>>> {
+    let ids: Vec<i64> = body
+        .get("ids")
+        .and_then(Value::as_array)
+        .and_then(|items| items.iter().map(Value::as_i64).collect())
+        .ok_or_else(|| invalid("ids", "Danh sách danh mục phải là mảng số."))?;
+
+    let before = list().await?;
+    let existing: Vec<i64> = before.iter().map(|c| c.id).collect();
+    menu_rules::check_order(&ids, &existing).map_err(|m| invalid("ids", m))?;
+
+    for (index, id) in ids.iter().enumerate() {
+        let sort = index as i64 + 1;
+        db::query!("UPDATE categories SET sort = {sort}, updated_at = CURRENT_TIMESTAMP WHERE id = {id}")
+            .update()
+            .await?;
+    }
+
+    let after = list().await?;
+    audit::record(
+        AuditEntry::new("category.reorder", "category")
+            .user(user.id)
+            .before(json!(before))
+            .after(json!(after)),
+    )
+    .await?;
+    Ok(Json(after))
 }
 
 /// GET /menu/categories/{id}
