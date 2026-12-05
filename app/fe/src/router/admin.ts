@@ -18,6 +18,12 @@ export const adminRoutes: RouteRecordRaw[] = [
         meta: { ownerOnly: true },
         component: () => import('../views/admin/BrandView.vue'),
       },
+      {
+        path: 'staff',
+        name: 'admin-staff',
+        meta: { managementOnly: true },
+        component: () => import('../views/admin/StaffListView.vue'),
+      },
     ],
   },
 ]

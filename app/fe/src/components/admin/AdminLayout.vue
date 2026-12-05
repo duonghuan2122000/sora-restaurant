@@ -17,6 +17,7 @@ const open = ref(false)
 const items = computed(() =>
   adminNav
     .filter((item) => !item.ownerOnly || auth.user?.role === 'owner')
+    .filter((item) => !item.managementOnly || ['owner', 'manager'].includes(auth.user?.role ?? ''))
     .map((item) => ({
       ...item,
       enabled:
