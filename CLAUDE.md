@@ -15,6 +15,8 @@ Trả lời và viết tài liệu, comment, commit message bằng **tiếng Vi�
 
 Khi thay đổi nghiệp vụ hoặc công nghệ, cập nhật các file trong `docs/` cho khớp.
 
+**Trước khi bắt đầu một task cần hiểu sâu nghiệp vụ, kiến trúc hoặc lộ trình** (không chỉ sửa 1 dòng nhỏ): đọc `wiki/index.md` trước để biết page nào liên quan, rồi đọc page đó trong `wiki/` (tổ chức theo thư mục `nghiep-vu/`, `cong-nghe/`, `lo-trinh/`, `prototype/`). Wiki là tri thức đã biên soạn từ `docs/`, `prototype/` và trạng thái code thật — đọc nhanh hơn và có cross-reference, nhưng `docs/*.md` vẫn là nguồn thẩm quyền cao nhất khi có mâu thuẫn. Dùng skill `sora-wiki` để ingest nguồn mới hoặc cập nhật wiki sau khi code có tiến triển.
+
 ## Quyết định đã chốt (không tự ý đổi)
 
 - **Không có thanh toán**: không thu tiền, không QR chuyển khoản, không phí phục vụ/VAT, không hóa đơn điện tử. Phiên bàn chỉ có `open → closed` (nhân viên đóng bàn khi khách về).
