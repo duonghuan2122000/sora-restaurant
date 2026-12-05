@@ -1,0 +1,19 @@
+   Compiling sora-restaurant-be v0.1.0 (/home/user/sora-restaurant/.claude/worktrees/agent-a0805c7eeb22112f0/app/be)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.14s
+     Running tests/staff_accounts.rs (/tmp/claude-0/s/443645499494/scratchpad/target/debug/deps/staff_accounts-0f8fecc8913368b3)
+
+running 11 tests
+test manager_tao_bi_gioi_han ... ok
+test doi_vai_tro_va_chi_nhanh_cua_bep_xu_ly_tram ... ok
+test manager_sua_dung_pham_vi ... ok
+test loc_va_phan_trang ... ok
+test owner_sua_nhan_vien ... ok
+test manager_tao_va_sua_tram_bep_trong_pham_vi ... ok
+test owner_thay_moi_nguoi_manager_chi_thay_chi_nhanh_minh ... ok
+test owner_tao_nhan_vien_va_dang_nhap_duoc ... ok
+test tao_bep_phai_co_mot_chi_nhanh_va_tram ... ok
+test tao_du_lieu_sai_bi_422 ... ok
+test staff_kitchen_va_khach_bi_chan ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.95s
+

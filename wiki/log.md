@@ -120,3 +120,6 @@ Nguồn: `.specify/specs/C-01/` (spec, plan, research, data-model, contracts, ta
 
 ## [2026-12-05] ingest | A-07 API danh sách / tạo / sửa nhân viên
 Nguồn: `.specify/specs/A-07/` (spec, plan, research, contracts, tasks, evidence), code `app/be/src/http/handlers/users.rs`, `routes/web.rs`, `tests/staff_accounts.rs`, `docs/yeu-cau-phi-chuc-nang.md`. Page mới [[api-nhan-vien]]; cập nhật index, trạng thái code, lộ trình.
+
+## [2026-12-05] ingest | A-08 Quy tắc Manager và trạm bếp
+Nguồn: `.specify/specs/A-08/`, code `users.rs`, `tests/staff_accounts.rs`, `docs/yeu-cau-phi-chuc-nang.md`. Cập nhật [[api-nhan-vien]], index, trạng thái code, lộ trình.
