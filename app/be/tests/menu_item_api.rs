@@ -43,7 +43,7 @@ async fn post(app: &Application, owner: &TestResponse, body: Value) -> TestRespo
 }
 
 async fn put(app: &Application, owner: &TestResponse, id: i64, body: Value) -> TestResponse {
-    app.put(&format!("/menu/items/{id}"))
+    app.put(format!("/menu/items/{id}"))
         .with_cookies_from(owner)
         .header("Accept", "application/json")
         .json(body)
@@ -76,7 +76,7 @@ async fn tao_mon_va_xem_lai(app: Application) -> laravel::Result<()> {
     let second = post(&app, &owner, item(cat, "Bún bò")).await;
     second.assert_status(201).assert_json_path("sort", 2);
 
-    app.get(&format!("/menu/items/{id}"))
+    app.get(format!("/menu/items/{id}"))
         .with_cookies_from(&owner)
         .header("Accept", "application/json")
         .await
@@ -276,7 +276,7 @@ async fn chi_owner_duoc_dung(app: Application) -> laravel::Result<()> {
     let manager = login_as(&app, "manager").await?;
     post(&app, &manager, item(cat, "Y")).await.assert_status(403);
     put(&app, &manager, id, json!({"price": 1000})).await.assert_status(403);
-    app.get(&format!("/menu/items/{id}"))
+    app.get(format!("/menu/items/{id}"))
         .with_cookies_from(&manager)
         .header("Accept", "application/json")
         .await
