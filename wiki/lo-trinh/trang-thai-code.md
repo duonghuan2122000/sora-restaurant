@@ -55,6 +55,7 @@ app/fe/
   components.json          style new-york, màu neutral, icon lucide
   src/
     App.vue, main.ts
+    layouts/KdsLayout.vue   layout KDS toàn màn hình, nền tối ép bằng class `dark`, chữ lớn; route /kds là con của layout (N-18 xong)
     router/index.ts         ghép route từ customer.ts (/m), admin.ts (/admin), kds.ts (/kds) + 3 route spike tạm (/spike/auth, /spike/echo, /spike/echo-private) + NotFound (N-15 xong); view tạm ở views/placeholder/; lib/theme.ts + components/ThemeToggle.vue (sáng/tối/theo hệ thống, lưu localStorage `sora-theme`)
     lib/
       api.ts                 gọi backend qua VITE_API_URL

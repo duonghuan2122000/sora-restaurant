@@ -60,3 +60,6 @@ Nguồn: `.specify/specs/N-08/` (spec, plan, research, data-model, tasks, quicks
 
 ## [2026-12-05] ingest | N-20 CI frontend
 Nguồn: `.specify/specs/N-20/`, code `.github/workflows/fe.yml`. Workflow chạy trên PR đụng `app/fe/**`: npm ci, oxlint, eslint (không `--fix`), `npm run build` (gồm vue-tsc), `npx vitest run`; Node 24, cache npm, hủy lượt cũ. Chưa kiểm chứng trên Actions thật. Cập nhật: [[trang-thai-code]].
+
+## [2026-12-05] ingest | N-18 Layout KDS toàn màn hình
+Nguồn: `.specify/specs/N-18/`, code `app/fe` (`src/layouts/KdsLayout.vue`, `src/router/kds.ts`). Layout ép nền tối bằng class `dark` ở gốc, chữ lớn; `/kds` là route con của layout. Cập nhật [[trang-thai-code]].
