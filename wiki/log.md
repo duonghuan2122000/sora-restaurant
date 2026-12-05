@@ -132,3 +132,6 @@ Nguồn: `.specify/specs/B-03/` (spec, plan, tasks, evidence), code `app/be/src/
 
 ## [2026-12-05] ingest | A-09 API khóa/mở tài khoản, đặt lại mật khẩu
 Nguồn: `.specify/specs/A-09/` (spec, plan, research, contracts, tasks, evidence), code `app/be/src/http/handlers/users.rs`, `routes/web.rs`, `tests/staff_status.rs`, `docs/yeu-cau-phi-chuc-nang.md`. Cập nhật [[api-nhan-vien]], index, [[trang-thai-code]], [[lo-trinh-trien-khai]].
+
+## [2026-12-05] update | Lộ trình: thêm hạng mục xử lý việc còn treo
+Nguồn: `docs/lo-trinh.md`. Thêm A-12 (thu hồi phiên khi khóa/đặt lại mật khẩu, đóng lệch spec FR-003 của A-09), A-13 (chốt ngưỡng khóa đăng nhập sai + bộ đếm dùng chung, từ A-02), A-14 và B-10 (ảnh bằng chứng giao diện trên backend thật cho A-06, B-02); C-03 thêm tiêu chí nối `count_items` của C-01 vào bảng món thật. Chưa thay đổi gì ở [[lo-trinh-trien-khai]] vì các mã mới không nằm trong mốc M1–M4.
