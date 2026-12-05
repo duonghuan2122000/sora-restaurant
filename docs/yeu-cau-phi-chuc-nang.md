@@ -48,6 +48,15 @@ AWS_URL=https://media.sora.vn      # domain công khai/CDN phục vụ ảnh
 - File nội bộ (xuất báo cáo, PDF in QR): bucket riêng tư, phát URL tạm bằng `storage::temporary_url(..., 5.minutes())`.
 - Tải ảnh từ trình duyệt: dùng `storage::temporary_upload_url` để trình duyệt tải thẳng lên Garage; backend kiểm tra loại file và kích thước, rồi nén về WebP ≤ 300 KB.
 
+**Đã kiểm chứng với Garage 2.6.0 (spike N-02, bằng chứng ở `.specify/specs/N-02/evidence/`, test `app/be/tests/garage_spike.rs`):**
+
+- Dùng hai bucket: `sora-media` (công khai) và `sora-private`; một key có quyền đọc/ghi cả hai (`garage bucket allow --read --write --owner <bucket> --key <key>`).
+- **Đọc công khai**: S3 API của Garage không có ACL/policy công khai kiểu AWS. Bật `garage bucket website --allow sora-media`; ảnh được phục vụ qua **web endpoint** của Garage (`[s3_web]`, mặc định cổng 3902, chọn bucket theo Host `<bucket>.<root_domain>`). Vì vậy `AWS_URL` phải trỏ tới tên miền công khai chuyển tiếp (reverse proxy/CDN) về web endpoint với Host đúng tên bucket, ví dụ `AWS_URL=http://sora-media.web.garage.localhost:3902` khi thử cục bộ. `disk.url(path)` ghép `AWS_URL` + đường dẫn, không ký.
+- **URL tải lên tạm**: `temporary_upload_url(path, 5.minutes())` trả URL presigned SigV4 + method `PUT` + headers; client phải gửi nguyên method/headers. Garage nhận bình thường (cần `AWS_DEFAULT_REGION=garage` khớp `s3_region`, và path-style).
+- **URL tạm 5 phút** cho bucket riêng: `temporary_url(path, 5.minutes())` đọc được; bỏ chữ ký thì bị từ chối; URL quá hạn bị từ chối. `X-Amz-Expires` có thể là 299 hoặc 300 giây.
+- Cấu hình Garage tối thiểu: `s3_region = "garage"`, `[s3_api]` cổng 3900 (đây là `AWS_ENDPOINT`), `[s3_web]` cổng 3902, `replication_factor = 1` cho môi trường thử.
+- Chạy lại test: `GARAGE_PUBLIC_BUCKET=… GARAGE_PRIVATE_BUCKET=… GARAGE_PUBLIC_URL=… cargo test --test garage_spike -- --ignored` (cần Garage đang chạy và `AWS_*` đã đặt).
+
 ### 1.4 Thời gian thực bằng Broadcasting + Reverb
 
 - Backend phát sự kiện qua queue tới Reverb; Reverb giữ kết nối WebSocket với trình duyệt. Cần chạy cả queue worker và Reverb (`laravel reverb:start`).
@@ -118,4 +127,4 @@ AWS_URL=https://media.sora.vn      # domain công khai/CDN phục vụ ảnh
 - Ví dụ client trong tài liệu dùng `@laravel/echo-react`; với Vue dùng `laravel-echo` + `pusher-js` trực tiếp (hoặc gói Echo cho Vue nếu tương thích).
 - ~~Xác thực cho frontend tách riêng~~ — **đã chốt ở N-01**: cookie session, xem mục 1.5.
 - Driver queue cho broadcasting (bảng queue trong MySQL hay Redis).
-- Tài liệu filesystem nêu R2, Spaces, MinIO nhưng chưa nêu Garage: cần chạy thử upload, URL công khai và URL tạm với Garage trước khi chốt.
+- ~~Garage chưa được tài liệu filesystem nêu~~ — đã chạy thử (N-02, Garage 2.6.0): tải lên tạm, URL công khai, URL tạm 5 phút đều chạy; xem mục 1.3.

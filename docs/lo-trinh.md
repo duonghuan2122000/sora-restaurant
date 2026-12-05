@@ -74,7 +74,7 @@ Phần lớn độc lập với nhau, làn nào cũng bắt đầu được ngay
 | Mã | Hạng mục | Phạm vi | Giờ | Phụ thuộc | Tiêu chí xong |
 | --- | --- | --- | --- | --- | --- |
 | ✅ N-01 | Spike xác thực cho frontend tách riêng (cookie session hay token) | BE+FE | 3 | — | Kết luận ghi vào docs; gọi được 1 API cần đăng nhập từ Vue |
-| N-02 | Spike Garage: URL tải lên tạm, URL công khai, URL tạm 5 phút | BE | 3 | — | Cả ba chạy được với Garage; ghi cấu hình vào docs |
+| ✅ N-02 | Spike Garage: URL tải lên tạm, URL công khai, URL tạm 5 phút | BE | 3 | — | Cả ba chạy được với Garage; ghi cấu hình vào docs |
 | N-03 | Spike Reverb tự host + queue worker, chốt driver queue | BE | 3 | — | Phát 1 sự kiện từ API tới Reverb; ghi cách chạy |
 | N-04 | Spike Echo trên Vue nhận sự kiện | FE | 2 | N-03 | Trang Vue nhận sự kiện của N-03; ghi lại cấu hình client |
 | N-05 | Spike `POST /broadcasting/auth` với cách xác thực đã chốt | BE+FE | 2 | N-01, N-04 | Kênh private nghe được khi đăng nhập, bị từ chối khi chưa |
@@ -360,7 +360,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 ### Đợt 0 — Nền tảng
 
 - [x] `N-01` — Spike xác thực cho frontend tách riêng (cookie session hay token)
-- [ ] `N-02` — Spike Garage: URL tải lên tạm, URL công khai, URL tạm 5 phút
+- [x] `N-02` — Spike Garage: URL tải lên tạm, URL công khai, URL tạm 5 phút
 - [ ] `N-03` — Spike Reverb tự host + queue worker, chốt driver queue
 - [ ] `N-04` — Spike Echo trên Vue nhận sự kiện
 - [ ] `N-05` — Spike `POST /broadcasting/auth` với cách xác thực đã chốt
