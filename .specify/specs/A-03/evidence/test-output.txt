@@ -1,0 +1,99 @@
+ ✓ src/__tests__/router.spec.ts > router theo bề mặt > mỗi bề mặt có route dưới đúng tiền tố 1ms
+ ✓ src/__tests__/auth-guard.spec.ts > safeRedirect > /admin -> /admin 1ms
+ ✓ src/__tests__/auth-guard.spec.ts > safeRedirect > /admin?x=1 -> /admin?x=1 0ms
+ ✓ src/__tests__/auth-guard.spec.ts > safeRedirect > //evil.com -> null 0ms
+ ✓ src/__tests__/auth-guard.spec.ts > safeRedirect > https://evil.com -> null 0ms
+ ✓ src/__tests__/auth-guard.spec.ts > safeRedirect > /\evil -> null 0ms
+ ✓ src/__tests__/auth-guard.spec.ts > safeRedirect > /login -> null 0ms
+ ✓ src/__tests__/auth-guard.spec.ts > safeRedirect > undefined -> null 0ms
+ ✓ src/__tests__/auth-guard.spec.ts > safeRedirect > /a -> null 0ms
+ ✓ src/__tests__/router.spec.ts > router theo bề mặt > /m -> customer-home 189ms
+ ✓ src/__tests__/router.spec.ts > router theo bề mặt > /admin -> admin-home 56ms
+ ✓ src/__tests__/auth-guard.spec.ts > chặn route > chưa đăng nhập: /admin và /kds chuyển về /login kèm redirect 227ms
+ ✓ src/__tests__/auth-guard.spec.ts > chặn route > chưa đăng nhập: trang khách /m và trang chủ vẫn vào được 4ms
+ ✓ src/__tests__/auth-guard.spec.ts > chặn route > đã đăng nhập: vào /admin; mở /login bị chuyển về trang chủ theo vai trò 14ms
+ ✓ src/__tests__/auth-guard.spec.ts > chặn route > bếp mở /login được chuyển về /kds 0ms
+ ✓ src/__tests__/auth-guard.spec.ts > chặn route > đã đăng nhập mở /login?redirect=/kds đi tới /kds; redirect ngoài bị bỏ 15ms
+ ✓ src/__tests__/auth-guard.spec.ts > chặn route > lỗi mạng khi khôi phục phiên: coi như chưa đăng nhập 1ms
+ ✓ src/__tests__/auth-guard.spec.ts > chặn route > sau đăng xuất không vào lại được /admin 1ms
+ ✓ src/__tests__/auth-guard.spec.ts > 401 giữa chừng > gọi handler với yêu cầu thường nhưng không với /auth/* 2ms
+ ✓ src/__tests__/router.spec.ts > router theo bề mặt > /kds -> kds-home 15ms
+ ✓ src/__tests__/router.spec.ts > router theo bề mặt > / -> home 1ms
+ ✓ src/__tests__/router.spec.ts > router theo bề mặt > /spike/auth -> auth-spike 15ms
+ ✓ src/__tests__/router.spec.ts > router theo bề mặt > /spike/echo -> echo-spike 64ms
+ ✓ src/__tests__/router.spec.ts > router theo bề mặt > /khong-co -> not-found 14ms
+ ✓ src/__tests__/login-view.spec.ts > LoginView > bỏ trống: báo lỗi từng trường, không gửi yêu cầu 275ms
+ ✓ src/__tests__/login-view.spec.ts > LoginView > sai thông tin: hiện lỗi chung từ máy chủ, vẫn ở /login 13ms
+ ✓ src/__tests__/login-view.spec.ts > LoginView > đúng thông tin: quay lại trang định mở 68ms
+ ✓ src/__tests__/login-view.spec.ts > LoginView > nút bị khóa khi đang gửi, tránh gửi trùng 9ms
+ ✓ src/__tests__/login-view.spec.ts > LoginView > nút Đăng xuất trên thanh trên xóa store và về /login 25ms
+ ✓ src/__tests__/image-uploader.spec.ts > ImageUploader > chọn ảnh hợp lệ: xem trước, tiến độ, rồi phát sự kiện 70ms
+ ✓ src/__tests__/image-uploader.spec.ts > ImageUploader > file sai loại: báo lỗi và không gọi tải lên 7ms
+ ✓ src/__tests__/image-uploader.spec.ts > ImageUploader > file quá 5 MB: báo lỗi 7ms
+ ✓ src/__tests__/image-uploader.spec.ts > ImageUploader > lỗi máy chủ: hiện lỗi theo trường và thử lại được 18ms
+ ✓ src/__tests__/image-uploader.spec.ts > ImageUploader > xóa ảnh phát null 2ms
+ ✓ src/__tests__/image-uploader.spec.ts > ImageUploader > hủy khi đang tải 7ms
+ ✓ src/__tests__/image-uploader.spec.ts > ImageUploader > chọn ảnh mới khi đang tải hủy lần cũ 11ms
+ ✓ src/__tests__/image-uploader.spec.ts > ImageUploader > disabled: không chọn được 2ms
+ ✓ src/__tests__/image-uploader.spec.ts > ImageUploader > kéo thả chỉ lấy file đầu tiên 13ms
+ ✓ src/__tests__/image-uploader.spec.ts > ImageUploader > áp modifier theo mục đích 7ms
+ ✓ src/__tests__/image-uploader.spec.ts > ImageUploader > bàn phím Enter mở hộp chọn file 2ms
+ ✓ src/__tests__/admin-layout.spec.ts > AdminLayout > hiển thị khung với mục Tổng quan nổi bật và mục chưa có route bị mờ 46ms
+ ✓ src/__tests__/admin-layout.spec.ts > AdminLayout > mở thanh bên bằng nút menu, đóng bằng lớp phủ và Esc 33ms
+ ✓ src/__tests__/admin-layout.spec.ts > AdminLayout > có nút đổi giao diện trên thanh trên 11ms
+ ✓ src/__tests__/customerLayout.spec.ts > CustomerLayout > hiện thương hiệu, vùng nội dung; không có subtitle thì không render dòng phụ 47ms
+ ✓ src/__tests__/customerLayout.spec.ts > CustomerLayout > hiện subtitle do màn hình con đặt và xóa khi rời 11ms
+ ✓ src/__tests__/customerLayout.spec.ts > CustomerLayout > thanh dưới ẩn khi không có footer, hiện khi có CustomerFooter 13ms
+ ✓ src/__tests__/customerLayout.spec.ts > CustomerLayout > route /m dùng layout và vẫn tên customer-home 2ms
+ ✓ src/__tests__/image-upload.spec.ts > validateImage > chấp nhận JPG/PNG/WebP hợp lệ 1ms
+ ✓ src/__tests__/image-upload.spec.ts > validateImage > từ chối sai loại, rỗng, quá 5 MB 0ms
+ ✓ src/__tests__/image-upload.spec.ts > uploadImage > presign → PUT → confirm, báo tiến độ và trả kết quả 14ms
+ ✓ src/__tests__/image-upload.spec.ts > uploadImage > ném ApiError 422 từ presign và không PUT 2ms
+ ✓ src/__tests__/image-upload.spec.ts > uploadImage > báo lỗi khi kho từ chối PUT 1ms
+ ✓ src/__tests__/image-upload.spec.ts > uploadImage > hủy giữa chừng ném UploadAbortedError 52ms
+ ✓ src/__tests__/form-errors.spec.ts > useFormErrors > gắn lỗi theo trường và thông báo chung 5ms
+ ✓ src/__tests__/form-errors.spec.ts > useFormErrors > clearField chỉ xóa trường đó 0ms
+ ✓ src/__tests__/form-errors.spec.ts > useFormErrors > clear xóa tất cả; setFromError mới thay lỗi cũ 0ms
+ ✓ src/__tests__/form-errors.spec.ts > useFormErrors > lỗi không phải ApiError cho thông báo chung tiếng Việt 0ms
+ ✓ src/__tests__/form-errors.spec.ts > useFormErrors > orphans gom lỗi của trường không có ô trên form 0ms
+ ✓ src/__tests__/form-errors.spec.ts > FieldError > hiện từng thông báo; không render khi rỗng 71ms
+ ✓ src/__tests__/kds-layout.spec.ts > KdsLayout > ép lớp dark và hiển thị nội dung slot 28ms
+ ✓ src/__tests__/kds-layout.spec.ts > KdsLayout > /kds dùng KdsLayout làm route cha 5ms
+ ✓ src/__tests__/auth.spec.ts > readXsrfToken > đọc và giải mã cookie XSRF-TOKEN 1ms
+ ✓ src/__tests__/auth.spec.ts > web() > gửi cookie và header X-XSRF-TOKEN 26ms
+ ✓ src/__tests__/auth.spec.ts > web() > ném ApiError 401 khi chưa đăng nhập 2ms
+ ✓ src/__tests__/auth.spec.ts > auth store > fetchUser: 401 → user null 10ms
+ ✓ src/__tests__/auth.spec.ts > auth store > đăng xuất xóa sạch store kể cả khi máy chủ lỗi 1ms
+ ✓ src/__tests__/auth.spec.ts > auth store > init chỉ hỏi máy chủ một lần 1ms
+ ✓ src/__tests__/auth.spec.ts > auth store > login gửi trường login và password 1ms
+ ✓ src/__tests__/auth.spec.ts > auth store > login → logout 9ms
+ ✓ src/__tests__/api-error.spec.ts > đọc lỗi API theo quy ước N-12 > validation_failed: đọc mã, thông báo, lỗi theo trường (kể cả lồng nhau) 7ms
+ ✓ src/__tests__/api-error.spec.ts > đọc lỗi API theo quy ước N-12 > lỗi có mã nghiệp vụ, không có errors 1ms
+ ✓ src/__tests__/api-error.spec.ts > đọc lỗi API theo quy ước N-12 > trạng thái 401 với mã unauthenticated 0ms
+ ✓ src/__tests__/api-error.spec.ts > đọc lỗi API theo quy ước N-12 > trạng thái 403 với mã forbidden 0ms
+ ✓ src/__tests__/api-error.spec.ts > đọc lỗi API theo quy ước N-12 > trạng thái 404 với mã not_found 0ms
+ ✓ src/__tests__/api-error.spec.ts > đọc lỗi API theo quy ước N-12 > trạng thái 429 với mã too_many_requests 0ms
+ ✓ src/__tests__/api-error.spec.ts > đọc lỗi API theo quy ước N-12 > trạng thái 500 với mã server_error 0ms
+ ✓ src/__tests__/api-error.spec.ts > đọc lỗi API theo quy ước N-12 > body không phải JSON: thông báo tiếng Việt chung theo trạng thái 0ms
+ ✓ src/__tests__/api-error.spec.ts > đọc lỗi API theo quy ước N-12 > JSON rỗng {}: giữ status 401 và thông báo chung 1ms
+ ✓ src/__tests__/api-error.spec.ts > đọc lỗi API theo quy ước N-12 > errors sai dạng bị bỏ qua phần không hợp lệ 0ms
+ ✓ src/__tests__/api-error.spec.ts > đọc lỗi API theo quy ước N-12 > mất kết nối: status 0, mã network_error, tiếng Việt 0ms
+ ✓ src/__tests__/echo.spec.ts > channelAuthorizer > gửi cookie, X-XSRF-TOKEN và trả dữ liệu ký khi được phép 16ms
+ ✓ src/__tests__/echo.spec.ts > channelAuthorizer > báo lỗi khi bị từ chối (403) 1ms
+ ✓ src/__tests__/theme.spec.ts > theme > parseMode: giá trị lạ -> system 3ms
+ ✓ src/__tests__/theme.spec.ts > theme > resolveTheme theo hệ thống khi chọn system 3ms
+ ✓ src/__tests__/theme.spec.ts > theme > setMode lưu lại và đặt class dark 7ms
+ ✓ src/__tests__/theme.spec.ts > theme > chọn system xóa giá trị đã lưu 1ms
+ ✓ src/__tests__/utils.spec.ts > cn > gộp class và ưu tiên class sau 4ms
+ ✓ src/__tests__/format.spec.ts > formatVnd > định dạng tiền VNĐ 1ms
+ ✓ src/__tests__/format.spec.ts > formatVnd > số âm, số lẻ, chuỗi số 0ms
+ ✓ src/__tests__/format.spec.ts > formatVnd > đầu vào không hợp lệ hiện — 0ms
+ ✓ src/__tests__/format.spec.ts > formatTime > từ chuỗi giờ 0ms
+ ✓ src/__tests__/format.spec.ts > formatTime > từ thời điểm theo giờ Việt Nam 0ms
+ ✓ src/__tests__/format.spec.ts > formatTime > không hợp lệ hiện — 0ms
+ ✓ src/__tests__/format.spec.ts > formatDate / formatDateTime > đúng ngày theo giờ Việt Nam (qua nửa đêm UTC) 0ms
+ ✓ src/__tests__/format.spec.ts > formatDate / formatDateTime > không hợp lệ hiện — 0ms
+ ✓ src/__tests__/format.spec.ts > formatTimeRange / formatSellFrom > khung giờ và nhãn bán từ 0ms
+ ✓ src/__tests__/format.spec.ts > formatTimeRange / formatSellFrom > không hợp lệ hiện — 0ms
+ Test Files  15 passed (15)
+      Tests  97 passed (97)

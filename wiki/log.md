@@ -96,3 +96,6 @@ Nguồn: `.specify/specs/N-22/`, code `app/be/src/services/images.rs`, `handlers
 
 ## [2026-12-05] ingest | N-23 Component tải ảnh dùng chung
 Nguồn: `.specify/specs/N-23/` (spec, plan, tasks, evidence), code `app/fe/src/components/ImageUploader.vue`, `src/lib/imageUpload.ts`. Dùng XHR cho bước PUT vì fetch không có tiến độ upload; logic tách khỏi giao diện để test. Cập nhật [[luu-tru-file]], [[trang-thai-code]].
+
+## [2026-12-05] ingest | A-03 Màn đăng nhập + store phiên + chặn route
+Nguồn: `.specify/specs/A-03/` (spec, plan, tasks, evidence), code `app/fe/src/stores/auth.ts`, `router/guard.ts`, `router/auth.ts`, `views/LoginView.vue`, `components/LogoutButton.vue`, `lib/api.ts`. Kết luận: phiên giữ ở cookie, FE chỉ giữ `user` trong Pinia và khôi phục bằng `/auth/me`; guard chặn `/admin` và `/kds`, `redirect` chỉ nhận đường dẫn nội bộ; 401 giữa chừng xóa store qua `setUnauthorizedHandler`; logout luôn xóa store. Cập nhật [[dang-nhap-va-phien]], [[trang-thai-code]].
