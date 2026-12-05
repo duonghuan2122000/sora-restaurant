@@ -12,6 +12,12 @@ export const adminRoutes: RouteRecordRaw[] = [
         name: 'admin-home',
         component: () => import('../views/placeholder/AdminHomeView.vue'),
       },
+      {
+        path: 'brand',
+        name: 'admin-brand',
+        meta: { ownerOnly: true },
+        component: () => import('../views/admin/BrandView.vue'),
+      },
     ],
   },
 ]

@@ -15,12 +15,14 @@ const router = useRouter()
 const open = ref(false)
 
 const items = computed(() =>
-  adminNav.map((item) => ({
-    ...item,
-    enabled:
-      router.resolve(item.to).matched.length > 0 && router.resolve(item.to).name !== 'not-found',
-    active: item.to === '/admin' ? route.path === '/admin' : route.path.startsWith(item.to),
-  })),
+  adminNav
+    .filter((item) => !item.ownerOnly || auth.user?.role === 'owner')
+    .map((item) => ({
+      ...item,
+      enabled:
+        router.resolve(item.to).matched.length > 0 && router.resolve(item.to).name !== 'not-found',
+      active: item.to === '/admin' ? route.path === '/admin' : route.path.startsWith(item.to),
+    })),
 )
 const title = computed(() => items.value.find((i) => i.active)?.label ?? 'Quản trị')
 

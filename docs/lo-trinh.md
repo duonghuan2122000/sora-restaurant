@@ -110,7 +110,7 @@ Phần lớn độc lập với nhau, làn nào cũng bắt đầu được ngay
 | ✅ A-05 | Helper kiểm chi nhánh được giao | BE | 3 | A-04 | Test: staff chi nhánh A đọc dữ liệu chi nhánh B → 403 |
 | ✅ A-06 | Chọn chi nhánh làm việc khi được giao nhiều | FE | 2 | A-03 | Chọn sau đăng nhập, đổi được trên thanh trên |
 | ✅ A-07 | API danh sách / tạo / sửa nhân viên | BE | 3 | A-05 | Owner thấy mọi người, Manager chỉ người của chi nhánh mình |
-| A-08 | Quy tắc Manager chỉ tạo staff/kitchen chi nhánh mình; gán trạm cho bếp | BE | 2 | A-07 | Test các trường hợp bị chặn |
+| ✅ A-08 | Quy tắc Manager chỉ tạo staff/kitchen chi nhánh mình; gán trạm cho bếp | BE | 2 | A-07 | Test các trường hợp bị chặn |
 | ✅ A-09 | API khóa/mở tài khoản, đặt lại mật khẩu | BE | 2 | A-07 | Ghi nhật ký |
 | A-10 | Màn danh sách nhân viên (lọc vai trò, chi nhánh) | FE | 3 | A-07 (hđ), N-17 | |
 | A-11 | Form tạo/sửa nhân viên, khóa, đặt lại mật khẩu | FE | 3 | A-10 | Lỗi theo trường hiện đúng chỗ |
@@ -120,8 +120,8 @@ Phần lớn độc lập với nhau, làn nào cũng bắt đầu được ngay
 | Mã | Hạng mục | Phạm vi | Giờ | Phụ thuộc | Tiêu chí xong |
 | --- | --- | --- | --- | --- | --- |
 | ✅ B-01 | API đọc/sửa thông tin thương hiệu | BE | 2 | N-08, A-04 | Chỉ Owner sửa; đọc công khai cho trang khách |
-| B-02 | Màn thông tin thương hiệu (tên, màu, logo, ảnh bìa) | FE | 3 | B-01 (hđ), N-23 | |
-| B-03 | API danh sách / tạo / sửa chi nhánh | BE | 3 | N-08, A-05 | Mã chi nhánh duy nhất, dạng an toàn cho URL |
+| ✅ B-02 | Màn thông tin thương hiệu (tên, màu, logo, ảnh bìa) | FE | 3 | B-01 (hđ), N-23 | Owner xem/sửa 4 trường, lỗi theo ô; vai trò khác không vào được |
+| ✅ B-03 | API danh sách / tạo / sửa chi nhánh | BE | 3 | N-08, A-05 | Mã chi nhánh duy nhất, dạng an toàn cho URL |
 | B-04 | Màn danh sách + form chi nhánh | FE | 3 | B-03 (hđ), N-17 | |
 | B-05 | Hàm `is_open(branch, at)` + "giờ mở cửa tiếp theo" | BE | 3 | N-08 | Test giờ VN, qua nửa đêm, ngày nghỉ (BR-07) |
 | B-06 | Giờ mở cửa theo thứ + ngày nghỉ: API và form | BE+FE | 3 | B-03, B-05 | |
@@ -392,7 +392,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [x] `A-05` — Helper kiểm chi nhánh được giao
 - [x] `A-06` — Chọn chi nhánh làm việc khi được giao nhiều
 - [x] `A-07` — API danh sách / tạo / sửa nhân viên
-- [ ] `A-08` — Quy tắc Manager chỉ tạo staff/kitchen chi nhánh mình; gán trạm cho bếp
+- [x] `A-08` — Quy tắc Manager chỉ tạo staff/kitchen chi nhánh mình; gán trạm cho bếp
 - [x] `A-09` — API khóa/mở tài khoản, đặt lại mật khẩu
 - [ ] `A-10` — Màn danh sách nhân viên (lọc vai trò, chi nhánh)
 - [ ] `A-11` — Form tạo/sửa nhân viên, khóa, đặt lại mật khẩu
@@ -400,8 +400,8 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 ### Làn B — Thương hiệu & chi nhánh
 
 - [x] `B-01` — API đọc/sửa thông tin thương hiệu
-- [ ] `B-02` — Màn thông tin thương hiệu (tên, màu, logo, ảnh bìa)
-- [ ] `B-03` — API danh sách / tạo / sửa chi nhánh
+- [x] `B-02` — Màn thông tin thương hiệu (tên, màu, logo, ảnh bìa)
+- [x] `B-03` — API danh sách / tạo / sửa chi nhánh
 - [ ] `B-04` — Màn danh sách + form chi nhánh
 - [ ] `B-05` — Hàm `is_open(branch, at)` + "giờ mở cửa tiếp theo"
 - [ ] `B-06` — Giờ mở cửa theo thứ + ngày nghỉ: API và form

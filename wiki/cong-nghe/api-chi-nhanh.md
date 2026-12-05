@@ -1,0 +1,22 @@
+---
+title: API chi nhánh
+date: 2026-12-05
+tags: [cong-nghe, chi-nhanh, b-03]
+sources: [.specify/specs/B-03/spec.md, .specify/specs/B-03/plan.md, .specify/specs/B-03/evidence/T003-testcase.md, app/be/src/http/handlers/branches.rs, app/be/src/services/branches.rs, app/be/src/routes/web.rs, app/be/tests/branches.rs]
+---
+
+# API chi nhánh
+
+Hạng mục B-03. Dữ liệu ở bảng `branches` (xem [[mo-hinh-du-lieu]]). Phân quyền theo [[kiem-vai-tro]] và kiểm chi nhánh được giao (A-05).
+
+| Route | Ai | Hành vi |
+|---|---|---|
+| `GET /branches` | Owner, Manager | Owner thấy tất cả; Manager chỉ chi nhánh được giao; sắp theo tên |
+| `GET /branches/{branch}` | Owner, Manager (`require_branch`) | Manager chi nhánh khác 403; Owner id lạ 404 |
+| `POST /branches` | chỉ Owner | tạo, 201; mặc định active, `auto_confirm=false`, `ordering_enabled=true` |
+| `PUT /branches/{branch}` | chỉ Owner | thay `code, name, address, phone`; 404 nếu không có |
+
+- Mã: 3–50 ký tự, `a-z 0-9 -`, không bắt đầu/kết thúc `-`, không `--`; duy nhất (kiểm trước khi ghi, unique index làm lưới cuối). Tên bắt buộc ≤ 100; địa chỉ ≤ 255; SĐT 8–15 chữ số, `+` đầu tùy chọn, lưu dạng chuẩn hóa; rỗng = NULL. Sai → 422 theo trường.
+- Ghi nhật ký `branch.create` / `branch.update` (before/after).
+- Quyết định tự chọn: Manager chỉ xem, không sửa; cho đổi mã; không phân trang.
+- Ngoài phạm vi: giờ mở cửa (B-05/B-06), cấu hình (B-07), tạm đóng (B-08), màn FE (B-04).
