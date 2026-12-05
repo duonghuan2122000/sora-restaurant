@@ -125,6 +125,7 @@ Chủ quán tự sửa món và giá trên trang quản trị (dùng tốt trên
   - Màn quản trị (B-02): `/admin/brand`, chỉ Owner thấy mục menu và vào được (vai trò khác bị chuyển về `/admin`); form tên, màu (ô chọn màu + mã `#RRGGBB`), logo, ảnh bìa (tải bằng N-23), bản xem trước; kiểm tra phía client cùng luật B-01, lỗi 422 hiện dưới đúng ô.
 - Từng chi nhánh: tên, địa chỉ, số điện thoại, giờ mở cửa theo thứ trong tuần, ngày nghỉ, thông báo đầu menu.
   - API (B-03, nhóm web: session + CSRF): `GET /branches` (Owner: tất cả; Manager: chi nhánh được giao; Staff/Kitchen 403), `GET /branches/{id}` (Manager chỉ chi nhánh được giao), `POST /branches` và `PUT /branches/{id}` chỉ Owner (thay `code, name, address, phone`). Mã chi nhánh duy nhất, 3–50 ký tự, chỉ `a-z 0-9 -`, không bắt đầu/kết thúc bằng `-` (an toàn cho URL); tên bắt buộc ≤ 100; địa chỉ ≤ 255; SĐT 8–15 chữ số (cho phép `+` đầu). Chi nhánh mới: active, tự xác nhận tắt, cho gọi món bật. Ghi nhật ký `branch.create`/`branch.update`.
+- Nhân viên: màn danh sách (A-10) `/admin/staff` cho Owner/Manager — lọc vai trò, chi nhánh, trạng thái, tìm theo tên/email/điện thoại, phân trang; Staff/Kitchen không vào được. Thêm/sửa/khóa ở A-11.
 - Cấu hình theo chi nhánh: bật/tắt cho khách tự gọi món (tắt = menu chỉ để xem), tự động xác nhận đơn, ngưỡng cảnh báo bếp.
 
 **4.7 Đa chi nhánh / cửa hàng**
