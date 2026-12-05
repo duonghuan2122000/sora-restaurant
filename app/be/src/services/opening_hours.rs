@@ -93,7 +93,7 @@ fn days_in_month(y: i64, m: i64) -> i64 {
 }
 
 /// "YYYY-MM-DD" hợp lệ → số ngày kể từ 1970-01-01.
-fn parse_date(s: &str) -> Option<i64> {
+pub fn parse_date(s: &str) -> Option<i64> {
     let b = s.trim().as_bytes();
     if b.len() != 10 || b[4] != b'-' || b[7] != b'-' {
         return None;
@@ -114,7 +114,7 @@ fn parse_date(s: &str) -> Option<i64> {
 }
 
 /// "HH:MM" → số phút trong ngày.
-fn parse_hm(s: &str) -> Option<i64> {
+pub fn parse_hm(s: &str) -> Option<i64> {
     let (h, m) = s.trim().split_once(':')?;
     if h.len() != 2 || m.len() != 2 || !h.bytes().chain(m.bytes()).all(|c| c.is_ascii_digit()) {
         return None;
