@@ -1,6 +1,6 @@
 ---
 description: Đọc spec.md của một PBI và tạo plan.md (kế hoạch triển khai kỹ thuật), tương đương /speckit.plan
-argument-hint: <mã-pbi> <mô-tả-bổ-sung-về-kỹ-thuật>
+argument-hint: <mã-hạng-mục> <mô-tả-bổ-sung-về-kỹ-thuật>
 allowed-tools: Read, Write, Edit, Glob, Grep, Bash(mkdir:*), Bash(ls:*)
 model: claude-opus-5-5
 effort: low
@@ -12,11 +12,11 @@ effort: low
 $ARGUMENTS
 ```
 
-Tham số đầu tiên (`$1`) là **Mã PBI**. Phần còn lại của `$ARGUMENTS` là **ngữ cảnh kỹ thuật bổ sung** (ví dụ: ngôn ngữ, framework, ràng buộc hạ tầng, dịch vụ bên thứ ba...).
+Tham số đầu tiên (`$1`) là **Mã PBI** — mã hạng mục trong `docs/lo-trinh.md` (dạng `N-01`, `A-05`, `RT-03`...) hoặc mã tự chọn cùng dạng cho tính năng ngoài lộ trình. Phần còn lại của `$ARGUMENTS` là **ngữ cảnh kỹ thuật bổ sung** (ví dụ: ngôn ngữ, framework, ràng buộc hạ tầng, dịch vụ bên thứ ba...).
 
 ## Kiểm tra đầu vào
 
-1. Nếu `$1` rỗng hoặc không phải số → dừng và báo lỗi cách dùng: `/sora-plan <mã-pbi> <mô-tả-bổ-sung>`.
+1. Nếu `$1` rỗng hoặc không khớp dạng mã (`<1-2 chữ viết hoa>-<2-3 số>`, ví dụ `N-01`) → dừng và báo lỗi cách dùng: `/sora-plan <mã-hạng-mục> <mô-tả-bổ-sung>`.
 2. Kiểm tra `.specify/specs/$1/spec.md` có tồn tại không:
    - Nếu **không tồn tại** → dừng lại, báo cho người dùng: "Chưa có spec.md cho PBI $1. Hãy chạy `/sora-spec $1 <mô tả>` trước." Không tự tạo spec thay thế.
    - Nếu tồn tại → tiếp tục.
