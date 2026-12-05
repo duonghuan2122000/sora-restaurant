@@ -1,6 +1,6 @@
 use laravel::prelude::*;
 
-use crate::http::handlers::{areas, auth, branches, brand, categories, uploads, users};
+use crate::http::handlers::{areas, auth, branches, brand, categories, menu_items, uploads, users};
 use crate::http::middleware::branches::require_branch;
 use crate::http::middleware::roles::{MANAGEMENT, OWNER, STAFF_ANY, require_roles};
 
@@ -75,5 +75,9 @@ pub fn routes(route: &mut Router) {
         route.get("/menu/categories/{id}", categories::show);
         route.put("/menu/categories/{id}", categories::update);
         route.delete("/menu/categories/{id}", categories::destroy);
+        // Món của menu chung (C-04).
+        route.post("/menu/items", menu_items::store);
+        route.get("/menu/items/{id}", menu_items::show);
+        route.put("/menu/items/{id}", menu_items::update);
     });
 }
