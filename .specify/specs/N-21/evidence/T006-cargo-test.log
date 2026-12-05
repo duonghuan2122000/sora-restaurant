@@ -1,0 +1,63 @@
+     Running unittests src/lib.rs (/root/.cargo/build/laravel-rust/debug/build/sora-restaurant-be/f1a9369dc346d585/out/app-f1a9369dc346d585)
+test http::error::tests::ham_dung_san_dung_ma_chung ... ok
+test http::error::tests::loi_nghiep_vu_giu_ma_va_thong_bao_rieng ... ok
+test http::error::tests::loi_he_thong_khong_lo_chi_tiet_noi_bo ... ok
+test http::error::tests::loi_nhap_lieu_co_thong_bao_theo_truong ... ok
+test http::error::tests::ma_chung_theo_trang_thai ... ok
+test http::handlers::uploads::tests::chi_nhan_key_do_he_thong_sinh ... ok
+test http::handlers::uploads::tests::nhan_dang_loai_anh_theo_byte_dau ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/main.rs (/root/.cargo/build/laravel-rust/debug/build/sora-restaurant-be/44a2b99ee17d15f7/out/sora_restaurant_be-44a2b99ee17d15f7)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/api.rs (/root/.cargo/build/laravel-rust/debug/build/sora-restaurant-be/96863f35d0b6140c/out/api-96863f35d0b6140c)
+test health_returns_ok ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/auth.rs (/root/.cargo/build/laravel-rust/debug/build/sora-restaurant-be/ce310cd2c98b3d55/out/auth-ce310cd2c98b3d55)
+test only_the_frontend_origin_is_allowed_by_cors ... ok
+test me_requires_login ... ok
+test wrong_password_is_rejected ... ok
+test login_me_logout_flow ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+     Running tests/brand_settings_and_branches.rs (/root/.cargo/build/laravel-rust/debug/build/sora-restaurant-be/cce45511d3b5e0a8/out/brand_settings_and_branches-cce45511d3b5e0a8)
+test chi_nhanh_moi_chi_voi_ma_va_ten_co_mac_dinh_dung ... ok
+test ma_chi_nhanh_trung_bi_tu_choi ... ok
+test opening_hours_va_holidays_json_giu_nguyen_sau_khi_doc_lai ... ok
+test migrate_tao_du_cot_brand_settings_va_branches ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/broadcast_auth.rs (/root/.cargo/build/laravel-rust/debug/build/sora-restaurant-be/4a670d18c6c698e4/out/broadcast_auth-4a670d18c6c698e4)
+test guest_is_denied_private_channel ... ok
+test logged_in_user_is_denied_by_channel_rule ... ok
+test private_spike_event_broadcasts_on_private_channel ... ok
+test logged_out_user_is_denied ... ok
+test logged_in_user_is_authorized_for_private_channel ... ok
+test unregistered_channel_is_denied ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+     Running tests/broadcast_spike.rs (/root/.cargo/build/laravel-rust/debug/build/sora-restaurant-be/199143b0b50b6091/out/broadcast_spike-199143b0b50b6091)
+test queued_spike_event_broadcasts_on_spike_channel ... ok
+test immediate_spike_event_broadcasts_on_spike_channel ... ok
+test spike_route_dispatches_queued_broadcast ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/database.rs (/root/.cargo/build/laravel-rust/debug/build/sora-restaurant-be/47636f06874601e6/out/database-47636f06874601e6)
+test ket_noi_duoc_mysql_cho_test ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/errors.rs (/root/.cargo/build/laravel-rust/debug/build/sora-restaurant-be/d6c980b1e99687f9/out/errors-d6c980b1e99687f9)
+test sai_phuong_thuc_tra_method_not_allowed ... ok
+test chua_dang_nhap_tra_unauthenticated ... ok
+test loi_nhap_lieu_co_loi_theo_truong ... ok
+test duong_dan_khong_ton_tai_tra_not_found ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/garage_spike.rs (/root/.cargo/build/laravel-rust/debug/build/sora-restaurant-be/6cd293bd92ac6649/out/garage_spike-6cd293bd92ac6649)
+test private_bucket_temporary_url ... ignored, cần Garage đang chạy
+test upload_url_then_public_url ... ignored, cần Garage đang chạy
+test result: ok. 0 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/uploads.rs (/root/.cargo/build/laravel-rust/debug/build/sora-restaurant-be/9196039cac64bc67/out/uploads-9196039cac64bc67)
+test chua_dang_nhap_bi_tu_choi ... ok
+test confirm_chua_tai_len_tra_404 ... ok
+test confirm_noi_dung_sai_bi_xoa ... ok
+test confirm_anh_hop_le_tra_duong_dan ... ok
+test confirm_key_sai_mau_bi_tu_choi ... ok
+test presign_hop_le_tra_url_tai_len ... ok
+test presign_tu_choi_sai_loai_qua_co_hoac_sai_muc_dich ... ok
+test confirm_qua_5mb_bi_xoa ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

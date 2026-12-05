@@ -93,7 +93,7 @@ Phần lớn độc lập với nhau, làn nào cũng bắt đầu được ngay
 | N-18 | Layout KDS toàn màn hình | FE | 1 | N-15 | Chữ lớn, nền tối |
 | N-19 | CI backend: fmt, clippy, test với MySQL | BE | 2 | N-06 | Chạy trên mỗi PR |
 | N-20 | CI frontend: build, lint, test | FE | 1 | — | Chạy trên mỗi PR |
-| N-21 | API cấp URL tải ảnh lên + xác nhận ảnh (loại, ≤ 5 MB) | BE | 3 | N-02 | Từ chối file sai loại/quá cỡ; trả đường dẫn ảnh |
+| ✅ N-21 | API cấp URL tải ảnh lên + xác nhận ảnh (loại, ≤ 5 MB) | BE | 3 | N-02 | Từ chối file sai loại/quá cỡ; trả đường dẫn ảnh |
 | N-22 | Nén ảnh về WebP ≤ 300 KB, cắt vuông | BE | 3 | N-21 | Test với ảnh mẫu lớn |
 | N-23 | Component tải ảnh dùng chung (chọn, xem trước, tiến độ) | FE | 3 | N-21 (hđ) | Dùng được cho logo, ảnh bìa, ảnh món |
 
@@ -379,7 +379,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [ ] `N-18` — Layout KDS toàn màn hình
 - [ ] `N-19` — CI backend: fmt, clippy, test với MySQL
 - [ ] `N-20` — CI frontend: build, lint, test
-- [ ] `N-21` — API cấp URL tải ảnh lên + xác nhận ảnh (loại, ≤ 5 MB)
+- [x] `N-21` — API cấp URL tải ảnh lên + xác nhận ảnh (loại, ≤ 5 MB)
 - [ ] `N-22` — Nén ảnh về WebP ≤ 300 KB, cắt vuông
 - [ ] `N-23` — Component tải ảnh dùng chung (chọn, xem trước, tiến độ)
 

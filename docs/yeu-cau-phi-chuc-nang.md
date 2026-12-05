@@ -47,6 +47,9 @@ AWS_URL=https://media.sora.vn      # domain công khai/CDN phục vụ ảnh
 - Ảnh món, logo, ảnh bìa: bucket cho phép đọc công khai, URL tạo bằng `storage::disk("s3")?.url(...)` (dùng `AWS_URL`). Framework không tự đổi ACL; quyền đọc do chính sách bucket trên Garage quyết định.
 - File nội bộ (xuất báo cáo, PDF in QR): bucket riêng tư, phát URL tạm bằng `storage::temporary_url(..., 5.minutes())`.
 - Tải ảnh từ trình duyệt: dùng `storage::temporary_upload_url` để trình duyệt tải thẳng lên Garage; backend kiểm tra loại file và kích thước, rồi nén về WebP ≤ 300 KB.
+- **API tải ảnh (N-21)**, nhóm `web` (cần session; không có tiền tố `/api`), code `app/be/src/http/handlers/uploads.rs`, test `tests/uploads.rs`:
+  - `POST /uploads/presign` `{purpose: logo|cover|item, content_type: image/jpeg|png|webp, size: 1..5242880}` → `{key: "uploads/<purpose>/<uuid>.<jpg|png|webp>", upload: {url, method, headers}, expires_in: 300, max_size}`; sai loại/cỡ/mục đích → 422 `validation_failed` kèm `errors.<trường>`.
+  - `POST /uploads/confirm` `{key}` → kiểm key đúng mẫu do server sinh (sai → 422), file tồn tại (không → 404), dung lượng thực ≤ 5 MB và byte đầu đúng JPEG/PNG/WebP khớp đuôi; sai thì **xóa file** và trả 422; đúng → `{path, url, content_type, size}` (idempotent). Chưa đăng nhập → 401. Nén WebP ≤ 300 KB/cắt vuông là N-22. Chưa phân quyền theo vai trò (đợi làn A).
 
 **Đã kiểm chứng với Garage 2.6.0 (spike N-02, bằng chứng ở `.specify/specs/N-02/evidence/`, test `app/be/tests/garage_spike.rs`):**
 
