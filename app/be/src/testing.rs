@@ -14,7 +14,7 @@ pub fn configure() -> ApplicationBuilder {
             ("APP_DEBUG", "true"),
             ("BCRYPT_ROUNDS", "4"),
             ("BROADCAST_CONNECTION", "discard"),
-            ("CACHE_STORE", "memory"),
+            ("CACHE_STORE", "database"),
             ("QUEUE_CONNECTION", "sync"),
             ("SESSION_DRIVER", "memory"),
             ("FILESYSTEM_DISK", "local"),
