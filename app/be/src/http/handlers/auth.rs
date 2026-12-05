@@ -85,6 +85,29 @@ pub async fn me(Authenticated(user): Authenticated<User>) -> laravel::Result<Jso
     }))
 }
 
+/// GET /auth/branches/{branch} — chi nhánh làm việc của người dùng (A-05); kiểm chi nhánh do `require_branch`.
+pub async fn branch(
+    Authenticated(user): Authenticated<User>,
+    Params(id): Params<i64>,
+) -> laravel::Result<Json<Branch>> {
+    let Some(row) = db::query!(
+        "SELECT b.id, b.code, b.name, ub.station FROM branches b \
+         LEFT JOIN user_branches ub ON ub.branch_id = b.id AND ub.user_id = {user.id} WHERE b.id = {id}"
+    )
+    .select_one()
+    .await?
+    else {
+        return Err(ApiError::not_found("Không tìm thấy chi nhánh."));
+    };
+
+    Ok(Json(Branch {
+        id: row.try_get("id")?,
+        code: row.try_get("code")?,
+        name: row.try_get("name")?,
+        station: row.try_get("station")?,
+    }))
+}
+
 /// POST /auth/logout
 pub async fn logout(auth: Auth<User>) -> laravel::Result<StatusCode> {
     auth.logout().await?;

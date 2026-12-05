@@ -30,7 +30,7 @@ Thêm page mới: đặt vào đúng thư mục domain có sẵn; chỉ tạo th
   - `mo-hinh-du-lieu.md` — toàn bộ bảng, tách mục trong cùng page (không tách file nhỏ lẻ vì các bảng liên kết chặt).
   - `quy-tac-nghiep-vu.md` — BR-01…BR-17, mỗi quy tắc 1 mục, liên kết tới page nghiệp vụ liên quan.
 - **`cong-nghe/`**
-  - `kien-truc-cong-nghe.md` (tổng quan stack), `thoi-gian-thuc.md` (Reverb/Broadcasting/kênh), `luu-tru-file.md` (Garage/S3), `dang-nhap-va-phien.md` (A-01), `kiem-vai-tro.md` (A-04).
+  - `kien-truc-cong-nghe.md` (tổng quan stack), `thoi-gian-thuc.md` (Reverb/Broadcasting/kênh), `luu-tru-file.md` (Garage/S3), `dang-nhap-va-phien.md` (A-01), `kiem-vai-tro.md` (A-04), `kiem-chi-nhanh.md` (A-05).
 - **`lo-trinh/`**
   - `lo-trinh-trien-khai.md` (tổng quan đợt/làn + cách đọc lo-trinh.md), `trang-thai-code.md` (ghi nhận trạng thái thực tế `app/be`/`app/fe` — cập nhật mỗi lần ingest code mới, vì đây đổi nhanh nhất).
 - **`prototype/`**

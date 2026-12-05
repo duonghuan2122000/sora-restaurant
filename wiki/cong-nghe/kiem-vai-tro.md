@@ -26,7 +26,7 @@ route.middleware(require_roles(SERVICE)).group(|route| { /* ... */ });
 - Chưa đăng nhập, hoặc tài khoản bị khóa giữa phiên (provider `Accounts` lọc `active`) → 401 `unauthenticated`.
 - Vai trò không thuộc nhóm, hoặc giá trị lạ → 403 `forbidden`, "Bạn không có quyền thực hiện thao tác này." (deny by default).
 - Nhóm lồng nhau phải thỏa mọi lớp.
-- Không kiểm chi nhánh được giao — đó là A-05.
+- Không kiểm chi nhánh được giao — đó là A-05, xem [[kiem-chi-nhanh]].
 
 ## Đã áp dụng
 
