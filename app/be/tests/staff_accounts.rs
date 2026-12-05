@@ -226,9 +226,9 @@ async fn manager_tao_bi_gioi_han(app: Application) -> laravel::Result<()> {
     post(&app, &session, body("staff", vec![a], "s@sora.test"))
         .await
         .assert_created();
-    post(&app, &session, body("kitchen", vec![a], "k@sora.test"))
-        .await
-        .assert_created();
+    let mut kitchen = body("kitchen", vec![a], "k@sora.test");
+    kitchen["stations"] = json!([{"branch_id": a, "station": "kitchen"}]);
+    post(&app, &session, kitchen).await.assert_created();
     post(&app, &session, body("manager", vec![a], "m@sora.test"))
         .await
         .assert_forbidden();
@@ -362,5 +362,170 @@ async fn manager_sua_dung_pham_vi(app: Application) -> laravel::Result<()> {
     patch(&app, &session, trong.id, json!({"role": "staff"}))
         .await
         .assert_ok();
+    Ok(())
+}
+
+fn kitchen_body(email: &str, branches: Vec<i64>, stations: Value) -> Value {
+    json!({"name": "Bep", "email": email, "password": "matkhau123", "role": "kitchen",
+           "branches": branches, "stations": stations})
+}
+
+#[laravel::test]
+async fn tao_bep_phai_co_mot_chi_nhanh_va_tram(app: Application) -> laravel::Result<()> {
+    let (a, b) = (branch("sora-a").await?, branch("sora-b").await?);
+    let owner = user("owner", "owner", &[]).await?;
+    let session = login_as(&app, &owner).await;
+
+    let response = post(
+        &app,
+        &session,
+        kitchen_body("k1@sora.test", vec![a], json!([{"branch_id": a, "station": "bar"}])),
+    )
+    .await;
+    response.assert_created();
+    assert_eq!(response.json()["branches"][0]["station"], "bar");
+
+    let cases = [
+        ("stations", kitchen_body("k2@sora.test", vec![a], json!([]))),
+        (
+            "stations",
+            kitchen_body("k3@sora.test", vec![a], json!([{"branch_id": a, "station": "xyz"}])),
+        ),
+        (
+            "stations",
+            kitchen_body("k4@sora.test", vec![a], json!([{"branch_id": b, "station": "bar"}])),
+        ),
+        (
+            "branches",
+            kitchen_body(
+                "k5@sora.test",
+                vec![a, b],
+                json!([{"branch_id": a, "station": "bar"}, {"branch_id": b, "station": "bar"}]),
+            ),
+        ),
+    ];
+    for (field, body) in cases {
+        let response = post(&app, &session, body).await;
+        response.assert_unprocessable();
+        assert!(response.json()["errors"].get(field).is_some(), "{field}");
+    }
+
+    // trạm chỉ dành cho bếp
+    let mut staff = kitchen_body("s1@sora.test", vec![a], json!([{"branch_id": a, "station": "bar"}]));
+    staff["role"] = json!("staff");
+    let response = post(&app, &session, staff).await;
+    response.assert_unprocessable();
+    assert!(response.json()["errors"].get("stations").is_some());
+    Ok(())
+}
+
+#[laravel::test]
+async fn manager_tao_va_sua_tram_bep_trong_pham_vi(app: Application) -> laravel::Result<()> {
+    let (a, b) = (branch("sora-a").await?, branch("sora-b").await?);
+    let manager = user("manager", "manager", &[a]).await?;
+    let bep_a = user("bepa", "kitchen", &[a]).await?;
+    let bep_b = user("bepb", "kitchen", &[b]).await?;
+    let session = login_as(&app, &manager).await;
+
+    post(
+        &app,
+        &session,
+        kitchen_body("k1@sora.test", vec![a], json!([{"branch_id": a, "station": "kitchen"}])),
+    )
+    .await
+    .assert_created();
+    // tạo ở chi nhánh ngoài phạm vi, tạo manager/owner, trạm ngoài phạm vi
+    post(
+        &app,
+        &session,
+        kitchen_body("k2@sora.test", vec![b], json!([{"branch_id": b, "station": "bar"}])),
+    )
+    .await
+    .assert_forbidden();
+    for role in ["manager", "owner"] {
+        let mut body = kitchen_body("m@sora.test", vec![a], json!([]));
+        body["role"] = json!(role);
+        post(&app, &session, body).await.assert_forbidden();
+    }
+
+    // đổi trạm trong phạm vi; không gửi trạm thì giữ nguyên
+    let response = patch(
+        &app,
+        &session,
+        bep_a.id,
+        json!({"stations": [{"branch_id": a, "station": "bar"}]}),
+    )
+    .await;
+    response.assert_ok();
+    assert_eq!(response.json()["branches"][0]["station"], "bar");
+    let response = patch(&app, &session, bep_a.id, json!({"name": "Bếp A"})).await;
+    response.assert_ok();
+    assert_eq!(response.json()["branches"][0]["station"], "bar");
+
+    // trạm lạ → 422; ngoài phạm vi → 403; đổi vai trò → 403
+    patch(
+        &app,
+        &session,
+        bep_a.id,
+        json!({"stations": [{"branch_id": a, "station": "xyz"}]}),
+    )
+    .await
+    .assert_unprocessable();
+    patch(
+        &app,
+        &session,
+        bep_b.id,
+        json!({"stations": [{"branch_id": b, "station": "bar"}]}),
+    )
+    .await
+    .assert_forbidden();
+    patch(&app, &session, bep_a.id, json!({"role": "staff"}))
+        .await
+        .assert_forbidden();
+    Ok(())
+}
+
+#[laravel::test]
+async fn doi_vai_tro_va_chi_nhanh_cua_bep_xu_ly_tram(app: Application) -> laravel::Result<()> {
+    let (a, b) = (branch("sora-a").await?, branch("sora-b").await?);
+    let owner = user("owner", "owner", &[]).await?;
+    let lan = user("lan", "staff", &[a]).await?;
+    let session = login_as(&app, &owner).await;
+
+    // staff → kitchen cần trạm
+    patch(&app, &session, lan.id, json!({"role": "kitchen"}))
+        .await
+        .assert_unprocessable();
+    let response = patch(
+        &app,
+        &session,
+        lan.id,
+        json!({"role": "kitchen", "stations": [{"branch_id": a, "station": "counter"}]}),
+    )
+    .await;
+    response.assert_ok();
+    assert_eq!(response.json()["branches"][0]["station"], "counter");
+
+    // đổi chi nhánh phải chọn lại trạm; nhiều chi nhánh bị từ chối
+    patch(&app, &session, lan.id, json!({"branches": [b]}))
+        .await
+        .assert_unprocessable();
+    patch(&app, &session, lan.id, json!({"branches": [a, b]}))
+        .await
+        .assert_unprocessable();
+    let response = patch(
+        &app,
+        &session,
+        lan.id,
+        json!({"branches": [b], "stations": [{"branch_id": b, "station": "bar"}]}),
+    )
+    .await;
+    response.assert_ok();
+    assert_eq!(response.json()["branches"][0]["station"], "bar");
+
+    // kitchen → staff xóa trạm
+    let response = patch(&app, &session, lan.id, json!({"role": "staff"})).await;
+    response.assert_ok();
+    assert!(response.json()["branches"][0]["station"].is_null());
     Ok(())
 }

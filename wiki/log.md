@@ -123,3 +123,6 @@ Nguồn: `.specify/specs/A-07/` (spec, plan, research, contracts, tasks, evidenc
 
 ## [2026-12-05] ingest | B-02 Màn thông tin thương hiệu
 Nguồn: `.specify/specs/B-02/` (spec, plan, tasks, evidence), code `app/fe/src/views/admin/BrandView.vue`, `lib/brand.ts`, `router/admin.ts`, `router/guard.ts`, `lib/admin-nav.ts`, `docs/nghiep-vu.md` mục 4.6. Màn `/admin/brand` chỉ Owner. Cập nhật [[api-thuong-hieu]], [[trang-thai-code]], [[lo-trinh-trien-khai]], index.
+
+## [2026-12-05] ingest | A-08 Quy tắc Manager và trạm bếp
+Nguồn: `.specify/specs/A-08/`, code `users.rs`, `tests/staff_accounts.rs`, `docs/yeu-cau-phi-chuc-nang.md`. Cập nhật [[api-nhan-vien]], index, trạng thái code, lộ trình.
