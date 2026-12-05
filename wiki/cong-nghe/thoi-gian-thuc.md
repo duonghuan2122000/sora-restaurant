@@ -9,6 +9,8 @@ sources: [docs/yeu-cau-phi-chuc-nang.md#14-thời-gian-thực-bằng-broadcastin
 
 Backend phát sự kiện qua queue tới Reverb; Reverb giữ kết nối WebSocket với trình duyệt. Cần chạy cả **queue worker** và **Reverb** (`laravel reverb:start`). Sự kiện cần đẩy ngay (đơn mới, gọi nhân viên) dùng tùy chọn `immediately` để không chờ queue.
 
+> Ủy quyền kênh private: `POST /broadcasting/auth` nằm trong nhóm `web` (session + CSRF), dùng cookie session đã chốt ở N-01; Echo cần `withCredentials: true` và header `X-XSRF-TOKEN` (kiểm chứng ở N-05).
+
 ## Kênh dự kiến
 
 | Kênh | Loại | Ai nghe | Sự kiện |
