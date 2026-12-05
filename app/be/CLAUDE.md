@@ -20,6 +20,7 @@ cargo test
 cargo fmt --check && cargo clippy --all-targets
 ```
 
+- Seeder mẫu (N-11) ở `database/seeders/` (mỗi làn một file, `database` chỉ gọi lần lượt): `cargo run -- migrate:fresh --seed` dựng 1 thương hiệu, 2 chi nhánh (`sora-q1`, `sora-q3`), 4 tài khoản `owner|manager|staff|kitchen@sora.test` (mật khẩu mẫu `password`, CHỈ dev/test); chạy lại `db:seed` không tạo trùng.
 - Migration đặt thẳng trong `database/migrations/` (không thư mục con), schema dump (squash) trong `database/schema/`; cả hai được nhúng vào binary lúc build (`.with_migrations`/`.with_schema` trong `src/app.rs`) và `build.rs` theo dõi hai thư mục này để Cargo build lại khi có file mới.
 - `REVERB_APP_SECRET` phải có giá trị, nếu trống thì app không khởi động (kể cả `key:generate`).
 - Test chạy trên MySQL với `.refresh_database()` (đã bật trong `src/testing.rs`): mỗi test một bản sao DB riêng (`<tên>_1`, `<tên>_2`…), rollback khi xong. Cấu hình:
