@@ -26,5 +26,14 @@ Thay raw SQL vào `information_schema` bằng API cross-dialect có sẵn của 
 - `cargo +stable fmt --check`: qua.
 - `cargo +stable clippy --all-targets -- -D warnings`: qua.
 
-Chưa chạy lại trên GitHub Actions thật (MySQL 8.4) — cần xem lần chạy CI tiếp theo của PR để
-xác nhận hết lỗi case-sensitivity, vì môi trường cục bộ chỉ có MariaDB.
+## Lỗi thứ hai trên CI thật
+
+Lần chạy CI tiếp theo (sau merge `main` vào nhánh, gồm N-09) phát hiện cùng lỗi ở
+`tests/users_and_user_branches.rs` (`migrate_tao_du_cot_users_va_user_branches`), test này cũng
+đọc `information_schema.columns` bằng raw SQL theo cùng cách. Sửa tương tự: thay bằng
+`db::default_connection()?.schema().has_columns(table, [...])`.
+
+Sau sửa, `cargo +stable test` (toàn bộ, kể cả `uploads.rs` của N-21 và
+`users_and_user_branches.rs` của N-09 sau merge `main`): mọi test qua, 0 failed; fmt và clippy
+qua. Chưa chạy lại trên GitHub Actions thật lần nữa — cần xem lần CI tiếp theo của PR để xác
+nhận hết lỗi case-sensitivity trên MySQL 8.4, vì môi trường cục bộ chỉ có MariaDB.
