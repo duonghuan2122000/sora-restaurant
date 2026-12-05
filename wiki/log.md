@@ -156,3 +156,6 @@ Nguồn: wiki-note của `feature/B-04`, `feature/A-14`, `feature/A-12`, `featur
 
 ## [2026-12-05] update | A-13 chốt giữ ngưỡng khóa đăng nhập
 Chủ dự án xác nhận giữ nguyên ngưỡng; A-13 tính là xong. Cập nhật [[trang-thai-code]], [[lo-trinh-trien-khai]].
+
+## [2026-12-05] update | A-12 xong
+Test thu hồi phiên qua trên DB cục bộ và CI. Cập nhật [[trang-thai-code]], [[lo-trinh-trien-khai]]. Ghi chú: lỗi `cargo fmt` của `auth_throttle.rs` (từ A-13) đã sửa kèm PR này.
