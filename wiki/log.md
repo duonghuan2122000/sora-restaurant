@@ -109,5 +109,11 @@ Nguồn: `.specify/specs/A-02/` (spec, plan, research, tasks, contracts, evidenc
 ## [2026-12-05] ingest | A-05 Helper kiểm chi nhánh được giao
 Nguồn: `.specify/specs/A-05/` (spec, plan, research, tasks, evidence), code `app/be/src/http/middleware/branches.rs`, `handlers/auth.rs`, `routes/web.rs`, `tests/branches_access.rs`, `docs/yeu-cau-phi-chuc-nang.md`. Owner mọi chi nhánh (404 nếu không tồn tại), người khác chỉ chi nhánh được giao (403, không lộ tồn tại), kiểm mỗi yêu cầu; `branch_scope` cho danh sách; endpoint `GET /auth/branches/{branch}`. Tạo [[kiem-chi-nhanh]]; cập nhật [[kiem-vai-tro]], [[vai-tro-va-quyen]], [[trang-thai-code]], [[lo-trinh-trien-khai]], index.
 
+## [2026-12-05] ingest | A-06 Chọn chi nhánh làm việc
+Nguồn: `.specify/specs/A-06/` (spec, plan, tasks, evidence), code `app/fe/src/stores/auth.ts`, `router/guard.ts`, `router/branch.ts`, `views/BranchSelectView.vue`, `components/BranchSwitcher.vue`. Kết luận: lựa chọn lưu sessionStorage, chọn lại mỗi lần đăng nhập; owner không bị bắt buộc; chỉ FE. Cập nhật [[dang-nhap-va-phien]], [[trang-thai-code]].
+
+## [2026-12-05] ingest | B-01 API đọc/sửa thông tin thương hiệu
+Nguồn: `.specify/specs/B-01/` (spec, plan, tasks, evidence), code `app/be/src/http/handlers/brand.rs`, `routes/api/brand.rs`, `routes/web.rs`, `tests/brand.rs`, `docs/nghiep-vu.md` mục 4.6. Đọc công khai `GET /api/brand`, sửa `PUT /brand` chỉ Owner (thay toàn bộ, upsert một bản ghi). Tạo [[api-thuong-hieu]]; cập nhật [[trang-thai-code]], [[lo-trinh-trien-khai]], index.
+
 ## [2026-12-05] ingest | C-01 Migration categories + API danh mục
 Nguồn: `.specify/specs/C-01/` (spec, plan, research, data-model, contracts, tasks, evidence), code `app/be/database/migrations/..._create_categories_table.rs`, `src/services/categories.rs`, `src/http/handlers/categories.rs`, `routes/web.rs`, `tests/categories.rs`. Chỉ Owner, danh mục chung, xóa mềm, khung giờ chuỗi HH:MM, 409 khi còn món (chờ C-03 nối bảng món). Tạo [[danh-muc-menu]]; cập nhật [[trang-thai-code]], [[lo-trinh-trien-khai]], index.
