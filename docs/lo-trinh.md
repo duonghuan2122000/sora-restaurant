@@ -12,6 +12,7 @@ Tài liệu này chia lộ trình ở mục 9 của file nghiệp vụ thành c�
 - **Mỗi làn sở hữu bảng riêng**: migration của bảng nào chỉ làn sở hữu bảng đó viết. Làn khác cần thêm cột thì tạo hạng mục trong làn sở hữu.
 - **Spike có hạn giờ**: hết 3 giờ thì dừng, ghi kết luận (kể cả "chưa chạy được, vì sao") vào `yeu-cau-phi-chuc-nang.md` mục 7.
 - **Chỉ bắt đầu khi phụ thuộc đã merge** (hoặc có hợp đồng, nếu ghi `(hđ)`).
+- **Đánh dấu trạng thái ngay trong ô Mã**: `🚧 N-01` khi bắt đầu làm, `✅ N-01` khi đã merge và mọi kiểm tra đều qua. Lệnh `/sora-new-feature` đọc các dấu này để tự chọn hạng mục kế tiếp (hạng mục đầu tiên chưa đánh dấu có mọi phụ thuộc đã `✅`; phụ thuộc `(hđ)` chỉ cần `🚧`).
 
 ### Điểm hay xung đột khi làm song song
 
