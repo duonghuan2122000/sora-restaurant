@@ -1,0 +1,37 @@
+     Running unittests src/lib.rs (/tmp/claude-0/s/443645499494/scratchpad/target/debug/deps/app-10b28562bf69efba)
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 19.26s
+     Running unittests src/main.rs (/tmp/claude-0/s/443645499494/scratchpad/target/debug/deps/sora_restaurant_be-43d324fa3221fb01)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/api.rs (/tmp/claude-0/s/443645499494/scratchpad/target/debug/deps/api-0a613faa3f2e6f2f)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+     Running tests/audit_logs.rs (/tmp/claude-0/s/443645499494/scratchpad/target/debug/deps/audit_logs-6f3fbb9acb6cfc8c)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+     Running tests/auth.rs (/tmp/claude-0/s/443645499494/scratchpad/target/debug/deps/auth-045a94fcf9102fca)
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+     Running tests/auth_throttle.rs (/tmp/claude-0/s/443645499494/scratchpad/target/debug/deps/auth_throttle-6f6e48d844ba14cb)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+     Running tests/branches_access.rs (/tmp/claude-0/s/443645499494/scratchpad/target/debug/deps/branches_access-bf855a05d978d0cc)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+     Running tests/brand_settings_and_branches.rs (/tmp/claude-0/s/443645499494/scratchpad/target/debug/deps/brand_settings_and_branches-23b408c667554536)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/broadcast_auth.rs (/tmp/claude-0/s/443645499494/scratchpad/target/debug/deps/broadcast_auth-a0f9d2a259dbb7dc)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/broadcast_spike.rs (/tmp/claude-0/s/443645499494/scratchpad/target/debug/deps/broadcast_spike-05f82fb5f933ce22)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/categories.rs (/tmp/claude-0/s/443645499494/scratchpad/target/debug/deps/categories-07234760e33e03a6)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+     Running tests/database.rs (/tmp/claude-0/s/443645499494/scratchpad/target/debug/deps/database-2cf8b619fac8eb2d)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/errors.rs (/tmp/claude-0/s/443645499494/scratchpad/target/debug/deps/errors-16a88590c0a6c959)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/garage_spike.rs (/tmp/claude-0/s/443645499494/scratchpad/target/debug/deps/garage_spike-e6b74cbd91c27682)
+test result: ok. 0 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/roles.rs (/tmp/claude-0/s/443645499494/scratchpad/target/debug/deps/roles-d5b409ae161db22b)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/seeders.rs (/tmp/claude-0/s/443645499494/scratchpad/target/debug/deps/seeders-24b7ead605d077e6)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+     Running tests/uploads.rs (/tmp/claude-0/s/443645499494/scratchpad/target/debug/deps/uploads-748a0f0eb79fe141)
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.27s
+     Running tests/users_and_user_branches.rs (/tmp/claude-0/s/443645499494/scratchpad/target/debug/deps/users_and_user_branches-61cebb4ef7072942)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

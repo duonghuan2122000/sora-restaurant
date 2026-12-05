@@ -133,7 +133,7 @@ Phần lớn độc lập với nhau, làn nào cũng bắt đầu được ngay
 
 | Mã | Hạng mục | Phạm vi | Giờ | Phụ thuộc | Tiêu chí xong |
 | --- | --- | --- | --- | --- | --- |
-| C-01 | Migration `categories` + API thêm/sửa/ẩn/xóa, khung giờ | BE | 3 | A-05 | Không xóa danh mục còn món |
+| ✅ C-01 | Migration `categories` + API thêm/sửa/ẩn/xóa, khung giờ | BE | 3 | A-05 | Không xóa danh mục còn món |
 | C-02 | Màn danh mục | FE | 3 | C-01 (hđ), N-17 | |
 | C-03 | Migration `menu_items` + model | BE | 2 | C-01 | Xóa mềm `deleted_at`; tiền là số nguyên |
 | C-04 | API tạo/sửa món + validate | BE | 3 | C-03 | Theo bảng 4.2: tên 1–80 không trùng trong danh mục, giá ≥ 0 làm tròn, giá gốc > giá bán, mô tả ≤ 300 |
@@ -411,7 +411,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 
 ### Làn C — Menu chung
 
-- [ ] `C-01` — Migration `categories` + API thêm/sửa/ẩn/xóa, khung giờ
+- [x] `C-01` — Migration `categories` + API thêm/sửa/ẩn/xóa, khung giờ
 - [ ] `C-02` — Màn danh mục
 - [ ] `C-03` — Migration `menu_items` + model
 - [ ] `C-04` — API tạo/sửa món + validate
