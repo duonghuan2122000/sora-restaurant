@@ -31,3 +31,4 @@ npm run format
 
 - Route tách theo bề mặt: `src/router/customer.ts` (`/m`), `admin.ts` (`/admin`), `kds.ts` (`/kds`); `index.ts` chỉ ghép. Thêm route chỉ sửa file của bề mặt đó.
 - Chế độ sáng/tối: `src/lib/theme.ts` (`useTheme`, `initTheme`), điều khiển `components/ThemeToggle.vue`; lưu `localStorage` khóa `sora-theme`, mặc định theo hệ thống.
+- Layout KDS: `src/layouts/KdsLayout.vue` (toàn màn hình, nền tối ép bằng class `dark` ở gốc, chữ lớn, slot `actions` ở đầu trang); mọi route `/kds` là con của layout này trong `router/kds.ts`.
