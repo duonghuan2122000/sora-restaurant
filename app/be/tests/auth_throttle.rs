@@ -148,6 +148,9 @@ async fn counters_live_in_the_shared_database_store(app: Application) -> laravel
         .await?
         .expect("có hàng đếm");
     let n: i64 = row.try_get("n")?;
-    assert!(n >= 2, "phải có bộ đếm cặp tài khoản+IP và bộ đếm IP trong bảng cache, có {n}");
+    assert!(
+        n >= 2,
+        "phải có bộ đếm cặp tài khoản+IP và bộ đếm IP trong bảng cache, có {n}"
+    );
     Ok(())
 }

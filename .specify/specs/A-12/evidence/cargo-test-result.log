@@ -1,0 +1,11 @@
+test thao_tac_that_bai_khong_thu_hoi_phien ... ok
+test dat_lai_mat_khau_thu_hoi_moi_phien_cua_nguoi_do ... ok
+test khoa_thu_hoi_moi_phien_cua_nguoi_do ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+test dat_lai_mat_khau ... ok
+test owner_khoa_roi_mo_khoa ... ok
+test dat_lai_mat_khau_tai_khoan_dang_khoa_van_khoa ... ok
+test owner_khong_tu_khoa_va_404 ... ok
+test manager_dung_pham_vi ... ok
+test staff_kitchen_va_khach_bi_chan ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
