@@ -1,8 +1,8 @@
 use laravel::prelude::*;
 
-use crate::http::handlers::{auth, uploads, users};
+use crate::http::handlers::{auth, brand, categories, uploads, users};
 use crate::http::middleware::branches::require_branch;
-use crate::http::middleware::roles::{MANAGEMENT, STAFF_ANY, require_roles};
+use crate::http::middleware::roles::{MANAGEMENT, OWNER, STAFF_ANY, require_roles};
 
 /// Route nhóm `web` (có session + CSRF): đăng nhập bằng cookie session cho frontend tách riêng.
 pub fn routes(route: &mut Router) {
@@ -30,5 +30,19 @@ pub fn routes(route: &mut Router) {
     route.middleware(require_roles(MANAGEMENT)).group(|route| {
         route.post("/uploads/presign", uploads::presign);
         route.post("/uploads/confirm", uploads::confirm);
+    });
+
+    // Thông tin thương hiệu (B-01): chỉ Owner sửa; đọc công khai ở GET /api/brand.
+    route.middleware(require_roles(OWNER)).group(|route| {
+        route.put("/brand", brand::update);
+    });
+
+    // Danh mục menu chung (C-01): chỉ Owner.
+    route.middleware(require_roles(OWNER)).group(|route| {
+        route.get("/menu/categories", categories::index);
+        route.post("/menu/categories", categories::store);
+        route.get("/menu/categories/{id}", categories::show);
+        route.put("/menu/categories/{id}", categories::update);
+        route.delete("/menu/categories/{id}", categories::destroy);
     });
 }

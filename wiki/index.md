@@ -28,6 +28,8 @@ Catalog toàn bộ page trong wiki. Đọc page này trước khi trả lời c�
 - [[dang-nhap-va-phien]] — đăng nhập phone/email, provider `Accounts` lọc `active`, lỗi chung `invalid_credentials`, bcrypt (A-01); khóa tạm khi sai nhiều lần theo login+IP và IP (A-02); phía FE: store, guard, `/login` (A-03)
 - [[api-nhan-vien]] — `GET/POST /users`, `PATCH /users/{user}`: Owner thấy mọi người, Manager trong phạm vi chi nhánh, tạo staff/kitchen (A-07)
 - [[kiem-chi-nhanh]] — `require_branch` / `branch_access` / `branch_scope`: Owner mọi chi nhánh, người khác chỉ chi nhánh được giao (403), `GET /auth/branches/{branch}` (A-05)
+- [[api-thuong-hieu]] — `GET /api/brand` công khai, `PUT /brand` chỉ Owner, validate tên/màu/URL, một bản ghi `brand_settings` (B-01)
+- [[danh-muc-menu]] — bảng `categories` + API Owner `/menu/categories` (thêm/sửa/ẩn/xóa mềm, khung giờ HH:MM, 409 khi còn món) (C-01)
 - [[kiem-vai-tro]] — middleware `require_roles(<nhóm>)` khai báo vai trò theo nhóm route, 401/403, nhóm OWNER/MANAGEMENT/SERVICE/KITCHEN/STAFF_ANY (A-04)
 
 ## Lộ trình & trạng thái (`lo-trinh/`)
@@ -49,7 +51,9 @@ Catalog toàn bộ page trong wiki. Đọc page này trước khi trả lời c�
 | `app/fe/**` (scaffold) | 2026-12-05 | Trạng thái code frontend |
 | `.specify/specs/A-01/` | 2026-12-05 | Đăng nhập / đăng xuất / me (spec, plan, research, tasks, evidence) |
 | `.specify/specs/A-02/` | 2026-12-05 | Giới hạn số lần đăng nhập sai (spec, plan, research, tasks, evidence) |
+| `.specify/specs/A-06/` | 2026-12-05 | Chọn chi nhánh làm việc FE: store, màn `/chon-chi-nhanh`, bộ chọn thanh trên (spec, plan, tasks, evidence) |
 | `.specify/specs/A-03/` | 2026-12-05 | Màn đăng nhập FE, store phiên, guard route (spec, plan, tasks, evidence) |
 | `.specify/specs/A-04/` | 2026-12-05 | Middleware kiểm vai trò (spec, plan, research, tasks, evidence) |
 | `.specify/specs/A-07/` | 2026-12-05 | API danh sách / tạo / sửa nhân viên (spec, plan, research, contracts, tasks, evidence) |
 | `.specify/specs/A-05/` | 2026-12-05 | Kiểm chi nhánh được giao (spec, plan, research, tasks, evidence) |
+| `.specify/specs/C-01/` | 2026-12-05 | Danh mục menu: migration + API (spec, plan, research, data-model, contracts, tasks, evidence) |

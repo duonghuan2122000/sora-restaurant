@@ -4,6 +4,7 @@ import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
 import { Menu, X } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
 import ThemeToggle from '@/components/ThemeToggle.vue'
+import BranchSwitcher from '@/components/BranchSwitcher.vue'
 import LogoutButton from '@/components/LogoutButton.vue'
 import { adminNav } from '@/lib/admin-nav'
 import { useAuthStore } from '@/stores/auth'
@@ -102,6 +103,7 @@ onBeforeUnmount(() => {
         <span v-if="auth.user" class="sora-admin__user" data-testid="user-name">{{
           auth.user.name
         }}</span>
+        <BranchSwitcher class="sora-admin__branch" />
         <ThemeToggle class="sora-admin__theme" />
         <LogoutButton />
       </header>

@@ -14,6 +14,10 @@ export function homeFor(user: AuthUser): string {
   return user.role === 'kitchen' ? '/kds' : '/admin'
 }
 
+export function branchLocation(redirect: string) {
+  return { name: 'branch-select', query: { redirect } }
+}
+
 export function loginLocation(redirect: string) {
   return { name: 'login', query: { redirect } }
 }
@@ -33,6 +37,13 @@ export function installAuthGuard(router: Router) {
 
     if (needsAuth && !auth.user) return loginLocation(to.fullPath)
     if (guestOnly && auth.user) return safeRedirect(to.query.redirect) ?? homeFor(auth.user)
+    if (needsAuth && auth.user) {
+      const optional = to.matched.some((r) => r.meta.branchOptional)
+      if (!optional && auth.needsBranch) return branchLocation(to.fullPath)
+      if (to.name === 'branch-select' && !auth.needsBranch && auth.branches.length < 2) {
+        return safeRedirect(to.query.redirect) ?? homeFor(auth.user)
+      }
+    }
     return true
   })
 }

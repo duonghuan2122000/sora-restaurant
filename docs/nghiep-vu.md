@@ -80,7 +80,7 @@ Chủ quán tự sửa món và giá trên trang quản trị (dùng tốt trên
 
 - Thêm / sửa tên / ẩn / xóa danh mục; kéo thả để sắp thứ tự hiển thị.
 - Không xóa được danh mục còn món — phải chuyển hoặc xóa món trước.
-- Khung giờ hiển thị tùy chọn cho cả danh mục (vd. "Bữa sáng" 6:00–10:00).
+- Khung giờ hiển thị tùy chọn cho cả danh mục (vd. "Bữa sáng" 6:00–10:00); giờ bắt đầu lớn hơn giờ kết thúc nghĩa là qua nửa đêm. Tên 1–60 ký tự, không trùng giữa các danh mục chưa xóa; xóa danh mục là xóa mềm.
 
 **4.2 Món ăn**
 
@@ -121,6 +121,7 @@ Chủ quán tự sửa món và giá trên trang quản trị (dùng tốt trên
 **4.6 Thông tin thương hiệu & chi nhánh**
 
 - Thương hiệu: tên, logo, ảnh bìa, màu chủ đạo dùng chung cho mọi chi nhánh.
+  - API (B-01): `GET /api/brand` công khai (chưa có bản ghi thì các trường trống); `PUT /brand` chỉ Owner (session + CSRF), thay toàn bộ 4 trường. Tên bắt buộc ≤ 100 ký tự; màu dạng `#RRGGBB`; logo/ảnh bìa ≤ 500 ký tự, rỗng = xóa. Luôn một bản ghi.
 - Từng chi nhánh: tên, địa chỉ, số điện thoại, giờ mở cửa theo thứ trong tuần, ngày nghỉ, thông báo đầu menu.
 - Cấu hình theo chi nhánh: bật/tắt cho khách tự gọi món (tắt = menu chỉ để xem), tự động xác nhận đơn, ngưỡng cảnh báo bếp.
 

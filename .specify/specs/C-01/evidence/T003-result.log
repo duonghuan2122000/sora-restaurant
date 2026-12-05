@@ -1,0 +1,5 @@
+test services::categories::tests::khung_gio ... ok
+test services::categories::tests::con_mon_thi_khong_xoa_duoc ... ok
+test services::categories::tests::gio_hop_le ... ok
+test services::categories::tests::ten_hop_le_1_den_60_ky_tu ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.00s
