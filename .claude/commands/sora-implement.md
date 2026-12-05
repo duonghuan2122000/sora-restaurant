@@ -2,7 +2,7 @@
 description: Thi công toàn bộ task trong tasks.md của một PBI, tương đương /speckit.implement
 argument-hint: <mã-hạng-mục>
 allowed-tools: Read, Write, Edit, Glob, Grep, Bash
-model: claude-sonnet-5-5
+model: claude-haiku-5-5
 effort: low
 ---
 
