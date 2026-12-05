@@ -2,7 +2,7 @@
 description: Phân rã spec.md/plan.md của một PBI thành tasks.md — danh sách task đủ nhỏ để thi công, tương đương /speckit.tasks
 argument-hint: <mã-hạng-mục>
 allowed-tools: Read, Write, Edit, Glob, Grep, Bash(mkdir:*), Bash(ls:*)
-model: claude-sonnet-5-5
+model: claude-haiku-5-5
 effort: low
 ---
 
