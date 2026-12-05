@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '../views/HomeView.vue'
 import { adminRoutes } from './admin'
 import { authRoutes } from './auth'
+import { branchRoutes } from './branch'
 import { installAuthGuard } from './guard'
 import { customerRoutes } from './customer'
 import { kdsRoutes } from './kds'
@@ -24,6 +25,7 @@ export const routes = [
     component: () => import('../views/PrivateEchoSpikeView.vue'),
   },
   ...authRoutes,
+  ...branchRoutes,
   ...customerRoutes,
   ...adminRoutes,
   ...kdsRoutes,

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { RouterView } from 'vue-router'
+import BranchSwitcher from '@/components/BranchSwitcher.vue'
 
 // Gốc layout luôn có class `dark` để ép giao diện tối cục bộ, bất kể chế độ của người dùng.
 </script>
@@ -9,6 +10,7 @@ import { RouterView } from 'vue-router'
     <header class="sora-kds-layout__header">
       <h1 class="sora-kds-layout__title">Bếp</h1>
       <div class="sora-kds-layout__actions">
+        <BranchSwitcher />
         <slot name="actions" />
       </div>
     </header>

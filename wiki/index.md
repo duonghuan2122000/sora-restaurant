@@ -49,6 +49,7 @@ Catalog toàn bộ page trong wiki. Đọc page này trước khi trả lời c�
 | `app/fe/**` (scaffold) | 2026-12-05 | Trạng thái code frontend |
 | `.specify/specs/A-01/` | 2026-12-05 | Đăng nhập / đăng xuất / me (spec, plan, research, tasks, evidence) |
 | `.specify/specs/A-02/` | 2026-12-05 | Giới hạn số lần đăng nhập sai (spec, plan, research, tasks, evidence) |
+| `.specify/specs/A-06/` | 2026-12-05 | Chọn chi nhánh làm việc FE: store, màn `/chon-chi-nhanh`, bộ chọn thanh trên (spec, plan, tasks, evidence) |
 | `.specify/specs/A-03/` | 2026-12-05 | Màn đăng nhập FE, store phiên, guard route (spec, plan, tasks, evidence) |
 | `.specify/specs/A-04/` | 2026-12-05 | Middleware kiểm vai trò (spec, plan, research, tasks, evidence) |
 | `.specify/specs/A-05/` | 2026-12-05 | Kiểm chi nhánh được giao (spec, plan, research, tasks, evidence) |

@@ -1,7 +1,7 @@
 ---
 title: Đăng nhập, đăng xuất và phiên
 date: 2026-12-05
-tags: [cong-nghe, auth, phien, a-01, a-02]
+tags: [cong-nghe, auth, phien, a-01, a-02, a-03, a-06]
 sources: [.specify/specs/A-01/spec.md, .specify/specs/A-01/research.md, .specify/specs/A-01/plan.md, app/be/src/models/user.rs, app/be/src/http/handlers/auth.rs, app/be/src/app.rs, app/be/src/http/error.rs, app/be/tests/auth.rs, .specify/specs/A-02/spec.md, .specify/specs/A-02/research.md, app/be/tests/auth_throttle.rs]
 ---
 
@@ -50,4 +50,10 @@ Giới hạn số lần sai (A-02, đã xong — mục trên), màn hình đăng
 - Màn `/login` nhận số điện thoại hoặc email (gửi trường `login`) và mật khẩu; lỗi `invalid_credentials` hiện thông báo chung.
 - Guard route (`router/guard.ts`): `/admin`, `/kds` yêu cầu đăng nhập; `redirect` chỉ nhận đường dẫn nội bộ; đăng nhập xong bếp vào `/kds`, vai trò khác vào `/admin`. Trang khách `/m` không cần đăng nhập.
 - 401 ở yêu cầu thường (không phải `/auth/*`) xóa store và đưa về `/login`. Đăng xuất luôn xóa store, kể cả khi máy chủ lỗi.
-- Chưa có: phân quyền theo vai trò (A-04), chọn chi nhánh (A-06). Nguồn: `.specify/specs/A-03/`.
+- Nguồn: `.specify/specs/A-03/`.
+
+## Chọn chi nhánh làm việc (A-06)
+
+- Store `auth` thêm `branchId` (lưu `sessionStorage` khóa `sora-work-branch`, xóa khi `clear()` và khi đăng nhập mới nên mỗi lần đăng nhập chọn lại), `currentBranch`, `needsBranch`, `selectBranch(id)` (bỏ qua id không được giao).
+- Một chi nhánh: tự chọn. Nhiều chi nhánh: guard chuyển route `requiresAuth` sang `/chon-chi-nhanh?redirect=…` đến khi chọn xong. Không có chi nhánh: màn chọn báo "chưa được giao chi nhánh" kèm đăng xuất. Chủ chuỗi (owner) không bị bắt buộc chọn vì không có bản ghi `user_branches` (tự chọn, ghi ở spec).
+- `BranchSwitcher.vue` trên thanh trên admin và KDS: một chi nhánh hiện tên, nhiều chi nhánh là `<select>` đổi ngay. Chỉ FE, không thêm API; máy chủ vẫn kiểm chi nhánh ([[kiem-chi-nhanh]]). Nguồn: `.specify/specs/A-06/`.

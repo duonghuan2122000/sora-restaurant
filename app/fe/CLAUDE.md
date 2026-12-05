@@ -52,4 +52,10 @@ CI: `.github/workflows/fe.yml` chạy oxlint, eslint (không `--fix`), `npm run 
 - Store `src/stores/auth.ts`: `user` (`AuthUser`: name, email, phone, role, branches), `init()` (khôi phục phiên một lần bằng `/auth/me`), `login(login, password)` (số điện thoại hoặc email), `logout()` và `clear()` luôn xóa store. Phiên nằm ở cookie của máy chủ, không lưu token ở `localStorage`.
 - Route `/login` ở `src/router/auth.ts` (`meta.guestOnly`); `/admin`, `/kds` có `meta.requiresAuth`. Guard ở `src/router/guard.ts` (`installAuthGuard`): chưa đăng nhập → `/login?redirect=…`; đã đăng nhập mở `/login` → trang `redirect` (chỉ đường dẫn nội bộ, `safeRedirect`) hoặc `homeFor(user)` (bếp → `/kds`, còn lại → `/admin`). Route mới cần đăng nhập chỉ cần nằm dưới cha có `requiresAuth`.
 - `lib/api.ts` có `setUnauthorizedHandler`: 401 ở yêu cầu thường (trừ `/auth/*`) → `main.ts` xóa store và đưa về `/login`.
-- Nút đăng xuất: `components/LogoutButton.vue` (thanh trên `AdminLayout`, trang KDS). Chưa phân quyền theo vai trò (A-04) và chưa chọn chi nhánh (A-06).
+- Nút đăng xuất: `components/LogoutButton.vue` (thanh trên `AdminLayout`, trang KDS). Chưa phân quyền theo vai trò ở FE.
+
+## Chọn chi nhánh làm việc (A-06)
+
+- Store `auth`: `branchId` (lưu `sessionStorage` khóa `sora-work-branch`, xóa khi `clear()`/đăng nhập mới), `currentBranch` (chi nhánh duy nhất, hoặc đã chọn và còn được giao), `needsBranch` (không phải owner và chưa có `currentBranch`), `selectBranch(id)` (bỏ qua id không được giao).
+- Route `/chon-chi-nhanh` (`router/branch.ts`, `meta.branchOptional`): guard chuyển mọi route `requiresAuth` sang đây kèm `redirect` khi `needsBranch`; không có chi nhánh nào thì màn này báo "chưa được giao chi nhánh" kèm đăng xuất. Chủ chuỗi không bị bắt buộc chọn.
+- `components/BranchSwitcher.vue` trên thanh trên `AdminLayout` và `KdsLayout`: một chi nhánh chỉ hiện tên, nhiều chi nhánh là `<select>` đổi ngay. Màn vận hành lấy chi nhánh từ `auth.currentBranch`.
