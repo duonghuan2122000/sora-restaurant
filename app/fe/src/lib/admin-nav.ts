@@ -16,6 +16,8 @@ export interface AdminNavItem {
   icon: Component
   /** Chỉ chủ chuỗi thấy mục này. */
   ownerOnly?: boolean
+  /** Chỉ chủ chuỗi và quản lý thấy mục này. */
+  managementOnly?: boolean
 }
 
 /** Mục điều hướng của bề mặt quản trị. Mục chưa có route sẽ hiển thị mờ. */
@@ -25,7 +27,7 @@ export const adminNav: AdminNavItem[] = [
   { label: 'Thương hiệu', to: '/admin/brand', icon: Palette, ownerOnly: true },
   { label: 'Chi nhánh', to: '/admin/branches', icon: Building2 },
   { label: 'Bàn', to: '/admin/tables', icon: QrCode },
-  { label: 'Nhân viên', to: '/admin/staff', icon: Users },
+  { label: 'Nhân viên', to: '/admin/staff', icon: Users, managementOnly: true },
   { label: 'Đơn chờ xác nhận', to: '/admin/orders', icon: ClipboardList },
   { label: 'Báo cáo', to: '/admin/reports', icon: BarChart3 },
 ]

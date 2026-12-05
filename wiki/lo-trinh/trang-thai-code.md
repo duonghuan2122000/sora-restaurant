@@ -52,9 +52,11 @@ app/be/
 - A-04 (kiểm vai trò) xong: `src/http/middleware/roles.rs` (`require_roles`, nhóm `OWNER`/`MANAGEMENT`/`SERVICE`/`KITCHEN`/`STAFF_ANY`), áp `MANAGEMENT` cho `/uploads/*` trong `routes/web.rs`; `tests/roles.rs` 4 test. Chi tiết: [[kiem-vai-tro]].
 - B-02 (màn thương hiệu) xong: `app/fe/src/views/admin/BrandView.vue`, `src/lib/brand.ts`, route `/admin/brand` (`meta.ownerOnly`; guard và `adminNav` lọc theo vai trò); test `brand.spec.ts`, `brand-view.spec.ts`. Chi tiết: [[api-thuong-hieu]].
 - B-03 (API chi nhánh) xong: `handlers/branches.rs`, `services/branches.rs`, route `/branches` trong `routes/web.rs`; `tests/branches.rs` 7 test. Chi tiết: [[api-chi-nhanh]].
+- B-05 (giờ mở cửa) xong: `services/opening_hours.rs` (`is_open`, `next_open`, `status`), `tests/opening_hours.rs` 12 test; chưa có route. Chi tiết: [[gio-mo-cua]].
 - B-01 (API thương hiệu) xong: `src/http/handlers/brand.rs` (`show`, `update`), `GET /api/brand` công khai (`routes/api/brand.rs`), `PUT /brand` chỉ Owner (`routes/web.rs`); `tests/brand.rs` 6 test. Chi tiết: [[api-thuong-hieu]].
 - A-05 (kiểm chi nhánh được giao) xong: `src/http/middleware/branches.rs` (`require_branch`, `branch_access`, `branch_scope`), route `GET /auth/branches/{branch}` trong `routes/web.rs`; `tests/branches_access.rs` 7 test. Chi tiết: [[kiem-chi-nhanh]].
 - A-07 (API nhân viên) xong: `src/http/handlers/users.rs` (`index`, `store`, `update`), route `/users` trong `routes/web.rs`; `tests/staff_accounts.rs` 8 test. Chi tiết: [[api-nhan-vien]].
+- A-10 (màn danh sách nhân viên) xong: `app/fe/src/views/admin/StaffListView.vue`, `src/lib/staff.ts`, route `/admin/staff` (`meta.managementOnly`); test `staff.spec.ts`, `staff-view.spec.ts`. Chi tiết: [[api-nhan-vien]].
 - A-08 xong: `users.rs` thêm `stations`, `validate_kitchen` (Kitchen 1 chi nhánh + trạm `kitchen|bar|counter`); `tests/staff_accounts.rs` 11 test. Chi tiết: [[api-nhan-vien]].
 - A-09 (khóa/mở tài khoản, đặt lại mật khẩu) xong: `deactivate`, `activate`, `reset_password` trong `src/http/handlers/users.rs`, 3 route `/users/{user}/...` trong `routes/web.rs`; `tests/staff_status.rs` 6 test. Chi tiết: [[api-nhan-vien]].
 - C-01 (danh mục menu) xong: migration `categories`, `services/categories.rs`, `handlers/categories.rs`, route `/menu/categories` (Owner) trong `routes/web.rs`; `tests/categories.rs` 5 test. Chi tiết: [[danh-muc-menu]].
