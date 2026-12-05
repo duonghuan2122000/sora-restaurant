@@ -42,6 +42,11 @@ CI: `.github/workflows/fe.yml` chạy oxlint, eslint (không `--fix`), `npm run 
 - `src/components/ImageUploader.vue`: `<ImageUploader purpose="logo|cover|item" v-model="url" :disabled />`; phát thêm `uploaded` (`UploadedImage` có `path` để lưu, `url` để hiển thị). Chọn/kéo thả, xem trước, tiến độ, lỗi, thử lại, xóa.
 - Logic ở `src/lib/imageUpload.ts`: `validateImage` (JPG/PNG/WebP, ≤ 5 MB) và `uploadImage` (presign → PUT bằng XHR → confirm của N-21, hủy bằng `AbortSignal`).
 
+## Màn thương hiệu (B-02)
+
+- Route `/admin/brand` (`views/admin/BrandView.vue`, `meta.ownerOnly`): guard chuyển người không phải owner về `/admin`; `adminNav` có cờ `ownerOnly` và `AdminLayout` ẩn mục đó với vai trò khác.
+- Logic ở `src/lib/brand.ts`: `fetchBrand` (`GET /api/brand`), `saveBrand` (`PUT /brand`, thay cả 4 trường), `validateBrand` (tên ≤100, màu `#RRGGBB`, ảnh ≤500). Ảnh lưu bằng URL do `ImageUploader` phát.
+
 ## Xử lý lỗi API
 
 - `api()`/`web()` ném `ApiError` theo quy ước N-12: `status`, `code`, `message` (tiếng Việt), `errors` (tên trường → mảng thông báo). Phản hồi sai quy ước → thông báo chung tiếng Việt, mã `unknown_error`; mất mạng → status 0, mã `network_error`.

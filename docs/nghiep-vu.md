@@ -122,6 +122,7 @@ Chủ quán tự sửa món và giá trên trang quản trị (dùng tốt trên
 
 - Thương hiệu: tên, logo, ảnh bìa, màu chủ đạo dùng chung cho mọi chi nhánh.
   - API (B-01): `GET /api/brand` công khai (chưa có bản ghi thì các trường trống); `PUT /brand` chỉ Owner (session + CSRF), thay toàn bộ 4 trường. Tên bắt buộc ≤ 100 ký tự; màu dạng `#RRGGBB`; logo/ảnh bìa ≤ 500 ký tự, rỗng = xóa. Luôn một bản ghi.
+  - Màn quản trị (B-02): `/admin/brand`, chỉ Owner thấy mục menu và vào được (vai trò khác bị chuyển về `/admin`); form tên, màu (ô chọn màu + mã `#RRGGBB`), logo, ảnh bìa (tải bằng N-23), bản xem trước; kiểm tra phía client cùng luật B-01, lỗi 422 hiện dưới đúng ô.
 - Từng chi nhánh: tên, địa chỉ, số điện thoại, giờ mở cửa theo thứ trong tuần, ngày nghỉ, thông báo đầu menu.
 - Cấu hình theo chi nhánh: bật/tắt cho khách tự gọi món (tắt = menu chỉ để xem), tự động xác nhận đơn, ngưỡng cảnh báo bếp.
 
