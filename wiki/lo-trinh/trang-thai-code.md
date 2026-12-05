@@ -56,6 +56,7 @@ app/fe/
       api.ts                 gọi backend qua VITE_API_URL
       echo.ts                 Laravel Echo + pusher-js, broadcaster reverb, createEcho() (kiểm chứng ở N-04)
       utils.ts
+      format.ts               formatVnd/formatTime/formatDate/formatDateTime/formatTimeRange/formatSellFrom, múi giờ Asia/Ho_Chi_Minh, rỗng → "—" (N-14)
     components/ui/button/    DUY NHẤT 1 component shadcn-vue đã thêm: Button
     views/HomeView.vue       view mặc định của create-vue, chưa phải màn nghiệp vụ
     views/AuthSpikeView.vue  spike N-01 (đăng nhập cookie session), tạm, sẽ gỡ
