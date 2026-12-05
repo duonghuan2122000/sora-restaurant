@@ -37,5 +37,8 @@ Garage 2.6.0 đơn nút, build `app/be/tests/garage_spike.rs` (test `#[ignore]`,
 ## API tải ảnh (N-21)
 Hai route nhóm `web` (cần session): `POST /uploads/presign` (kiểm loại JPG/PNG/WebP, 1 byte–5 MB, mục đích logo/cover/item; trả key `uploads/<mục đích>/<uuid>.<đuôi>` + URL PUT tạm 5 phút) và `POST /uploads/confirm` (kiểm key đúng mẫu, file tồn tại → 404, dung lượng thật, byte đầu; sai thì xóa file + 422; đúng trả `path`, `url`, `content_type`, `size`). Chưa nén (N-22), chưa phân quyền vai trò. Code `app/be/src/http/handlers/uploads.rs`, test `tests/uploads.rs` dùng `storage::fake("s3")`. Chi tiết: `docs/yeu-cau-phi-chuc-nang.md`.
 
+## Component FE tải ảnh (N-23)
+`ImageUploader.vue` (props `purpose`, `modelValue`, `disabled`; emit `update:modelValue`, `uploaded`) + `lib/imageUpload.ts` (`validateImage`, `uploadImage`: presign → PUT bằng XMLHttpRequest để có tiến độ/hủy → confirm). Kiểm loại/dung lượng tại máy trước khi gọi máy chủ; khung xem trước theo mục đích (logo 1:1, cover 16:9, item 4:3). Phụ thuộc CORS của kho cho PUT từ trình duyệt (hạ tầng N-02, chưa kiểm chứng thật). Dùng ở B-02, C-08.
+
 ## Liên quan
 [[kien-truc-cong-nghe]] · [[menu-va-da-chi-nhanh]] (ảnh món ≤ 5 MB, nén ≤ 300 KB) · [[ban-va-qr]] (PDF in QR hàng loạt)

@@ -81,3 +81,6 @@ Nguồn: `.specify/specs/N-21/` (spec, plan, tasks, evidence), code `app/be/src/
 
 ## [2026-12-05] ingest | N-19 CI backend
 Nguồn: `.specify/specs/N-19/`, code `.github/workflows/be-ci.yml`, `app/be/CLAUDE.md`. Workflow chuyển từ `app/be/.github` (không được GitHub đọc) lên gốc repo; fmt + clippy `-D warnings` + test trên MySQL 8. Lần chạy CI thật đầu tiên lỗi ở test `brand_settings_and_branches` (đọc tên cột qua `information_schema` phân biệt hoa/thường giữa MariaDB cục bộ và MySQL 8.4 thật); sửa dùng `AnyConnection::schema().has_columns()` cross-dialect của framework, không phụ thuộc cách driver trả tên cột. Cập nhật [[trang-thai-code]].
+
+## [2026-12-05] ingest | N-23 Component tải ảnh dùng chung
+Nguồn: `.specify/specs/N-23/` (spec, plan, tasks, evidence), code `app/fe/src/components/ImageUploader.vue`, `src/lib/imageUpload.ts`. Dùng XHR cho bước PUT vì fetch không có tiến độ upload; logic tách khỏi giao diện để test. Cập nhật [[luu-tru-file]], [[trang-thai-code]].
