@@ -22,7 +22,10 @@ cargo fmt --check && cargo clippy --all-targets
 
 - Migration đặt thẳng trong `database/migrations/` (không thư mục con), schema dump (squash) trong `database/schema/`; cả hai được nhúng vào binary lúc build (`.with_migrations`/`.with_schema` trong `src/app.rs`) và `build.rs` theo dõi hai thư mục này để Cargo build lại khi có file mới.
 - `REVERB_APP_SECRET` phải có giá trị, nếu trống thì app không khởi động (kể cả `key:generate`).
-- Khi có migration đầu tiên: bật `.refresh_database()` trong `src/testing.rs` và cấu hình MySQL cho test.
+- Test chạy trên MySQL với `.refresh_database()` (đã bật trong `src/testing.rs`): mỗi test một bản sao DB riêng (`<tên>_1`, `<tên>_2`…), rollback khi xong. Cấu hình:
+  1. Tạo DB test và user có quyền tạo database: `CREATE DATABASE sora_restaurant_test;` + `GRANT ALL ON *.* TO 'sora'@'%';` (cần quyền tạo bản sao).
+  2. `cp .env.testing.example .env.testing` (đặt `APP_KEY`, `DATABASE_URL` trỏ DB test, tách khỏi DB dev), rồi `cargo test`. CI dùng biến `DATABASE_URL` của service MySQL.
+  3. Không tạo bảng trong test (`CREATE TABLE` commit transaction) — dùng migration; không hardcode id tự tăng.
 - Lưu file: Garage qua disk `s3` (`AWS_ENDPOINT`, `AWS_USE_PATH_STYLE_ENDPOINT=true`, `AWS_DEFAULT_REGION=garage`).
 - `main.rs` dùng `mimalloc` làm global allocator (khuyến nghị chính thức cho server nhiều request đồng thời).
 - Định dạng theo `rustfmt.toml` (`max_width = 120`); build dùng chung một `build-dir` qua `.cargo/config.toml`.

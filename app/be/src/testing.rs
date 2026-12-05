@@ -19,5 +19,6 @@ pub fn configure() -> ApplicationBuilder {
             ("SESSION_DRIVER", "memory"),
             ("FILESYSTEM_DISK", "local"),
         ])
+        // Mỗi test có một bản sao database riêng (đọc `DATABASE_URL` từ `.env.testing` hoặc `.env`), rollback khi test xong.
         .refresh_database()
 }
