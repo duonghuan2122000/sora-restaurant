@@ -80,7 +80,7 @@ Chủ quán tự sửa món và giá trên trang quản trị (dùng tốt trên
 
 - Thêm / sửa tên / ẩn / xóa danh mục; kéo thả để sắp thứ tự hiển thị.
 - Không xóa được danh mục còn món — phải chuyển hoặc xóa món trước.
-- Khung giờ hiển thị tùy chọn cho cả danh mục (vd. "Bữa sáng" 6:00–10:00).
+- Khung giờ hiển thị tùy chọn cho cả danh mục (vd. "Bữa sáng" 6:00–10:00); giờ bắt đầu lớn hơn giờ kết thúc nghĩa là qua nửa đêm. Tên 1–60 ký tự, không trùng giữa các danh mục chưa xóa; xóa danh mục là xóa mềm.
 
 **4.2 Món ăn**
 

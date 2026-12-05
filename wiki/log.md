@@ -114,3 +114,6 @@ Nguồn: `.specify/specs/A-06/` (spec, plan, tasks, evidence), code `app/fe/src/
 
 ## [2026-12-05] ingest | B-01 API đọc/sửa thông tin thương hiệu
 Nguồn: `.specify/specs/B-01/` (spec, plan, tasks, evidence), code `app/be/src/http/handlers/brand.rs`, `routes/api/brand.rs`, `routes/web.rs`, `tests/brand.rs`, `docs/nghiep-vu.md` mục 4.6. Đọc công khai `GET /api/brand`, sửa `PUT /brand` chỉ Owner (thay toàn bộ, upsert một bản ghi). Tạo [[api-thuong-hieu]]; cập nhật [[trang-thai-code]], [[lo-trinh-trien-khai]], index.
+
+## [2026-12-05] ingest | C-01 Migration categories + API danh mục
+Nguồn: `.specify/specs/C-01/` (spec, plan, research, data-model, contracts, tasks, evidence), code `app/be/database/migrations/..._create_categories_table.rs`, `src/services/categories.rs`, `src/http/handlers/categories.rs`, `routes/web.rs`, `tests/categories.rs`. Chỉ Owner, danh mục chung, xóa mềm, khung giờ chuỗi HH:MM, 409 khi còn món (chờ C-03 nối bảng món). Tạo [[danh-muc-menu]]; cập nhật [[trang-thai-code]], [[lo-trinh-trien-khai]], index.
