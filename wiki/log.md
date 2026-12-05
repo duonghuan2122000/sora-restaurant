@@ -22,3 +22,6 @@ Theo yêu cầu người dùng: tổ chức lại 16 page từ phẳng ở wiki 
 - `prototype/` — 1 page (prototype UI)
 
 `index.md` và `log.md` giữ ở wiki root. Cập nhật `CLAUDE.md` (sơ đồ cây, quy ước thư mục) và `index.md` (ghi path thư mục cạnh từng mục). Link `[[Tên Page]]` giữ nguyên không path vì tên file vẫn duy nhất toàn wiki.
+
+## [2026-12-05] ingest | N-02 Spike Garage (spec/plan/tasks/evidence + docs mục 1.3)
+Cập nhật [[luu-tru-file]] (mục đã kiểm chứng, bỏ "điểm chưa chốt") và [[kien-truc-cong-nghe]]. Ba khả năng chạy được với Garage 2.6.0; ghi chú URL công khai qua web endpoint.
