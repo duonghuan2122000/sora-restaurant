@@ -1,0 +1,58 @@
+
+> sora-restaurant-fe@0.0.0 build
+> run-p type-check "build-only {@}" --
+
+
+> sora-restaurant-fe@0.0.0 type-check
+> vue-tsc --build
+
+
+> sora-restaurant-fe@0.0.0 build-only
+> vite build
+
+vite v8.4.1 building client environment for production...
+transforming...
+✓ 2509 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                      0.83 kB │ gzip:  0.54 kB
+dist/assets/LogoutButton-CB4YBve4.css                0.12 kB │ gzip:  0.10 kB
+dist/assets/formErrors-CDRh4D83.css                  0.15 kB │ gzip:  0.13 kB
+dist/assets/CustomerHomeView-Cz7ikpqL.css            0.35 kB │ gzip:  0.20 kB
+dist/assets/KdsLayout-C4ugx_0O.css                   0.57 kB │ gzip:  0.28 kB
+dist/assets/BranchSwitcher-CaHyq87J.css              0.62 kB │ gzip:  0.31 kB
+dist/assets/BranchSelectView-DWz1jwAw.css            0.96 kB │ gzip:  0.39 kB
+dist/assets/EchoSpikeView-CG7NxPVd.css               1.12 kB │ gzip:  0.39 kB
+dist/assets/LoginView-CTk9dyUf.css                   1.13 kB │ gzip:  0.43 kB
+dist/assets/CustomerLayout-WtkpuGQX.css              1.53 kB │ gzip:  0.58 kB
+dist/assets/BranchListView-DHjnjcAS.css              2.39 kB │ gzip:  0.67 kB
+dist/assets/AdminLayout-CqpOqafR.css                 2.49 kB │ gzip:  0.76 kB
+dist/assets/BrandView-BYy80bpz.css                   3.78 kB │ gzip:  0.98 kB
+dist/assets/StaffListView-BBqUqf-S.css               4.98 kB │ gzip:  0.98 kB
+dist/assets/index-CB2OU9pj.css                      18.60 kB │ gzip:  4.23 kB
+dist/assets/_plugin-vue_export-helper-BDNMzG2s.js    0.08 kB │ gzip:  0.09 kB
+dist/assets/useApi--qCRhwkd-DqfJt5zR.js              0.12 kB │ gzip:  0.11 kB
+dist/assets/useCustomerShell-CCHpchE1.js             0.32 kB │ gzip:  0.23 kB
+dist/assets/utensils-crossed-D3YH7Jx-.js             0.35 kB │ gzip:  0.24 kB
+dist/assets/KdsHomeView-I6cQvYRS.js                  0.42 kB │ gzip:  0.34 kB
+dist/assets/AdminHomeView-G63I5fY-.js                0.44 kB │ gzip:  0.36 kB
+dist/assets/NotFoundView-tY5_EhhL.js                 0.45 kB │ gzip:  0.36 kB
+dist/assets/KdsLayout-CU0RFtEq.js                    0.65 kB │ gzip:  0.40 kB
+dist/assets/LogoutButton-BiowN3E7.js                 0.85 kB │ gzip:  0.58 kB
+dist/assets/formErrors-DAQgX6GZ.js                   1.01 kB │ gzip:  0.64 kB
+dist/assets/CustomerLayout-CK1Zbzwe.js               1.03 kB │ gzip:  0.57 kB
+dist/assets/CustomerHomeView-B_Mq2f2V.js             1.18 kB │ gzip:  0.71 kB
+dist/assets/BranchSwitcher-BvKdeKuU.js               1.28 kB │ gzip:  0.70 kB
+dist/assets/AuthSpikeView-JCDzGmCO.js                1.43 kB │ gzip:  0.81 kB
+dist/assets/BranchSelectView-psbqydgd.js             1.48 kB │ gzip:  0.86 kB
+dist/assets/PrivateEchoSpikeView-Bmh6Mb6N.js         1.82 kB │ gzip:  1.04 kB
+dist/assets/EchoSpikeView-DoOhN-bl.js                2.05 kB │ gzip:  1.02 kB
+dist/assets/LoginView-DNTf30Ln.js                    2.39 kB │ gzip:  1.19 kB
+dist/assets/AdminLayout-BeVMLm9C.js                  5.70 kB │ gzip:  2.40 kB
+dist/assets/BranchListView-CVv-F_nO.js               6.75 kB │ gzip:  2.76 kB
+dist/assets/BrandView-BtCsGHeE.js                    9.80 kB │ gzip:  4.01 kB
+dist/assets/StaffListView-Ccrio5Zn.js               16.72 kB │ gzip:  5.36 kB
+dist/assets/echo-DI0Ns5xj.js                        93.38 kB │ gzip: 26.13 kB
+dist/assets/index-CtJE2J68.js                      151.73 kB │ gzip: 56.87 kB
+
+✓ built in 958ms
