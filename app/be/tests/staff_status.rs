@@ -132,8 +132,8 @@ async fn dat_lai_mat_khau(app: Application) -> laravel::Result<()> {
     assert_eq!(rows.len(), 1);
     let text = format!(
         "{:?}{:?}",
-        rows[0].try_get::<Option<String>>("before")?,
-        rows[0].try_get::<Option<String>>("after")?
+        rows[0].try_get::<Option<serde_json::Value>>("before")?,
+        rows[0].try_get::<Option<serde_json::Value>>("after")?
     );
     assert!(!text.contains("matkhau"));
     Ok(())
