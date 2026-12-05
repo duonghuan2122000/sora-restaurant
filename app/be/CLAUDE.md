@@ -5,7 +5,7 @@
 Xem `CLAUDE.md` ở gốc repo cho tổng quan dự án, nghiệp vụ và quyết định đã chốt; `wiki/index.md` cho tri thức sâu hơn.
 
 - **Laravel for Rust `=0.1.6`** (beta, ghim cứng trong `Cargo.toml`), features `database-mysql`, `s3`, `reverb`. Rust 1.99 (`rust-toolchain.toml`).
-- **Chỉ là API JSON**, không dùng Inertia/React. Route trong `src/routes/api.rs` (tự có tiền tố `/api`); kênh broadcasting trong `src/routes/channels.rs` (`POST /broadcasting/auth`).
+- **Chỉ là API JSON**, không dùng Inertia/React. Route trong `src/routes/api.rs` (tự có tiền tố `/api`) chỉ giữ `/health` và gọi `routes()` của từng làn trong `src/routes/api/` (`accounts` A, `brand` B, `menu` C, `tables` D, `overrides` E, `customer` F, `orders` H, `service` S, `kds` K, `calls` G, `realtime` RT, `reports` R, `pricing` Q, `approvals` P) — thêm route của làn nào thì chỉ sửa module đó; kênh broadcasting trong `src/routes/channels.rs` (`POST /broadcasting/auth`).
 - **Framework còn mới, kiến thức có sẵn về nó có thể sai.** Tài liệu đúng phiên bản nằm trong crate — đọc ở đó trước khi viết code:
   `~/.cargo/registry/src/*/laravel-rust-0.1.6/docs/` (chạy `cargo fetch` nếu chưa có). Trang web: https://laravel.com/rust/docs
 - Lệnh (không có Laravel CLI thì dùng `cargo run -- <lệnh>`):

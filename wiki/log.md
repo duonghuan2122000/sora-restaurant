@@ -29,3 +29,7 @@ Cập nhật [[luu-tru-file]] (mục đã kiểm chứng, bỏ "điểm chưa ch
 ## [2026-12-05] ingest | Hạng mục N-01 — spike xác thực cho frontend tách riêng
 
 Nguồn: `.specify/specs/N-01/` (spec, plan, research, tasks, evidence), `docs/yeu-cau-phi-chuc-nang.md` mục 1.5, code `app/be` (auth, web routes, User) và `app/fe` (api.ts, auth store). Kết luận: cookie session (nhóm `web`) + CSRF, cùng site; token là phương án dự phòng. Cập nhật: [[kien-truc-cong-nghe]], [[thoi-gian-thuc]], [[trang-thai-code]].
+
+## [2026-12-06] ingest | N-07 Tách routes/api thành module theo làn
+
+Ingest `.specify/specs/N-07/` (spec, plan, tasks, evidence). `api.rs` giờ chỉ giữ `/health` và gọi 14 module làn rỗng trong `src/routes/api/`; `route:list` không đổi. Cập nhật `lo-trinh/trang-thai-code.md`, `cong-nghe/kien-truc-cong-nghe.md`.
