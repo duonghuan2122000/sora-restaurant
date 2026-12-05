@@ -23,7 +23,7 @@ Catalog toàn bộ page trong wiki. Đọc page này trước khi trả lời c�
 
 ## Công nghệ & kiến trúc (`cong-nghe/`)
 - [[kien-truc-cong-nghe]] — stack (Laravel for Rust, MySQL, Vue3+shadcn-vue), lệnh vận hành, bảo mật, hiệu năng
-- [[thoi-gian-thuc]] — Broadcasting + Reverb, các kênh (`branch.{id}.service`, `.kitchen`, `.menu`, `session.{token}`, `user.{id}`)
+- [[thoi-gian-thuc]] — Broadcasting + Reverb, các kênh (`branch.{id}.service`, `.kitchen`, `.menu`, `session.{token}`, `user.{id}`; spike ủy quyền kênh private N-05)
 - [[luu-tru-file]] — Garage/S3, cấu hình đã kiểm chứng (N-02), quy tắc ảnh công khai vs file riêng tư
 
 ## Lộ trình & trạng thái (`lo-trinh/`)

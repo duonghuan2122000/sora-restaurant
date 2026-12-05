@@ -77,17 +77,17 @@ Phần lớn độc lập với nhau, làn nào cũng bắt đầu được ngay
 | ✅ N-02 | Spike Garage: URL tải lên tạm, URL công khai, URL tạm 5 phút | BE | 3 | — | Cả ba chạy được với Garage; ghi cấu hình vào docs |
 | ✅ N-03 | Spike Reverb tự host + queue worker, chốt driver queue | BE | 3 | — | Phát 1 sự kiện từ API tới Reverb; ghi cách chạy |
 | ✅ N-04 | Spike Echo trên Vue nhận sự kiện | FE | 2 | N-03 | Trang Vue nhận sự kiện của N-03; ghi lại cấu hình client |
-| N-05 | Spike `POST /broadcasting/auth` với cách xác thực đã chốt | BE+FE | 2 | N-01, N-04 | Kênh private nghe được khi đăng nhập, bị từ chối khi chưa |
+| ✅ N-05 | Spike `POST /broadcasting/auth` với cách xác thực đã chốt | BE+FE | 2 | N-01, N-04 | Kênh private nghe được khi đăng nhập, bị từ chối khi chưa |
 | ✅ N-06 | MySQL cho test, bật `.refresh_database()` | BE | 2 | — | `cargo test` chạy trên DB sạch, có hướng dẫn trong CLAUDE.md |
 | ✅ N-07 | Tách `routes/api` thành module theo làn | BE | 1 | — | `route:list` không đổi; có module rỗng cho từng làn |
 | 🚧 N-08 | Migration `brand_settings`, `branches` | BE | 2 | N-06 | Đúng cột mục 8; `auto_confirm` mặc định false |
 | N-09 | Migration `users`, `user_branches` | BE | 2 | N-08 | role enum, unique phone/email |
 | N-10 | Migration `audit_logs` + hàm dùng chung ghi nhật ký | BE | 3 | N-08, N-09 | Hàm nhận user, chi nhánh, before/after; có test |
 | N-11 | Seeder mẫu: 1 thương hiệu, 2 chi nhánh, 1 người mỗi vai trò | BE | 2 | N-09 | `migrate` + seed chạy một lệnh |
-| N-12 | Quy ước lỗi JSON ở BE (mã lỗi, thông báo tiếng Việt, lỗi theo trường) | BE | 2 | — | Có kiểu lỗi dùng chung + test; mô tả trong docs |
+| ✅ N-12 | Quy ước lỗi JSON ở BE (mã lỗi, thông báo tiếng Việt, lỗi theo trường) | BE | 2 | — | Có kiểu lỗi dùng chung + test; mô tả trong docs |
 | N-13 | `api.ts` đọc lỗi theo quy ước + hiện lỗi theo trường trên form | FE | 2 | N-12 (hđ) | Test unit cho phần đọc lỗi |
-| N-14 | Định dạng tiền VNĐ, giờ, ngày dùng chung (FE) | FE | 1 | — | `formatVnd(45000)` → "45.000 đ"; test unit |
-| N-15 | Router tách file theo bề mặt + chế độ sáng/tối | FE | 2 | — | `/m/...`, `/admin`, `/kds` mỗi nhánh một file |
+| ✅ N-14 | Định dạng tiền VNĐ, giờ, ngày dùng chung (FE) | FE | 1 | — | `formatVnd(45000)` → "45.000 đ"; test unit |
+| ✅ N-15 | Router tách file theo bề mặt + chế độ sáng/tối | FE | 2 | — | `/m/...`, `/admin`, `/kds` mỗi nhánh một file |
 | N-16 | Layout khách (theo prototype) | FE | 2 | N-15 | Đầu trang, vùng nội dung, thanh dưới; đẹp ở 390 px |
 | N-17 | Layout quản trị: thanh bên/thanh trên, thu gọn trên điện thoại | FE | 3 | N-15 | Dùng được ở 390 / 820 / 1280 px |
 | N-18 | Layout KDS toàn màn hình | FE | 1 | N-15 | Chữ lớn, nền tối |
@@ -363,17 +363,17 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [x] `N-02` — Spike Garage: URL tải lên tạm, URL công khai, URL tạm 5 phút
 - [x] `N-03` — Spike Reverb tự host + queue worker, chốt driver queue
 - [x] `N-04` — Spike Echo trên Vue nhận sự kiện
-- [ ] `N-05` — Spike `POST /broadcasting/auth` với cách xác thực đã chốt
+- [x] `N-05` — Spike `POST /broadcasting/auth` với cách xác thực đã chốt
 - [x] `N-06` — MySQL cho test, bật `.refresh_database()`
 - [x] `N-07` — Tách `routes/api` thành module theo làn
 - [ ] `N-08` — Migration `brand_settings`, `branches`
 - [ ] `N-09` — Migration `users`, `user_branches`
 - [ ] `N-10` — Migration `audit_logs` + hàm dùng chung ghi nhật ký
 - [ ] `N-11` — Seeder mẫu: 1 thương hiệu, 2 chi nhánh, 1 người mỗi vai trò
-- [ ] `N-12` — Quy ước lỗi JSON ở BE (mã lỗi, thông báo tiếng Việt, lỗi theo trường)
+- [x] `N-12` — Quy ước lỗi JSON ở BE (mã lỗi, thông báo tiếng Việt, lỗi theo trường)
 - [ ] `N-13` — `api.ts` đọc lỗi theo quy ước + hiện lỗi theo trường trên form
-- [ ] `N-14` — Định dạng tiền VNĐ, giờ, ngày dùng chung (FE)
-- [ ] `N-15` — Router tách file theo bề mặt + chế độ sáng/tối
+- [x] `N-14` — Định dạng tiền VNĐ, giờ, ngày dùng chung (FE)
+- [x] `N-15` — Router tách file theo bề mặt + chế độ sáng/tối
 - [ ] `N-16` — Layout khách (theo prototype)
 - [ ] `N-17` — Layout quản trị: thanh bên/thanh trên, thu gọn trên điện thoại
 - [ ] `N-18` — Layout KDS toàn màn hình

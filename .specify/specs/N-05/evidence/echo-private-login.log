@@ -1,0 +1,7 @@
+LOGIN 200
+AUTH private-spike.private 200
+AUTH private-spike.denied 403
+STATE spike.denied denied
+STATE spike.private allowed
+RECV BroadcastSpikePrivate {"message":"private"}
+RESULT {"spike.private":"allowed","spike.denied":"denied"} received= true after_ms=23

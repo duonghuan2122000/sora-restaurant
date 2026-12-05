@@ -14,6 +14,7 @@ pub fn configure() -> ApplicationBuilder {
         .with_auth(|auth, _| {
             auth.session::<model::Users<User>>();
         })
+        .with_errors(|errors, _| crate::http::error::configure(errors))
         .with_routing(|routing, _| {
             routing
                 .api(routes::api::routes)

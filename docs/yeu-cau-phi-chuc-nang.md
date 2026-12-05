@@ -85,7 +85,8 @@ AWS_URL=https://media.sora.vn      # domain công khai/CDN phục vụ ảnh
 - Luồng: FE gọi `GET /auth/csrf` (nhận cookie `XSRF-TOKEN` đọc được từ JS và cookie session `HttpOnly`), rồi gửi `fetch(..., { credentials: 'include' })` kèm header `X-XSRF-TOKEN` = giá trị cookie `XSRF-TOKEN` (giải mã URL). Thiếu CSRF → 419; sai mật khẩu → 422; chưa đăng nhập → 401. Mã: `app/fe/src/lib/api.ts` (`web()`), `app/fe/src/stores/auth.ts`.
 - Cấu hình BE: `FRONTEND_URL` (CORS `origins`, `credentials: true`, paths gồm `auth/*` và `broadcasting/auth` trong `src/config/cors.rs`); `auth.session::<model::Users<User>>()` trong `src/app.rs`; `SESSION_DRIVER=database` khi chạy thật (bảng `sessions`), cookie `SameSite=Lax`, `Secure` tự bật khi `APP_URL` là https.
 - Điều kiện triển khai: FE và API phải **cùng site** (ví dụ `app.example.com` và `api.example.com`) vì cookie `SameSite=Lax`; khi khác subdomain đặt `SESSION_DOMAIN=.example.com` để cookie `XSRF-TOKEN` đọc được từ FE. Dev: `localhost:5173` ↔ `localhost:8000` (cùng site, khác cổng) chạy được trong Chrome.
-- Cho N-05: Echo dùng `authEndpoint: <API>/broadcasting/auth`, `withCredentials: true` và header `X-XSRF-TOKEN`.
+- Ủy quyền kênh private (**đã kiểm chứng ở N-05**, bằng chứng `.specify/specs/N-05/evidence/`): callback kênh trong `src/routes/channels.rs` nhận `Authenticated<User>` — khách bị `403` tự động, kênh chưa đăng ký bị `403`, callback trả `false` bị `403`; đã đăng nhập + callback `true` → `200` kèm chữ ký. Thiếu `X-XSRF-TOKEN` → `419`. Client: pusher-js mặc định dùng XHR không gửi cookie chéo cổng và không có header CSRF, nên `createEcho()` truyền `channelAuthorization.customHandler` (`channelAuthorizer` trong `app/fe/src/lib/echo.ts`) gọi `fetch(<API>/broadcasting/auth, { credentials: 'include', header X-XSRF-TOKEN đọc lúc gọi })`. Trang thử `/spike/echo-private`; kênh thử `private-spike.private` (cho phép), `private-spike.denied` (luôn từ chối), route phát `POST /api/realtime/spike/private` — gỡ trước production.
+- Lưu ý test BE: kết nối broadcast `discard` mặc định của test luôn trả 403 cho `/broadcasting/auth` (không ký được); test ủy quyền dùng `#[laravel::test(app = app_with_reverb)]` đặt `BROADCAST_CONNECTION=reverb` + khóa giả (xem `app/be/tests/broadcast_auth.rs`). Test client luôn gắn same-origin nên không kiểm được CSRF 419 trong `cargo test`; đã kiểm bằng HTTP thật (`evidence/csrf-check.log`).
 - Rủi ro còn lại: framework beta; cần giữ `Accept: application/json` để nhận 401 thay vì chuyển hướng; chưa kiểm thử hết hạn phiên và giới hạn tần suất đăng nhập (làm ở A-01).
 
 ## 2. Hiệu năng
@@ -125,7 +126,48 @@ AWS_URL=https://media.sora.vn      # domain công khai/CDN phục vụ ảnh
 
 - ~~Tài liệu broadcasting khuyến nghị Reverb được quản lý trên Laravel Cloud~~ — **đã chốt ở N-03** (kết quả thử, bằng chứng `.specify/specs/N-03/evidence/`): dev chạy `reverb:start` local; production có thể tự host Reverb như một tiến trình riêng (`laravel reverb:start`, biến `REVERB_SERVER_HOST`/`REVERB_SERVER_PORT`), đặt sau reverse proxy có TLS (`REVERB_SERVER_PATH` nếu proxy gắn tiền tố), hoặc dùng Reverb trên Laravel Cloud nếu muốn không tự vận hành. Chưa kiểm chứng: cấu hình reverse proxy/TLS thực tế và giám sát tiến trình (làm khi dựng production).
 - ~~Ví dụ client trong tài liệu dùng `@laravel/echo-react`; với Vue dùng gì~~ — **đã chốt ở N-04** (kết quả thử, bằng chứng `.specify/specs/N-04/evidence/`): dùng `laravel-echo` + `pusher-js` trực tiếp qua `createEcho()` (`app/fe/src/lib/echo.ts`), cấu hình bằng các biến `VITE_REVERB_APP_KEY`, `VITE_REVERB_HOST`, `VITE_REVERB_PORT`, `VITE_REVERB_SCHEME`, `VITE_API_URL` (xem `app/fe/.env.example`). **Lưu ý quan trọng khi `.listen()`**: backend laravel-rust phát tên event trần (ví dụ `BroadcastSpikeQueued`, không có namespace `App\Events\`), nhưng Echo mặc định tự thêm tiền tố namespace kiểu Laravel PHP khi tên event không bắt đầu bằng dấu `.` — phải gọi `.listen('.BroadcastSpikeQueued', ...)` (có dấu `.` ở đầu) thì mới nhận được sự kiện; thiếu dấu `.` sẽ không nhận được gì mà không báo lỗi rõ. Trang spike kiểm chứng: `app/fe/src/views/EchoSpikeView.vue` (route `/spike/echo`), nhận sự kiện từ kênh công khai `spike.reverb` của N-03 trong dưới 2 giây; dọn kết nối (`leaveChannel`/`disconnect`) khi rời trang; phân biệt rõ trạng thái đang kết nối/đã kết nối/lỗi qua `connection.bind('connected'|'unavailable'|'failed'|'error', ...)`.
+- ~~Cách ủy quyền kênh private với cookie session~~ — **đã chốt ở N-05**: xem mục 1.5 (`customHandler` bằng `fetch` + CSRF; callback `Authenticated<User>`). Kết quả thật: đăng nhập nhận sự kiện trong ~23 ms, khách bị 403 và không nhận gì.
 - ~~Xác thực cho frontend tách riêng~~ — **đã chốt ở N-01**: cookie session, xem mục 1.5.
 - ~~Driver queue cho broadcasting (bảng queue trong MySQL hay Redis)~~ — **đã chốt ở N-03**: driver `database` (bảng `jobs` trong MySQL, migration `2026_12_05_000002_create_jobs_table.rs`). Lý do: đã có MySQL, không thêm dịch vụ vận hành; kết quả thử: sự kiện qua queue tới client trong ~0.29 s với worker `--sleep=1`, không mất khi worker tắt (job chờ trong `jobs` rồi được gửi khi bật lại). Sự kiện cần đẩy ngay (`immediately`) tới client trong ~3 ms, không phụ thuộc worker. Redis chỉ cân nhắc nếu lưu lượng vượt khả năng của bảng `jobs`.
 - **Cách chạy thử N-03 (dev)**, theo thứ tự: MySQL → `cargo run -- migrate` → `cargo run -- queue:work --sleep=1` → `cargo run -- reverb:start` → API `cargo run`. `--sleep=1` là bắt buộc để đạt dưới 2 giây; mặc định là 3 giây. Route thử tạm: `POST /api/realtime/spike/queued` và `/immediate` (phát lên kênh `spike.reverb`); **gỡ trước khi lên production**.
 - ~~Garage chưa được tài liệu filesystem nêu~~ — đã chạy thử (N-02, Garage 2.6.0): tải lên tạm, URL công khai, URL tạm 5 phút đều chạy; xem mục 1.3.
+
+## 8. Quy ước lỗi API (N-12)
+
+Mọi lỗi của API (route `/api/*` hoặc client gửi `Accept: application/json`) có cùng dạng, do `app/be/src/http/error.rs` chuẩn hóa qua `with_errors`:
+
+```json
+{
+  "code": "validation_failed",
+  "message": "Dữ liệu không hợp lệ.",
+  "errors": { "email": ["Email không đúng định dạng."] }
+}
+```
+
+- `code`: chuỗi chữ thường gạch dưới, **ổn định** — FE phân nhánh theo `code`, không theo `message`.
+- `message`: tiếng Việt, hiển thị được cho người dùng. Lỗi 5xx luôn là thông báo chung, không lộ chi tiết nội bộ (kể cả khi `APP_DEBUG=true` ở phản hồi API).
+- `errors`: chỉ có khi `validation_failed`; khóa là tên trường (lồng nhau dùng dấu chấm), giá trị là mảng thông báo.
+
+| code | HTTP | Khi nào |
+|---|---|---|
+| `validation_failed` | 422 | Dữ liệu gửi lên sai (có `errors`) |
+| `unauthenticated` | 401 | Chưa đăng nhập |
+| `forbidden` | 403 | Không đủ quyền |
+| `not_found` | 404 | Không có tài nguyên / đường dẫn |
+| `method_not_allowed` | 405 | Sai phương thức |
+| `conflict` | 409 | Xung đột trạng thái |
+| `too_many_requests` | 429 | Giới hạn tần suất |
+| `server_error` | 5xx | Lỗi hệ thống |
+
+**Thêm lỗi nghiệp vụ** (mỗi làn tự đặt mã riêng, ví dụ `table_closed`):
+
+```rust
+use crate::http::error::ApiError;
+
+return Err(ApiError::abort(409, "table_closed", "Bàn đã đóng."));
+// hoặc ApiError::conflict / forbidden / not_found(message) cho mã chung
+```
+
+**Lỗi theo trường**: dùng `Valid<T>` hoặc `invalid!(field => "...")` của khung; **mỗi `#[validate(...)]` phải đặt `.message("...")` tiếng Việt** (và `label`) vì thông báo mặc định của khung là tiếng Anh và lớp chuẩn hóa không dịch.
+
+Giới hạn đã biết: header như `Retry-After` của phản hồi gốc chưa được giữ lại trên phản hồi chuẩn hóa; thêm khi làm hạng mục giới hạn tần suất.

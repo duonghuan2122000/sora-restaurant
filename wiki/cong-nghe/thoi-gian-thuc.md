@@ -2,7 +2,7 @@
 title: Thời gian thực (Broadcasting + Reverb)
 date: 2026-12-05
 tags: [cong-nghe, realtime, reverb, broadcasting]
-sources: [docs/yeu-cau-phi-chuc-nang.md#14-thời-gian-thực-bằng-broadcasting--reverb, app/be/src/routes/channels.rs, .specify/specs/N-03/, .specify/specs/N-04/]
+sources: [docs/yeu-cau-phi-chuc-nang.md#14-thời-gian-thực-bằng-broadcasting--reverb, app/be/src/routes/channels.rs, .specify/specs/N-03/, .specify/specs/N-04/, .specify/specs/N-05/]
 ---
 
 # Thời gian thực (Broadcasting + Reverb)
@@ -46,8 +46,15 @@ Backend phát sự kiện qua queue tới Reverb; Reverb giữ kết nối WebSo
 - **Trang kiểm chứng (tạm, sẽ gỡ)**: `app/fe/src/views/EchoSpikeView.vue`, route `/spike/echo` (`app/fe/src/router/index.ts`), dùng lại kênh thử `spike.reverb` và hai event của N-03.
 - Bằng chứng: `.specify/specs/N-04/evidence/` (log Node dùng chính `laravel-echo`/`pusher-js`, không phải browser thật do môi trường agent không có GUI — xem `testcase.md`).
 
+## Kết quả spike N-05 (đã chốt) — ủy quyền kênh private
+- **Server**: callback kênh trong `channels.rs` nhận `Authenticated<User>`: khách → 403 tự động; kênh chưa đăng ký → 403; callback `false` → 403; đã đăng nhập + `true` → 200 kèm chữ ký. Thiếu `X-XSRF-TOKEN` → 419. Kênh thử: `private-spike.private` (cho phép), `private-spike.denied` (luôn từ chối); route phát `POST /api/realtime/spike/private` (tạm).
+- **Client**: pusher-js mặc định dùng XHR không gửi cookie chéo cổng và không có CSRF → `createEcho()` truyền `channelAuthorization.customHandler` (`channelAuthorizer` trong `echo.ts`) dùng `fetch` với `credentials: 'include'` và `X-XSRF-TOKEN` đọc lúc gọi.
+- **Đo thật** (Reverb + API + Echo/pusher-js trong Node): đăng nhập nhận sự kiện sau ~23 ms; khách bị 403, không nhận gì.
+- **Bẫy test**: kết nối broadcast `discard` mặc định của test luôn 403 ở `/broadcasting/auth`; dùng `#[laravel::test(app = ...)]` đặt `BROADCAST_CONNECTION=reverb` + khóa giả. `cargo test` không kiểm được CSRF 419 (client test luôn same-origin).
+- Bằng chứng: `.specify/specs/N-05/evidence/`. Chưa kiểm trong trình duyệt thật. Quy tắc theo chi nhánh/vai trò: RT-01.
+
 ## Trạng thái code hiện tại
-`app/be/src/routes/channels.rs` mới chỉ có hàm `routes(_channel: &mut Channels) {}` rỗng — chưa ủy quyền kênh nào. Đường phát sự kiện đã thông (N-03) qua `src/events.rs` và `src/routes/api/realtime.rs`, chỉ dùng kênh thử `spike.reverb`. Phía frontend, client Echo đã dựng xong và kiểm chứng được (N-04) qua `EchoSpikeView.vue`, nhưng chỉ với kênh public thử — chưa có `authEndpoint` thật hoạt động vì `POST /broadcasting/auth` chưa triển khai. Việc này thuộc N-05 (spike `POST /broadcasting/auth`) và RT-01/RT-02 (ủy quyền `branch.{id}.service`, `branch.{id}.kitchen`, `user.{id}`) trong [[lo-trinh-trien-khai]].
+`app/be/src/routes/channels.rs` chỉ có hai kênh thử N-05 (`spike.private`, `spike.denied`) — chưa có kênh nghiệp vụ (RT-01). Đường phát sự kiện đã thông (N-03) qua `src/events.rs` và `src/routes/api/realtime.rs`, chỉ dùng kênh thử `spike.reverb`. Phía frontend, client Echo đã dựng xong và kiểm chứng được (N-04) qua `EchoSpikeView.vue`, nhưng chỉ với kênh public thử — chưa có `authEndpoint` thật hoạt động vì `POST /broadcasting/auth` chưa triển khai. Việc này thuộc N-05 (spike `POST /broadcasting/auth`) và RT-01/RT-02 (ủy quyền `branch.{id}.service`, `branch.{id}.kitchen`, `user.{id}`) trong [[lo-trinh-trien-khai]].
 
 ## Mục tiêu hiệu năng
 Trễ dưới 2 giây từ lúc khách gửi đơn tới lúc nhân viên thấy; tương tự cho trạng thái món và thông báo.

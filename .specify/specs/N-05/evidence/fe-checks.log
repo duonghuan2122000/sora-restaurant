@@ -1,0 +1,52 @@
+
+> sora-restaurant-fe@0.0.0 build
+> run-p type-check "build-only {@}" --
+
+
+> sora-restaurant-fe@0.0.0 type-check
+> vue-tsc --build
+
+
+> sora-restaurant-fe@0.0.0 build-only
+> vite build
+
+vite v8.4.1 building client environment for production...
+transforming...
+✓ 720 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                 0.43 kB │ gzip:  0.29 kB
+dist/assets/EchoSpikeView-CG7NxPVd.css          1.12 kB │ gzip:  0.39 kB
+dist/assets/index-BeHhwQPN.css                 17.29 kB │ gzip:  3.97 kB
+dist/assets/PrivateEchoSpikeView-CEMbSn45.js    1.82 kB │ gzip:  1.03 kB
+dist/assets/AuthSpikeView-CU4K5TMz.js           1.85 kB │ gzip:  0.98 kB
+dist/assets/EchoSpikeView-D_ZzeZFh.js           2.05 kB │ gzip:  1.03 kB
+dist/assets/echo-61W1aLO5.js                   93.38 kB │ gzip: 26.13 kB
+dist/assets/index-CghdMpek.js                 136.22 kB │ gzip: 50.72 kB
+
+✓ built in 809ms
+
+> sora-restaurant-fe@0.0.0 test:unit
+> vitest --run
+
+
+ RUN  v4.1.12 /home/user/sora-restaurant/.claude/worktrees/agent-af822332db71fe2a0/app/fe
+
+
+ Test Files  3 passed (3)
+      Tests  8 passed (8)
+   Start at  04:11:20
+   Duration  754ms (transform 144ms, setup 0ms, import 261ms, tests 31ms, environment 1.55s)
+
+
+> sora-restaurant-fe@0.0.0 lint
+> run-s "lint:*"
+
+
+> sora-restaurant-fe@0.0.0 lint:oxlint
+> oxlint . --fix
+
+
+> sora-restaurant-fe@0.0.0 lint:eslint
+> eslint . --fix --cache
+
