@@ -112,7 +112,7 @@ Phần lớn độc lập với nhau, làn nào cũng bắt đầu được ngay
 | ✅ A-07 | API danh sách / tạo / sửa nhân viên | BE | 3 | A-05 | Owner thấy mọi người, Manager chỉ người của chi nhánh mình |
 | ✅ A-08 | Quy tắc Manager chỉ tạo staff/kitchen chi nhánh mình; gán trạm cho bếp | BE | 2 | A-07 | Test các trường hợp bị chặn |
 | ✅ A-09 | API khóa/mở tài khoản, đặt lại mật khẩu | BE | 2 | A-07 | Ghi nhật ký |
-| A-10 | Màn danh sách nhân viên (lọc vai trò, chi nhánh) | FE | 3 | A-07 (hđ), N-17 | |
+| ✅ A-10 | Màn danh sách nhân viên (lọc vai trò, chi nhánh) | FE | 3 | A-07 (hđ), N-17 | Owner/Manager lọc được theo vai trò, chi nhánh (thêm trạng thái, tìm kiếm); staff/kitchen không vào được |
 | A-11 | Form tạo/sửa nhân viên, khóa, đặt lại mật khẩu | FE | 3 | A-10 | Lỗi theo trường hiện đúng chỗ |
 | A-12 | Thu hồi phiên đăng nhập đang mở khi khóa tài khoản hoặc đặt lại mật khẩu (đóng FR-003 của A-09) | BE | 2 | A-09 | Khóa hoặc đặt lại mật khẩu → mọi phiên đang mở của người đó bị đăng xuất ở yêu cầu kế tiếp, kể cả phiên đã đăng nhập từ trước; có test; phiên của người khác không bị ảnh hưởng |
 | A-13 | Chốt ngưỡng khóa đăng nhập sai và đưa bộ đếm sang kho dùng chung | BE | 2 | A-02 | Chủ dự án xác nhận ngưỡng hiện tại (5 lần / tài khoản + IP, 20 lần / IP, trong 15 phút) hoặc đổi, rồi ghi vào `yeu-cau-phi-chuc-nang.md`; bộ đếm không mất khi khởi động lại và dùng chung giữa nhiều tiến trình (database hoặc redis, không còn `CACHE_STORE=memory`); có test |
@@ -126,7 +126,7 @@ Phần lớn độc lập với nhau, làn nào cũng bắt đầu được ngay
 | ✅ B-02 | Màn thông tin thương hiệu (tên, màu, logo, ảnh bìa) | FE | 3 | B-01 (hđ), N-23 | Owner xem/sửa 4 trường, lỗi theo ô; vai trò khác không vào được |
 | ✅ B-03 | API danh sách / tạo / sửa chi nhánh | BE | 3 | N-08, A-05 | Mã chi nhánh duy nhất, dạng an toàn cho URL |
 | B-04 | Màn danh sách + form chi nhánh | FE | 3 | B-03 (hđ), N-17 | |
-| B-05 | Hàm `is_open(branch, at)` + "giờ mở cửa tiếp theo" | BE | 3 | N-08 | Test giờ VN, qua nửa đêm, ngày nghỉ (BR-07) |
+| ✅ B-05 | Hàm `is_open(branch, at)` + "giờ mở cửa tiếp theo" | BE | 3 | N-08 | Test giờ VN, qua nửa đêm, ngày nghỉ (BR-07) |
 | B-06 | Giờ mở cửa theo thứ + ngày nghỉ: API và form | BE+FE | 3 | B-03, B-05 | |
 | B-07 | Cấu hình chi nhánh: cho khách tự gọi, tự xác nhận, ngưỡng cảnh báo bếp | BE+FE | 2 | B-03 | |
 | B-08 | API tạm đóng / mở lại chi nhánh | BE | 2 | B-03, F-01 | Chặn khi còn phiên mở (BR-16); ghi nhật ký |
@@ -139,7 +139,7 @@ Phần lớn độc lập với nhau, làn nào cũng bắt đầu được ngay
 | --- | --- | --- | --- | --- | --- |
 | ✅ C-01 | Migration `categories` + API thêm/sửa/ẩn/xóa, khung giờ | BE | 3 | A-05 | Không xóa danh mục còn món |
 | C-02 | Màn danh mục | FE | 3 | C-01 (hđ), N-17 | |
-| C-03 | Migration `menu_items` + model | BE | 2 | C-01 | Xóa mềm `deleted_at`; tiền là số nguyên; **nối hàm đếm món của danh mục (`count_items` ở C-01, đang trả 0) vào bảng món thật** và thêm test tích hợp: xóa danh mục còn món → 409 `category_not_empty` |
+| ✅ C-03 | Migration `menu_items` + model | BE | 2 | C-01 | Xóa mềm `deleted_at`; tiền là số nguyên; **nối hàm đếm món của danh mục (`count_items` ở C-01, đang trả 0) vào bảng món thật** và thêm test tích hợp: xóa danh mục còn món → 409 `category_not_empty` |
 | C-04 | API tạo/sửa món + validate | BE | 3 | C-03 | Theo bảng 4.2: tên 1–80 không trùng trong danh mục, giá ≥ 0 làm tròn, giá gốc > giá bán, mô tả ≤ 300 |
 | C-05 | API danh sách món (lọc), xóa mềm, đổi trạng thái | BE | 2 | C-03 | Món xóa mềm vẫn đọc được từ đơn cũ |
 | C-06 | Màn danh sách món (lọc danh mục, trạng thái, tìm) | FE | 3 | C-05 (hđ) | |
@@ -398,7 +398,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [x] `A-07` — API danh sách / tạo / sửa nhân viên
 - [x] `A-08` — Quy tắc Manager chỉ tạo staff/kitchen chi nhánh mình; gán trạm cho bếp
 - [x] `A-09` — API khóa/mở tài khoản, đặt lại mật khẩu
-- [ ] `A-10` — Màn danh sách nhân viên (lọc vai trò, chi nhánh)
+- [x] `A-10` — Màn danh sách nhân viên (lọc vai trò, chi nhánh)
 - [ ] `A-11` — Form tạo/sửa nhân viên, khóa, đặt lại mật khẩu
 - [ ] `A-12` — Thu hồi phiên đăng nhập đang mở khi khóa tài khoản hoặc đặt lại mật khẩu
 - [ ] `A-13` — Chốt ngưỡng khóa đăng nhập sai và đưa bộ đếm sang kho dùng chung
@@ -410,7 +410,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [x] `B-02` — Màn thông tin thương hiệu (tên, màu, logo, ảnh bìa)
 - [x] `B-03` — API danh sách / tạo / sửa chi nhánh
 - [ ] `B-04` — Màn danh sách + form chi nhánh
-- [ ] `B-05` — Hàm `is_open(branch, at)` + "giờ mở cửa tiếp theo"
+- [x] `B-05` — Hàm `is_open(branch, at)` + "giờ mở cửa tiếp theo"
 - [ ] `B-06` — Giờ mở cửa theo thứ + ngày nghỉ: API và form
 - [ ] `B-07` — Cấu hình chi nhánh: cho khách tự gọi, tự xác nhận, ngưỡng cảnh báo bếp
 - [ ] `B-08` — API tạm đóng / mở lại chi nhánh
@@ -421,7 +421,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 
 - [x] `C-01` — Migration `categories` + API thêm/sửa/ẩn/xóa, khung giờ
 - [ ] `C-02` — Màn danh mục
-- [ ] `C-03` — Migration `menu_items` + model
+- [x] `C-03` — Migration `menu_items` + model
 - [ ] `C-04` — API tạo/sửa món + validate
 - [ ] `C-05` — API danh sách món (lọc), xóa mềm, đổi trạng thái
 - [ ] `C-06` — Màn danh sách món (lọc danh mục, trạng thái, tìm)

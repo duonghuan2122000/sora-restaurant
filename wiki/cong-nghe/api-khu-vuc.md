@@ -2,7 +2,7 @@
 title: API khu vực chi nhánh
 date: 2026-12-05
 tags: [cong-nghe, khu-vuc, d-01]
-sources: [.specify/specs/D-01/spec.md, .specify/specs/D-01/plan.md, .specify/specs/D-01/evidence/T004-areas-testcase.md, app/be/src/http/handlers/areas.rs, app/be/src/services/areas.rs, app/be/database/migrations/2026_12_05_000009_create_areas_table.rs, app/be/tests/areas.rs]
+sources: [.specify/specs/D-01/spec.md, .specify/specs/D-01/plan.md, .specify/specs/D-01/evidence/T004-areas-testcase.md, app/be/src/http/handlers/areas.rs, app/be/src/services/areas.rs, app/be/database/migrations/2026_12_05_000010_create_areas_table.rs, app/be/tests/areas.rs]
 ---
 
 # API khu vực chi nhánh

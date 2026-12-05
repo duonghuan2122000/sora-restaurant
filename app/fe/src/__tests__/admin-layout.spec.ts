@@ -26,7 +26,7 @@ describe('AdminLayout', () => {
     const active = wrapper.find('.sora-admin__link--active')
     expect(active.text()).toContain('Tổng quan')
     expect(active.attributes('aria-current')).toBe('page')
-    expect(wrapper.findAll('.sora-admin__link--disabled').length).toBe(6)
+    expect(wrapper.findAll('.sora-admin__link--disabled').length).toBe(5)
   })
 
   it('mở thanh bên bằng nút menu, đóng bằng lớp phủ và Esc', async () => {

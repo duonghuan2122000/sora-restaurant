@@ -138,3 +138,12 @@ Nguồn: `docs/lo-trinh.md`. Thêm A-12 (thu hồi phiên khi khóa/đặt lại
 
 ## [2026-12-05] ingest | D-01 Migration areas + API
 Nguồn: `.specify/specs/D-01/` (spec, plan, research, data-model, contracts, tasks, evidence), code `areas.rs` (handler, service), migration `000009`, `tests/areas.rs`, `docs/nghiep-vu.md` mục 8. Tạo [[api-khu-vuc]]; cập nhật [[mo-hinh-du-lieu]], index, [[trang-thai-code]].
+
+## [2026-12-05] ingest | C-03 Migration menu_items + model
+Nguồn: `.specify/specs/C-03/` (spec, plan, research, data-model, tasks, evidence), code `database/migrations/2026_12_05_000009_create_menu_items_table.rs`, `src/services/menu_items.rs`, `services/categories.rs`, `tests/menu_items.rs`. Tạo [[mon-an-menu]]; cập nhật [[danh-muc-menu]], index, [[trang-thai-code]], [[lo-trinh-trien-khai]].
+
+## [2026-12-05] ingest | B-05 Hàm is_open + giờ mở cửa tiếp theo
+Nguồn: `.specify/specs/B-05/` (spec, plan, tasks, evidence), code `app/be/src/services/opening_hours.rs`, `tests/opening_hours.rs`, `docs/nghiep-vu.md`. Tạo [[gio-mo-cua]]; cập nhật index, [[trang-thai-code]], [[lo-trinh-trien-khai]].
+
+## [2026-12-05] ingest | A-10 Màn danh sách nhân viên
+Nguồn: `.specify/specs/A-10/` (spec, plan, tasks, evidence), code `app/fe/src/views/admin/StaffListView.vue`, `lib/staff.ts`, `router/admin.ts`, `router/guard.ts`, `lib/admin-nav.ts`. Cập nhật [[api-nhan-vien]], index, [[trang-thai-code]], [[lo-trinh-trien-khai]].

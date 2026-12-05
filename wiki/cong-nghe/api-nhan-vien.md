@@ -27,3 +27,7 @@ Hạng mục A-07, bổ sung A-08 (trạm bếp). Route nhóm `web`, `require_ro
 - Manager được tạo/sửa ngay ở A-07 với giới hạn tối thiểu để không leo quyền; A-08 đã bổ sung gán trạm bếp và test đầy đủ các ca chặn.
 - A-08: mã trạm `kitchen`/`bar`/`counter` (Bếp/Bar/Quầy) tự chọn theo nghiệp vụ mục 6; không ép sửa Kitchen cũ thiếu trạm.
 - A-09: mật khẩu mới do người thao tác nhập (chưa có kênh email/SMS); khóa/đặt lại mật khẩu không thu hồi phiên theo bảng session mà dựa vào `active` (khóa) và xóa `remember_token` (mật khẩu); phiên cookie đang mở của người bị đặt lại mật khẩu (không khóa) hết hạn theo vòng đời session.
+
+## Màn danh sách nhân viên (A-10, FE)
+- Route `/admin/staff` (`views/admin/StaffListView.vue`, `meta.managementOnly`): chỉ owner/manager; staff/kitchen bị chuyển về `/admin`, mục menu "Nhân viên" ẩn với họ.
+- Logic `app/fe/src/lib/staff.ts`: `fetchStaff` (`GET /users` qua `web()`), `fetchBranches` (`GET /branches` đổ ô lọc), `buildStaffQuery`. Lọc vai trò/chi nhánh/trạng thái/từ khóa (debounce 300 ms), phân trang, trạng thái tải/rỗng/lỗi, chống kết quả cũ ghi đè. Tự chọn: thêm lọc trạng thái + tìm kiếm; nút thêm/sửa/khóa thuộc A-11. Test `staff.spec.ts`, `staff-view.spec.ts`; bằng chứng `.specify/specs/A-10/evidence/`.

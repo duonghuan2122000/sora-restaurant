@@ -34,7 +34,7 @@ Xem `research.md`.
 
 ## Cấu trúc dự án dự kiến
 
-- `app/be/database/migrations/2026_12_05_000009_create_areas_table.rs` (mới)
+- `app/be/database/migrations/2026_12_05_000010_create_areas_table.rs` (mới)
 - `app/be/src/services/areas.rs` (mới)
 - `app/be/src/http/handlers/areas.rs` (mới)
 - `app/be/src/services/mod.rs`, `src/http/handlers/mod.rs`, `src/routes/web.rs` (đăng ký)

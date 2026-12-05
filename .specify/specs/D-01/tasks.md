@@ -9,7 +9,7 @@
 
 ## Pha 2: Foundational
 
-- [X] T002 Tạo migration `app/be/database/migrations/2026_12_05_000009_create_areas_table.rs` theo data-model.md
+- [X] T002 Tạo migration `app/be/database/migrations/2026_12_05_000010_create_areas_table.rs` theo data-model.md
 - [X] T003 [P] Tạo `app/be/src/services/areas.rs` (clean_name, name_key, count_tables, kiểm danh sách thứ tự, test đơn vị) và đăng ký trong `app/be/src/services/mod.rs`
 
 ## Pha 3: User Story 1 - Quản lý khu vực của chi nhánh (Ưu tiên: P1)

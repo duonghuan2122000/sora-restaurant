@@ -1,0 +1,29 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.25s
+     Running tests/opening_hours.rs (/tmp/claude-0/s/986792952427/scratchpad/bd/debug/deps/opening_hours-f9408e806d44f5a4)
+
+running 12 tests
+test gio_utc_quy_doi_sang_gio_vn ... ok
+test du_lieu_hong_khong_gay_loi ... ok
+test ca_dem_truoc_ngay_nghi_van_chay_het_ca ... ok
+test nam_nhuan_va_chuyen_nam ... ok
+test khong_co_ca_trong_14_ngay ... ok
+test ngay_nghi ... ok
+test nhieu_ca_va_ngay_khong_co_ca ... ok
+test qua_nua_dem ... ok
+test chua_cau_hinh_mo_ca_ngay_tru_ngay_nghi ... ok
+test status_khi_mo_khong_co_next_open ... ok
+test trang_thai_tam_dong ... ok
+test trong_gio_va_bien ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling sora-restaurant-be v0.1.0 (/home/user/sora-restaurant/.claude/worktrees/agent-a9827fb33ad64429e/app/be)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.36s
+     Running unittests src/lib.rs (/tmp/claude-0/s/986792952427/scratchpad/bd/debug/deps/app-10b28562bf69efba)
+
+running 2 tests
+test services::opening_hours::tests::lich_hai_chieu ... ok
+test services::opening_hours::tests::parse_loi ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 26 filtered out; finished in 0.00s
+
