@@ -131,6 +131,15 @@ pub async fn next_sort(category_id: i64) -> laravel::Result<i64> {
     .unwrap_or(1))
 }
 
+/// Xóa mềm: giữ dữ liệu cho lịch sử đơn (BR-10). Trả true nếu có món bị xóa.
+pub async fn soft_delete(id: i64) -> laravel::Result<bool> {
+    let affected =
+        db::query!("UPDATE menu_items SET deleted_at = CURRENT_TIMESTAMP WHERE id = {id} AND deleted_at IS NULL")
+            .update()
+            .await?;
+    Ok(affected > 0)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -174,13 +183,4 @@ mod tests {
         assert!(clean_labels(&["spicy".into(), "spicy".into()]).is_err());
         assert!(clean_labels(&["hot".into()]).is_err());
     }
-}
-
-/// Xóa mềm: giữ dữ liệu cho lịch sử đơn (BR-10). Trả true nếu có món bị xóa.
-pub async fn soft_delete(id: i64) -> laravel::Result<bool> {
-    let affected =
-        db::query!("UPDATE menu_items SET deleted_at = CURRENT_TIMESTAMP WHERE id = {id} AND deleted_at IS NULL")
-            .update()
-            .await?;
-    Ok(affected > 0)
 }
