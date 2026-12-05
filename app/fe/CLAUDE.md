@@ -75,3 +75,8 @@ CI: `.github/workflows/fe.yml` chạy oxlint, eslint (không `--fix`), `npm run 
 - Hộp thoại ngay trên `StaffListView` (không có route riêng): `components/admin/StaffFormDialog.vue` (tạo/sửa), `StaffConfirmDialog.vue` (xác nhận khóa/mở khóa), `StaffPasswordDialog.vue` (đặt lại mật khẩu, nhập 2 lần).
 - Logic `lib/staff.ts`: `createStaff` (`POST /users`), `updateStaff` (`PATCH /users/{id}`), `setStaffActive` (`/deactivate`, `/activate`), `resetStaffPassword` (`/password`), `validateStaff`, `buildStaffPayload` (chỉ gửi `stations` khi là bếp), `canManage` (ẩn thao tác cho Owner, chính mình, và Manager đụng Manager; máy chủ vẫn là chốt chặn).
 - Manager chỉ thấy vai trò Phục vụ/Bếp và không đổi được vai trò khi sửa; bếp chỉ một chi nhánh + trạm bắt buộc. Lỗi 422 hiện dưới đúng ô bằng `useFormErrors`.
+
+## Màn chi nhánh (B-04)
+
+- Route `/admin/branches` (`views/admin/BranchListView.vue`, `meta.managementOnly`); mục "Chi nhánh" trong `adminNav` có cờ `managementOnly`. Chỉ owner thấy nút Thêm/Sửa; manager chỉ xem.
+- Hộp thoại `components/admin/BranchFormDialog.vue` (mã, tên, địa chỉ, SĐT; không route riêng). Logic `lib/branches.ts`: `fetchBranchList`, `createBranch` (`POST /branches`), `updateBranch` (`PUT /branches/{id}`), `validateBranch`, `buildBranchPayload` (ô trống → `null`).

@@ -29,7 +29,7 @@ Catalog toàn bộ page trong wiki. Đọc page này trước khi trả lời c�
 - [[api-nhan-vien]] — `GET/POST /users`, `PATCH /users/{user}`: Owner thấy mọi người, Manager trong phạm vi chi nhánh, tạo staff/kitchen (A-07), trạm bếp (A-08); khóa/mở tài khoản, đặt lại mật khẩu (A-09); màn danh sách FE (A-10) Form tạo/sửa, khóa, đặt lại mật khẩu trên FE (A-11).
 - [[kiem-chi-nhanh]] — `require_branch` / `branch_access` / `branch_scope`: Owner mọi chi nhánh, người khác chỉ chi nhánh được giao (403), `GET /auth/branches/{branch}` (A-05)
 - [[api-thuong-hieu]] — `GET /api/brand` công khai, `PUT /brand` chỉ Owner, validate tên/màu/URL, một bản ghi `brand_settings` (B-01; màn quản trị B-02)
-- [[api-chi-nhanh]] — `GET/POST/PUT /branches`: Owner tạo/sửa, Manager chỉ xem chi nhánh được giao, mã chi nhánh an toàn URL và duy nhất (B-03)
+- [[api-chi-nhanh]] — (kèm màn FE `/admin/branches`, B-04) `GET/POST/PUT /branches`: Owner tạo/sửa, Manager chỉ xem chi nhánh được giao, mã chi nhánh an toàn URL và duy nhất (B-03)
 - [[gio-mo-cua]] — `is_open` / `next_open` / `status` theo giờ VN, ca qua nửa đêm, ngày nghỉ, định dạng JSON `opening_hours`/`holidays` (B-05)
 - [[danh-muc-menu]] — bảng `categories` + API Owner `/menu/categories` (thêm/sửa/ẩn/xóa mềm, khung giờ HH:MM, 409 khi còn món) (C-01)
 - [[api-khu-vuc]] — `/branches/{branch}/areas`: thêm/đổi tên/sắp xếp lại/xóa khu vực, Owner + Manager chi nhánh được giao, 409 khi còn bàn (D-01)

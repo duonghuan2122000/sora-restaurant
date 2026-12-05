@@ -115,8 +115,8 @@ Phần lớn độc lập với nhau, làn nào cũng bắt đầu được ngay
 | ✅ A-10 | Màn danh sách nhân viên (lọc vai trò, chi nhánh) | FE | 3 | A-07 (hđ), N-17 | Owner/Manager lọc được theo vai trò, chi nhánh (thêm trạng thái, tìm kiếm); staff/kitchen không vào được |
 | ✅ A-11 | Form tạo/sửa nhân viên, khóa, đặt lại mật khẩu | FE | 3 | A-10 | Lỗi theo trường hiện đúng chỗ |
 | A-12 | Thu hồi phiên đăng nhập đang mở khi khóa tài khoản hoặc đặt lại mật khẩu (đóng FR-003 của A-09) | BE | 2 | A-09 | Khóa hoặc đặt lại mật khẩu → mọi phiên đang mở của người đó bị đăng xuất ở yêu cầu kế tiếp, kể cả phiên đã đăng nhập từ trước; có test; phiên của người khác không bị ảnh hưởng |
-| A-13 | Chốt ngưỡng khóa đăng nhập sai và đưa bộ đếm sang kho dùng chung | BE | 2 | A-02 | Chủ dự án xác nhận ngưỡng hiện tại (5 lần / tài khoản + IP, 20 lần / IP, trong 15 phút) hoặc đổi, rồi ghi vào `yeu-cau-phi-chuc-nang.md`; bộ đếm không mất khi khởi động lại và dùng chung giữa nhiều tiến trình (database hoặc redis, không còn `CACHE_STORE=memory`); có test |
-| A-14 | Chụp bằng chứng giao diện trên backend thật: màn chọn chi nhánh và bộ chọn chi nhánh trên thanh trên (A-06) | FE | 1 | A-06, A-07 | Ảnh ở 390 / 820 / 1280 px cho `/chon-chi-nhanh` và `BranchSwitcher` (admin + KDS) với tài khoản được giao nhiều chi nhánh từ seeder, lưu ở `.specify/specs/A-06/evidence/`; ghi lỗi nếu có |
+| ✅ A-13 | Chốt ngưỡng khóa đăng nhập sai và đưa bộ đếm sang kho dùng chung | BE | 2 | A-02 | Chủ dự án xác nhận ngưỡng hiện tại (5 lần / tài khoản + IP, 20 lần / IP, trong 15 phút) hoặc đổi, rồi ghi vào `yeu-cau-phi-chuc-nang.md`; bộ đếm không mất khi khởi động lại và dùng chung giữa nhiều tiến trình (database hoặc redis, không còn `CACHE_STORE=memory`); có test |
+| ✅ A-14 | Chụp bằng chứng giao diện trên backend thật: màn chọn chi nhánh và bộ chọn chi nhánh trên thanh trên (A-06) | FE | 1 | A-06, A-07 | Ảnh ở 390 / 820 / 1280 px cho `/chon-chi-nhanh` và `BranchSwitcher` (admin + KDS) với tài khoản được giao nhiều chi nhánh từ seeder, lưu ở `.specify/specs/A-06/evidence/`; ghi lỗi nếu có |
 
 ### Làn B — Thương hiệu & chi nhánh · Bảng: `brand_settings`, `branches`
 
@@ -125,7 +125,7 @@ Phần lớn độc lập với nhau, làn nào cũng bắt đầu được ngay
 | ✅ B-01 | API đọc/sửa thông tin thương hiệu | BE | 2 | N-08, A-04 | Chỉ Owner sửa; đọc công khai cho trang khách |
 | ✅ B-02 | Màn thông tin thương hiệu (tên, màu, logo, ảnh bìa) | FE | 3 | B-01 (hđ), N-23 | Owner xem/sửa 4 trường, lỗi theo ô; vai trò khác không vào được |
 | ✅ B-03 | API danh sách / tạo / sửa chi nhánh | BE | 3 | N-08, A-05 | Mã chi nhánh duy nhất, dạng an toàn cho URL |
-| B-04 | Màn danh sách + form chi nhánh | FE | 3 | B-03 (hđ), N-17 | |
+| ✅ B-04 | Màn danh sách + form chi nhánh | FE | 3 | B-03 (hđ), N-17 | |
 | ✅ B-05 | Hàm `is_open(branch, at)` + "giờ mở cửa tiếp theo" | BE | 3 | N-08 | Test giờ VN, qua nửa đêm, ngày nghỉ (BR-07) |
 | B-06 | Giờ mở cửa theo thứ + ngày nghỉ: API và form | BE+FE | 3 | B-03, B-05 | |
 | B-07 | Cấu hình chi nhánh: cho khách tự gọi, tự xác nhận, ngưỡng cảnh báo bếp | BE+FE | 2 | B-03 | |
@@ -401,15 +401,15 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [x] `A-10` — Màn danh sách nhân viên (lọc vai trò, chi nhánh)
 - [x] `A-11` — Form tạo/sửa nhân viên, khóa, đặt lại mật khẩu
 - [ ] `A-12` — Thu hồi phiên đăng nhập đang mở khi khóa tài khoản hoặc đặt lại mật khẩu
-- [ ] `A-13` — Chốt ngưỡng khóa đăng nhập sai và đưa bộ đếm sang kho dùng chung
-- [ ] `A-14` — Chụp bằng chứng giao diện trên backend thật: màn chọn chi nhánh và bộ chọn chi nhánh (A-06)
+- [x] `A-13` — Chốt ngưỡng khóa đăng nhập sai và đưa bộ đếm sang kho dùng chung
+- [x] `A-14` — Chụp bằng chứng giao diện trên backend thật: màn chọn chi nhánh và bộ chọn chi nhánh (A-06)
 
 ### Làn B — Thương hiệu & chi nhánh
 
 - [x] `B-01` — API đọc/sửa thông tin thương hiệu
 - [x] `B-02` — Màn thông tin thương hiệu (tên, màu, logo, ảnh bìa)
 - [x] `B-03` — API danh sách / tạo / sửa chi nhánh
-- [ ] `B-04` — Màn danh sách + form chi nhánh
+- [x] `B-04` — Màn danh sách + form chi nhánh
 - [x] `B-05` — Hàm `is_open(branch, at)` + "giờ mở cửa tiếp theo"
 - [ ] `B-06` — Giờ mở cửa theo thứ + ngày nghỉ: API và form
 - [ ] `B-07` — Cấu hình chi nhánh: cho khách tự gọi, tự xác nhận, ngưỡng cảnh báo bếp
