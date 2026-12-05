@@ -136,3 +136,18 @@ async fn invalid_input_is_not_counted(app: Application) -> laravel::Result<()> {
     login(&app, IP_X, "thu@sora.test", "secret-pass").await.assert_ok();
     Ok(())
 }
+
+#[laravel::test]
+async fn counters_live_in_the_shared_database_store(app: Application) -> laravel::Result<()> {
+    make_user("thu@sora.test").await?;
+    fail_times(&app, IP_X, "thu@sora.test", 2).await;
+
+    // Bộ đếm nằm trong bảng `cache` (dùng chung giữa tiến trình, không mất khi khởi động lại), không phải bộ nhớ tiến trình.
+    let row = laravel::db::query!("SELECT COUNT(*) AS n FROM cache")
+        .select_one()
+        .await?
+        .expect("có hàng đếm");
+    let n: i64 = row.try_get("n")?;
+    assert!(n >= 2, "phải có bộ đếm cặp tài khoản+IP và bộ đếm IP trong bảng cache, có {n}");
+    Ok(())
+}

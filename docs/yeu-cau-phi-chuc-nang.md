@@ -120,7 +120,7 @@ AWS_URL=https://media.sora.vn      # domain công khai/CDN phục vụ ảnh
 - Rate limit theo IP và theo bàn cho gửi đơn và gọi nhân viên.
 - Phân quyền kiểm tra ở server theo vai trò và chi nhánh được giao; nhân viên không truy cập được dữ liệu chi nhánh khác.
 - Mật khẩu băm bằng bcrypt hoặc argon2.
-- Giới hạn đăng nhập sai (A-02): mỗi cặp tên đăng nhập (đã chuẩn hóa) + IP được sai 5 lần, mỗi IP 20 lần; lượt được trả lại dần trong 15 phút (cặp 1 lượt / 3 phút, IP 1 lượt / 45 giây). Hết lượt → 429 `too_many_requests` kèm `Retry-After`, kể cả khi mật khẩu đúng; đăng nhập thành công xóa bộ đếm của cặp. Bộ đếm nằm trong cache store mặc định (`CACHE_STORE`); chạy nhiều tiến trình thì dùng store chung (database/redis).
+- Giới hạn đăng nhập sai (A-02): mỗi cặp tên đăng nhập (đã chuẩn hóa) + IP được sai 5 lần, mỗi IP 20 lần; lượt được trả lại dần trong 15 phút (cặp 1 lượt / 3 phút, IP 1 lượt / 45 giây). Hết lượt → 429 `too_many_requests` kèm `Retry-After`, kể cả khi mật khẩu đúng; đăng nhập thành công xóa bộ đếm của cặp. Ngưỡng trên là chính sách hiện hành, chủ dự án đã xác nhận giữ nguyên (A-13). Bộ đếm nằm trong cache store `database` (bảng `cache`, migration `create_cache_table`; `CACHE_STORE=database` trong `.env.example` và test) nên không mất khi khởi động lại và dùng chung giữa nhiều tiến trình; có thể đổi sang `redis`, không dùng `memory` khi chạy thật.
 - Nhật ký thao tác sửa giá, hủy món, đóng bàn, duyệt món.
 - Bucket Garage không mở công khai ghi; chỉ backend có khóa ghi, ảnh công khai đọc qua đường dẫn chỉ-đọc hoặc URL ký.
 
