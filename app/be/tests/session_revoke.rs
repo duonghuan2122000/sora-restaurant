@@ -148,9 +148,15 @@ async fn thao_tac_that_bai_khong_thu_hoi_phien(app: Application) -> laravel::Res
     )
     .await
     .assert_forbidden();
-    act(&app, &owner_session, outsider.id, "password", json!({"password": "ngan"}))
-        .await
-        .assert_unprocessable();
+    act(
+        &app,
+        &owner_session,
+        outsider.id,
+        "password",
+        json!({"password": "ngan"}),
+    )
+    .await
+    .assert_unprocessable();
 
     me(&app, &outsider_session).await.assert_ok();
     me(&app, &manager_session).await.assert_ok();
