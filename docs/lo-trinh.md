@@ -81,7 +81,7 @@ Phần lớn độc lập với nhau, làn nào cũng bắt đầu được ngay
 | ✅ N-06 | MySQL cho test, bật `.refresh_database()` | BE | 2 | — | `cargo test` chạy trên DB sạch, có hướng dẫn trong CLAUDE.md |
 | ✅ N-07 | Tách `routes/api` thành module theo làn | BE | 1 | — | `route:list` không đổi; có module rỗng cho từng làn |
 | ✅ N-08 | Migration `brand_settings`, `branches` | BE | 2 | N-06 | Đúng cột mục 8; `auto_confirm` mặc định false |
-| N-09 | Migration `users`, `user_branches` | BE | 2 | N-08 | role enum, unique phone/email |
+| ✅ N-09 | Migration `users`, `user_branches` | BE | 2 | N-08 | role enum, unique phone/email |
 | N-10 | Migration `audit_logs` + hàm dùng chung ghi nhật ký | BE | 3 | N-08, N-09 | Hàm nhận user, chi nhánh, before/after; có test |
 | N-11 | Seeder mẫu: 1 thương hiệu, 2 chi nhánh, 1 người mỗi vai trò | BE | 2 | N-09 | `migrate` + seed chạy một lệnh |
 | ✅ N-12 | Quy ước lỗi JSON ở BE (mã lỗi, thông báo tiếng Việt, lỗi theo trường) | BE | 2 | — | Có kiểu lỗi dùng chung + test; mô tả trong docs |
@@ -367,7 +367,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [x] `N-06` — MySQL cho test, bật `.refresh_database()`
 - [x] `N-07` — Tách `routes/api` thành module theo làn
 - [x] `N-08` — Migration `brand_settings`, `branches`
-- [ ] `N-09` — Migration `users`, `user_branches`
+- [x] `N-09` — Migration `users`, `user_branches`
 - [ ] `N-10` — Migration `audit_logs` + hàm dùng chung ghi nhật ký
 - [ ] `N-11` — Seeder mẫu: 1 thương hiệu, 2 chi nhánh, 1 người mỗi vai trò
 - [x] `N-12` — Quy ước lỗi JSON ở BE (mã lỗi, thông báo tiếng Việt, lỗi theo trường)
