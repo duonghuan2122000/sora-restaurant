@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { Button } from '@/components/ui/button'
+import ThemeToggle from '@/components/ThemeToggle.vue'
 import { api } from '@/lib/api'
 
 type Health = { status: string; app: string; version: string }
@@ -35,5 +36,6 @@ onMounted(check)
       <p v-else class="text-muted-foreground">Đang kiểm tra backend…</p>
     </div>
     <Button variant="outline" @click="check">Kiểm tra lại</Button>
+    <ThemeToggle />
   </main>
 </template>

@@ -26,3 +26,8 @@ npm run format
 
 - `npm run build`, `npm run test:unit`, `npm run lint` đều qua.
 - Thay đổi nghiệp vụ/công nghệ đã phản ánh vào `docs/` (gốc repo).
+
+## Router và giao diện sáng/tối
+
+- Route tách theo bề mặt: `src/router/customer.ts` (`/m`), `admin.ts` (`/admin`), `kds.ts` (`/kds`); `index.ts` chỉ ghép. Thêm route chỉ sửa file của bề mặt đó.
+- Chế độ sáng/tối: `src/lib/theme.ts` (`useTheme`, `initTheme`), điều khiển `components/ThemeToggle.vue`; lưu `localStorage` khóa `sora-theme`, mặc định theo hệ thống.
