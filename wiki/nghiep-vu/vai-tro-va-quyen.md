@@ -21,6 +21,7 @@ sources: [docs/nghiep-vu.md#2-vai-trò--phân-quyền]
 - Nhân viên và bếp làm việc tại **1 chi nhánh mỗi lần đăng nhập** (chọn chi nhánh nếu được giao nhiều) — bảng `user_branches` ghi quan hệ này, cột `station` dùng cho vai trò bếp.
 - Mọi thao tác sửa giá, hủy món, đóng bàn đều ghi `audit_logs` (ai, chi nhánh nào, lúc nào, giá trị cũ → mới).
 - Đăng nhập bằng số điện thoại hoặc email cùng mật khẩu. Tài khoản bị tắt (`active = false`) không đăng nhập được, và phiên đang có cũng bị đăng xuất ở yêu cầu kế tiếp; lỗi trả chung một thông báo để không lộ tài khoản có tồn tại hay không (A-01, chi tiết [[dang-nhap-va-phien]]).
+- Backend chặn theo vai trò bằng khai báo ở nhóm route (A-04, [[kiem-vai-tro]]): chưa đăng nhập → 401, sai vai trò → 403 `forbidden`.
 - Manager chỉ tạo được staff/kitchen cho chi nhánh mình (xem hạng mục A-08 trong [[lo-trinh-trien-khai]]).
 
 ## Liên quan
