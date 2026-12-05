@@ -127,7 +127,7 @@ Phần lớn độc lập với nhau, làn nào cũng bắt đầu được ngay
 | ✅ B-03 | API danh sách / tạo / sửa chi nhánh | BE | 3 | N-08, A-05 | Mã chi nhánh duy nhất, dạng an toàn cho URL |
 | ✅ B-04 | Màn danh sách + form chi nhánh | FE | 3 | B-03 (hđ), N-17 | |
 | ✅ B-05 | Hàm `is_open(branch, at)` + "giờ mở cửa tiếp theo" | BE | 3 | N-08 | Test giờ VN, qua nửa đêm, ngày nghỉ (BR-07) |
-| B-06 | Giờ mở cửa theo thứ + ngày nghỉ: API và form | BE+FE | 3 | B-03, B-05 | |
+| ✅ B-06 | Giờ mở cửa theo thứ + ngày nghỉ: API và form | BE+FE | 3 | B-03, B-05 | |
 | B-07 | Cấu hình chi nhánh: cho khách tự gọi, tự xác nhận, ngưỡng cảnh báo bếp | BE+FE | 2 | B-03 | |
 | B-08 | API tạm đóng / mở lại chi nhánh | BE | 2 | B-03, F-01 | Chặn khi còn phiên mở (BR-16); ghi nhật ký |
 | B-09 | Nút tạm đóng + trang QR "tạm nghỉ" cho khách | FE | 2 | B-08, F-03 | |
@@ -138,9 +138,9 @@ Phần lớn độc lập với nhau, làn nào cũng bắt đầu được ngay
 | Mã | Hạng mục | Phạm vi | Giờ | Phụ thuộc | Tiêu chí xong |
 | --- | --- | --- | --- | --- | --- |
 | ✅ C-01 | Migration `categories` + API thêm/sửa/ẩn/xóa, khung giờ | BE | 3 | A-05 | Không xóa danh mục còn món |
-| C-02 | Màn danh mục | FE | 3 | C-01 (hđ), N-17 | |
+| ✅ C-02 | Màn danh mục | FE | 3 | C-01 (hđ), N-17 | |
 | ✅ C-03 | Migration `menu_items` + model | BE | 2 | C-01 | Xóa mềm `deleted_at`; tiền là số nguyên; **nối hàm đếm món của danh mục (`count_items` ở C-01, đang trả 0) vào bảng món thật** và thêm test tích hợp: xóa danh mục còn món → 409 `category_not_empty` |
-| C-04 | API tạo/sửa món + validate | BE | 3 | C-03 | Theo bảng 4.2: tên 1–80 không trùng trong danh mục, giá ≥ 0 làm tròn, giá gốc > giá bán, mô tả ≤ 300 |
+| ✅ C-04 | API tạo/sửa món + validate | BE | 3 | C-03 | Theo bảng 4.2: tên 1–80 không trùng trong danh mục, giá ≥ 0 làm tròn, giá gốc > giá bán, mô tả ≤ 300 |
 | C-05 | API danh sách món (lọc), xóa mềm, đổi trạng thái | BE | 2 | C-03 | Món xóa mềm vẫn đọc được từ đơn cũ |
 | C-06 | Màn danh sách món (lọc danh mục, trạng thái, tìm) | FE | 3 | C-05 (hđ) | |
 | C-07 | Form món: tên, danh mục, giá, giá gốc, mô tả, nhãn, trạm, trạng thái, khung giờ | FE | 3 | C-04 (hđ) | |
@@ -160,7 +160,7 @@ Phần lớn độc lập với nhau, làn nào cũng bắt đầu được ngay
 | --- | --- | --- | --- | --- | --- |
 | ✅ D-01 | Migration `areas` + API | BE | 2 | N-08, A-05 | Theo chi nhánh, có thứ tự |
 | D-02 | Màn khu vực | FE | 2 | D-01 (hđ), N-17 | |
-| D-03 | Migration `tables` + API CRUD + sinh token | BE | 3 | D-01 | Token ngẫu nhiên ≥ 12 ký tự, unique; tên không trùng trong chi nhánh |
+| ✅ D-03 | Migration `tables` + API CRUD + sinh token | BE | 3 | D-01 | Token ngẫu nhiên ≥ 12 ký tự, unique; tên không trùng trong chi nhánh |
 | D-04 | API tạo bàn hàng loạt (B01–B20) | BE | 2 | D-03 | Báo rõ tên trùng |
 | D-05 | Màn bàn + hộp thoại tạo hàng loạt | FE | 3 | D-03 (hđ), D-04 (hđ) | |
 | D-06 | API đổi QR (thu hồi token) | BE | 2 | D-03, N-10 | Token cũ hết hiệu lực ngay; ghi nhật ký |
@@ -411,7 +411,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [x] `B-03` — API danh sách / tạo / sửa chi nhánh
 - [x] `B-04` — Màn danh sách + form chi nhánh
 - [x] `B-05` — Hàm `is_open(branch, at)` + "giờ mở cửa tiếp theo"
-- [ ] `B-06` — Giờ mở cửa theo thứ + ngày nghỉ: API và form
+- [x] `B-06` — Giờ mở cửa theo thứ + ngày nghỉ: API và form
 - [ ] `B-07` — Cấu hình chi nhánh: cho khách tự gọi, tự xác nhận, ngưỡng cảnh báo bếp
 - [ ] `B-08` — API tạm đóng / mở lại chi nhánh
 - [ ] `B-09` — Nút tạm đóng + trang QR "tạm nghỉ" cho khách
@@ -420,9 +420,9 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 ### Làn C — Menu chung
 
 - [x] `C-01` — Migration `categories` + API thêm/sửa/ẩn/xóa, khung giờ
-- [ ] `C-02` — Màn danh mục
+- [x] `C-02` — Màn danh mục
 - [x] `C-03` — Migration `menu_items` + model
-- [ ] `C-04` — API tạo/sửa món + validate
+- [x] `C-04` — API tạo/sửa món + validate
 - [ ] `C-05` — API danh sách món (lọc), xóa mềm, đổi trạng thái
 - [ ] `C-06` — Màn danh sách món (lọc danh mục, trạng thái, tìm)
 - [ ] `C-07` — Form món: tên, danh mục, giá, giá gốc, mô tả, nhãn, trạm, trạng thái, khung giờ
@@ -440,7 +440,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 
 - [x] `D-01` — Migration `areas` + API
 - [ ] `D-02` — Màn khu vực
-- [ ] `D-03` — Migration `tables` + API CRUD + sinh token
+- [x] `D-03` — Migration `tables` + API CRUD + sinh token
 - [ ] `D-04` — API tạo bàn hàng loạt (B01–B20)
 - [ ] `D-05` — Màn bàn + hộp thoại tạo hàng loạt
 - [ ] `D-06` — API đổi QR (thu hồi token)
