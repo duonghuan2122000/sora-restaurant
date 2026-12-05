@@ -1,0 +1,13 @@
+   Compiling sora-restaurant-be v0.1.0 (/home/user/sora-restaurant/.claude/worktrees/agent-adb5ff11d913d941c/app/be)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.89s
+     Running tests/menu_items.rs (/root/.cargo/build/laravel-rust/debug/deps/menu_items-524ddbf403ac08d0)
+
+running 5 tests
+test gia_am_bi_tu_choi ... ok
+test luu_mon_voi_gia_nguyen_va_mac_dinh ... ok
+test xoa_mem_an_khoi_truy_van_va_dung_lai_ten ... ok
+test xoa_danh_muc_chi_con_mon_da_xoa_hoac_rong_thanh_cong ... ok
+test xoa_danh_muc_con_mon_bi_409 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.40s
+

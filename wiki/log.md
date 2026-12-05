@@ -135,3 +135,6 @@ Nguồn: `.specify/specs/A-09/` (spec, plan, research, contracts, tasks, evidenc
 
 ## [2026-12-05] update | Lộ trình: thêm hạng mục xử lý việc còn treo
 Nguồn: `docs/lo-trinh.md`. Thêm A-12 (thu hồi phiên khi khóa/đặt lại mật khẩu, đóng lệch spec FR-003 của A-09), A-13 (chốt ngưỡng khóa đăng nhập sai + bộ đếm dùng chung, từ A-02), A-14 và B-10 (ảnh bằng chứng giao diện trên backend thật cho A-06, B-02); C-03 thêm tiêu chí nối `count_items` của C-01 vào bảng món thật. Chưa thay đổi gì ở [[lo-trinh-trien-khai]] vì các mã mới không nằm trong mốc M1–M4.
+
+## [2026-12-05] ingest | C-03 Migration menu_items + model
+Nguồn: `.specify/specs/C-03/` (spec, plan, research, data-model, tasks, evidence), code `database/migrations/2026_12_05_000009_create_menu_items_table.rs`, `src/services/menu_items.rs`, `services/categories.rs`, `tests/menu_items.rs`. Tạo [[mon-an-menu]]; cập nhật [[danh-muc-menu]], index, [[trang-thai-code]], [[lo-trinh-trien-khai]].

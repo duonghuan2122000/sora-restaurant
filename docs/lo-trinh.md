@@ -139,7 +139,7 @@ Phần lớn độc lập với nhau, làn nào cũng bắt đầu được ngay
 | --- | --- | --- | --- | --- | --- |
 | ✅ C-01 | Migration `categories` + API thêm/sửa/ẩn/xóa, khung giờ | BE | 3 | A-05 | Không xóa danh mục còn món |
 | C-02 | Màn danh mục | FE | 3 | C-01 (hđ), N-17 | |
-| C-03 | Migration `menu_items` + model | BE | 2 | C-01 | Xóa mềm `deleted_at`; tiền là số nguyên; **nối hàm đếm món của danh mục (`count_items` ở C-01, đang trả 0) vào bảng món thật** và thêm test tích hợp: xóa danh mục còn món → 409 `category_not_empty` |
+| ✅ C-03 | Migration `menu_items` + model | BE | 2 | C-01 | Xóa mềm `deleted_at`; tiền là số nguyên; **nối hàm đếm món của danh mục (`count_items` ở C-01, đang trả 0) vào bảng món thật** và thêm test tích hợp: xóa danh mục còn món → 409 `category_not_empty` |
 | C-04 | API tạo/sửa món + validate | BE | 3 | C-03 | Theo bảng 4.2: tên 1–80 không trùng trong danh mục, giá ≥ 0 làm tròn, giá gốc > giá bán, mô tả ≤ 300 |
 | C-05 | API danh sách món (lọc), xóa mềm, đổi trạng thái | BE | 2 | C-03 | Món xóa mềm vẫn đọc được từ đơn cũ |
 | C-06 | Màn danh sách món (lọc danh mục, trạng thái, tìm) | FE | 3 | C-05 (hđ) | |
@@ -421,7 +421,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 
 - [x] `C-01` — Migration `categories` + API thêm/sửa/ẩn/xóa, khung giờ
 - [ ] `C-02` — Màn danh mục
-- [ ] `C-03` — Migration `menu_items` + model
+- [x] `C-03` — Migration `menu_items` + model
 - [ ] `C-04` — API tạo/sửa món + validate
 - [ ] `C-05` — API danh sách món (lọc), xóa mềm, đổi trạng thái
 - [ ] `C-06` — Màn danh sách món (lọc danh mục, trạng thái, tìm)
