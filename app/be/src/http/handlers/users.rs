@@ -1,7 +1,8 @@
 //! Quản lý nhân viên (A-07): danh sách, tạo, sửa. Chỉ Owner và Manager (khai báo ở route).
 //!
 //! Owner thấy và thao tác trên mọi nhân viên (trừ tài khoản owner). Manager chỉ trên người được giao ít nhất
-//! một chi nhánh của mình, chỉ tạo staff/kitchen và chỉ giao chi nhánh trong phạm vi (A-08 bổ sung trạm bếp).
+//! một chi nhánh của mình, chỉ tạo staff/kitchen và chỉ giao chi nhánh trong phạm vi. Nhân viên bếp (A-08) thuộc
+//! đúng một chi nhánh và có một trạm chế biến.
 //! Khóa/mở tài khoản và mật khẩu thuộc A-09.
 
 use std::collections::BTreeMap;
@@ -24,6 +25,9 @@ use crate::models::User;
 pub const ASSIGNABLE_ROLES: [&str; 3] = ["manager", "staff", "kitchen"];
 /// Vai trò Manager được phép tạo.
 const MANAGER_ROLES: [&str; 2] = ["staff", "kitchen"];
+
+/// Trạm chế biến của nhân viên bếp: Bếp, Bar, Quầy.
+pub const STATIONS: [&str; 3] = ["kitchen", "bar", "counter"];
 
 const MAX_PER_PAGE: u32 = 100;
 const OUT_OF_SCOPE: &str = "Bạn không được quản lý nhân viên này.";
@@ -67,6 +71,13 @@ pub struct StaffFilters {
     per_page: u32,
 }
 
+/// Trạm gán cho một chi nhánh được giao.
+#[laravel::input]
+pub struct StationAssignment {
+    branch_id: i64,
+    station: Option<String>,
+}
+
 #[laravel::input]
 #[validate(anyone)]
 pub struct StoreStaff {
@@ -81,6 +92,7 @@ pub struct StoreStaff {
     #[validate(required)]
     role: String,
     branches: Vec<i64>,
+    stations: Option<Vec<StationAssignment>>,
 }
 
 #[laravel::input]
@@ -95,6 +107,7 @@ pub struct UpdateStaff {
     #[validate(required)]
     role: Sometimes<String>,
     branches: Sometimes<Vec<i64>>,
+    stations: Sometimes<Vec<StationAssignment>>,
 }
 
 /// Email lưu chữ thường (đăng nhập tra cứu chữ thường); rỗng → `None`.
@@ -139,6 +152,43 @@ pub fn merge_branches(current: &[i64], requested: &[i64], scope: &BranchScope) -
     }
     out.sort_unstable();
     out
+}
+
+/// Trạm theo chi nhánh sau khi kiểm quy tắc nhân viên bếp; lỗi là `(trường, thông báo)`.
+/// `require` bật khi tạo/đổi vai trò/đổi chi nhánh/đổi trạm: bếp phải có đúng một chi nhánh và trạm cho chi nhánh đó.
+pub fn validate_kitchen(
+    role: &str,
+    branches: &[i64],
+    requested: &[StationAssignment],
+    require: bool,
+) -> Result<BTreeMap<i64, String>, (&'static str, &'static str)> {
+    let mut stations = BTreeMap::new();
+    for item in requested {
+        let station = item.station.as_deref().unwrap_or_default();
+        if !STATIONS.contains(&station) {
+            return Err(("stations", "Trạm không hợp lệ."));
+        }
+        if !branches.contains(&item.branch_id) {
+            return Err(("stations", "Trạm gán cho chi nhánh không được giao."));
+        }
+        stations.insert(item.branch_id, station.to_owned());
+    }
+    if role != "kitchen" {
+        return if stations.is_empty() {
+            Ok(stations)
+        } else {
+            Err(("stations", "Chỉ nhân viên bếp có trạm."))
+        };
+    }
+    if require {
+        if branches.len() != 1 {
+            return Err(("branches", "Nhân viên bếp chỉ thuộc một chi nhánh."));
+        }
+        if !stations.contains_key(&branches[0]) {
+            return Err(("stations", "Cần chọn trạm cho nhân viên bếp."));
+        }
+    }
+    Ok(stations)
 }
 
 fn invalid(field: &str, message: &str) -> laravel::Error {
@@ -342,6 +392,17 @@ async fn replace_branches(user_id: i64, wanted: &[i64]) -> laravel::Result<()> {
     Ok(())
 }
 
+async fn apply_stations(user_id: i64, stations: &BTreeMap<i64, String>) -> laravel::Result<()> {
+    for (branch_id, station) in stations {
+        db::query!(
+            "UPDATE user_branches SET station = {station} WHERE user_id = {user_id} AND branch_id = {branch_id}"
+        )
+        .update()
+        .await?;
+    }
+    Ok(())
+}
+
 fn audit_snapshot(account: &StaffAccount) -> serde_json::Value {
     json!({
         "name": account.name,
@@ -349,6 +410,7 @@ fn audit_snapshot(account: &StaffAccount) -> serde_json::Value {
         "phone": account.phone,
         "role": account.role,
         "branches": account.branches.iter().map(|b| b.id).collect::<Vec<_>>(),
+        "stations": account.branches.iter().map(|b| json!({"branch_id": b.id, "station": b.station})).collect::<Vec<_>>(),
     })
 }
 
@@ -362,6 +424,9 @@ pub async fn store(
     if email.is_none() && phone.is_none() {
         return Err(invalid("email", "Cần nhập email hoặc số điện thoại."));
     }
+    if !is_owner(&actor.role) && !role_allowed(&actor.role, &form.role) {
+        return Err(ApiError::forbidden("Bạn không được tạo tài khoản với vai trò này."));
+    }
     if !ASSIGNABLE_ROLES.contains(&form.role.as_str()) {
         return Err(invalid("role", "Vai trò không hợp lệ."));
     }
@@ -369,13 +434,17 @@ pub async fn store(
     let branches = dedupe(&form.branches);
     check_branches_exist(&branches).await?;
 
-    if !role_allowed(&actor.role, &form.role) {
-        return Err(ApiError::forbidden("Bạn không được tạo tài khoản với vai trò này."));
-    }
     let scope = branch_scope(&actor).await?;
     if branches.iter().any(|id| !scope.contains(*id)) {
         return Err(ApiError::forbidden(NOT_ASSIGNED));
     }
+    let stations = validate_kitchen(
+        &form.role,
+        &branches,
+        form.stations.as_deref().unwrap_or_default(),
+        true,
+    )
+    .map_err(|(field, message)| invalid(field, message))?;
 
     check_unique_contact(&email, &phone, None).await?;
 
@@ -390,6 +459,7 @@ pub async fn store(
         })
         .await?;
         replace_branches(user.id, &branches).await?;
+        apply_stations(user.id, &stations).await?;
         laravel::Result::Ok(user.id)
     })
     .await?;
@@ -474,6 +544,21 @@ pub async fn update(
         None => current_branches.clone(),
     };
 
+    let requested = form.stations.present();
+    if requested.is_some_and(|items| items.iter().any(|item| !scope.contains(item.branch_id))) {
+        return Err(ApiError::forbidden(NOT_ASSIGNED));
+    }
+    let require =
+        role == "kitchen" && (role != before.role || form.branches.present().is_some() || requested.is_some());
+    let stations = validate_kitchen(
+        &role,
+        &branches,
+        requested.map(Vec::as_slice).unwrap_or_default(),
+        require,
+    )
+    .map_err(|(field, message)| invalid(field, message))?;
+    let clear_stations = before.role == "kitchen" && role != "kitchen";
+
     check_unique_contact(&email, &phone, Some(id)).await?;
 
     db::transaction(async |_tx| {
@@ -484,6 +569,12 @@ pub async fn update(
         .update()
         .await?;
         replace_branches(id, &branches).await?;
+        if clear_stations {
+            db::query!("UPDATE user_branches SET station = NULL WHERE user_id = {id}")
+                .update()
+                .await?;
+        }
+        apply_stations(id, &stations).await?;
         laravel::Result::Ok(())
     })
     .await?;
@@ -535,6 +626,30 @@ mod tests {
         assert_eq!(merge_branches(&[1, 3], &[2], &scope), vec![2, 3]);
         assert_eq!(merge_branches(&[1], &[1, 2], &scope), vec![1, 2]);
         assert_eq!(merge_branches(&[1], &[], &scope), Vec::<i64>::new());
+    }
+
+    fn assign(branch_id: i64, station: &str) -> StationAssignment {
+        StationAssignment {
+            branch_id,
+            station: Some(station.to_owned()),
+        }
+    }
+
+    #[test]
+    fn quy_tac_nhan_vien_bep() {
+        assert!(validate_kitchen("kitchen", &[1], &[assign(1, "bar")], true).is_ok());
+        assert_eq!(validate_kitchen("kitchen", &[1], &[], true).unwrap_err().0, "stations");
+        assert_eq!(
+            validate_kitchen("kitchen", &[1, 2], &[assign(1, "bar")], true)
+                .unwrap_err()
+                .0,
+            "branches"
+        );
+        assert!(validate_kitchen("kitchen", &[1], &[assign(1, "xyz")], true).is_err());
+        assert!(validate_kitchen("kitchen", &[1], &[assign(2, "bar")], true).is_err());
+        assert!(validate_kitchen("kitchen", &[1, 2], &[], false).is_ok());
+        assert!(validate_kitchen("staff", &[1], &[assign(1, "bar")], false).is_err());
+        assert!(validate_kitchen("staff", &[1], &[], true).is_ok());
     }
 
     #[test]

@@ -38,6 +38,7 @@ export function installAuthGuard(router: Router) {
     if (needsAuth && !auth.user) return loginLocation(to.fullPath)
     if (guestOnly && auth.user) return safeRedirect(to.query.redirect) ?? homeFor(auth.user)
     if (needsAuth && auth.user) {
+      if (to.matched.some((r) => r.meta.ownerOnly) && auth.user.role !== 'owner') return '/admin'
       const optional = to.matched.some((r) => r.meta.branchOptional)
       if (!optional && auth.needsBranch) return branchLocation(to.fullPath)
       if (to.name === 'branch-select' && !auth.needsBranch && auth.branches.length < 2) {
