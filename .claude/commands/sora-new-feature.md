@@ -27,6 +27,16 @@ Có ba cách gọi:
   - `✅ N-01` — đã xong (implement + test qua)
 - Một phụ thuộc **đã thỏa** khi hạng mục đó là `✅`. Phụ thuộc ghi kèm `(hđ)` (chỉ cần hợp đồng API) thỏa khi hạng mục đó là `✅` hoặc `🚧`. Phụ thuộc `—` là không có.
 
+## Không chạy song song
+
+`/sora-new-feature` chỉ làm **một hạng mục tại một thời điểm** trên toàn repo — không chạy song song nhiều phiên cho nhiều hạng mục khác nhau, vì cả hai sẽ cùng sửa `docs/lo-trinh.md` và có thể cùng đụng các file dùng chung (routes, migrations, seeder...) theo mục 1 của file đó.
+
+Trước khi làm bước "Xác định hạng mục cần làm", quét toàn bộ `docs/lo-trinh.md` tìm dòng đang `🚧 <mã khác>`:
+
+- Nếu có và mã đó **khác** mã đang được yêu cầu (hoặc không truyền mã) → dừng ngay, báo: "Hạng mục `<mã khác>` đang được thi công (🚧). Không chạy `/sora-new-feature` song song cho hạng mục khác — hoàn tất hoặc dừng hạng mục đó trước." Không tự chọn hạng mục kế tiếp, không tạo PBI mới.
+- Nếu có và mã đó **chính là** mã đang được yêu cầu → đây là tiếp tục hạng mục đang làm, xử lý theo nhánh "Đã 🚧" ở bước 1 dưới đây như bình thường.
+- Mã PBI kèm mô tả tính năng ngoài lộ trình (nhánh thứ ba của "Đầu vào") không đụng `docs/lo-trinh.md` nên không bị chặn bởi quy tắc này, nhưng vẫn không chạy cùng lúc với một phiên khác đang thi công hạng mục lộ trình — nếu phát hiện `🚧` của hạng mục khác, báo cho người dùng biết trước khi tiếp tục để họ quyết định.
+
 ## Xác định hạng mục cần làm
 
 1. **Có mã hạng mục** → tìm dòng có mã đó.
@@ -69,5 +79,6 @@ Các bước:
 6. **Cập nhật docs/lo-trinh.md** (chỉ khi làm theo hạng mục lộ trình): khi đã implement xong và mọi kiểm tra trong mục "Trước khi báo xong" của `CLAUDE.md` đều qua, đổi ô Mã từ `🚧 <mã>` thành `✅ <mã>`. Không đánh `✅` khi còn task/test chưa qua.
    - Nếu khi làm phát hiện hạng mục vượt 4 giờ và đã tách nhỏ (theo nguyên tắc ở mục 1 của docs/lo-trinh.md) → thêm các dòng `<mã>a`, `<mã>b`… ngay dưới dòng gốc, đánh dấu phần đã xong, ghi chú ngắn ở cột Tiêu chí xong.
    - Nếu làm thay đổi nghiệp vụ hoặc công nghệ → cập nhật `docs/nghiep-vu.md` / `docs/yeu-cau-phi-chuc-nang.md` cho khớp.
+   - Đồng bộ mục "10. Checklist tiến độ thi công" ở cuối file: tick `- [ ]` thành `- [x]` cho đúng dòng `<mã>` (và bỏ hậu tố "🚧 (đang làm)" nếu có). Nếu vừa tách nhỏ hạng mục ở trên, thêm dòng checkbox tương ứng cho `<mã>a`, `<mã>b`… vào đúng mục làn.
 
 Sau khi cả 6 bước hoàn tất, báo cáo tóm tắt: hạng mục lộ trình (mã + tên), đường dẫn `.specify/specs/<mã-pbi>/`, trạng thái từng bước (spec, plan, tasks, implement, wiki, lộ trình), bằng chứng test (đường dẫn ảnh + file test case), và hạng mục kế tiếp đủ điều kiện làm trong docs/lo-trinh.md.

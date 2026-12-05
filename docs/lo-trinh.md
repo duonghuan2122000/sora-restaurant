@@ -352,3 +352,220 @@ Mỗi người giữ một số làn để ít chuyển ngữ cảnh; hết vi�
 | 4 (FE quản trị/vận hành) | N-17, N-18, N-20, A/B/C/D/E (FE), S (FE), K (FE), RT-09…RT-11 | |
 
 Làn Q, P và phần còn lại của R chia cho ai rảnh trước sau M2.
+
+## 10. Checklist tiến độ thi công
+
+Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở mục 3–7. Tick `- [x]` khi hạng mục đã `✅` trong bảng tương ứng; không tick trước đó, vì các bảng ở mục 3–7 vẫn là nguồn thẩm quyền (phụ thuộc, tiêu chí xong). `/sora-new-feature` tự đồng bộ ô này ở bước 6 khi đánh `✅` trong bảng.
+
+### Đợt 0 — Nền tảng
+
+- [ ] `N-01` — Spike xác thực cho frontend tách riêng (cookie session hay token)
+- [ ] `N-02` — Spike Garage: URL tải lên tạm, URL công khai, URL tạm 5 phút
+- [ ] `N-03` — Spike Reverb tự host + queue worker, chốt driver queue
+- [ ] `N-04` — Spike Echo trên Vue nhận sự kiện
+- [ ] `N-05` — Spike `POST /broadcasting/auth` với cách xác thực đã chốt
+- [ ] `N-06` — MySQL cho test, bật `.refresh_database()`
+- [ ] `N-07` — Tách `routes/api` thành module theo làn
+- [ ] `N-08` — Migration `brand_settings`, `branches`
+- [ ] `N-09` — Migration `users`, `user_branches`
+- [ ] `N-10` — Migration `audit_logs` + hàm dùng chung ghi nhật ký
+- [ ] `N-11` — Seeder mẫu: 1 thương hiệu, 2 chi nhánh, 1 người mỗi vai trò
+- [ ] `N-12` — Quy ước lỗi JSON ở BE (mã lỗi, thông báo tiếng Việt, lỗi theo trường)
+- [ ] `N-13` — `api.ts` đọc lỗi theo quy ước + hiện lỗi theo trường trên form
+- [ ] `N-14` — Định dạng tiền VNĐ, giờ, ngày dùng chung (FE)
+- [ ] `N-15` — Router tách file theo bề mặt + chế độ sáng/tối
+- [ ] `N-16` — Layout khách (theo prototype)
+- [ ] `N-17` — Layout quản trị: thanh bên/thanh trên, thu gọn trên điện thoại
+- [ ] `N-18` — Layout KDS toàn màn hình
+- [ ] `N-19` — CI backend: fmt, clippy, test với MySQL
+- [ ] `N-20` — CI frontend: build, lint, test
+- [ ] `N-21` — API cấp URL tải ảnh lên + xác nhận ảnh (loại, ≤ 5 MB)
+- [ ] `N-22` — Nén ảnh về WebP ≤ 300 KB, cắt vuông
+- [ ] `N-23` — Component tải ảnh dùng chung (chọn, xem trước, tiến độ)
+
+### Làn A — Tài khoản & phân quyền
+
+- [ ] `A-01` — API đăng nhập / đăng xuất / thông tin người đang đăng nhập
+- [ ] `A-02` — Giới hạn số lần đăng nhập sai
+- [ ] `A-03` — Màn đăng nhập + store phiên đăng nhập + chặn route cần đăng nhập
+- [ ] `A-04` — Middleware kiểm vai trò
+- [ ] `A-05` — Helper kiểm chi nhánh được giao
+- [ ] `A-06` — Chọn chi nhánh làm việc khi được giao nhiều
+- [ ] `A-07` — API danh sách / tạo / sửa nhân viên
+- [ ] `A-08` — Quy tắc Manager chỉ tạo staff/kitchen chi nhánh mình; gán trạm cho bếp
+- [ ] `A-09` — API khóa/mở tài khoản, đặt lại mật khẩu
+- [ ] `A-10` — Màn danh sách nhân viên (lọc vai trò, chi nhánh)
+- [ ] `A-11` — Form tạo/sửa nhân viên, khóa, đặt lại mật khẩu
+
+### Làn B — Thương hiệu & chi nhánh
+
+- [ ] `B-01` — API đọc/sửa thông tin thương hiệu
+- [ ] `B-02` — Màn thông tin thương hiệu (tên, màu, logo, ảnh bìa)
+- [ ] `B-03` — API danh sách / tạo / sửa chi nhánh
+- [ ] `B-04` — Màn danh sách + form chi nhánh
+- [ ] `B-05` — Hàm `is_open(branch, at)` + "giờ mở cửa tiếp theo"
+- [ ] `B-06` — Giờ mở cửa theo thứ + ngày nghỉ: API và form
+- [ ] `B-07` — Cấu hình chi nhánh: cho khách tự gọi, tự xác nhận, ngưỡng cảnh báo bếp
+- [ ] `B-08` — API tạm đóng / mở lại chi nhánh
+- [ ] `B-09` — Nút tạm đóng + trang QR "tạm nghỉ" cho khách
+
+### Làn C — Menu chung
+
+- [ ] `C-01` — Migration `categories` + API thêm/sửa/ẩn/xóa, khung giờ
+- [ ] `C-02` — Màn danh mục
+- [ ] `C-03` — Migration `menu_items` + model
+- [ ] `C-04` — API tạo/sửa món + validate
+- [ ] `C-05` — API danh sách món (lọc), xóa mềm, đổi trạng thái
+- [ ] `C-06` — Màn danh sách món (lọc danh mục, trạng thái, tìm)
+- [ ] `C-07` — Form món: tên, danh mục, giá, giá gốc, mô tả, nhãn, trạm, trạng thái, khung giờ
+- [ ] `C-08` — Gắn ảnh vào món (form + lưu)
+- [ ] `C-09` — Migration `option_groups`, `options` + API
+- [ ] `C-10` — Màn nhóm tùy chọn và lựa chọn
+- [ ] `C-11` — Migration `item_option_groups` + API gắn/bỏ/sắp nhóm vào món
+- [ ] `C-12` — Phần gắn nhóm tùy chọn trong form món
+- [ ] `C-13` — API sắp thứ tự danh mục và món
+- [ ] `C-14` — Kéo thả sắp thứ tự (dùng được bằng cảm ứng)
+- [ ] `C-15` — Nhân bản món (cả nhóm tùy chọn)
+- [ ] `C-16` — Áp dụng món mới cho tất cả hoặc một số chi nhánh
+
+### Làn D — Khu vực, bàn & QR
+
+- [ ] `D-01` — Migration `areas` + API
+- [ ] `D-02` — Màn khu vực
+- [ ] `D-03` — Migration `tables` + API CRUD + sinh token
+- [ ] `D-04` — API tạo bàn hàng loạt (B01–B20)
+- [ ] `D-05` — Màn bàn + hộp thoại tạo hàng loạt
+- [ ] `D-06` — API đổi QR (thu hồi token)
+- [ ] `D-07` — Tải QR PNG/SVG từng bàn + nút đổi QR
+- [ ] `D-08` — PDF in hàng loạt mẫu standee A6
+- [ ] `D-09` — QR chung chi nhánh (chỉ xem menu)
+
+### Làn E — Ghi đè theo chi nhánh
+
+- [ ] `E-01` — Migration `branch_item_overrides` + API bật/tắt bán món tại chi nhánh
+- [ ] `E-02` — Màn "Menu tại chi nhánh" với công tắc bật/tắt
+- [ ] `E-03` — API giá riêng + "Trở về giá chung"
+- [ ] `E-04` — UI giá riêng + đánh dấu chi nhánh đang dùng giá riêng
+- [ ] `E-05` — API trạng thái Tạm hết theo chi nhánh
+- [ ] `E-06` — Màn báo hết món nhanh (công tắc Đang bán / Tạm hết)
+- [ ] `E-07` — Migration `branch_option_overrides` + API hết tùy chọn
+- [ ] `E-08` — Hết tùy chọn trong màn báo hết món
+- [ ] `E-09` — Khung giờ bán riêng chi nhánh: API + UI
+- [ ] `E-10` — Truy vấn menu hiệu lực của chi nhánh
+- [ ] `E-11` — Endpoint menu khách + cache theo chi nhánh + xóa cache khi đổi
+- [ ] `E-12` — "Tự mở bán lại đầu ngày mai": cờ + job
+
+### Làn F — Khách xem menu & giỏ
+
+- [ ] `F-01` — Migration `table_sessions`
+- [ ] `F-02` — API quét QR → kiểm tra → mở hoặc tham gia phiên
+- [ ] `F-03` — Khởi tạo phiên ở FE + trang lỗi QR thân thiện
+- [ ] `F-04` — Type + dữ liệu giả menu khách
+- [ ] `F-05` — Đầu trang menu: logo, chi nhánh, bàn, giờ mở cửa, thông báo
+- [ ] `F-06` — Thanh danh mục dính, cuộn tới danh mục
+- [ ] `F-07` — Thẻ món + danh sách món (nhãn, Tạm hết, ảnh lazy-load)
+- [ ] `F-08` — Tìm món bỏ dấu ("bun bo" → "Bún bò")
+- [ ] `F-09` — Bảng chi tiết món: chọn biến thể/topping theo min/max, ghi chú ≤ 200, số lượng
+- [ ] `F-10` — Hàm tính giá dòng và khóa gộp dòng
+- [ ] `F-11` — Store giỏ: thêm, gộp dòng, sửa, xóa, lưu theo phiên
+- [ ] `F-12` — Màn giỏ hàng
+- [ ] `F-13` — Ngoài giờ mở cửa / ngoài khung giờ món
+
+### Làn H — Gửi đơn & đơn của bàn
+
+- [ ] `H-01` — Migration `order_batches`, `order_items` (gồm mốc thời gian từng trạng thái món)
+- [ ] `H-02` — Hàm kiểm tra và định giá giỏ ở server
+- [ ] `H-03` — Endpoint gửi lượt gọi
+- [ ] `H-04` — Màn xác nhận gửi đơn
+- [ ] `H-05` — Xử lý lỗi hết món / đổi giá khi gửi
+- [ ] `H-06` — API đơn của bàn (mọi lượt gọi trong phiên)
+- [ ] `H-07` — Trang "Đơn của bàn"
+- [ ] `H-08` — Khách tự hủy món Chờ xác nhận: API + nút
+- [ ] `H-09` — Trang "Cảm ơn quý khách" khi phiên đã đóng
+
+### Làn S — Nhân viên phục vụ
+
+- [ ] `S-01` — API lượt gọi chờ xác nhận + xác nhận
+- [ ] `S-02` — Màn lượt gọi chờ xác nhận
+- [ ] `S-03` — API sửa lượt gọi trước khi xác nhận (bớt món, sửa ghi chú)
+- [ ] `S-04` — UI sửa lượt gọi
+- [ ] `S-05` — API hủy món
+- [ ] `S-06` — UI hủy món + chọn lý do
+- [ ] `S-07` — API đóng bàn
+- [ ] `S-08` — API mở lại phiên trong 10 phút
+- [ ] `S-09` — UI đóng bàn / mở lại
+- [ ] `S-10` — API "Chờ bưng" + đánh dấu Đã phục vụ
+- [ ] `S-11` — Màn "Chờ bưng"
+- [ ] `S-12` — API sơ đồ bàn (trạng thái, thời gian ngồi, tổng món)
+- [ ] `S-13` — Màn sơ đồ bàn theo khu vực
+- [ ] `S-14` — Mở bàn thủ công: API + nút
+- [ ] `S-15` — Thêm món hộ khách (dùng lại menu + giỏ của F)
+- [ ] `S-16` — API chuyển bàn
+- [ ] `S-17` — UI chuyển bàn
+- [ ] `S-18` — API gộp bàn
+- [ ] `S-19` — UI gộp bàn
+- [ ] `S-20` — Job phiên mở quá lâu
+
+### Làn K — Màn hình bếp (KDS)
+
+- [ ] `K-01` — API món cần làm theo trạm
+- [ ] `K-02` — Màn KDS: thẻ theo lượt gọi
+- [ ] `K-03` — API chuyển món / cả thẻ Đang làm → Sẵn sàng, hoàn tác
+- [ ] `K-04` — Bấm chuyển trạng thái + nút Hoàn tác 10 giây
+- [ ] `K-05` — Thẻ quá ngưỡng đổi màu
+- [ ] `K-06` — Chế độ gộp món ("Phở bò × 7")
+
+### Làn G — Gọi nhân viên
+
+- [ ] `G-01` — Migration + API khách gọi nhân viên
+- [ ] `G-02` — Nút gọi nhân viên trên trang khách
+- [ ] `G-03` — API + UI nhân viên xử lý yêu cầu
+
+### Làn RT — Thời gian thực
+
+- [ ] `RT-01` — Ủy quyền kênh `branch.{id}.service`, `branch.{id}.kitchen`
+- [ ] `RT-02` — Ủy quyền kênh `user.{id}`
+- [ ] `RT-03` — Composable Echo dùng chung + trạng thái kết nối
+- [ ] `RT-04` — Sự kiện lượt gọi mới → màn nhân viên
+- [ ] `RT-05` — Sự kiện đã xác nhận / hủy món → KDS
+- [ ] `RT-06` — Kênh `session.{token}`: trạng thái món
+- [ ] `RT-07` — Kênh `session.{token}`: đóng bàn, chuyển bàn
+- [ ] `RT-08` — Kênh `branch.{id}.menu`: hết món, đổi giá
+- [ ] `RT-09` — Âm thanh khi có lượt gọi mới / thẻ KDS mới
+- [ ] `RT-10` — Nhắc lượt gọi chờ quá 3 phút
+- [ ] `RT-11` — Sự kiện gọi nhân viên + món sẵn sàng
+- [ ] `RT-12` — Đồng bộ lại dữ liệu sau khi nối lại
+
+### Làn R — Báo cáo
+
+- [ ] `R-00` — Seeder đơn mẫu nhiều ngày, nhiều chi nhánh
+- [ ] `R-01` — API doanh thu theo ngày của chi nhánh
+- [ ] `R-02` — Màn doanh thu theo ngày
+- [ ] `R-03` — Theo tuần/tháng, số phiên, số món, trung bình/bàn
+- [ ] `R-04` — API top món bán chạy / bán ế (danh mục, khung giờ)
+- [ ] `R-05` — Màn top món
+- [ ] `R-06` — Báo cáo hủy món: API + màn
+- [ ] `R-07` — Thời gian phục vụ trung bình: API + màn
+- [ ] `R-08` — Xuất CSV
+- [ ] `R-09` — Tổng hợp toàn chuỗi (Owner)
+- [ ] `R-10` — So sánh chi nhánh cạnh nhau (Owner)
+
+### Làn Q — Lịch sử giá & sửa giá hàng loạt
+
+- [ ] `Q-01` — Migration `price_history` + ghi khi đổi giá chung và giá chi nhánh
+- [ ] `Q-02` — Xem lịch sử giá của món
+- [ ] `Q-03` — API đổi giá chung kèm danh sách chi nhánh đang giữ giá riêng
+- [ ] `Q-04` — Màn xác nhận đổi giá chung (BR-13)
+- [ ] `Q-05` — API sửa giá hàng loạt (%, số tiền, phạm vi) + xem trước
+- [ ] `Q-06` — Màn sửa giá hàng loạt + xem trước
+
+### Làn P — Món riêng chi nhánh & duyệt
+
+- [ ] `P-01` — Migration `item_approvals`, cột `approval_status`
+- [ ] `P-02` — API Manager tạo/sửa món riêng ở trạng thái Nháp, gửi duyệt
+- [ ] `P-03` — Màn món riêng của chi nhánh (Manager)
+- [ ] `P-04` — API Owner duyệt / từ chối (bắt buộc lý do)
+- [ ] `P-05` — Màn hàng chờ duyệt (Owner)
+- [ ] `P-06` — Menu khách chỉ lấy món riêng Đã duyệt
+- [ ] `P-07` — Sửa món đã duyệt → lưu bản đề xuất, khách vẫn thấy bản cũ
+- [ ] `P-08` — Thông báo món chờ duyệt / kết quả duyệt
