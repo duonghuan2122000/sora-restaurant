@@ -17,24 +17,24 @@ jobs:
         name: Rust
         runs-on: ubuntu-latest
         services:
-            postgres:
-                image: postgres:18-alpine
+            mysql:
+                image: mysql:8
                 env:
-                    POSTGRES_PASSWORD: password
-                    POSTGRES_DB: laravel
+                    MYSQL_ROOT_PASSWORD: password
+                    MYSQL_DATABASE: sora_restaurant
                 ports:
-                    - 5432:5432
+                    - 3306:3306
                 options: >-
-                    --health-cmd "pg_isready -U postgres"
+                    --health-cmd "mysqladmin ping -h 127.0.0.1 -proot"
                     --health-interval 5s
                     --health-timeout 5s
                     --health-retries 10
         env:
             CARGO_TERM_COLOR: always
             CARGO_INCREMENTAL: 0
-            # Override .cargo/config.toml's shared local build-dir for rust-cache...
+            # Ghi đè build-dir dùng chung trong .cargo/config.toml để rust-cache hoạt động đúng.
             CARGO_BUILD_BUILD_DIR: '{workspace-root}/target'
-            DATABASE_URL: postgres://postgres:password@127.0.0.1:5432/laravel
+            DATABASE_URL: mysql://root:password@127.0.0.1:3306/sora_restaurant
         steps:
             - uses: actions/checkout@v7
 
@@ -54,26 +54,3 @@ jobs:
 
             - name: Test
               run: cargo test
-
-    frontend:
-        name: Frontend
-        runs-on: ubuntu-latest
-        steps:
-            - uses: actions/checkout@v7
-
-            - uses: actions/setup-node@v7
-              with:
-                  node-version: 24
-                  cache: npm
-
-            - name: Install dependencies
-              run: npm ci
-
-            - name: Typecheck
-              run: npm run types:check
-
-            - name: Lint and format
-              run: npm run check
-
-            - name: Build assets
-              run: npm run build

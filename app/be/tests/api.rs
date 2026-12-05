@@ -1,9 +1,9 @@
 use laravel::testing::prelude::*;
 
 #[laravel::test]
-async fn the_api_reports_laravels_version(app: Application) {
-    app.get("/api/version")
+async fn health_returns_ok(app: Application) {
+    app.get("/api/health")
         .await
         .assert_ok()
-        .assert_json(json!({ "laravel": laravel::VERSION }));
+        .assert_json_path("status", "ok");
 }

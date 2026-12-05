@@ -1,6 +1,6 @@
 use std::process::ExitCode;
 
-// mimalloc handles a server's many small, short-lived allocations across threads faster than the system allocator...
+// mimalloc xử lý nhiều allocation nhỏ, ngắn hạn trên nhiều thread của server nhanh hơn allocator mặc định.
 #[global_allocator]
 static GLOBAL: mimalloc::MiMalloc = mimalloc::MiMalloc;
 
