@@ -37,6 +37,11 @@ CI: `.github/workflows/fe.yml` chạy oxlint, eslint (không `--fix`), `npm run 
 - Chế độ sáng/tối: `src/lib/theme.ts` (`useTheme`, `initTheme`), điều khiển `components/ThemeToggle.vue`; lưu `localStorage` khóa `sora-theme`, mặc định theo hệ thống.
 - Layout KDS: `src/layouts/KdsLayout.vue` (toàn màn hình, nền tối ép bằng class `dark` ở gốc, chữ lớn, slot `actions` ở đầu trang); mọi route `/kds` là con của layout này trong `router/kds.ts`.
 
+## Tải ảnh (N-23)
+
+- `src/components/ImageUploader.vue`: `<ImageUploader purpose="logo|cover|item" v-model="url" :disabled />`; phát thêm `uploaded` (`UploadedImage` có `path` để lưu, `url` để hiển thị). Chọn/kéo thả, xem trước, tiến độ, lỗi, thử lại, xóa.
+- Logic ở `src/lib/imageUpload.ts`: `validateImage` (JPG/PNG/WebP, ≤ 5 MB) và `uploadImage` (presign → PUT bằng XHR → confirm của N-21, hủy bằng `AbortSignal`).
+
 ## Xử lý lỗi API
 
 - `api()`/`web()` ném `ApiError` theo quy ước N-12: `status`, `code`, `message` (tiếng Việt), `errors` (tên trường → mảng thông báo). Phản hồi sai quy ước → thông báo chung tiếng Việt, mã `unknown_error`; mất mạng → status 0, mã `network_error`.

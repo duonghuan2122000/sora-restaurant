@@ -93,3 +93,6 @@ Nguồn: `.specify/specs/N-11/` (spec, plan, tasks, evidence), code `app/be/data
 
 ## [2026-12-05] ingest | N-22 Nén ảnh WebP ≤ 300 KB, cắt vuông
 Nguồn: `.specify/specs/N-22/`, code `app/be/src/services/images.rs`, `handlers/uploads.rs`, `tests/uploads.rs`. Kết luận: nén đồng bộ trong confirm, lossy qua libwebp (image chỉ lossless), cạnh tối đa 1200 px, WebP nhỏ giữ nguyên; path trả về đổi đuôi `.webp`. Cập nhật: [[luu-tru-file]], [[trang-thai-code]].
+
+## [2026-12-05] ingest | N-23 Component tải ảnh dùng chung
+Nguồn: `.specify/specs/N-23/` (spec, plan, tasks, evidence), code `app/fe/src/components/ImageUploader.vue`, `src/lib/imageUpload.ts`. Dùng XHR cho bước PUT vì fetch không có tiến độ upload; logic tách khỏi giao diện để test. Cập nhật [[luu-tru-file]], [[trang-thai-code]].
