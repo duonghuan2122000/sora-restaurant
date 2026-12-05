@@ -1,6 +1,6 @@
 ---
-description: Chạy lần lượt sora-spec → sora-plan → sora-task → sora-implement cho một PBI mới (lấy từ roadmap.md nếu không truyền tay), sau đó cập nhật wiki và roadmap.md
-argument-hint: [mã-pbi] [mô-tả-tính-năng]
+description: Chạy lần lượt sora-spec → sora-plan → sora-task → sora-implement cho một hạng mục trong docs/lo-trinh.md (tự chọn hạng mục kế tiếp nếu không truyền), sau đó cập nhật wiki và đánh dấu xong trong docs/lo-trinh.md
+argument-hint: [mã-hạng-mục | mã-pbi mô-tả-tính-năng]
 allowed-tools: SlashCommand, Skill, Read, Write, Edit, Glob, Grep, Bash
 model: claude-haiku-5-5
 effort: low
@@ -12,22 +12,43 @@ effort: low
 $ARGUMENTS
 ```
 
-Tham số đầu tiên (`$1`) là **Mã PBI** (tùy chọn). Phần còn lại của `$ARGUMENTS` là **Mô tả tính năng** (tùy chọn).
+Có ba cách gọi:
 
-## Xác định PBI cần làm
+- **Không truyền gì** → tự chọn hạng mục kế tiếp trong `docs/lo-trinh.md`.
+- **Mã hạng mục** (dạng `N-01`, `A-05`, `RT-03`…) → làm đúng hạng mục đó.
+- **Mã PBI (số nguyên) + mô tả** → làm tính năng ngoài lộ trình, bỏ qua bước chọn từ `docs/lo-trinh.md` và bước 6.
 
-- Nếu `$ARGUMENTS` có đủ mã PBI (số nguyên) + mô tả → dùng trực tiếp, bỏ qua bước chọn từ roadmap.
-- Nếu `$ARGUMENTS` rỗng hoặc thiếu mô tả → đọc `roadmap.md` ở gốc repo:
-  1. Lấy mục `- [ ]` **đầu tiên chưa tick** theo thứ tự xuất hiện trong file (ưu tiên milestone nhỏ hơn trước, bỏ qua mục trong "Backlog" nếu còn mục ở milestone M0–M8 chưa tick).
-  2. Dùng nội dung dòng đó làm **mô tả tính năng**.
-  3. Sinh **mã PBI** mới = số lớn nhất đang có trong `.specify/specs/<n>/` + 1 (nếu chưa có PBI nào, bắt đầu từ `1`).
-  4. Thông báo cho người dùng mục đã chọn: "Chọn từ roadmap.md: `<dòng checkbox>` → PBI `<mã>`." trước khi chạy tiếp.
-  - Nếu roadmap.md không còn mục nào chưa tick → dừng, báo: "Không còn tính năng nào chưa đáp ứng trong roadmap.md."
+## Cách đọc `docs/lo-trinh.md`
+
+- Hạng mục là các dòng bảng có cột đầu là mã dạng `X-nn` (mục 3–7 của file). Các cột: Mã · Hạng mục · Phạm vi · Giờ · Phụ thuộc · Tiêu chí xong. Bảng "Giai đoạn 2 và 3" không có mã → không chọn.
+- Trạng thái ghi ngay trong ô Mã:
+  - `N-01` — chưa làm
+  - `🚧 N-01` — đang làm (đã có thư mục spec)
+  - `✅ N-01` — đã xong (implement + test qua)
+- Một phụ thuộc **đã thỏa** khi hạng mục đó là `✅`. Phụ thuộc ghi kèm `(hđ)` (chỉ cần hợp đồng API) thỏa khi hạng mục đó là `✅` hoặc `🚧`. Phụ thuộc `—` là không có.
+
+## Xác định hạng mục cần làm
+
+1. **Có mã hạng mục** → tìm dòng có mã đó.
+   - Không tìm thấy → dừng, báo: "Không có hạng mục `<mã>` trong docs/lo-trinh.md."
+   - Đã `✅` → dừng, báo hạng mục đã xong.
+   - Đã `🚧` → hỏi người dùng có muốn tiếp tục hạng mục đang làm không (dùng lại PBI cũ, xem bước 3), chỉ chạy tiếp khi được đồng ý.
+   - Còn phụ thuộc chưa thỏa → liệt kê các phụ thuộc đó và hỏi người dùng có muốn làm tiếp không.
+2. **Không truyền gì** → duyệt các dòng hạng mục theo thứ tự xuất hiện trong file, chọn dòng **đầu tiên** chưa đánh dấu (không `✅`, không `🚧`) mà mọi phụ thuộc đều đã thỏa.
+   - Nếu mọi hạng mục đều `✅` → dừng, báo: "Đã hoàn thành mọi hạng mục trong docs/lo-trinh.md."
+   - Nếu còn hạng mục nhưng không cái nào đủ phụ thuộc → dừng, liệt kê các hạng mục `🚧` đang chặn.
+3. **Mã PBI**: tìm trong `.specify/specs/*/spec.md` xem đã có spec nào ghi `**Hạng mục lộ trình**: <mã>` chưa; có thì dùng lại số PBI đó, chưa có thì PBI mới = số lớn nhất trong `.specify/specs/<n>/` + 1 (chưa có PBI nào thì bắt đầu từ `1`).
+4. **Mô tả tính năng** truyền cho `/sora-spec` gồm:
+   - Dòng đầu: `Hạng mục lộ trình <mã>: <tên hạng mục>`.
+   - Phạm vi (BE/FE/BE+FE), ước lượng giờ, phụ thuộc, tiêu chí xong — lấy nguyên từ dòng bảng.
+   - Ghi chú: "Phạm vi chỉ gồm đúng hạng mục này, phải làm xong dưới 4 giờ; đọc nghiệp vụ liên quan trong docs/nghiep-vu.md (các mục/BR được nhắc tới)."
+   - Yêu cầu ghi dòng `**Hạng mục lộ trình**: <mã>` ngay dưới `**Mã PBI**` trong spec.md.
+5. Đổi ô Mã của dòng đó thành `🚧 <mã>` trong `docs/lo-trinh.md` (nếu chưa), rồi thông báo: "Chọn từ docs/lo-trinh.md: `<mã> — <tên hạng mục>` → PBI `<số>`." trước khi chạy tiếp.
 
 ## Kiểm tra đầu vào
 
-Sau bước xác định PBI ở trên, nếu vẫn không có mã PBI hợp lệ (số nguyên) → dừng, báo lỗi:
-> "Thiếu hoặc sai Mã PBI. Cách dùng: `/sora-new-feature <mã-pbi> <mô-tả-tính-năng>` hoặc không truyền gì để tự lấy từ roadmap.md."
+Sau bước trên, nếu vẫn không có mã PBI hợp lệ (số nguyên) → dừng, báo lỗi:
+> "Thiếu hoặc sai đầu vào. Cách dùng: `/sora-new-feature` (tự chọn từ docs/lo-trinh.md), `/sora-new-feature <mã-hạng-mục>`, hoặc `/sora-new-feature <mã-pbi> <mô-tả-tính-năng>`."
 
 ## Quy trình thực hiện
 
@@ -35,16 +56,18 @@ Chạy tuần tự. **Retry từng bước tối đa 3 lần** nếu bước đ�
 
 - Giữa mỗi lần retry, đọc lỗi cụ thể và thử điều chỉnh (ví dụ sửa input, tạo lại file thiếu) trước khi gọi lại bước đó.
 - Ghi lại mỗi lần thử: lần thứ mấy, lỗi gặp phải, cách đã điều chỉnh.
-- Nếu sau 3 lần vẫn lỗi → **dừng toàn bộ quy trình**, báo cáo cho người dùng: bước nào lỗi, log 3 lần retry (lỗi + cách đã thử ở mỗi lần), và không tự chuyển sang bước tiếp theo.
+- Nếu sau 3 lần vẫn lỗi → **dừng toàn bộ quy trình**, báo cáo cho người dùng: bước nào lỗi, log 3 lần retry (lỗi + cách đã thử ở mỗi lần), và không tự chuyển sang bước tiếp theo. Giữ nguyên `🚧` trong docs/lo-trinh.md.
 - Nếu bước báo "cần người dùng làm rõ" (ví dụ spec còn điểm `[CẦN LÀM RÕ]`) → dừng ngay, không retry, hỏi người dùng.
 
 Các bước:
 
 1. `/sora-spec <mã-pbi> <mô-tả-tính-năng>`
-2. `/sora-plan $1`
-3. `/sora-task $1`
-4. `/sora-implement $1` (bước này đã bao gồm yêu cầu chụp ảnh kết quả test + file test case làm bằng chứng, xem `/sora-implement`)
+2. `/sora-plan <mã-pbi>`
+3. `/sora-task <mã-pbi>`
+4. `/sora-implement <mã-pbi>` (bước này đã bao gồm yêu cầu chụp ảnh kết quả test + file test case làm bằng chứng, xem `/sora-implement`)
 5. **Cập nhật knowledge-base**: gọi skill `sora-wiki` để ingest kết quả tính năng vừa làm (spec.md, plan.md, tasks.md, bằng chứng test và các thay đổi code chính) vào wiki dự án — coi các file này là nguồn mới cần ingest, tạo/cập nhật page liên quan, cập nhật `index.md` và `log.md`. Nếu project chưa có wiki, để skill tự hỏi bootstrap; không tự bỏ qua bước này.
-6. **Cập nhật roadmap.md**: tìm đúng dòng `- [ ]` tương ứng với tính năng vừa thi công xong (đã implement + test pass) và tick thành `- [x]`. Nếu tính năng vừa làm không khớp 1:1 với 1 dòng có sẵn (ví dụ bị tách nhỏ hơn khi lập spec/task), cập nhật dòng gần nhất cho đúng thực tế và ghi chú ngắn nếu cần. Không tick khi còn task/test chưa pass.
+6. **Cập nhật docs/lo-trinh.md** (chỉ khi làm theo hạng mục lộ trình): khi đã implement xong và mọi kiểm tra trong mục "Trước khi báo xong" của `CLAUDE.md` đều qua, đổi ô Mã từ `🚧 <mã>` thành `✅ <mã>`. Không đánh `✅` khi còn task/test chưa qua.
+   - Nếu khi làm phát hiện hạng mục vượt 4 giờ và đã tách nhỏ (theo nguyên tắc ở mục 1 của docs/lo-trinh.md) → thêm các dòng `<mã>a`, `<mã>b`… ngay dưới dòng gốc, đánh dấu phần đã xong, ghi chú ngắn ở cột Tiêu chí xong.
+   - Nếu làm thay đổi nghiệp vụ hoặc công nghệ → cập nhật `docs/nghiep-vu.md` / `docs/yeu-cau-phi-chuc-nang.md` cho khớp.
 
-Sau khi cả 6 bước hoàn tất, báo cáo tóm tắt: đường dẫn `.specify/specs/$1/`, trạng thái từng bước (spec, plan, tasks, implement, wiki, roadmap), bằng chứng test (đường dẫn ảnh + file test case), và dòng roadmap.md đã tick.
+Sau khi cả 6 bước hoàn tất, báo cáo tóm tắt: hạng mục lộ trình (mã + tên), đường dẫn `.specify/specs/<mã-pbi>/`, trạng thái từng bước (spec, plan, tasks, implement, wiki, lộ trình), bằng chứng test (đường dẫn ảnh + file test case), và hạng mục kế tiếp đủ điều kiện làm trong docs/lo-trinh.md.
