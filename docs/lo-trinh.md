@@ -161,7 +161,7 @@ Phần lớn độc lập với nhau, làn nào cũng bắt đầu được ngay
 | ✅ D-01 | Migration `areas` + API | BE | 2 | N-08, A-05 | Theo chi nhánh, có thứ tự |
 | D-02 | Màn khu vực | FE | 2 | D-01 (hđ), N-17 | |
 | ✅ D-03 | Migration `tables` + API CRUD + sinh token | BE | 3 | D-01 | Token ngẫu nhiên ≥ 12 ký tự, unique; tên không trùng trong chi nhánh |
-| D-04 | API tạo bàn hàng loạt (B01–B20) | BE | 2 | D-03 | Báo rõ tên trùng |
+| ✅ D-04 | API tạo bàn hàng loạt (B01–B20) | BE | 2 | D-03 | Báo rõ tên trùng |
 | D-05 | Màn bàn + hộp thoại tạo hàng loạt | FE | 3 | D-03 (hđ), D-04 (hđ) | |
 | D-06 | API đổi QR (thu hồi token) | BE | 2 | D-03, N-10 | Token cũ hết hiệu lực ngay; ghi nhật ký |
 | D-07 | Tải QR PNG/SVG từng bàn + nút đổi QR | FE | 2 | D-05, D-06 (hđ) | URL `/m/<mã-chi-nhánh>/<token-bàn>` |
@@ -441,7 +441,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [x] `D-01` — Migration `areas` + API
 - [ ] `D-02` — Màn khu vực
 - [x] `D-03` — Migration `tables` + API CRUD + sinh token
-- [ ] `D-04` — API tạo bàn hàng loạt (B01–B20)
+- [x] `D-04` — API tạo bàn hàng loạt (B01–B20)
 - [ ] `D-05` — Màn bàn + hộp thoại tạo hàng loạt
 - [ ] `D-06` — API đổi QR (thu hồi token)
 - [ ] `D-07` — Tải QR PNG/SVG từng bàn + nút đổi QR
