@@ -22,3 +22,6 @@ Theo yêu cầu người dùng: tổ chức lại 16 page từ phẳng ở wiki 
 - `prototype/` — 1 page (prototype UI)
 
 `index.md` và `log.md` giữ ở wiki root. Cập nhật `CLAUDE.md` (sơ đồ cây, quy ước thư mục) và `index.md` (ghi path thư mục cạnh từng mục). Link `[[Tên Page]]` giữ nguyên không path vì tên file vẫn duy nhất toàn wiki.
+
+## [2026-12-05] ingest | N-06 MySQL cho test
+Bật `.refresh_database()`, thêm `.env.testing.example`, `tests/database.rs`, hướng dẫn trong `app/be/CLAUDE.md`. Cập nhật `lo-trinh/trang-thai-code.md`. Spec: `.specify/specs/N-06/`.

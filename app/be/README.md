@@ -25,7 +25,7 @@ curl http://127.0.0.1:8000/api/health
 | `cargo run -- migrate` | Chạy migration |
 | `cargo run -- queue:work` | Queue worker (broadcasting đi qua queue) |
 | `cargo run -- reverb:start` | Máy chủ WebSocket Reverb |
-| `cargo test` | Chạy test |
+| `cargo test` | Chạy test (cần MySQL test, xem `CLAUDE.md`; `cp .env.testing.example .env.testing`) |
 
 ## Cấu trúc
 

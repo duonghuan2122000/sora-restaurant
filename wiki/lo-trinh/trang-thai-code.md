@@ -35,8 +35,8 @@ app/be/
 ```
 
 - Không có bảng nào trong [[mo-hinh-du-lieu]] đã thành migration thật.
-- `.refresh_database()` trong `src/testing.rs` chưa bật (theo CLAUDE.md gốc repo: "Khi có migration đầu tiên: bật `.refresh_database()`").
-- Tương ứng: N-06…N-11 (Đợt 0) chưa làm.
+- `.refresh_database()` trong `src/testing.rs` đã bật (N-06): test chạy trên MySQL, mỗi test một DB sạch; cấu hình qua `.env.testing` (mẫu `.env.testing.example`), smoke test `tests/database.rs`.
+- Tương ứng: N-06 xong; N-07…N-11 (Đợt 0) chưa làm.
 
 ## Frontend (`app/fe`) — tại 2026-12-05
 
