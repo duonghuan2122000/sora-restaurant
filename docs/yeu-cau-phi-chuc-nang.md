@@ -91,7 +91,7 @@ AWS_URL=https://media.sora.vn      # domain công khai/CDN phục vụ ảnh
 - Ủy quyền kênh private (**đã kiểm chứng ở N-05**, bằng chứng `.specify/specs/N-05/evidence/`): callback kênh trong `src/routes/channels.rs` nhận `Authenticated<User>` — khách bị `403` tự động, kênh chưa đăng ký bị `403`, callback trả `false` bị `403`; đã đăng nhập + callback `true` → `200` kèm chữ ký. Thiếu `X-XSRF-TOKEN` → `419`. Client: pusher-js mặc định dùng XHR không gửi cookie chéo cổng và không có header CSRF, nên `createEcho()` truyền `channelAuthorization.customHandler` (`channelAuthorizer` trong `app/fe/src/lib/echo.ts`) gọi `fetch(<API>/broadcasting/auth, { credentials: 'include', header X-XSRF-TOKEN đọc lúc gọi })`. Trang thử `/spike/echo-private`; kênh thử `private-spike.private` (cho phép), `private-spike.denied` (luôn từ chối), route phát `POST /api/realtime/spike/private` — gỡ trước production.
 - Lưu ý test BE: kết nối broadcast `discard` mặc định của test luôn trả 403 cho `/broadcasting/auth` (không ký được); test ủy quyền dùng `#[laravel::test(app = app_with_reverb)]` đặt `BROADCAST_CONNECTION=reverb` + khóa giả (xem `app/be/tests/broadcast_auth.rs`). Test client luôn gắn same-origin nên không kiểm được CSRF 419 trong `cargo test`; đã kiểm bằng HTTP thật (`evidence/csrf-check.log`).
 - **Kiểm vai trò theo nhóm route (A-04)**: middleware `require_roles(<nhóm>)` trong `app/be/src/http/middleware/roles.rs`, khai báo ngay ở route: `route.middleware(require_roles(SERVICE)).group(|route| { ... })`. Chưa đăng nhập (hoặc tài khoản bị khóa giữa phiên) → 401 `unauthenticated`; vai trò không thuộc nhóm (kể cả giá trị lạ) → 403 `forbidden` "Bạn không có quyền thực hiện thao tác này.". Nhóm dùng chung theo `docs/nghiep-vu.md` mục 2: `OWNER` (chỉ Owner), `MANAGEMENT` (Owner + Manager), `SERVICE` (Owner + Manager + Staff), `KITCHEN` (Owner + Manager + Kitchen), `STAFF_ANY` (cả 4). Nhóm lồng nhau phải thỏa mọi lớp. Chỉ kiểm vai trò; kiểm chi nhánh được giao làm ở A-05. Test: `app/be/tests/roles.rs`.
-- Rủi ro còn lại: framework beta; cần giữ `Accept: application/json` để nhận 401 thay vì chuyển hướng; chưa kiểm thử hết hạn phiên và giới hạn tần suất đăng nhập (làm ở A-01).
+- Rủi ro còn lại: framework beta; cần giữ `Accept: application/json` để nhận 401 thay vì chuyển hướng; chưa kiểm thử hết hạn phiên; giới hạn tần suất đăng nhập đã làm ở A-02.
 
 ## 2. Hiệu năng
 
@@ -117,6 +117,7 @@ AWS_URL=https://media.sora.vn      # domain công khai/CDN phục vụ ảnh
 - Rate limit theo IP và theo bàn cho gửi đơn và gọi nhân viên.
 - Phân quyền kiểm tra ở server theo vai trò và chi nhánh được giao; nhân viên không truy cập được dữ liệu chi nhánh khác.
 - Mật khẩu băm bằng bcrypt hoặc argon2.
+- Giới hạn đăng nhập sai (A-02): mỗi cặp tên đăng nhập (đã chuẩn hóa) + IP được sai 5 lần, mỗi IP 20 lần; lượt được trả lại dần trong 15 phút (cặp 1 lượt / 3 phút, IP 1 lượt / 45 giây). Hết lượt → 429 `too_many_requests` kèm `Retry-After`, kể cả khi mật khẩu đúng; đăng nhập thành công xóa bộ đếm của cặp. Bộ đếm nằm trong cache store mặc định (`CACHE_STORE`); chạy nhiều tiến trình thì dùng store chung (database/redis).
 - Nhật ký thao tác sửa giá, hủy món, đóng bàn, duyệt món.
 - Bucket Garage không mở công khai ghi; chỉ backend có khóa ghi, ảnh công khai đọc qua đường dẫn chỉ-đọc hoặc URL ký.
 
@@ -174,4 +175,4 @@ return Err(ApiError::abort(409, "table_closed", "Bàn đã đóng."));
 
 **Lỗi theo trường**: dùng `Valid<T>` hoặc `invalid!(field => "...")` của khung; **mỗi `#[validate(...)]` phải đặt `.message("...")` tiếng Việt** (và `label`) vì thông báo mặc định của khung là tiếng Anh và lớp chuẩn hóa không dịch.
 
-Giới hạn đã biết: header như `Retry-After` của phản hồi gốc chưa được giữ lại trên phản hồi chuẩn hóa; thêm khi làm hạng mục giới hạn tần suất.
+Phản hồi 429 do giới hạn tần suất (`TooManyAttempts`) có thông báo kèm số giây phải chờ và giữ nguyên header `Retry-After` / `X-RateLimit-*` của phản hồi gốc (A-02).
