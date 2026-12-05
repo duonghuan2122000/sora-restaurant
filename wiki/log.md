@@ -138,3 +138,6 @@ Nguồn: `docs/lo-trinh.md`. Thêm A-12 (thu hồi phiên khi khóa/đặt lại
 
 ## [2026-12-05] ingest | B-05 Hàm is_open + giờ mở cửa tiếp theo
 Nguồn: `.specify/specs/B-05/` (spec, plan, tasks, evidence), code `app/be/src/services/opening_hours.rs`, `tests/opening_hours.rs`, `docs/nghiep-vu.md`. Tạo [[gio-mo-cua]]; cập nhật index, [[trang-thai-code]], [[lo-trinh-trien-khai]].
+
+## [2026-12-05] ingest | A-10 Màn danh sách nhân viên
+Nguồn: `.specify/specs/A-10/` (spec, plan, tasks, evidence), code `app/fe/src/views/admin/StaffListView.vue`, `lib/staff.ts`, `router/admin.ts`, `router/guard.ts`, `lib/admin-nav.ts`. Cập nhật [[api-nhan-vien]], index, [[trang-thai-code]], [[lo-trinh-trien-khai]].

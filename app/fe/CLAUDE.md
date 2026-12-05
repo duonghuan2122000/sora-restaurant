@@ -64,3 +64,8 @@ CI: `.github/workflows/fe.yml` chạy oxlint, eslint (không `--fix`), `npm run 
 - Store `auth`: `branchId` (lưu `sessionStorage` khóa `sora-work-branch`, xóa khi `clear()`/đăng nhập mới), `currentBranch` (chi nhánh duy nhất, hoặc đã chọn và còn được giao), `needsBranch` (không phải owner và chưa có `currentBranch`), `selectBranch(id)` (bỏ qua id không được giao).
 - Route `/chon-chi-nhanh` (`router/branch.ts`, `meta.branchOptional`): guard chuyển mọi route `requiresAuth` sang đây kèm `redirect` khi `needsBranch`; không có chi nhánh nào thì màn này báo "chưa được giao chi nhánh" kèm đăng xuất. Chủ chuỗi không bị bắt buộc chọn.
 - `components/BranchSwitcher.vue` trên thanh trên `AdminLayout` và `KdsLayout`: một chi nhánh chỉ hiện tên, nhiều chi nhánh là `<select>` đổi ngay. Màn vận hành lấy chi nhánh từ `auth.currentBranch`.
+
+## Màn danh sách nhân viên (A-10)
+
+- Route `/admin/staff` (`views/admin/StaffListView.vue`, `meta.managementOnly`): guard chuyển vai trò không phải owner/manager về `/admin`; `adminNav` có cờ `managementOnly`, `AdminLayout` ẩn mục với staff/kitchen.
+- Logic `src/lib/staff.ts`: `fetchStaff` (`GET /users` bằng `web()`), `fetchBranches` (`GET /branches` cho ô lọc), `buildStaffQuery`, `ROLE_LABELS`. Lọc vai trò/chi nhánh/trạng thái/từ khóa (debounce 300 ms), phân trang; chưa có thêm/sửa/khóa (A-11).
