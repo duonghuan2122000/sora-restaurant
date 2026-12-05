@@ -78,3 +78,6 @@ Nguồn: `.specify/specs/N-13/` (spec, plan, research, tasks, evidence), code `a
 
 ## [2026-12-05] ingest | N-21 API cấp URL tải ảnh lên + xác nhận ảnh
 Nguồn: `.specify/specs/N-21/` (spec, plan, tasks, evidence), code `app/be/src/http/handlers/uploads.rs`, `src/routes/web.rs`, `tests/uploads.rs`. Kết luận: route đặt nhóm `web` vì `/api/*` không có session; key do server sinh, confirm kiểm byte đầu + dung lượng thật và xóa file sai; chưa phân quyền vai trò, chưa nén (N-22). Cập nhật: [[luu-tru-file]], [[trang-thai-code]].
+
+## [2026-12-05] ingest | N-19 CI backend
+Nguồn: `.specify/specs/N-19/`, code `.github/workflows/be-ci.yml`, `app/be/CLAUDE.md`. Workflow chuyển từ `app/be/.github` (không được GitHub đọc) lên gốc repo; fmt + clippy `-D warnings` + test trên MySQL 8. Lần chạy CI thật đầu tiên lỗi ở test `brand_settings_and_branches` (đọc tên cột qua `information_schema` phân biệt hoa/thường giữa MariaDB cục bộ và MySQL 8.4 thật); sửa dùng `AnyConnection::schema().has_columns()` cross-dialect của framework, không phụ thuộc cách driver trả tên cột. Cập nhật [[trang-thai-code]].

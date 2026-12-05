@@ -1,16 +1,13 @@
 use laravel::db;
 use laravel::testing::prelude::*;
 
-async fn columns(table: &str) -> Vec<String> {
-    db::query!(
-        "SELECT column_name FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = {table}"
-    )
-    .select()
-    .await
-    .unwrap()
-    .iter()
-    .map(|r| r.try_get::<String>("column_name").unwrap())
-    .collect()
+async fn has_columns(table: &str, columns: impl laravel::db::schema::IntoColumns) -> bool {
+    db::default_connection()
+        .unwrap()
+        .schema()
+        .has_columns(table, columns)
+        .await
+        .unwrap()
 }
 
 async fn insert_user(name: &str, email: Option<&str>, phone: Option<&str>) -> laravel::Result<()> {
@@ -22,14 +19,14 @@ async fn insert_user(name: &str, email: Option<&str>, phone: Option<&str>) -> la
 
 #[laravel::test]
 async fn migrate_tao_du_cot_users_va_user_branches(_app: Application) {
-    let users = columns("users").await;
-    for c in ["id", "name", "email", "phone", "password", "role", "active"] {
-        assert!(users.iter().any(|n| n == c), "thiếu cột users.{c}");
-    }
-    let ub = columns("user_branches").await;
-    for c in ["id", "user_id", "branch_id", "station"] {
-        assert!(ub.iter().any(|n| n == c), "thiếu cột user_branches.{c}");
-    }
+    assert!(
+        has_columns("users", ["id", "name", "email", "phone", "password", "role", "active"]).await,
+        "thiếu cột ở bảng users"
+    );
+    assert!(
+        has_columns("user_branches", ["id", "user_id", "branch_id", "station"]).await,
+        "thiếu cột ở bảng user_branches"
+    );
 }
 
 #[laravel::test]

@@ -3,59 +3,51 @@ use laravel::testing::prelude::*;
 
 #[laravel::test]
 async fn migrate_tao_du_cot_brand_settings_va_branches(_app: Application) {
-    let cols = db::query!(
-        "SELECT column_name FROM information_schema.columns \
-         WHERE table_schema = DATABASE() AND table_name = 'brand_settings'"
-    )
-    .select()
-    .await
-    .unwrap();
-    let names: Vec<String> = cols
-        .iter()
-        .map(|r| r.try_get::<String>("column_name").unwrap())
-        .collect();
-    for expected in [
-        "id",
-        "name",
-        "logo_url",
-        "cover_url",
-        "brand_color",
-        "created_at",
-        "updated_at",
-    ] {
-        assert!(
-            names.iter().any(|n| n == expected),
-            "thiếu cột brand_settings.{expected}"
-        );
-    }
+    let connection = db::default_connection().unwrap();
+    assert!(
+        connection
+            .schema()
+            .has_columns(
+                "brand_settings",
+                [
+                    "id",
+                    "name",
+                    "logo_url",
+                    "cover_url",
+                    "brand_color",
+                    "created_at",
+                    "updated_at"
+                ],
+            )
+            .await
+            .unwrap(),
+        "thiếu cột ở bảng brand_settings"
+    );
 
-    let cols = db::query!(
-        "SELECT column_name FROM information_schema.columns \
-         WHERE table_schema = DATABASE() AND table_name = 'branches'"
-    )
-    .select()
-    .await
-    .unwrap();
-    let names: Vec<String> = cols
-        .iter()
-        .map(|r| r.try_get::<String>("column_name").unwrap())
-        .collect();
-    for expected in [
-        "id",
-        "code",
-        "name",
-        "address",
-        "phone",
-        "opening_hours",
-        "holidays",
-        "ordering_enabled",
-        "auto_confirm",
-        "status",
-        "created_at",
-        "updated_at",
-    ] {
-        assert!(names.iter().any(|n| n == expected), "thiếu cột branches.{expected}");
-    }
+    assert!(
+        connection
+            .schema()
+            .has_columns(
+                "branches",
+                [
+                    "id",
+                    "code",
+                    "name",
+                    "address",
+                    "phone",
+                    "opening_hours",
+                    "holidays",
+                    "ordering_enabled",
+                    "auto_confirm",
+                    "status",
+                    "created_at",
+                    "updated_at",
+                ],
+            )
+            .await
+            .unwrap(),
+        "thiếu cột ở bảng branches"
+    );
 }
 
 #[laravel::test]
