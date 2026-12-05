@@ -68,4 +68,10 @@ CI: `.github/workflows/fe.yml` chạy oxlint, eslint (không `--fix`), `npm run 
 ## Màn danh sách nhân viên (A-10)
 
 - Route `/admin/staff` (`views/admin/StaffListView.vue`, `meta.managementOnly`): guard chuyển vai trò không phải owner/manager về `/admin`; `adminNav` có cờ `managementOnly`, `AdminLayout` ẩn mục với staff/kitchen.
-- Logic `src/lib/staff.ts`: `fetchStaff` (`GET /users` bằng `web()`), `fetchBranches` (`GET /branches` cho ô lọc), `buildStaffQuery`, `ROLE_LABELS`. Lọc vai trò/chi nhánh/trạng thái/từ khóa (debounce 300 ms), phân trang; chưa có thêm/sửa/khóa (A-11).
+- Logic `src/lib/staff.ts`: `fetchStaff` (`GET /users` bằng `web()`), `fetchBranches` (`GET /branches` cho ô lọc), `buildStaffQuery`, `ROLE_LABELS`. Lọc vai trò/chi nhánh/trạng thái/từ khóa (debounce 300 ms), phân trang; thêm/sửa/khóa ở A-11.
+
+## Form nhân viên, khóa, đặt lại mật khẩu (A-11)
+
+- Hộp thoại ngay trên `StaffListView` (không có route riêng): `components/admin/StaffFormDialog.vue` (tạo/sửa), `StaffConfirmDialog.vue` (xác nhận khóa/mở khóa), `StaffPasswordDialog.vue` (đặt lại mật khẩu, nhập 2 lần).
+- Logic `lib/staff.ts`: `createStaff` (`POST /users`), `updateStaff` (`PATCH /users/{id}`), `setStaffActive` (`/deactivate`, `/activate`), `resetStaffPassword` (`/password`), `validateStaff`, `buildStaffPayload` (chỉ gửi `stations` khi là bếp), `canManage` (ẩn thao tác cho Owner, chính mình, và Manager đụng Manager; máy chủ vẫn là chốt chặn).
+- Manager chỉ thấy vai trò Phục vụ/Bếp và không đổi được vai trò khi sửa; bếp chỉ một chi nhánh + trạm bắt buộc. Lỗi 422 hiện dưới đúng ô bằng `useFormErrors`.

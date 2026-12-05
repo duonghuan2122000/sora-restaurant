@@ -31,3 +31,10 @@ Hạng mục A-07, bổ sung A-08 (trạm bếp). Route nhóm `web`, `require_ro
 ## Màn danh sách nhân viên (A-10, FE)
 - Route `/admin/staff` (`views/admin/StaffListView.vue`, `meta.managementOnly`): chỉ owner/manager; staff/kitchen bị chuyển về `/admin`, mục menu "Nhân viên" ẩn với họ.
 - Logic `app/fe/src/lib/staff.ts`: `fetchStaff` (`GET /users` qua `web()`), `fetchBranches` (`GET /branches` đổ ô lọc), `buildStaffQuery`. Lọc vai trò/chi nhánh/trạng thái/từ khóa (debounce 300 ms), phân trang, trạng thái tải/rỗng/lỗi, chống kết quả cũ ghi đè. Tự chọn: thêm lọc trạng thái + tìm kiếm; nút thêm/sửa/khóa thuộc A-11. Test `staff.spec.ts`, `staff-view.spec.ts`; bằng chứng `.specify/specs/A-10/evidence/`.
+
+## Form nhân viên, khóa, đặt lại mật khẩu (A-11, FE)
+
+- Hộp thoại trên `StaffListView` (không có route riêng): `components/admin/StaffFormDialog.vue` (tạo/sửa), `StaffConfirmDialog.vue` (xác nhận khóa/mở khóa), `StaffPasswordDialog.vue` (đặt lại mật khẩu, nhập 2 lần).
+- `lib/staff.ts`: `createStaff` (`POST /users`), `updateStaff` (`PATCH /users/{id}`), `setStaffActive` (`/deactivate`, `/activate`), `resetStaffPassword` (`/password`), `validateStaff`, `buildStaffPayload` (chỉ gửi `stations` khi là bếp), `canManage`.
+- Quy tắc FE: Manager chỉ chọn vai trò Phục vụ/Bếp và chi nhánh của mình, không đổi vai trò khi sửa; không có thao tác cho Owner, chính mình, Manager→Manager (máy chủ vẫn là chốt chặn, A-07/A-09); bếp đúng một chi nhánh + trạm bắt buộc; lỗi 422 hiện dưới đúng ô.
+- Chưa làm: thu hồi phiên khi khóa (A-12, BE). Chưa chụp bằng chứng trên backend thật (ảnh hiện dùng API giả).
