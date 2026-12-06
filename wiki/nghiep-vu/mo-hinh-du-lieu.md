@@ -49,6 +49,8 @@ Cập nhật 2026-12-05 (N-09): `users` được mở rộng (`app/be/database/m
 
 Cập nhật 2026-12-06 (C-09): `option_groups`/`options` đã thành migration + API (xem [[nhom-tuy-chon]]); đúng cột ở bảng trên, chưa gắn `branch_id` (đúng thiết kế) và chưa gắn vào món (`item_option_groups`, C-11). F-02: `table_sessions` đã có API tạo/tham gia phiên qua quét QR (xem [[ban-va-qr]]).
 
+Cập nhật 2026-12-06 (H-01): `order_batches` và `order_items` đã thành migration (`..._000040`, `..._000041`) và model; cột mốc thời gian từng trạng thái món nằm trên `order_items`. Trạng thái món lưu chuỗi chữ thường (`pending`, `cooking`, `ready`, `served`, `cancelled`). `order_items.item_id` không cascade (BR-10). Chưa có API (H-02/H-03).
+
 ## Liên quan
 [[menu-va-da-chi-nhanh]] · [[xu-ly-don-va-kds]] · [[ban-va-qr]] · [[mon-rieng-va-duyet]] · [[vai-tro-va-quyen]] · [[lo-trinh-trien-khai]]
 

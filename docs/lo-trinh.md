@@ -142,7 +142,7 @@ Phần lớn độc lập với nhau, làn nào cũng bắt đầu được ngay
 | ✅ C-03 | Migration `menu_items` + model | BE | 2 | C-01 | Xóa mềm `deleted_at`; tiền là số nguyên; **nối hàm đếm món của danh mục (`count_items` ở C-01, đang trả 0) vào bảng món thật** và thêm test tích hợp: xóa danh mục còn món → 409 `category_not_empty` |
 | ✅ C-04 | API tạo/sửa món + validate | BE | 3 | C-03 | Theo bảng 4.2: tên 1–80 không trùng trong danh mục, giá ≥ 0 làm tròn, giá gốc > giá bán, mô tả ≤ 300 |
 | ✅ C-05 | API danh sách món (lọc), xóa mềm, đổi trạng thái | BE | 2 | C-03 | Món xóa mềm vẫn đọc được từ đơn cũ |
-| C-06 | Màn danh sách món (lọc danh mục, trạng thái, tìm) | FE | 3 | C-05 (hđ) | |
+| ✅ C-06 | Màn danh sách món (lọc danh mục, trạng thái, tìm) | FE | 3 | C-05 (hđ) | |
 | C-07 | Form món: tên, danh mục, giá, giá gốc, mô tả, nhãn, trạm, trạng thái, khung giờ | FE | 3 | C-04 (hđ) | |
 | C-08 | Gắn ảnh vào món (form + lưu) | BE+FE | 2 | C-07, N-23 | |
 | ✅ C-09 | Migration `option_groups`, `options` + API | BE | 3 | A-05 | min/max chọn, giá cộng thêm, hết lựa chọn |
@@ -162,7 +162,7 @@ Phần lớn độc lập với nhau, làn nào cũng bắt đầu được ngay
 | ✅ D-02 | Màn khu vực | FE | 2 | D-01 (hđ), N-17 | |
 | ✅ D-03 | Migration `tables` + API CRUD + sinh token | BE | 3 | D-01 | Token ngẫu nhiên ≥ 12 ký tự, unique; tên không trùng trong chi nhánh |
 | ✅ D-04 | API tạo bàn hàng loạt (B01–B20) | BE | 2 | D-03 | Báo rõ tên trùng |
-| D-05 | Màn bàn + hộp thoại tạo hàng loạt | FE | 3 | D-03 (hđ), D-04 (hđ) | |
+| ✅ D-05 | Màn bàn + hộp thoại tạo hàng loạt | FE | 3 | D-03 (hđ), D-04 (hđ) | |
 | ✅ D-06 | API đổi QR (thu hồi token) | BE | 2 | D-03, N-10 | Token cũ hết hiệu lực ngay; ghi nhật ký |
 | D-07 | Tải QR PNG/SVG từng bàn + nút đổi QR | FE | 2 | D-05, D-06 (hđ) | URL `/m/<mã-chi-nhánh>/<token-bàn>` |
 | D-08 | PDF in hàng loạt mẫu standee A6 | BE hoặc FE | 3 | D-07, B-01 | Logo, tên chi nhánh, tên bàn, dòng hướng dẫn |
@@ -213,7 +213,7 @@ F-04…F-12 làm được bằng dữ liệu giả ngay khi hợp đồng của 
 
 | Mã | Hạng mục | Phạm vi | Giờ | Phụ thuộc | Tiêu chí xong |
 | --- | --- | --- | --- | --- | --- |
-| H-01 | Migration `order_batches`, `order_items` (gồm mốc thời gian từng trạng thái món) | BE | 2 | F-01 | Snapshot tên/giá/tùy chọn |
+| ✅ H-01 | Migration `order_batches`, `order_items` (gồm mốc thời gian từng trạng thái món) | BE | 2 | F-01 | Snapshot tên/giá/tùy chọn |
 | H-02 | Hàm kiểm tra và định giá giỏ ở server | BE | 3 | E-10, H-01 | Trả lỗi theo dòng: hết món, đổi giá, ngoài khung giờ, tùy chọn sai (BR-01, BR-02, BR-08) |
 | H-03 | Endpoint gửi lượt gọi | BE | 3 | H-02, F-02 | Idempotency (BR-03); 50 dòng × 99 phần (BR-17); tự xác nhận nếu `auto_confirm`; rate limit |
 | H-04 | Màn xác nhận gửi đơn | FE | 2 | F-12, H-03 (hđ) | Chống bấm 2 lần; giỏ xóa khi thành công |
@@ -424,7 +424,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [x] `C-03` — Migration `menu_items` + model
 - [x] `C-04` — API tạo/sửa món + validate
 - [x] `C-05` — API danh sách món (lọc), xóa mềm, đổi trạng thái
-- [ ] `C-06` — Màn danh sách món (lọc danh mục, trạng thái, tìm)
+- [x] `C-06` — Màn danh sách món (lọc danh mục, trạng thái, tìm)
 - [ ] `C-07` — Form món: tên, danh mục, giá, giá gốc, mô tả, nhãn, trạm, trạng thái, khung giờ
 - [ ] `C-08` — Gắn ảnh vào món (form + lưu)
 - [x] `C-09` — Migration `option_groups`, `options` + API
@@ -442,7 +442,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [x] `D-02` — Màn khu vực
 - [x] `D-03` — Migration `tables` + API CRUD + sinh token
 - [x] `D-04` — API tạo bàn hàng loạt (B01–B20)
-- [ ] `D-05` — Màn bàn + hộp thoại tạo hàng loạt
+- [x] `D-05` — Màn bàn + hộp thoại tạo hàng loạt
 - [x] `D-06` — API đổi QR (thu hồi token)
 - [ ] `D-07` — Tải QR PNG/SVG từng bàn + nút đổi QR
 - [ ] `D-08` — PDF in hàng loạt mẫu standee A6
@@ -481,7 +481,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 
 ### Làn H — Gửi đơn & đơn của bàn
 
-- [ ] `H-01` — Migration `order_batches`, `order_items` (gồm mốc thời gian từng trạng thái món)
+- [x] `H-01` — Migration `order_batches`, `order_items` (gồm mốc thời gian từng trạng thái món)
 - [ ] `H-02` — Hàm kiểm tra và định giá giỏ ở server
 - [ ] `H-03` — Endpoint gửi lượt gọi
 - [ ] `H-04` — Màn xác nhận gửi đơn

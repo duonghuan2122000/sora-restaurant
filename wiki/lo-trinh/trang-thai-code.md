@@ -114,6 +114,12 @@ N-01 (spike xác thực cookie session) đã xong. Code mới: BE có bảng `us
 - **G-01** xong: migration `service_requests` + `POST /api/customer/sessions/{token}/service-requests` (call_staff/need_item/other), chặn trùng loại + chống spam 30s + rate limit chung. Trang mới: [[goi-nhan-vien]].
 - **RT-01** xong: ủy quyền thật 2 kênh `branch.{id}.service`, `branch.{id}.kitchen` trong `channels.rs` (thay kênh thử N-05). Chi tiết: [[thoi-gian-thuc]].
 
+## Batch 2026-12-06 (3): C-06, D-05, H-01
+
+- **C-06** xong (FE): màn chỉ đọc `/admin/menu/items` (Owner), lọc danh mục/trạng thái/tìm tên qua `GET /menu/items` của C-05; `lib/menuItems.ts`, `views/admin/MenuItemListView.vue`. Chi tiết: [[mon-an-menu]]. Còn thiếu: ảnh giao diện thật (T009), test riêng chặn vai trò trên route.
+- **D-05** xong (FE): màn `/admin/tables` nhóm bàn theo khu vực, hộp thoại tạo hàng loạt gọi `POST /branches/{id}/tables/bulk` (D-04); chặn dãy ngược/trên 50 bàn ở giao diện. Chi tiết: [[ban-va-qr]].
+- **H-01** xong (BE): migration `order_batches` (`..._000040`) và `order_items` (`..._000041`), model `OrderBatch`/`OrderItem`; mốc thời gian từng trạng thái món là cột riêng trên `order_items`, không có bảng lịch sử. Chi tiết: [[mo-hinh-du-lieu]].
+
 ## Liên quan
 [[lo-trinh-trien-khai]] · [[kien-truc-cong-nghe]] · [[mo-hinh-du-lieu]] · [[thoi-gian-thuc]] (nay có 2 kênh ủy quyền thật — RT-01) · [[api-chi-nhanh]] · [[nhom-tuy-chon]] · [[api-khu-vuc]] · [[quet-qr-mo-phien]] · [[goi-nhan-vien]]
 - B-04 (màn danh sách + form chi nhánh) xong: `app/fe/src/views/admin/BranchListView.vue`, `components/admin/BranchFormDialog.vue`, `lib/branches.ts`, route `/admin/branches` (Owner/Manager xem, chỉ Owner thêm/sửa); FE 182 test qua. Chi tiết: [[api-chi-nhanh]].
