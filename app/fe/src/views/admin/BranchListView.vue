@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from 'vue'
 import { Button } from '@/components/ui/button'
 import BranchFormDialog from '@/components/admin/BranchFormDialog.vue'
 import BranchHoursDialog from '@/components/admin/BranchHoursDialog.vue'
+import BranchSettingsDialog from '@/components/admin/BranchSettingsDialog.vue'
 import { ApiError } from '@/lib/api'
 import { fetchBranchList, statusLabel, type Branch } from '@/lib/branches'
 import { useAuthStore } from '@/stores/auth'
@@ -44,6 +45,13 @@ function onHoursSaved() {
   notice.value = 'Đã lưu giờ mở cửa.'
 }
 
+const settingsFor = ref<Branch | null>(null)
+
+function onSettingsSaved() {
+  settingsFor.value = null
+  notice.value = 'Đã lưu cấu hình vận hành.'
+}
+
 onMounted(load)
 </script>
 
@@ -77,6 +85,7 @@ onMounted(load)
             Sửa
           </Button>
           <Button variant="outline" size="sm" @click="hoursFor = b">Giờ mở cửa</Button>
+          <Button variant="outline" size="sm" @click="settingsFor = b">Vận hành</Button>
         </div>
       </li>
     </ul>
@@ -93,6 +102,13 @@ onMounted(load)
       :can-edit="isOwner"
       @saved="onHoursSaved"
       @close="hoursFor = null"
+    />
+    <BranchSettingsDialog
+      v-if="settingsFor"
+      :branch="settingsFor"
+      :can-edit="isOwner"
+      @saved="onSettingsSaved"
+      @close="settingsFor = null"
     />
   </div>
 </template>

@@ -25,6 +25,7 @@ const branch: Branch = {
   status: 'active',
   ordering_enabled: true,
   auto_confirm: false,
+  kitchen_alert_minutes: 15,
 }
 const hours = (over: Partial<lib.BranchHours> = {}): lib.BranchHours => ({
   opening_hours: {
