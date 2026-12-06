@@ -175,5 +175,5 @@ Nguồn: wiki-note của `feature/C-06`, `feature/D-05`, `feature/H-01`. Cập n
 ## [2026-12-06] ingest | Batch C-11, E-05, F-03
 Nguồn: wiki-note của `feature/C-11`, `feature/E-05`, `feature/F-03`. Cập nhật [[nhom-tuy-chon]] (C-11), [[quet-qr-mo-phien]] (F-03), [[mo-hinh-du-lieu]] và [[menu-va-da-chi-nhanh]] (E-05: `branch_item_overrides.sold_out` thay `status`, khớp docs/nghiep-vu.md mục 8 đã sửa ở nhánh feature/E-05), index, [[trang-thai-code]], [[lo-trinh-trien-khai]]. Đánh ✅ 3 hạng mục và tick checklist mục 10 trong `docs/lo-trinh.md`. Chờ merge PR #80, #81, #82.
 
-## [2026-12-06] ingest | Batch B-09, H-06
-Nguồn: wiki-note của `feature/B-09`, `feature/H-06`. Cập nhật [[api-chi-nhanh]] (B-09), [[luong-khach-goi-mon]] (H-06), [[trang-thai-code]], [[lo-trinh-trien-khai]]. Đánh ✅ 2 hạng mục trong `docs/lo-trinh.md`. E-03 (PR #86) chưa đánh ✅ vì test chưa chạy được. Chờ merge PR #85, #87.
+## [2026-12-06] ingest | Batch B-09, E-03, H-06
+Nguồn: wiki-note của `feature/B-09`, `feature/H-06`. Cập nhật [[api-chi-nhanh]] (B-09), [[luong-khach-goi-mon]] (H-06), [[trang-thai-code]], [[lo-trinh-trien-khai]]. Đánh ✅ 2 hạng mục trong `docs/lo-trinh.md`. E-03 (PR #86) cũng đánh ✅ sau khi test cục bộ và CI qua. Chờ merge PR #85, #86, #87.

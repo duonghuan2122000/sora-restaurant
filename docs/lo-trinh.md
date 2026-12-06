@@ -176,7 +176,7 @@ Phần lớn độc lập với nhau, làn nào cũng bắt đầu được ngay
 | --- | --- | --- | --- | --- | --- |
 | ✅ E-01 | Migration `branch_item_overrides` + API bật/tắt bán món tại chi nhánh | BE | 3 | C-03, B-03 | Owner mọi chi nhánh, Manager chi nhánh mình |
 | E-02 | Màn "Menu tại chi nhánh" với công tắc bật/tắt | FE | 3 | E-01 (hđ), C-06 | |
-| E-03 | API giá riêng + "Trở về giá chung" | BE | 2 | E-01, N-10 | Ghi nhật ký |
+| ✅ E-03 | API giá riêng + "Trở về giá chung" | BE | 2 | E-01, N-10 | Ghi nhật ký |
 | E-04 | UI giá riêng + đánh dấu chi nhánh đang dùng giá riêng | FE | 3 | E-02, E-03 (hđ) | |
 | ✅ E-05 | API trạng thái Tạm hết theo chi nhánh | BE | 2 | E-01 | Staff, kitchen được gọi |
 | E-06 | Màn báo hết món nhanh (công tắc Đang bán / Tạm hết) | FE | 3 | E-05 (hđ) | Dùng nhanh trên điện thoại |
@@ -452,7 +452,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 
 - [x] `E-01` — Migration `branch_item_overrides` + API bật/tắt bán món tại chi nhánh
 - [ ] `E-02` — Màn "Menu tại chi nhánh" với công tắc bật/tắt
-- [ ] `E-03` — API giá riêng + "Trở về giá chung"
+- [x] `E-03` — API giá riêng + "Trở về giá chung"
 - [ ] `E-04` — UI giá riêng + đánh dấu chi nhánh đang dùng giá riêng
 - [x] `E-05` — API trạng thái Tạm hết theo chi nhánh
 - [ ] `E-06` — Màn báo hết món nhanh (công tắc Đang bán / Tạm hết)
