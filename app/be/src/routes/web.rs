@@ -63,6 +63,14 @@ pub fn routes(route: &mut Router) {
         .group(|route| {
             route.put("/branches/{branch}/settings", branch_settings::update);
         });
+    // Tạm đóng / mở lại chi nhánh (B-08): Owner sửa; chặn khi còn phiên bàn mở (BR-16).
+    route
+        .middleware(require_roles(OWNER))
+        .middleware(require_branch)
+        .group(|route| {
+            route.post("/branches/{branch}/pause", branches::pause);
+            route.post("/branches/{branch}/reopen", branches::reopen);
+        });
     route.middleware(require_roles(MANAGEMENT)).group(|route| {
         route.get("/branches", branches::index);
     });

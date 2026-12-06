@@ -208,3 +208,71 @@ pub async fn update(
     .await?;
     Ok(Json(after))
 }
+
+/// Có bàn nào của chi nhánh còn phiên đang mở (BR-16).
+async fn has_open_table_sessions(branch_id: i64) -> laravel::Result<bool> {
+    let rows = db::query!("SELECT id FROM table_sessions WHERE branch_id = {branch_id} AND status = 'open' LIMIT 1")
+        .select()
+        .await?;
+    Ok(!rows.is_empty())
+}
+
+/// POST /branches/{branch}/pause — Owner tạm đóng (B-08); chặn nếu không `active` hoặc còn phiên bàn mở (BR-16).
+pub async fn pause(Authenticated(user): Authenticated<User>, Params(id): Params<i64>) -> laravel::Result<Json<Branch>> {
+    let before = find(id).await?;
+    if before.status != "active" {
+        return Err(ApiError::conflict(
+            "Chi nhánh không ở trạng thái đang hoạt động, không thể tạm đóng.",
+        ));
+    }
+    if has_open_table_sessions(id).await? {
+        return Err(ApiError::conflict(
+            "Chi nhánh còn bàn đang mở phiên, hãy đóng hết bàn trước khi tạm đóng chi nhánh.",
+        ));
+    }
+
+    db::query!("UPDATE branches SET status = 'paused', updated_at = NOW() WHERE id = {id}")
+        .update()
+        .await?;
+
+    let after = find(id).await?;
+    audit::record(
+        AuditEntry::new("branch.pause", "branch")
+            .user(user.id)
+            .branch(id)
+            .entity_id(id)
+            .before(json!(before))
+            .after(json!(after)),
+    )
+    .await?;
+    Ok(Json(after))
+}
+
+/// POST /branches/{branch}/reopen — Owner mở lại chi nhánh đang tạm đóng (B-08).
+pub async fn reopen(
+    Authenticated(user): Authenticated<User>,
+    Params(id): Params<i64>,
+) -> laravel::Result<Json<Branch>> {
+    let before = find(id).await?;
+    if before.status != "paused" {
+        return Err(ApiError::conflict(
+            "Chi nhánh không ở trạng thái tạm đóng, không thể mở lại.",
+        ));
+    }
+
+    db::query!("UPDATE branches SET status = 'active', updated_at = NOW() WHERE id = {id}")
+        .update()
+        .await?;
+
+    let after = find(id).await?;
+    audit::record(
+        AuditEntry::new("branch.reopen", "branch")
+            .user(user.id)
+            .branch(id)
+            .entity_id(id)
+            .before(json!(before))
+            .after(json!(after)),
+    )
+    .await?;
+    Ok(Json(after))
+}
