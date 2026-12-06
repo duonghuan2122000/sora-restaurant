@@ -1,6 +1,22 @@
 # Nghiệp vụ Sora Restaurant — App thực đơn QR
 
-Cập nhật: 05/12/2026
+Cập nhật: 06/12/2026
+
+## Mục lục nhanh (đọc đoạn liên quan, không cần đọc cả file)
+
+| Mục | Nội dung | Dòng |
+|-----|----------|------|
+| 1 | Tổng quan | 21 |
+| 2 | Vai trò & phân quyền | 38 |
+| 3 | Luồng nghiệp vụ của khách | 52 |
+| 4 | Quản lý thực đơn (chủ quán) | 91 |
+| 5 | Quản lý bàn & mã QR | 167 |
+| 6 | Xử lý đơn | 180 |
+| 7 | Quy tắc nghiệp vụ & tình huống biên (BR-01..BR-17) | 240 |
+| 8 | Mô hình dữ liệu | 264 |
+| 9 | Báo cáo & lộ trình | 293 |
+
+Khi viết spec/plan cho một hạng mục lộ trình, chỉ đọc mục được nhắc trong mô tả hạng mục (ví dụ chỉ mục 6 + BR-03, BR-11) — không đọc toàn bộ file trừ khi hạng mục chạm nhiều mục cùng lúc.
 
 ## 1. Tổng quan
 

@@ -21,10 +21,10 @@ Có ba cách gọi. Mã PBI dùng cho `/sora-spec`, `/sora-plan`, `/sora-task`, 
 ## Chế độ chạy (tiết kiệm token)
 
 - **`--batch`** (cờ tùy chọn trong đầu vào, do `/sora-new-features` truyền cho các agent song song; bỏ cờ khỏi mã/mô tả trước khi xử lý): **không đụng file dùng chung** — không sửa `docs/lo-trinh.md` (kể cả đổi `🚧`/`✅` và checklist mục 10), không chạy skill `sora-wiki`, không sửa `wiki/`. Thay vào đó, ở bước 5 ghi `.specify/specs/<mã>/wiki-note.md` (≤ 25 dòng: đã làm gì, file code chính, quyết định/quy tắc mới, trang wiki nên cập nhật). Việc wiki và lộ trình do `/sora-new-features` làm một lần sau khi các agent xong, tránh xung đột merge và đọc lại tài liệu nhiều lần. Sửa `docs/nghiep-vu.md` / `docs/yeu-cau-phi-chuc-nang.md` khi nghiệp vụ/công nghệ đổi vẫn làm trong PR của hạng mục (chỉ sửa đúng mục liên quan).
-- **Chế độ gọn** (mặc định khi hạng mục theo lộ trình có cột Giờ ≤ 2 và spec không còn `[CẦN LÀM RÕ]`): sau `/sora-spec`, **không** gọi `/sora-plan` và `/sora-task` riêng. Thay vào đó đọc `spec.md` một lần và viết trong cùng một lượt:
+- **Chế độ gọn** (mặc định khi hạng mục theo lộ trình có cột Giờ ≤ 3 và spec không còn `[CẦN LÀM RÕ]`): sau `/sora-spec`, **không** gọi `/sora-plan` và `/sora-task` riêng. Thay vào đó đọc `spec.md` một lần và viết trong cùng một lượt:
   - `plan.md` ngắn (≤ 30 dòng): file sẽ thêm/sửa, quyết định kỹ thuật chính, điểm rủi ro/BR liên quan;
   - `tasks.md` đúng định dạng của `/sora-task` (`- [ ] T001 [P?] mô tả kèm đường dẫn file`, T00n tuần tự, có task test và task chụp bằng chứng) để `/sora-implement` đọc được như bình thường.
-  Hạng mục Giờ ≥ 3, chạm nhiều làn (BE+FE), hoặc còn điểm cần làm rõ → chạy đủ `/sora-plan` và `/sora-task`.
+  Chỉ chạy đủ `/sora-plan` và `/sora-task` riêng khi hạng mục **thực sự chạm nhiều làn (BE+FE)** hoặc còn điểm cần làm rõ — không chỉ dựa vào cột Giờ (một hạng mục Giờ cao nhưng chỉ 1 làn, nghiệp vụ đơn giản vẫn nên dùng chế độ gọn).
 - Khi chạy test/build, chỉ đưa vào ngữ cảnh phần kết quả (ví dụ `... 2>&1 | tail -40`, hoặc ghi log ra `.specify/specs/<mã>/evidence/` rồi trích dòng tổng kết); chỉ xem toàn bộ log khi có lỗi.
 
 ## Cách đọc `docs/lo-trinh.md`
@@ -60,7 +60,7 @@ Trước khi làm bước "Xác định hạng mục cần làm", quét toàn b�
 4. **Mô tả tính năng** truyền cho `/sora-spec` (chỉ khi làm theo hạng mục lộ trình, nhánh 1/2) gồm:
    - Dòng đầu: `Hạng mục lộ trình <mã>: <tên hạng mục>`.
    - Phạm vi (BE/FE/BE+FE), ước lượng giờ, phụ thuộc, tiêu chí xong — lấy nguyên từ dòng bảng.
-   - Ghi chú: "Phạm vi chỉ gồm đúng hạng mục này, phải làm xong dưới 4 giờ; đọc nghiệp vụ liên quan trong docs/nghiep-vu.md (các mục/BR được nhắc tới)."
+   - Ghi chú: "Phạm vi chỉ gồm đúng hạng mục này, phải làm xong dưới 4 giờ; xem 'Mục lục nhanh' đầu docs/nghiep-vu.md để xác định đúng mục/BR liên quan, chỉ đọc đoạn đó, không đọc cả file trừ khi hạng mục chạm nhiều mục cùng lúc."
    - Yêu cầu ghi dòng `**Hạng mục lộ trình**: <mã>` ngay dưới `**Mã PBI**` trong spec.md.
 5. Khi làm theo hạng mục lộ trình (nhánh 1/2) và **không có `--batch`**: đổi ô Mã của dòng đó thành `🚧 <mã>` trong `docs/lo-trinh.md` (nếu chưa), rồi thông báo: "Chọn từ docs/lo-trinh.md: `<mã> — <tên hạng mục>` → mã PBI `<mã>`." trước khi chạy tiếp.
 
@@ -71,11 +71,12 @@ Sau bước trên, nếu vẫn không có mã PBI hợp lệ (dạng `<1-2 chữ
 
 ## Quy trình thực hiện
 
-Chạy tuần tự. **Retry từng bước tối đa 3 lần** nếu bước đó báo lỗi (lỗi kỹ thuật: command/tool thất bại, không phải lỗi "cần người dùng làm rõ"):
+Chạy tuần tự. **Retry từng bước tối đa 2 lần** nếu bước đó báo lỗi (lỗi kỹ thuật: command/tool thất bại, không phải lỗi "cần người dùng làm rõ"):
 
 - Giữa mỗi lần retry, đọc lỗi cụ thể và thử điều chỉnh (ví dụ sửa input, tạo lại file thiếu) trước khi gọi lại bước đó.
+- Nếu lần retry thứ 2 báo **lỗi giống lần đầu** (cùng nguyên nhân, không có cách điều chỉnh khác hợp lý) → dừng ngay, không retry thêm, coi như đã hết cách tự phục hồi.
 - Ghi lại mỗi lần thử: lần thứ mấy, lỗi gặp phải, cách đã điều chỉnh.
-- Nếu sau 3 lần vẫn lỗi → **dừng toàn bộ quy trình**, báo cáo cho người dùng: bước nào lỗi, log 3 lần retry (lỗi + cách đã thử ở mỗi lần), và không tự chuyển sang bước tiếp theo. Giữ nguyên `🚧` trong docs/lo-trinh.md.
+- Nếu sau 2 lần vẫn lỗi → **dừng toàn bộ quy trình**, báo cáo cho người dùng: bước nào lỗi, log 2 lần retry (lỗi + cách đã thử ở mỗi lần), và không tự chuyển sang bước tiếp theo. Giữ nguyên `🚧` trong docs/lo-trinh.md.
 - Nếu bước báo "cần người dùng làm rõ" (ví dụ spec còn điểm `[CẦN LÀM RÕ]`) → dừng ngay, không retry, hỏi người dùng.
 
 Các bước:
