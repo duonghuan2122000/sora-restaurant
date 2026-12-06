@@ -33,7 +33,7 @@ Hạng mục B-03. Dữ liệu ở bảng `branches` (xem [[mo-hinh-du-lieu]]). 
 - `POST /branches/{branch}/pause` và `POST /branches/{branch}/reopen` — chỉ Owner, dùng lại cột `branches.status` (`active`/`paused`/`closed`, có từ N-08), không thêm migration.
 - `pause` chỉ hợp lệ khi chi nhánh đang `active`; chặn 409 nếu còn `table_sessions` nào `status = 'open'` (BR-16). `reopen` chỉ hợp lệ khi đang `paused`. Chi nhánh `closed` (đóng vĩnh viễn) nằm ngoài phạm vi 2 API này.
 - Ghi nhật ký `branch.pause` / `branch.reopen`. Chi nhánh `paused` tự động chặn khách quét QR mới (logic đã có từ F-02, không cần sửa).
-- Ngoài phạm vi: nút FE + trang QR "tạm nghỉ" cho khách (B-09).
+- FE (B-09, ✅): nút Tạm đóng (có `window.confirm`) / Mở lại chỉ cho Owner trong `BranchListView.vue`, lỗi 409 hiện thông báo BE; chi nhánh `closed` không có nút. `ScanView` hiện "Quán đang tạm nghỉ" khi `branch_unavailable`. Nhãn `paused` = "Tạm đóng" (sửa nhãn cũ).
 
 ## Màn quản lý chi nhánh (B-04, FE)
 

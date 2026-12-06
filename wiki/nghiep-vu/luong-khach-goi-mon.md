@@ -53,5 +53,8 @@ Khách quét QR → vào thẳng menu đúng chi nhánh + đúng bàn → chọn
 ## Giới hạn gửi đơn
 Tối đa **50 dòng và 99 phần/dòng** mỗi lượt gọi (BR-17); vượt → hỏi lại khách.
 
+## Xem đơn của bàn (H-06)
+`GET /api/customer/sessions/{token}/orders`: mọi lượt gọi trong phiên, món kèm snapshot và trạng thái; tổng tham khảo không tính món hủy. Chỉ định danh qua token phiên.
+
 ## Liên quan
 [[xu-ly-don-va-kds]] (vòng đời trạng thái món sau khi gửi) · [[ban-va-qr]] (token QR, phiên bàn) · [[quet-qr-mo-phien]] (API quét QR, F-02) · [[goi-nhan-vien]] (API G-01) · [[quy-tac-nghiep-vu]] (BR-01…BR-08, BR-12, BR-17) · [[thoi-gian-thuc]] (kênh `session.{token}`, `branch.{id}.menu`)
