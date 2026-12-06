@@ -24,6 +24,7 @@ const existing: lib.Branch = {
   status: 'active',
   ordering_enabled: true,
   auto_confirm: false,
+  kitchen_alert_minutes: 15,
 }
 
 async function fillValid(w: ReturnType<typeof mount>) {

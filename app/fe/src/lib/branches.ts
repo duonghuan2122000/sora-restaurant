@@ -10,6 +10,7 @@ export interface Branch {
   status: string
   ordering_enabled: boolean
   auto_confirm: boolean
+  kitchen_alert_minutes: number
 }
 
 export const STATUS_LABELS: Record<string, string> = {
@@ -84,4 +85,35 @@ export function updateBranch(id: number, input: BranchInput): Promise<Branch> {
     method: 'PUT',
     body: JSON.stringify(buildBranchPayload(input)),
   })
+}
+
+/** Cấu hình vận hành chi nhánh (B-07). */
+export interface BranchSettings {
+  ordering_enabled: boolean
+  auto_confirm: boolean
+  kitchen_alert_minutes: number
+}
+
+export const KITCHEN_ALERT_MIN = 1
+export const KITCHEN_ALERT_MAX = 240
+
+export function fetchBranchSettings(id: number): Promise<BranchSettings> {
+  return web<BranchSettings>(`/branches/${id}/settings`)
+}
+
+export function saveBranchSettings(id: number, settings: BranchSettings): Promise<BranchSettings> {
+  return web<BranchSettings>(`/branches/${id}/settings`, {
+    method: 'PUT',
+    body: JSON.stringify(settings),
+  })
+}
+
+/** Kiểm tra nhanh phía client. Rỗng = hợp lệ. */
+export function validateBranchSettings(settings: BranchSettings): Record<string, string[]> {
+  const errors: Record<string, string[]> = {}
+  const n = settings.kitchen_alert_minutes
+  if (!Number.isInteger(n) || n < KITCHEN_ALERT_MIN || n > KITCHEN_ALERT_MAX) {
+    errors.kitchen_alert_minutes = ['Ngưỡng cảnh báo bếp phải từ 1 đến 240 phút.']
+  }
+  return errors
 }

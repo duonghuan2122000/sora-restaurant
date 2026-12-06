@@ -4,6 +4,8 @@ pub const CODE_MIN: usize = 3;
 pub const CODE_MAX: usize = 50;
 pub const NAME_MAX: usize = 100;
 pub const ADDRESS_MAX: usize = 255;
+pub const KITCHEN_ALERT_MIN: i64 = 1;
+pub const KITCHEN_ALERT_MAX: i64 = 240;
 
 /// Mã hợp lệ: 3–50 ký tự, chỉ `a-z`, `0-9`, `-`; không bắt đầu/kết thúc bằng `-`, không có `--`.
 pub fn clean_code(code: &str) -> Result<String, &'static str> {
@@ -61,6 +63,17 @@ pub fn clean_phone(phone: Option<&str>) -> Result<Option<String>, &'static str> 
     Ok(Some(format!("{plus}{digits}")))
 }
 
+/// Ngưỡng cảnh báo bếp (B-07): số nguyên 1–240 phút.
+pub fn clean_kitchen_alert_minutes(value: &serde_json::Value) -> Result<i64, &'static str> {
+    let Some(n) = value.as_i64() else {
+        return Err("Ngưỡng cảnh báo bếp phải là số nguyên.");
+    };
+    if !(KITCHEN_ALERT_MIN..=KITCHEN_ALERT_MAX).contains(&n) {
+        return Err("Ngưỡng cảnh báo bếp phải từ 1 đến 240 phút.");
+    }
+    Ok(n)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -98,6 +111,17 @@ mod tests {
         );
         for bad in ["123", "abc12345678", "1234567890123456", "09012345a7"] {
             assert!(clean_phone(Some(bad)).is_err(), "{bad}");
+        }
+    }
+
+    #[test]
+    fn nguong_canh_bao_bep() {
+        use serde_json::json;
+        assert_eq!(clean_kitchen_alert_minutes(&json!(15)).unwrap(), 15);
+        assert_eq!(clean_kitchen_alert_minutes(&json!(1)).unwrap(), 1);
+        assert_eq!(clean_kitchen_alert_minutes(&json!(240)).unwrap(), 240);
+        for bad in [json!(0), json!(-1), json!(241), json!("20"), json!(null), json!(20.5)] {
+            assert!(clean_kitchen_alert_minutes(&bad).is_err(), "{bad}");
         }
     }
 }
