@@ -146,7 +146,7 @@ Phần lớn độc lập với nhau, làn nào cũng bắt đầu được ngay
 | ✅ C-07 | Form món: tên, danh mục, giá, giá gốc, mô tả, nhãn, trạm, trạng thái, khung giờ | FE | 3 | C-04 (hđ) | |
 | C-08 | Gắn ảnh vào món (form + lưu) | BE+FE | 2 | C-07, N-23 | |
 | ✅ C-09 | Migration `option_groups`, `options` + API | BE | 3 | A-05 | min/max chọn, giá cộng thêm, hết lựa chọn |
-| C-10 | Màn nhóm tùy chọn và lựa chọn | FE | 3 | C-09 (hđ) | |
+| ✅ C-10 | Màn nhóm tùy chọn và lựa chọn | FE | 3 | C-09 (hđ) | |
 | ✅ C-11 | Migration `item_option_groups` + API gắn/bỏ/sắp nhóm vào món | BE | 2 | C-03, C-09 | |
 | C-12 | Phần gắn nhóm tùy chọn trong form món | FE | 2 | C-07, C-11 (hđ) | |
 | ✅ C-13 | API sắp thứ tự danh mục và món | BE | 1 | C-03 | |
@@ -175,7 +175,7 @@ Phần lớn độc lập với nhau, làn nào cũng bắt đầu được ngay
 | Mã | Hạng mục | Phạm vi | Giờ | Phụ thuộc | Tiêu chí xong |
 | --- | --- | --- | --- | --- | --- |
 | ✅ E-01 | Migration `branch_item_overrides` + API bật/tắt bán món tại chi nhánh | BE | 3 | C-03, B-03 | Owner mọi chi nhánh, Manager chi nhánh mình |
-| E-02 | Màn "Menu tại chi nhánh" với công tắc bật/tắt | FE | 3 | E-01 (hđ), C-06 | |
+| ✅ E-02 | Màn "Menu tại chi nhánh" với công tắc bật/tắt | FE | 3 | E-01 (hđ), C-06 | |
 | ✅ E-03 | API giá riêng + "Trở về giá chung" | BE | 2 | E-01, N-10 | Ghi nhật ký |
 | E-04 | UI giá riêng + đánh dấu chi nhánh đang dùng giá riêng | FE | 3 | E-02, E-03 (hđ) | |
 | ✅ E-05 | API trạng thái Tạm hết theo chi nhánh | BE | 2 | E-01 | Staff, kitchen được gọi |
@@ -184,7 +184,7 @@ Phần lớn độc lập với nhau, làn nào cũng bắt đầu được ngay
 | E-08 | Hết tùy chọn trong màn báo hết món | FE | 2 | E-06, E-07 (hđ) | |
 | E-09 | Khung giờ bán riêng chi nhánh: API + UI | BE+FE | 3 | E-02 | |
 | ✅ E-10 | Truy vấn menu hiệu lực của chi nhánh | BE | 3 | E-03, E-05, C-11 | Giá = `COALESCE(override.price, price)`; bỏ món tắt/ẩn; test nhiều trường hợp |
-| E-11 | Endpoint menu khách + cache theo chi nhánh + xóa cache khi đổi | BE | 3 | E-10 | Hợp đồng type `menu.ts` chốt ở đây |
+| ✅ E-11 | Endpoint menu khách + cache theo chi nhánh + xóa cache khi đổi | BE | 3 | E-10 | Hợp đồng type `menu.ts` chốt ở đây |
 | E-12 | "Tự mở bán lại đầu ngày mai": cờ + job | BE+FE | 3 | E-05 | Chạy theo giờ VN, có test |
 
 ### Làn F — Khách xem menu & giỏ · Bảng: `table_sessions` (tạo phiên)
@@ -428,7 +428,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [x] `C-07` — Form món: tên, danh mục, giá, giá gốc, mô tả, nhãn, trạm, trạng thái, khung giờ
 - [ ] `C-08` — Gắn ảnh vào món (form + lưu)
 - [x] `C-09` — Migration `option_groups`, `options` + API
-- [ ] `C-10` — Màn nhóm tùy chọn và lựa chọn
+- [x] `C-10` — Màn nhóm tùy chọn và lựa chọn
 - [x] `C-11` — Migration `item_option_groups` + API gắn/bỏ/sắp nhóm vào món
 - [ ] `C-12` — Phần gắn nhóm tùy chọn trong form món
 - [x] `C-13` — API sắp thứ tự danh mục và món
@@ -451,7 +451,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 ### Làn E — Ghi đè theo chi nhánh
 
 - [x] `E-01` — Migration `branch_item_overrides` + API bật/tắt bán món tại chi nhánh
-- [ ] `E-02` — Màn "Menu tại chi nhánh" với công tắc bật/tắt
+- [x] `E-02` — Màn "Menu tại chi nhánh" với công tắc bật/tắt
 - [x] `E-03` — API giá riêng + "Trở về giá chung"
 - [ ] `E-04` — UI giá riêng + đánh dấu chi nhánh đang dùng giá riêng
 - [x] `E-05` — API trạng thái Tạm hết theo chi nhánh
@@ -460,7 +460,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [ ] `E-08` — Hết tùy chọn trong màn báo hết món
 - [ ] `E-09` — Khung giờ bán riêng chi nhánh: API + UI
 - [x] `E-10` — Truy vấn menu hiệu lực của chi nhánh
-- [ ] `E-11` — Endpoint menu khách + cache theo chi nhánh + xóa cache khi đổi
+- [x] `E-11` — Endpoint menu khách + cache theo chi nhánh + xóa cache khi đổi
 - [ ] `E-12` — "Tự mở bán lại đầu ngày mai": cờ + job
 
 ### Làn F — Khách xem menu & giỏ

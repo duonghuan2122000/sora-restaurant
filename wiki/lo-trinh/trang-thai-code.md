@@ -127,6 +127,12 @@ N-01 (spike xác thực cookie session) đã xong. Code mới: BE có bảng `us
 - **F-03** xong (FE): `stores/customerSession.ts`, `views/customer/ScanView.vue`, route `/m/t/:token`; phiên lưu `sessionStorage` khóa `sora-customer-session`; 3 mã lỗi F-02 có thông báo riêng, `network_error` có nút thử lại. Chi tiết: [[quet-qr-mo-phien]].
 - Lưu ý: toolchain 1.99 thiếu rustfmt/clippy trong sandbox, fmt kiểm bằng rustfmt stable, clippy do CI. Chờ merge PR #80, #81, #82.
 
+## Batch 2026-12-06 (5): C-10, E-02, E-11
+
+- **C-10** xong (FE, PR #95): `/admin/menu/option-groups` (Owner) quản lý nhóm tùy chọn + lựa chọn qua API C-09 (`lib/optionGroups.ts`, `OptionGroupListView.vue`, `OptionFormDialog.vue`); sắp xếp bằng nút lên/xuống, hết hàng là cờ chung.
+- **E-02** xong (FE, PR #94): `/admin/menu/branch` (Owner/Manager) công tắc bật/tắt bán món tại chi nhánh hiện tại (`lib/branchMenu.ts`, `BranchMenuView.vue`); món chưa có ghi đè = đang bán; chưa thử với BE thật.
+- **E-11** xong (BE, PR #96): `GET /api/customer/sessions/{token}/menu` (404 `invalid_session_token`, 409 `session_closed`); JSON `{categories:[{id,name,items:[{id,category_id,name,price,compare_price,station,sold_out}]}]}`; cache khóa `menu:{version}:{branch}` TTL 1 giờ, middleware `bump_menu_cache` tăng `menu:version` sau mọi ghi menu/ghi đè (xóa cache mọi chi nhánh). Chưa có khung giờ, tùy chọn, ảnh. Test chạy local với cache store `memory`; store `database` dùng cú pháp MySQL 8 nên cần CI (mysql:8) xác nhận.
+
 ## Liên quan
 [[lo-trinh-trien-khai]] · [[kien-truc-cong-nghe]] · [[mo-hinh-du-lieu]] · [[thoi-gian-thuc]] (nay có 2 kênh ủy quyền thật — RT-01) · [[api-chi-nhanh]] · [[nhom-tuy-chon]] · [[api-khu-vuc]] · [[quet-qr-mo-phien]] · [[goi-nhan-vien]]
 - B-04 (màn danh sách + form chi nhánh) xong: `app/fe/src/views/admin/BranchListView.vue`, `components/admin/BranchFormDialog.vue`, `lib/branches.ts`, route `/admin/branches` (Owner/Manager xem, chỉ Owner thêm/sửa); FE 182 test qua. Chi tiết: [[api-chi-nhanh]].
