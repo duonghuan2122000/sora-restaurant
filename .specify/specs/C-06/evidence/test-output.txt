@@ -1,0 +1,14 @@
+ RUN  v4.1.12 /home/user/sora-restaurant/.claude/worktrees/agent-a6a5fe280beaf3250/app/fe
+
+
+ Test Files  35 passed (35)
+      Tests  253 passed (253)
+   Start at  13:14:29
+   Duration  24.53s (transform 5.56s, setup 0ms, import 24.41s, tests 5.86s, environment 33.98s)
+
+
+Kiểm tra bổ sung (sau khi sửa lỗi kiểu trong spec test):
+- npm run type-check: exit 0
+- npm run build-only: build thành công
+- npx eslint (file C-06): không cảnh báo
+- npx vitest run (2 file C-06): 12/12 passed
