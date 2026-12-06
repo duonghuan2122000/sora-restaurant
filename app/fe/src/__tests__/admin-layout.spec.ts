@@ -26,7 +26,8 @@ describe('AdminLayout', () => {
     const active = wrapper.find('.sora-admin__link--active')
     expect(active.text()).toContain('Tổng quan')
     expect(active.attributes('aria-current')).toBe('page')
-    expect(wrapper.findAll('.sora-admin__link--disabled').length).toBe(4)
+    // Mục "Bàn" đã có route (D-05) nên không còn mờ.
+    expect(wrapper.findAll('.sora-admin__link--disabled').length).toBe(3)
   })
 
   it('mở thanh bên bằng nút menu, đóng bằng lớp phủ và Esc', async () => {

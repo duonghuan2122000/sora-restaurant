@@ -1,0 +1,191 @@
+<script setup lang="ts">
+import { computed, onMounted, ref, watch } from 'vue'
+import { Button } from '@/components/ui/button'
+import TableBulkDialog from '@/components/admin/TableBulkDialog.vue'
+import { ApiError } from '@/lib/api'
+import { fetchAreas, type Area } from '@/lib/areas'
+import { fetchTables, type Table } from '@/lib/tables'
+import { useAuthStore } from '@/stores/auth'
+
+const auth = useAuthStore()
+const branchId = computed(() => auth.currentBranch?.id ?? null)
+
+const areas = ref<Area[]>([])
+const tables = ref<Table[]>([])
+const loading = ref(true)
+const error = ref('')
+const notice = ref('')
+const dialogOpen = ref(false)
+
+/** Nhóm bàn theo khu vực, giữ thứ tự khu vực của server. */
+const groups = computed(() =>
+  areas.value.map((a) => ({
+    area: a,
+    tables: tables.value.filter((t) => t.area_id === a.id),
+  })),
+)
+
+const generic = (e: unknown) =>
+  e instanceof ApiError ? e.message : 'Đã có lỗi xảy ra, vui lòng thử lại.'
+
+async function load() {
+  if (branchId.value === null) {
+    areas.value = []
+    tables.value = []
+    loading.value = false
+    error.value = ''
+    return
+  }
+  loading.value = true
+  error.value = ''
+  try {
+    const [a, t] = await Promise.all([fetchAreas(branchId.value), fetchTables(branchId.value)])
+    areas.value = a
+    tables.value = t
+  } catch (e) {
+    error.value = generic(e)
+  } finally {
+    loading.value = false
+  }
+}
+
+function onSaved(created: Table[]) {
+  dialogOpen.value = false
+  notice.value = `Đã tạo ${created.length} bàn.`
+  void load()
+}
+
+watch(branchId, load)
+onMounted(load)
+</script>
+
+<template>
+  <div class="sora-table-list">
+    <div v-if="branchId === null" class="sora-table-list__state" data-testid="no-branch">
+      <p>Chọn chi nhánh ở thanh trên để xem bàn.</p>
+    </div>
+
+    <template v-else>
+      <div class="sora-table-list__bar">
+        <Button :disabled="areas.length === 0 || loading" @click="dialogOpen = true">
+          Tạo hàng loạt
+        </Button>
+        <p v-if="notice" class="sora-table-list__notice" role="status">{{ notice }}</p>
+      </div>
+
+      <p v-if="loading" class="sora-table-list__state" role="status">Đang tải bàn…</p>
+      <div v-else-if="error" class="sora-table-list__state" role="alert">
+        <p>{{ error }}</p>
+        <Button variant="outline" @click="load">Thử lại</Button>
+      </div>
+      <div v-else-if="areas.length === 0" class="sora-table-list__state" data-testid="no-area">
+        <p>Chi nhánh chưa có khu vực. Hãy tạo khu vực trước ở mục Khu vực.</p>
+      </div>
+      <div v-else-if="tables.length === 0" class="sora-table-list__state" data-testid="empty">
+        <p>Chưa có bàn nào. Hãy tạo hàng loạt để bắt đầu.</p>
+      </div>
+
+      <template v-else>
+        <section
+          v-for="g in groups"
+          :key="g.area.id"
+          class="sora-table-list__group"
+          data-testid="area-group"
+        >
+          <h2 class="sora-table-list__area">{{ g.area.name }}</h2>
+          <ul class="sora-table-list__items">
+            <li
+              v-for="t in g.tables"
+              :key="t.id"
+              class="sora-table-list__item"
+              data-testid="table-row"
+            >
+              <strong>{{ t.name }}</strong>
+              <span class="sora-table-list__meta">{{ t.seats }} ghế</span>
+              <span v-if="!t.active" class="sora-table-list__off">Tắt</span>
+            </li>
+          </ul>
+        </section>
+      </template>
+
+      <TableBulkDialog
+        v-if="dialogOpen"
+        :branch-id="branchId"
+        :areas="areas"
+        @saved="onSaved"
+        @close="dialogOpen = false"
+      />
+    </template>
+  </div>
+</template>
+
+<style scoped lang="scss">
+.sora-table-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+
+  &__bar {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  &__notice {
+    font-size: 0.875rem;
+    color: var(--muted-foreground);
+  }
+
+  &__state {
+    padding: 2rem 0;
+    text-align: center;
+    color: var(--muted-foreground);
+  }
+
+  &__group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  &__area {
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  &__items {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+    list-style: none;
+    padding: 0;
+
+    @media (min-width: 820px) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    @media (min-width: 1280px) {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+  }
+
+  &__item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 0.5rem 0.75rem;
+  }
+
+  &__meta {
+    font-size: 0.75rem;
+    color: var(--muted-foreground);
+  }
+
+  &__off {
+    font-size: 0.75rem;
+    color: var(--destructive);
+  }
+}
+</style>
