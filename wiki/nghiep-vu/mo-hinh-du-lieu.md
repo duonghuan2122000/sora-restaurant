@@ -47,6 +47,8 @@ Cập nhật 2026-12-05 (N-08): `brand_settings` và `branches` **đã thành mi
 
 Cập nhật 2026-12-05 (N-09): `users` được mở rộng (`app/be/database/migrations/2026_12_05_000005_alter_users_add_role_phone_active.rs`): `phone` và `email` nullable + unique, `role` enum owner/manager/staff/kitchen mặc định `staff`, `active` mặc định true; giữ cột `password` và `remember_token` của spike N-01. `user_branches` (`..._000006_create_user_branches_table.rs`): FK cascade tới users và branches, `station` nullable, unique (user_id, branch_id). Quy tắc "có phone hoặc email", "manager ≥ 1 chi nhánh" thuộc tầng nghiệp vụ (A-xx).
 
+Cập nhật 2026-12-06 (C-09): `option_groups`/`options` đã thành migration + API (xem [[nhom-tuy-chon]]); đúng cột ở bảng trên, chưa gắn `branch_id` (đúng thiết kế) và chưa gắn vào món (`item_option_groups`, C-11). F-02: `table_sessions` đã có API tạo/tham gia phiên qua quét QR (xem [[ban-va-qr]]).
+
 ## Liên quan
 [[menu-va-da-chi-nhanh]] · [[xu-ly-don-va-kds]] · [[ban-va-qr]] · [[mon-rieng-va-duyet]] · [[vai-tro-va-quyen]] · [[lo-trinh-trien-khai]]
 
