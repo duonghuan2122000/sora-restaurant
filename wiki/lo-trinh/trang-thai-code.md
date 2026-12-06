@@ -141,3 +141,9 @@ N-01 (spike xác thực cookie session) đã xong. Code mới: BE có bảng `us
 - B-09 xong (PR #85): FE nút Tạm đóng/Mở lại (chỉ Owner) ở `BranchListView.vue`; `ScanView` hiện "Quán đang tạm nghỉ" khi `branch_unavailable`; `lib/branches.ts` thêm `pauseBranch`/`reopenBranch`.
 - H-06 xong (PR #87): `GET /api/customer/sessions/{token}/orders` (chỉ đọc, `handlers/orders.rs`) trả `session.status`, `batches[].items[]` (snapshot) và `total` không tính món `cancelled`; token sai → 404 `invalid_session_token`; phiên `closed` vẫn đọc được; chưa phân trang/realtime.
 - E-03 xong (PR #86): `GET/PUT/DELETE /branches/{branch}/item-prices[/{item}]` (`handlers/branch_item_prices.rs`), migration thêm `branch_item_overrides.price` (nullable); DELETE = "Trở về giá chung"; giá làm tròn bằng `round_price`; audit `branch_item.price`. Test cục bộ trên MySQL và CI đều qua.
+
+## Batch 2026-12-06 (4): C-07, RT-03
+
+- **C-07** xong (FE): hộp thoại thêm/sửa món `MenuItemFormDialog.vue` trên `/admin/menu/items`, kiểm tra client theo bảng 4.2 (`lib/menuItems.ts`); BE làm tròn giá và kiểm trùng tên, lỗi 422 hiện dưới ô. Chưa có ảnh (C-08), nhóm tùy chọn (C-12).
+- **RT-03** xong (FE): `useEcho()` + `ConnectionBanner`, xem [[thoi-gian-thuc]].
+- E-10 (PR #91) chưa đánh ✅: test BE chưa chạy được ở môi trường thi công, chờ CI.

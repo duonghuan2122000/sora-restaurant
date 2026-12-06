@@ -65,6 +65,9 @@ Backend phát sự kiện qua queue tới Reverb; Reverb giữ kết nối WebSo
 ## Trạng thái code hiện tại
 `app/be/src/routes/channels.rs` có 2 kênh nghiệp vụ thật (RT-01: `branch.{id}.service`, `branch.{id}.kitchen`) cạnh 2 kênh thử N-05 (`spike.private`, `spike.denied`, chưa gỡ). Đường phát sự kiện đã thông (N-03) qua `src/events.rs` và `src/routes/api/realtime.rs`, nhưng vẫn chỉ dùng kênh thử `spike.reverb` cho sự kiện — chưa có sự kiện nghiệp vụ nào gắn vào `branch.{id}.service`/`.kitchen` (chờ RT-04/RT-05). Phía frontend, client Echo đã dựng xong và kiểm chứng được (N-04) qua `EchoSpikeView.vue`, nhưng chỉ với kênh public thử. Việc còn lại: `user.{id}` (RT-02), composable Echo dùng chung (RT-03).
 
+## Composable `useEcho` (RT-03)
+- `app/fe/src/composables/useEcho.ts`: một instance Echo dùng chung (đếm tham chiếu, đóng khi component cuối rời); `state` = `connecting|connected|offline` theo `state_change` của pusher-js, tự nối lại do pusher-js. `ConnectionBanner.vue` hiện "Mất kết nối" (BR-12), chưa gắn vào layout nào. Đồng bộ lại dữ liệu sau nối lại do từng màn RT-04…RT-08 / RT-12 làm.
+
 ## Mục tiêu hiệu năng
 Trễ dưới 2 giây từ lúc khách gửi đơn tới lúc nhân viên thấy; tương tự cho trạng thái món và thông báo.
 
