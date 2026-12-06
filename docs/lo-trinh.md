@@ -130,7 +130,7 @@ Phần lớn độc lập với nhau, làn nào cũng bắt đầu được ngay
 | ✅ B-06 | Giờ mở cửa theo thứ + ngày nghỉ: API và form | BE+FE | 3 | B-03, B-05 | |
 | ✅ B-07 | Cấu hình chi nhánh: cho khách tự gọi, tự xác nhận, ngưỡng cảnh báo bếp | BE+FE | 2 | B-03 | |
 | ✅ B-08 | API tạm đóng / mở lại chi nhánh | BE | 2 | B-03, F-01 | Chặn khi còn phiên mở (BR-16); ghi nhật ký |
-| B-09 | Nút tạm đóng + trang QR "tạm nghỉ" cho khách | FE | 2 | B-08, F-03 | |
+| ✅ B-09 | Nút tạm đóng + trang QR "tạm nghỉ" cho khách | FE | 2 | B-08, F-03 | |
 | B-10 | Chụp bằng chứng giao diện trên backend thật cho màn thương hiệu (B-02) | FE | 1 | B-02, B-01 | Ảnh `/admin/brand` ở 390 / 820 / 1280 px với Owner từ seeder (xem, sửa, lỗi theo ô, tải logo/ảnh bìa thật), lưu ở `.specify/specs/B-02/evidence/`; vai trò khác không thấy mục "Thương hiệu"; ghi lỗi nếu có |
 
 ### Làn C — Menu chung · Bảng: `categories`, `menu_items`, `option_groups`, `options`, `item_option_groups`
@@ -176,7 +176,7 @@ Phần lớn độc lập với nhau, làn nào cũng bắt đầu được ngay
 | --- | --- | --- | --- | --- | --- |
 | ✅ E-01 | Migration `branch_item_overrides` + API bật/tắt bán món tại chi nhánh | BE | 3 | C-03, B-03 | Owner mọi chi nhánh, Manager chi nhánh mình |
 | E-02 | Màn "Menu tại chi nhánh" với công tắc bật/tắt | FE | 3 | E-01 (hđ), C-06 | |
-| E-03 | API giá riêng + "Trở về giá chung" | BE | 2 | E-01, N-10 | Ghi nhật ký |
+| ✅ E-03 | API giá riêng + "Trở về giá chung" | BE | 2 | E-01, N-10 | Ghi nhật ký |
 | E-04 | UI giá riêng + đánh dấu chi nhánh đang dùng giá riêng | FE | 3 | E-02, E-03 (hđ) | |
 | ✅ E-05 | API trạng thái Tạm hết theo chi nhánh | BE | 2 | E-01 | Staff, kitchen được gọi |
 | E-06 | Màn báo hết món nhanh (công tắc Đang bán / Tạm hết) | FE | 3 | E-05 (hđ) | Dùng nhanh trên điện thoại |
@@ -218,7 +218,7 @@ F-04…F-12 làm được bằng dữ liệu giả ngay khi hợp đồng của 
 | H-03 | Endpoint gửi lượt gọi | BE | 3 | H-02, F-02 | Idempotency (BR-03); 50 dòng × 99 phần (BR-17); tự xác nhận nếu `auto_confirm`; rate limit |
 | H-04 | Màn xác nhận gửi đơn | FE | 2 | F-12, H-03 (hđ) | Chống bấm 2 lần; giỏ xóa khi thành công |
 | H-05 | Xử lý lỗi hết món / đổi giá khi gửi | FE | 3 | H-04 | Bỏ món hết, đồng ý giá mới rồi gửi lại |
-| H-06 | API đơn của bàn (mọi lượt gọi trong phiên) | BE | 2 | H-01 | |
+| ✅ H-06 | API đơn của bàn (mọi lượt gọi trong phiên) | BE | 2 | H-01 | |
 | H-07 | Trang "Đơn của bàn" | FE | 3 | H-06 (hđ) | Trạng thái từng món; tổng tham khảo không tính món hủy |
 | H-08 | Khách tự hủy món Chờ xác nhận: API + nút | BE+FE | 2 | H-07 | Từ Đang làm trở đi bị chặn |
 | H-09 | Trang "Cảm ơn quý khách" khi phiên đã đóng | FE | 1 | H-07, S-09 | BR-06 |
@@ -414,7 +414,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [x] `B-06` — Giờ mở cửa theo thứ + ngày nghỉ: API và form
 - [x] `B-07` — Cấu hình chi nhánh: cho khách tự gọi, tự xác nhận, ngưỡng cảnh báo bếp
 - [x] `B-08` — API tạm đóng / mở lại chi nhánh
-- [ ] `B-09` — Nút tạm đóng + trang QR "tạm nghỉ" cho khách
+- [x] `B-09` — Nút tạm đóng + trang QR "tạm nghỉ" cho khách
 - [ ] `B-10` — Chụp bằng chứng giao diện trên backend thật cho màn thương hiệu (B-02)
 
 ### Làn C — Menu chung
@@ -452,7 +452,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 
 - [x] `E-01` — Migration `branch_item_overrides` + API bật/tắt bán món tại chi nhánh
 - [ ] `E-02` — Màn "Menu tại chi nhánh" với công tắc bật/tắt
-- [ ] `E-03` — API giá riêng + "Trở về giá chung"
+- [x] `E-03` — API giá riêng + "Trở về giá chung"
 - [ ] `E-04` — UI giá riêng + đánh dấu chi nhánh đang dùng giá riêng
 - [x] `E-05` — API trạng thái Tạm hết theo chi nhánh
 - [ ] `E-06` — Màn báo hết món nhanh (công tắc Đang bán / Tạm hết)
@@ -486,7 +486,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [ ] `H-03` — Endpoint gửi lượt gọi
 - [ ] `H-04` — Màn xác nhận gửi đơn
 - [ ] `H-05` — Xử lý lỗi hết món / đổi giá khi gửi
-- [ ] `H-06` — API đơn của bàn (mọi lượt gọi trong phiên)
+- [x] `H-06` — API đơn của bàn (mọi lượt gọi trong phiên)
 - [ ] `H-07` — Trang "Đơn của bàn"
 - [ ] `H-08` — Khách tự hủy món Chờ xác nhận: API + nút
 - [ ] `H-09` — Trang "Cảm ơn quý khách" khi phiên đã đóng
