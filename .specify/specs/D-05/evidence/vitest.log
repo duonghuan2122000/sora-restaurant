@@ -1,0 +1,9 @@
+
+ RUN  v4.1.12 /home/user/sora-restaurant/.claude/worktrees/agent-aae82b6362cd9a7f1/app/fe
+
+
+ Test Files  3 passed (3)
+      Tests  18 passed (18)
+   Start at  13:15:40
+   Duration  1.66s (transform 1.23s, setup 0ms, import 2.03s, tests 181ms, environment 1.42s)
+
