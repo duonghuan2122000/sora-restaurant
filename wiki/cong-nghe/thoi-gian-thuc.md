@@ -1,8 +1,8 @@
 ---
 title: Thời gian thực (Broadcasting + Reverb)
-date: 2026-12-05
-tags: [cong-nghe, realtime, reverb, broadcasting]
-sources: [docs/yeu-cau-phi-chuc-nang.md#14-thời-gian-thực-bằng-broadcasting--reverb, app/be/src/routes/channels.rs, .specify/specs/N-03/, .specify/specs/N-04/, .specify/specs/N-05/]
+date: 2026-12-06
+tags: [cong-nghe, realtime, reverb, broadcasting, rt-01]
+sources: [docs/yeu-cau-phi-chuc-nang.md#14-thời-gian-thực-bằng-broadcasting--reverb, app/be/src/routes/channels.rs, .specify/specs/N-03/, .specify/specs/N-04/, .specify/specs/N-05/, .specify/specs/RT-01/wiki-note.md]
 ---
 
 # Thời gian thực (Broadcasting + Reverb)
@@ -53,8 +53,17 @@ Backend phát sự kiện qua queue tới Reverb; Reverb giữ kết nối WebSo
 - **Bẫy test**: kết nối broadcast `discard` mặc định của test luôn 403 ở `/broadcasting/auth`; dùng `#[laravel::test(app = ...)]` đặt `BROADCAST_CONNECTION=reverb` + khóa giả. `cargo test` không kiểm được CSRF 419 (client test luôn same-origin).
 - Bằng chứng: `.specify/specs/N-05/evidence/`. Chưa kiểm trong trình duyệt thật. Quy tắc theo chi nhánh/vai trò: RT-01.
 
+## Kết quả RT-01 (đã chốt) — ủy quyền kênh `branch.{id}.service`, `branch.{id}.kitchen`
+
+- Hàm `branch_service`/`branch_kitchen` + `authorize_branch_channel` trong `src/routes/channels.rs`: `branch.{id}.service` cho Owner/Manager/Staff được giao chi nhánh; `branch.{id}.kitchen` cho Owner/Manager/Kitchen được giao chi nhánh. Owner/Manager nghe được cả hai kênh của chi nhánh mình quản lý, dù không trực tiếp phục vụ/làm bếp.
+- Tái dùng `roles::SERVICE`/`roles::KITCHEN` (A-04) và `branches::branch_access` (A-05) — không định nghĩa lại quy tắc "được giao chi nhánh" ở nơi khác.
+- Chỉ lỗi 403/404 từ `branch_access` được map thành "từ chối" kênh; lỗi kỹ thuật khác lan ra ngoài (tránh false-negative khi DB lỗi tạm thời dưới tải cao — gặp lúc test `cargo test` chạy nhiều binary song song).
+- Giữ nguyên kênh thử `spike.private`/`spike.denied` của N-05 (chưa gỡ, vì `tests/broadcast_auth.rs` còn dùng) — sẽ gỡ khi RT-04/RT-05 thay bằng sự kiện thật.
+- Test: `app/be/tests/channels_realtime.rs`, 9 kịch bản (đúng/sai vai trò, đúng/sai chi nhánh, chưa đăng nhập, chi nhánh không tồn tại).
+- Còn lại: `user.{id}` (RT-02), gắn sự kiện thật vào 2 kênh này (RT-04/RT-05).
+
 ## Trạng thái code hiện tại
-`app/be/src/routes/channels.rs` chỉ có hai kênh thử N-05 (`spike.private`, `spike.denied`) — chưa có kênh nghiệp vụ (RT-01). Đường phát sự kiện đã thông (N-03) qua `src/events.rs` và `src/routes/api/realtime.rs`, chỉ dùng kênh thử `spike.reverb`. Phía frontend, client Echo đã dựng xong và kiểm chứng được (N-04) qua `EchoSpikeView.vue`, nhưng chỉ với kênh public thử — chưa có `authEndpoint` thật hoạt động vì `POST /broadcasting/auth` chưa triển khai. Việc này thuộc N-05 (spike `POST /broadcasting/auth`) và RT-01/RT-02 (ủy quyền `branch.{id}.service`, `branch.{id}.kitchen`, `user.{id}`) trong [[lo-trinh-trien-khai]].
+`app/be/src/routes/channels.rs` có 2 kênh nghiệp vụ thật (RT-01: `branch.{id}.service`, `branch.{id}.kitchen`) cạnh 2 kênh thử N-05 (`spike.private`, `spike.denied`, chưa gỡ). Đường phát sự kiện đã thông (N-03) qua `src/events.rs` và `src/routes/api/realtime.rs`, nhưng vẫn chỉ dùng kênh thử `spike.reverb` cho sự kiện — chưa có sự kiện nghiệp vụ nào gắn vào `branch.{id}.service`/`.kitchen` (chờ RT-04/RT-05). Phía frontend, client Echo đã dựng xong và kiểm chứng được (N-04) qua `EchoSpikeView.vue`, nhưng chỉ với kênh public thử. Việc còn lại: `user.{id}` (RT-02), composable Echo dùng chung (RT-03).
 
 ## Mục tiêu hiệu năng
 Trễ dưới 2 giây từ lúc khách gửi đơn tới lúc nhân viên thấy; tương tự cho trạng thái món và thông báo.

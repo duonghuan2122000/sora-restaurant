@@ -1,8 +1,8 @@
 ---
 title: API chi nhánh
 date: 2026-12-06
-tags: [cong-nghe, chi-nhanh, b-03, b-07]
-sources: [.specify/specs/B-03/spec.md, .specify/specs/B-03/plan.md, .specify/specs/B-03/evidence/T003-testcase.md, app/be/src/http/handlers/branches.rs, app/be/src/services/branches.rs, app/be/src/routes/web.rs, app/be/tests/branches.rs, .specify/specs/B-07/wiki-note.md, app/be/src/http/handlers/branch_settings.rs]
+tags: [cong-nghe, chi-nhanh, b-03, b-07, b-08]
+sources: [.specify/specs/B-03/spec.md, .specify/specs/B-03/plan.md, .specify/specs/B-03/evidence/T003-testcase.md, app/be/src/http/handlers/branches.rs, app/be/src/services/branches.rs, app/be/src/routes/web.rs, app/be/tests/branches.rs, .specify/specs/B-07/wiki-note.md, app/be/src/http/handlers/branch_settings.rs, .specify/specs/B-08/wiki-note.md]
 ---
 
 # API chi nhánh
@@ -27,6 +27,13 @@ Hạng mục B-03. Dữ liệu ở bảng `branches` (xem [[mo-hinh-du-lieu]]). 
 - 3 cấu hình: `ordering_enabled`, `auto_confirm` (đã có từ `branches`, mặc định `false` theo quyết định đã chốt), `kitchen_alert_minutes` (cột mới, mặc định 15, hợp lệ 1–240 phút).
 - Ghi nhật ký `branch.settings.update`. Màn FE: nút "Vận hành" trên `/admin/branches` mở `BranchSettingsDialog.vue`.
 - Ngoài phạm vi (để hạng mục sau dùng các cờ này): chặn gọi món thật khi `ordering_enabled=false` (làn F/H), bỏ bước xác nhận khi `auto_confirm=true` (làn H/S), đổi màu thẻ KDS theo `kitchen_alert_minutes` (K-05).
+
+## Tạm đóng / mở lại chi nhánh (B-08)
+
+- `POST /branches/{branch}/pause` và `POST /branches/{branch}/reopen` — chỉ Owner, dùng lại cột `branches.status` (`active`/`paused`/`closed`, có từ N-08), không thêm migration.
+- `pause` chỉ hợp lệ khi chi nhánh đang `active`; chặn 409 nếu còn `table_sessions` nào `status = 'open'` (BR-16). `reopen` chỉ hợp lệ khi đang `paused`. Chi nhánh `closed` (đóng vĩnh viễn) nằm ngoài phạm vi 2 API này.
+- Ghi nhật ký `branch.pause` / `branch.reopen`. Chi nhánh `paused` tự động chặn khách quét QR mới (logic đã có từ F-02, không cần sửa).
+- Ngoài phạm vi: nút FE + trang QR "tạm nghỉ" cho khách (B-09).
 
 ## Màn quản lý chi nhánh (B-04, FE)
 

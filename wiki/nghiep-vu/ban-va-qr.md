@@ -1,8 +1,8 @@
 ---
 title: Quản lý bàn & mã QR
-date: 2026-12-05
-tags: [nghiep-vu, ban, qr]
-sources: [docs/nghiep-vu.md#5-quản-lý-bàn--mã-qr]
+date: 2026-12-06
+tags: [nghiep-vu, ban, qr, d-06]
+sources: [docs/nghiep-vu.md#5-quản-lý-bàn--mã-qr, .specify/specs/D-06/wiki-note.md, app/be/src/http/handlers/tables.rs]
 ---
 
 # Quản lý bàn & mã QR
@@ -16,7 +16,7 @@ Mỗi bàn có một mã QR cố định in sẵn; đơn gắn đúng bàn nhờ
 ## Sinh QR
 - Mỗi bàn một token ngẫu nhiên **≥ 12 ký tự**, gắn cố định với chi nhánh (`tables.qr_token`, unique).
 - Tải PNG/SVG từng bàn hoặc PDF in hàng loạt theo chi nhánh (mẫu standee A6: logo, tên chi nhánh, tên bàn, "Quét để xem menu & gọi món").
-- **Đổi QR (thu hồi)**: sinh token mới khi QR bị lạm dụng; token cũ hết hiệu lực ngay — phải in lại QR.
+- **Đổi QR (thu hồi)**: sinh token mới khi QR bị lạm dụng; token cũ hết hiệu lực ngay — phải in lại QR. API (D-06): `POST /branches/{branch}/tables/{id}/rotate-qr`, Owner/Manager đúng chi nhánh, tái dùng `rules::new_token()` của D-03; phiên bàn (`table_session`) đang mở không bị ảnh hưởng, chỉ lượt quét tiếp theo dùng token mới; ghi nhật ký `table.rotate_qr` (không lưu giá trị token cũ/mới trong nhật ký). Chưa có nút FE tải lại QR (D-07).
 - **QR chung của chi nhánh** (tùy chọn): dán cửa ra vào, chỉ xem menu, không gọi món được.
 
 ## Sơ đồ bàn trực tiếp (cho Staff)
@@ -30,4 +30,4 @@ Lưới bàn theo khu vực, màu theo trạng thái: **Trống · Có khách ·
 - **Đóng bàn**: xem [[xu-ly-don-va-kds]].
 
 ## Liên quan
-[[luong-khach-goi-mon]] (quét QR → mở/tham gia phiên) · [[quet-qr-mo-phien]] (API F-02) · [[api-khu-vuc]] (API/màn khu vực D-01/D-02) · [[xu-ly-don-va-kds]] (đóng bàn, mở lại) · [[quy-tac-nghiep-vu]] (BR-04, BR-15) · [[mo-hinh-du-lieu]] (`areas`, `tables`, `table_sessions`) · [[lo-trinh-trien-khai]] (Làn D)
+[[luong-khach-goi-mon]] (quét QR → mở/tham gia phiên) · [[quet-qr-mo-phien]] (API F-02) · [[api-khu-vuc]] (API/màn khu vực D-01/D-02) · [[goi-nhan-vien]] (G-01) · [[xu-ly-don-va-kds]] (đóng bàn, mở lại) · [[quy-tac-nghiep-vu]] (BR-04, BR-15) · [[mo-hinh-du-lieu]] (`areas`, `tables`, `table_sessions`) · [[lo-trinh-trien-khai]] (Làn D)

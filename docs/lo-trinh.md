@@ -129,7 +129,7 @@ Phần lớn độc lập với nhau, làn nào cũng bắt đầu được ngay
 | ✅ B-05 | Hàm `is_open(branch, at)` + "giờ mở cửa tiếp theo" | BE | 3 | N-08 | Test giờ VN, qua nửa đêm, ngày nghỉ (BR-07) |
 | ✅ B-06 | Giờ mở cửa theo thứ + ngày nghỉ: API và form | BE+FE | 3 | B-03, B-05 | |
 | ✅ B-07 | Cấu hình chi nhánh: cho khách tự gọi, tự xác nhận, ngưỡng cảnh báo bếp | BE+FE | 2 | B-03 | |
-| B-08 | API tạm đóng / mở lại chi nhánh | BE | 2 | B-03, F-01 | Chặn khi còn phiên mở (BR-16); ghi nhật ký |
+| ✅ B-08 | API tạm đóng / mở lại chi nhánh | BE | 2 | B-03, F-01 | Chặn khi còn phiên mở (BR-16); ghi nhật ký |
 | B-09 | Nút tạm đóng + trang QR "tạm nghỉ" cho khách | FE | 2 | B-08, F-03 | |
 | B-10 | Chụp bằng chứng giao diện trên backend thật cho màn thương hiệu (B-02) | FE | 1 | B-02, B-01 | Ảnh `/admin/brand` ở 390 / 820 / 1280 px với Owner từ seeder (xem, sửa, lỗi theo ô, tải logo/ảnh bìa thật), lưu ở `.specify/specs/B-02/evidence/`; vai trò khác không thấy mục "Thương hiệu"; ghi lỗi nếu có |
 
@@ -163,7 +163,7 @@ Phần lớn độc lập với nhau, làn nào cũng bắt đầu được ngay
 | ✅ D-03 | Migration `tables` + API CRUD + sinh token | BE | 3 | D-01 | Token ngẫu nhiên ≥ 12 ký tự, unique; tên không trùng trong chi nhánh |
 | ✅ D-04 | API tạo bàn hàng loạt (B01–B20) | BE | 2 | D-03 | Báo rõ tên trùng |
 | D-05 | Màn bàn + hộp thoại tạo hàng loạt | FE | 3 | D-03 (hđ), D-04 (hđ) | |
-| D-06 | API đổi QR (thu hồi token) | BE | 2 | D-03, N-10 | Token cũ hết hiệu lực ngay; ghi nhật ký |
+| ✅ D-06 | API đổi QR (thu hồi token) | BE | 2 | D-03, N-10 | Token cũ hết hiệu lực ngay; ghi nhật ký |
 | D-07 | Tải QR PNG/SVG từng bàn + nút đổi QR | FE | 2 | D-05, D-06 (hđ) | URL `/m/<mã-chi-nhánh>/<token-bàn>` |
 | D-08 | PDF in hàng loạt mẫu standee A6 | BE hoặc FE | 3 | D-07, B-01 | Logo, tên chi nhánh, tên bàn, dòng hướng dẫn |
 | D-09 | QR chung chi nhánh (chỉ xem menu) | BE+FE | 2 | D-07, F-03 | Không có nút gọi món |
@@ -263,7 +263,7 @@ F-04…F-12 làm được bằng dữ liệu giả ngay khi hợp đồng của 
 
 | Mã | Hạng mục | Phạm vi | Giờ | Phụ thuộc | Tiêu chí xong |
 | --- | --- | --- | --- | --- | --- |
-| G-01 | Migration + API khách gọi nhân viên | BE | 3 | F-02 | Mỗi loại 1 yêu cầu mở/bàn; chống spam 30 giây; rate limit |
+| ✅ G-01 | Migration + API khách gọi nhân viên | BE | 3 | F-02 | Mỗi loại 1 yêu cầu mở/bàn; chống spam 30 giây; rate limit |
 | G-02 | Nút gọi nhân viên trên trang khách | FE | 2 | G-01 (hđ), F-05 | |
 | G-03 | API + UI nhân viên xử lý yêu cầu | BE+FE | 3 | G-01, S-13 | Ghi `handled_by`; bàn nhấp nháy trên sơ đồ |
 
@@ -273,7 +273,7 @@ Có thể bắt đầu sau N-05; mỗi hạng mục chỉ thêm một nhóm sự
 
 | Mã | Hạng mục | Phạm vi | Giờ | Phụ thuộc | Tiêu chí xong |
 | --- | --- | --- | --- | --- | --- |
-| RT-01 | Ủy quyền kênh `branch.{id}.service`, `branch.{id}.kitchen` | BE | 2 | N-05, A-05 | Test từ chối chi nhánh khác, sai vai trò |
+| ✅ RT-01 | Ủy quyền kênh `branch.{id}.service`, `branch.{id}.kitchen` | BE | 2 | N-05, A-05 | Test từ chối chi nhánh khác, sai vai trò |
 | RT-02 | Ủy quyền kênh `user.{id}` | BE | 1 | RT-01 | |
 | RT-03 | Composable Echo dùng chung + trạng thái kết nối | FE | 3 | N-05 | Hiện "Mất kết nối", tự nối lại (BR-12) |
 | RT-04 | Sự kiện lượt gọi mới → màn nhân viên | BE+FE | 2 | RT-01, RT-03, S-02 | Trễ < 2 giây |
@@ -413,7 +413,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [x] `B-05` — Hàm `is_open(branch, at)` + "giờ mở cửa tiếp theo"
 - [x] `B-06` — Giờ mở cửa theo thứ + ngày nghỉ: API và form
 - [x] `B-07` — Cấu hình chi nhánh: cho khách tự gọi, tự xác nhận, ngưỡng cảnh báo bếp
-- [ ] `B-08` — API tạm đóng / mở lại chi nhánh
+- [x] `B-08` — API tạm đóng / mở lại chi nhánh
 - [ ] `B-09` — Nút tạm đóng + trang QR "tạm nghỉ" cho khách
 - [ ] `B-10` — Chụp bằng chứng giao diện trên backend thật cho màn thương hiệu (B-02)
 
@@ -443,7 +443,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [x] `D-03` — Migration `tables` + API CRUD + sinh token
 - [x] `D-04` — API tạo bàn hàng loạt (B01–B20)
 - [ ] `D-05` — Màn bàn + hộp thoại tạo hàng loạt
-- [ ] `D-06` — API đổi QR (thu hồi token)
+- [x] `D-06` — API đổi QR (thu hồi token)
 - [ ] `D-07` — Tải QR PNG/SVG từng bàn + nút đổi QR
 - [ ] `D-08` — PDF in hàng loạt mẫu standee A6
 - [ ] `D-09` — QR chung chi nhánh (chỉ xem menu)
@@ -525,13 +525,13 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 
 ### Làn G — Gọi nhân viên
 
-- [ ] `G-01` — Migration + API khách gọi nhân viên
+- [x] `G-01` — Migration + API khách gọi nhân viên
 - [ ] `G-02` — Nút gọi nhân viên trên trang khách
 - [ ] `G-03` — API + UI nhân viên xử lý yêu cầu
 
 ### Làn RT — Thời gian thực
 
-- [ ] `RT-01` — Ủy quyền kênh `branch.{id}.service`, `branch.{id}.kitchen`
+- [x] `RT-01` — Ủy quyền kênh `branch.{id}.service`, `branch.{id}.kitchen`
 - [ ] `RT-02` — Ủy quyền kênh `user.{id}`
 - [ ] `RT-03` — Composable Echo dùng chung + trạng thái kết nối
 - [ ] `RT-04` — Sự kiện lượt gọi mới → màn nhân viên
