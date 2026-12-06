@@ -1,8 +1,9 @@
 use laravel::prelude::*;
 
 use crate::http::handlers::{
-    areas, auth, branch_hours, branch_item_overrides, branch_item_sold_out, branch_settings, branches, brand,
-    categories, item_option_groups, menu_item_status, menu_items, option_groups, tables, uploads, users,
+    areas, auth, branch_hours, branch_item_overrides, branch_item_prices, branch_item_sold_out, branch_settings,
+    branches, brand, categories, item_option_groups, menu_item_status, menu_items, option_groups, tables, uploads,
+    users,
 };
 use crate::http::middleware::branches::require_branch;
 use crate::http::middleware::roles::{MANAGEMENT, OWNER, STAFF_ANY, require_roles};
@@ -110,6 +111,11 @@ pub fn routes(route: &mut Router) {
                 "/branches/{branch}/item-overrides/{item}",
                 branch_item_overrides::update,
             );
+
+            // Giá riêng + Trở về giá chung (E-03).
+            route.get("/branches/{branch}/item-prices", branch_item_prices::index);
+            route.put("/branches/{branch}/item-prices/{item}", branch_item_prices::update);
+            route.delete("/branches/{branch}/item-prices/{item}", branch_item_prices::destroy);
         });
 
     // Trạng thái Tạm hết theo chi nhánh (E-05): staff và bếp cũng được gọi.
