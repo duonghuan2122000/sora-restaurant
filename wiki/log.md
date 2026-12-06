@@ -168,3 +168,6 @@ Nguồn: wiki-note của `feature/B-07`, `feature/C-09`, `feature/D-02`, `featur
 
 ## [2026-12-06] ingest | Batch B-08, D-06, G-01, RT-01
 Nguồn: wiki-note của `feature/B-08`, `feature/D-06`, `feature/G-01`, `feature/RT-01`. Tạo [[goi-nhan-vien]]; cập nhật [[api-chi-nhanh]] (B-08), [[ban-va-qr]] (D-06), [[luong-khach-goi-mon]] (G-01), [[thoi-gian-thuc]] (RT-01, nay có 2 kênh ủy quyền thật), index, [[trang-thai-code]], [[lo-trinh-trien-khai]]. Đánh ✅ 4 hạng mục trong `docs/lo-trinh.md`.
+
+## [2026-12-06] ingest | Batch C-06, D-05, H-01
+Nguồn: wiki-note của `feature/C-06`, `feature/D-05`, `feature/H-01`. Cập nhật [[trang-thai-code]] (mục batch 3), [[lo-trinh-trien-khai]], [[mo-hinh-du-lieu]] (H-01), index (nguồn đã ingest). Ghi chú: C-06 và D-05 là FE nên không có mục riêng trong mô hình dữ liệu; chờ merge PR #76, #77, #78 để xác nhận.
