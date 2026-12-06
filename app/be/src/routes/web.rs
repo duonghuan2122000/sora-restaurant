@@ -1,7 +1,8 @@
 use laravel::prelude::*;
 
 use crate::http::handlers::{
-    areas, auth, branch_hours, branches, brand, categories, menu_items, tables, uploads, users,
+    areas, auth, branch_hours, branch_item_overrides, branches, brand, categories, menu_item_status, menu_items,
+    tables, uploads, users,
 };
 use crate::http::middleware::branches::require_branch;
 use crate::http::middleware::roles::{MANAGEMENT, OWNER, STAFF_ANY, require_roles};
@@ -84,18 +85,30 @@ pub fn routes(route: &mut Router) {
             route.get("/branches/{branch}/tables/{id}", tables::show);
             route.put("/branches/{branch}/tables/{id}", tables::update);
             route.delete("/branches/{branch}/tables/{id}", tables::destroy);
+
+            // Ghi đè theo chi nhánh (E-01): bật/tắt bán món của menu chung.
+            route.get("/branches/{branch}/item-overrides", branch_item_overrides::index);
+            route.put(
+                "/branches/{branch}/item-overrides/{item}",
+                branch_item_overrides::update,
+            );
         });
 
     // Danh mục menu chung (C-01): chỉ Owner.
     route.middleware(require_roles(OWNER)).group(|route| {
         route.get("/menu/categories", categories::index);
         route.post("/menu/categories", categories::store);
+        route.post("/menu/categories/reorder", categories::reorder);
         route.get("/menu/categories/{id}", categories::show);
         route.put("/menu/categories/{id}", categories::update);
         route.delete("/menu/categories/{id}", categories::destroy);
         // Món của menu chung (C-04).
+        route.get("/menu/items", menu_items::index);
         route.post("/menu/items", menu_items::store);
+        route.post("/menu/items/reorder", menu_items::reorder);
         route.get("/menu/items/{id}", menu_items::show);
         route.put("/menu/items/{id}", menu_items::update);
+        route.delete("/menu/items/{id}", menu_items::destroy);
+        route.patch("/menu/items/{id}/status", menu_item_status::update);
     });
 }
