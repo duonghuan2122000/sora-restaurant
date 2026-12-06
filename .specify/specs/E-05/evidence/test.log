@@ -1,0 +1,277 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.20s
+     Running tests/branch_item_sold_out.rs (/root/.cargo/build/laravel-rust/debug/deps/branch_item_sold_out-3080692db81158ac)
+
+running 4 tests
+test staff_bao_het_mon_roi_mo_ban_lai ... FAILED
+test kitchen_duoc_goi_nhung_chi_chi_nhanh_minh ... FAILED
+test tach_rieng_theo_chi_nhanh_va_khong_dung_den_enabled ... FAILED
+test tu_choi_gia_tri_sai_va_mon_khong_ton_tai ... FAILED
+
+failures:
+
+---- staff_bao_het_mon_roi_mo_ban_lai stdout ----
+
+thread 'staff_bao_het_mon_roi_mo_ban_lai' (11482) panicked at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/laravel-rust-0.1.6/src/foundation/mod.rs:264:13:
+the application failed to boot: booting `laravel::db::provider::DatabaseServiceProvider` failed: database connection `postgres` isn't defined
+stack backtrace:
+   0: __rustc::rust_begin_unwind
+             at /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/panicking.rs:679:5
+   1: core::panicking::panic_fmt
+             at /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/panicking.rs:80:14
+   2: <laravel::foundation::Application>::boot_or_panic::{closure#0}
+   3: {async_fn#0}<core::result::Result<(), laravel::error::Error>, branch_item_sold_out::staff_bao_het_mon_roi_mo_ban_lai::{async_block#0}::{closure_env#0}>
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/laravel-rust-0.1.6/src/foundation/mod.rs:175:30
+   4: {async_block#0}
+             at ./tests/branch_item_sold_out.rs:96:1
+   5: {closure#0}<branch_item_sold_out::staff_bao_het_mon_roi_mo_ban_lai::{async_block_env#0}>
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/runtime/scheduler/current_thread/mod.rs:830:70
+   6: with_budget<core::task::poll::Poll<core::result::Result<(), laravel::error::Error>>, tokio::runtime::scheduler::current_thread::{impl#9}::block_on::{closure#0}::{closure#0}::{closure_env#0}<branch_item_sold_out::staff_bao_het_mon_roi_mo_ban_lai::{async_block_env#0}>>
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/task/coop/mod.rs:167:5
+   7: budget<core::task::poll::Poll<core::result::Result<(), laravel::error::Error>>, tokio::runtime::scheduler::current_thread::{impl#9}::block_on::{closure#0}::{closure#0}::{closure_env#0}<branch_item_sold_out::staff_bao_het_mon_roi_mo_ban_lai::{async_block_env#0}>>
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/task/coop/mod.rs:133:5
+   8: {closure#0}<branch_item_sold_out::staff_bao_het_mon_roi_mo_ban_lai::{async_block_env#0}>
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/runtime/scheduler/current_thread/mod.rs:830:25
+   9: <tokio::runtime::scheduler::current_thread::Context>::enter::<core::task::poll::Poll<core::result::Result<(), laravel::error::Error>>, <tokio::runtime::scheduler::current_thread::CoreGuard>::block_on<branch_item_sold_out::staff_bao_het_mon_roi_mo_ban_lai::{closure#0}>::{closure#0}::{closure#0}>
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/runtime/scheduler/current_thread/mod.rs:486:19
+  10: <tokio::runtime::scheduler::current_thread::CoreGuard>::block_on::<branch_item_sold_out::staff_bao_het_mon_roi_mo_ban_lai::{closure#0}>::{closure#0}
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/runtime/scheduler/current_thread/mod.rs:829:44
+  11: <tokio::runtime::scheduler::current_thread::CoreGuard>::enter::<<tokio::runtime::scheduler::current_thread::CoreGuard>::block_on<branch_item_sold_out::staff_bao_het_mon_roi_mo_ban_lai::{closure#0}>::{closure#0}, core::option::Option<core::result::Result<(), laravel::error::Error>>>::{closure#0}
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/runtime/scheduler/current_thread/mod.rs:906:68
+  12: <tokio::runtime::context::scoped::Scoped<tokio::runtime::scheduler::Context>>::set::<<tokio::runtime::scheduler::current_thread::CoreGuard>::enter<<tokio::runtime::scheduler::current_thread::CoreGuard>::block_on<branch_item_sold_out::staff_bao_het_mon_roi_mo_ban_lai::{closure#0}>::{closure#0}, core::option::Option<core::result::Result<(), laravel::error::Error>>>::{closure#0}, (alloc::boxed::Box<tokio::runtime::scheduler::current_thread::Core>, core::option::Option<core::result::Result<(), laravel::error::Error>>)>
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/runtime/context/scoped.rs:40:9
+  13: tokio::runtime::context::set_scheduler::<(alloc::boxed::Box<tokio::runtime::scheduler::current_thread::Core>, core::option::Option<core::result::Result<(), laravel::error::Error>>), <tokio::runtime::scheduler::current_thread::CoreGuard>::enter<<tokio::runtime::scheduler::current_thread::CoreGuard>::block_on<branch_item_sold_out::staff_bao_het_mon_roi_mo_ban_lai::{closure#0}>::{closure#0}, core::option::Option<core::result::Result<(), laravel::error::Error>>>::{closure#0}>::{closure#0}
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/runtime/context.rs:186:38
+  14: try_with<tokio::runtime::context::Context, tokio::runtime::context::set_scheduler::{closure_env#0}<(alloc::boxed::Box<tokio::runtime::scheduler::current_thread::Core, alloc::alloc::Global>, core::option::Option<core::result::Result<(), laravel::error::Error>>), tokio::runtime::scheduler::current_thread::{impl#9}::enter::{closure_env#0}<tokio::runtime::scheduler::current_thread::{impl#9}::block_on::{closure_env#0}<branch_item_sold_out::staff_bao_het_mon_roi_mo_ban_lai::{async_block_env#0}>, core::option::Option<core::result::Result<(), laravel::error::Error>>>>, (alloc::boxed::Box<tokio::runtime::scheduler::current_thread::Core, alloc::alloc::Global>, core::option::Option<core::result::Result<(), laravel::error::Error>>)>
+             at /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/thread/local.rs:463:12
+  15: <std::thread::local::LocalKey<tokio::runtime::context::Context>>::with::<tokio::runtime::context::set_scheduler<(alloc::boxed::Box<tokio::runtime::scheduler::current_thread::Core>, core::option::Option<core::result::Result<(), laravel::error::Error>>), <tokio::runtime::scheduler::current_thread::CoreGuard>::enter<<tokio::runtime::scheduler::current_thread::CoreGuard>::block_on<branch_item_sold_out::staff_bao_het_mon_roi_mo_ban_lai::{closure#0}>::{closure#0}, core::option::Option<core::result::Result<(), laravel::error::Error>>>::{closure#0}>::{closure#0}, (alloc::boxed::Box<tokio::runtime::scheduler::current_thread::Core>, core::option::Option<core::result::Result<(), laravel::error::Error>>)>
+             at /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/thread/local.rs:427:20
+  16: tokio::runtime::context::set_scheduler::<(alloc::boxed::Box<tokio::runtime::scheduler::current_thread::Core>, core::option::Option<core::result::Result<(), laravel::error::Error>>), <tokio::runtime::scheduler::current_thread::CoreGuard>::enter<<tokio::runtime::scheduler::current_thread::CoreGuard>::block_on<branch_item_sold_out::staff_bao_het_mon_roi_mo_ban_lai::{closure#0}>::{closure#0}, core::option::Option<core::result::Result<(), laravel::error::Error>>>::{closure#0}>
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/runtime/context.rs:186:17
+  17: <tokio::runtime::scheduler::current_thread::CoreGuard>::enter::<<tokio::runtime::scheduler::current_thread::CoreGuard>::block_on<branch_item_sold_out::staff_bao_het_mon_roi_mo_ban_lai::{closure#0}>::{closure#0}, core::option::Option<core::result::Result<(), laravel::error::Error>>>
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/runtime/scheduler/current_thread/mod.rs:906:27
+  18: <tokio::runtime::scheduler::current_thread::CoreGuard>::block_on::<branch_item_sold_out::staff_bao_het_mon_roi_mo_ban_lai::{closure#0}>
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/runtime/scheduler/current_thread/mod.rs:819:24
+  19: {closure#0}<branch_item_sold_out::staff_bao_het_mon_roi_mo_ban_lai::{async_block_env#0}>
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/runtime/scheduler/current_thread/mod.rs:216:33
+  20: tokio::runtime::context::runtime::enter_runtime::<<tokio::runtime::scheduler::current_thread::CurrentThread>::block_on<branch_item_sold_out::staff_bao_het_mon_roi_mo_ban_lai::{closure#0}>::{closure#0}, core::result::Result<(), laravel::error::Error>>
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/runtime/context/runtime.rs:65:16
+  21: block_on<branch_item_sold_out::staff_bao_het_mon_roi_mo_ban_lai::{async_block_env#0}>
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/runtime/scheduler/current_thread/mod.rs:204:9
+  22: <tokio::runtime::runtime::Runtime>::block_on_inner::<branch_item_sold_out::staff_bao_het_mon_roi_mo_ban_lai::{closure#0}>
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/runtime/runtime.rs:379:52
+  23: block_on<branch_item_sold_out::staff_bao_het_mon_roi_mo_ban_lai::{async_block_env#0}>
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/runtime/runtime.rs:348:18
+  24: laravel::testing::__run::<branch_item_sold_out::staff_bao_het_mon_roi_mo_ban_lai::{closure#0}>
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/laravel-rust-0.1.6/src/testing.rs:80:10
+  25: branch_item_sold_out::staff_bao_het_mon_roi_mo_ban_lai
+             at ./tests/branch_item_sold_out.rs:96:1
+  26: branch_item_sold_out::staff_bao_het_mon_roi_mo_ban_lai::{closure#0}
+             at ./tests/branch_item_sold_out.rs:97:64
+  27: <branch_item_sold_out::staff_bao_het_mon_roi_mo_ban_lai::{closure#0} as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ops/function.rs:250:5
+  28: <fn() -> core::result::Result<(), alloc::string::String> as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ops/function.rs:250:5
+note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.
+
+---- kitchen_duoc_goi_nhung_chi_chi_nhanh_minh stdout ----
+
+thread 'kitchen_duoc_goi_nhung_chi_chi_nhanh_minh' (11481) panicked at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/laravel-rust-0.1.6/src/foundation/mod.rs:264:13:
+the application failed to boot: booting `laravel::db::provider::DatabaseServiceProvider` failed: database connection `postgres` isn't defined
+stack backtrace:
+   0: __rustc::rust_begin_unwind
+             at /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/panicking.rs:679:5
+   1: core::panicking::panic_fmt
+             at /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/panicking.rs:80:14
+   2: <laravel::foundation::Application>::boot_or_panic::{closure#0}
+   3: {async_fn#0}<core::result::Result<(), laravel::error::Error>, branch_item_sold_out::kitchen_duoc_goi_nhung_chi_chi_nhanh_minh::{async_block#0}::{closure_env#0}>
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/laravel-rust-0.1.6/src/foundation/mod.rs:175:30
+   4: {async_block#0}
+             at ./tests/branch_item_sold_out.rs:116:1
+   5: {closure#0}<branch_item_sold_out::kitchen_duoc_goi_nhung_chi_chi_nhanh_minh::{async_block_env#0}>
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/runtime/scheduler/current_thread/mod.rs:830:70
+   6: with_budget<core::task::poll::Poll<core::result::Result<(), laravel::error::Error>>, tokio::runtime::scheduler::current_thread::{impl#9}::block_on::{closure#0}::{closure#0}::{closure_env#0}<branch_item_sold_out::kitchen_duoc_goi_nhung_chi_chi_nhanh_minh::{async_block_env#0}>>
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/task/coop/mod.rs:167:5
+   7: budget<core::task::poll::Poll<core::result::Result<(), laravel::error::Error>>, tokio::runtime::scheduler::current_thread::{impl#9}::block_on::{closure#0}::{closure#0}::{closure_env#0}<branch_item_sold_out::kitchen_duoc_goi_nhung_chi_chi_nhanh_minh::{async_block_env#0}>>
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/task/coop/mod.rs:133:5
+   8: {closure#0}<branch_item_sold_out::kitchen_duoc_goi_nhung_chi_chi_nhanh_minh::{async_block_env#0}>
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/runtime/scheduler/current_thread/mod.rs:830:25
+   9: <tokio::runtime::scheduler::current_thread::Context>::enter::<core::task::poll::Poll<core::result::Result<(), laravel::error::Error>>, <tokio::runtime::scheduler::current_thread::CoreGuard>::block_on<branch_item_sold_out::kitchen_duoc_goi_nhung_chi_chi_nhanh_minh::{closure#0}>::{closure#0}::{closure#0}>
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/runtime/scheduler/current_thread/mod.rs:486:19
+  10: <tokio::runtime::scheduler::current_thread::CoreGuard>::block_on::<branch_item_sold_out::kitchen_duoc_goi_nhung_chi_chi_nhanh_minh::{closure#0}>::{closure#0}
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/runtime/scheduler/current_thread/mod.rs:829:44
+  11: <tokio::runtime::scheduler::current_thread::CoreGuard>::enter::<<tokio::runtime::scheduler::current_thread::CoreGuard>::block_on<branch_item_sold_out::kitchen_duoc_goi_nhung_chi_chi_nhanh_minh::{closure#0}>::{closure#0}, core::option::Option<core::result::Result<(), laravel::error::Error>>>::{closure#0}
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/runtime/scheduler/current_thread/mod.rs:906:68
+  12: <tokio::runtime::context::scoped::Scoped<tokio::runtime::scheduler::Context>>::set::<<tokio::runtime::scheduler::current_thread::CoreGuard>::enter<<tokio::runtime::scheduler::current_thread::CoreGuard>::block_on<branch_item_sold_out::kitchen_duoc_goi_nhung_chi_chi_nhanh_minh::{closure#0}>::{closure#0}, core::option::Option<core::result::Result<(), laravel::error::Error>>>::{closure#0}, (alloc::boxed::Box<tokio::runtime::scheduler::current_thread::Core>, core::option::Option<core::result::Result<(), laravel::error::Error>>)>
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/runtime/context/scoped.rs:40:9
+  13: tokio::runtime::context::set_scheduler::<(alloc::boxed::Box<tokio::runtime::scheduler::current_thread::Core>, core::option::Option<core::result::Result<(), laravel::error::Error>>), <tokio::runtime::scheduler::current_thread::CoreGuard>::enter<<tokio::runtime::scheduler::current_thread::CoreGuard>::block_on<branch_item_sold_out::kitchen_duoc_goi_nhung_chi_chi_nhanh_minh::{closure#0}>::{closure#0}, core::option::Option<core::result::Result<(), laravel::error::Error>>>::{closure#0}>::{closure#0}
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/runtime/context.rs:186:38
+  14: try_with<tokio::runtime::context::Context, tokio::runtime::context::set_scheduler::{closure_env#0}<(alloc::boxed::Box<tokio::runtime::scheduler::current_thread::Core, alloc::alloc::Global>, core::option::Option<core::result::Result<(), laravel::error::Error>>), tokio::runtime::scheduler::current_thread::{impl#9}::enter::{closure_env#0}<tokio::runtime::scheduler::current_thread::{impl#9}::block_on::{closure_env#0}<branch_item_sold_out::kitchen_duoc_goi_nhung_chi_chi_nhanh_minh::{async_block_env#0}>, core::option::Option<core::result::Result<(), laravel::error::Error>>>>, (alloc::boxed::Box<tokio::runtime::scheduler::current_thread::Core, alloc::alloc::Global>, core::option::Option<core::result::Result<(), laravel::error::Error>>)>
+             at /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/thread/local.rs:463:12
+  15: <std::thread::local::LocalKey<tokio::runtime::context::Context>>::with::<tokio::runtime::context::set_scheduler<(alloc::boxed::Box<tokio::runtime::scheduler::current_thread::Core>, core::option::Option<core::result::Result<(), laravel::error::Error>>), <tokio::runtime::scheduler::current_thread::CoreGuard>::enter<<tokio::runtime::scheduler::current_thread::CoreGuard>::block_on<branch_item_sold_out::kitchen_duoc_goi_nhung_chi_chi_nhanh_minh::{closure#0}>::{closure#0}, core::option::Option<core::result::Result<(), laravel::error::Error>>>::{closure#0}>::{closure#0}, (alloc::boxed::Box<tokio::runtime::scheduler::current_thread::Core>, core::option::Option<core::result::Result<(), laravel::error::Error>>)>
+             at /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/thread/local.rs:427:20
+  16: tokio::runtime::context::set_scheduler::<(alloc::boxed::Box<tokio::runtime::scheduler::current_thread::Core>, core::option::Option<core::result::Result<(), laravel::error::Error>>), <tokio::runtime::scheduler::current_thread::CoreGuard>::enter<<tokio::runtime::scheduler::current_thread::CoreGuard>::block_on<branch_item_sold_out::kitchen_duoc_goi_nhung_chi_chi_nhanh_minh::{closure#0}>::{closure#0}, core::option::Option<core::result::Result<(), laravel::error::Error>>>::{closure#0}>
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/runtime/context.rs:186:17
+  17: <tokio::runtime::scheduler::current_thread::CoreGuard>::enter::<<tokio::runtime::scheduler::current_thread::CoreGuard>::block_on<branch_item_sold_out::kitchen_duoc_goi_nhung_chi_chi_nhanh_minh::{closure#0}>::{closure#0}, core::option::Option<core::result::Result<(), laravel::error::Error>>>
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/runtime/scheduler/current_thread/mod.rs:906:27
+  18: <tokio::runtime::scheduler::current_thread::CoreGuard>::block_on::<branch_item_sold_out::kitchen_duoc_goi_nhung_chi_chi_nhanh_minh::{closure#0}>
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/runtime/scheduler/current_thread/mod.rs:819:24
+  19: {closure#0}<branch_item_sold_out::kitchen_duoc_goi_nhung_chi_chi_nhanh_minh::{async_block_env#0}>
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/runtime/scheduler/current_thread/mod.rs:216:33
+  20: tokio::runtime::context::runtime::enter_runtime::<<tokio::runtime::scheduler::current_thread::CurrentThread>::block_on<branch_item_sold_out::kitchen_duoc_goi_nhung_chi_chi_nhanh_minh::{closure#0}>::{closure#0}, core::result::Result<(), laravel::error::Error>>
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/runtime/context/runtime.rs:65:16
+  21: block_on<branch_item_sold_out::kitchen_duoc_goi_nhung_chi_chi_nhanh_minh::{async_block_env#0}>
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/runtime/scheduler/current_thread/mod.rs:204:9
+  22: <tokio::runtime::runtime::Runtime>::block_on_inner::<branch_item_sold_out::kitchen_duoc_goi_nhung_chi_chi_nhanh_minh::{closure#0}>
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/runtime/runtime.rs:379:52
+  23: block_on<branch_item_sold_out::kitchen_duoc_goi_nhung_chi_chi_nhanh_minh::{async_block_env#0}>
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/runtime/runtime.rs:348:18
+  24: laravel::testing::__run::<branch_item_sold_out::kitchen_duoc_goi_nhung_chi_chi_nhanh_minh::{closure#0}>
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/laravel-rust-0.1.6/src/testing.rs:80:10
+  25: branch_item_sold_out::kitchen_duoc_goi_nhung_chi_chi_nhanh_minh
+             at ./tests/branch_item_sold_out.rs:116:1
+  26: branch_item_sold_out::kitchen_duoc_goi_nhung_chi_chi_nhanh_minh::{closure#0}
+             at ./tests/branch_item_sold_out.rs:117:73
+  27: <branch_item_sold_out::kitchen_duoc_goi_nhung_chi_chi_nhanh_minh::{closure#0} as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ops/function.rs:250:5
+  28: <fn() -> core::result::Result<(), alloc::string::String> as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ops/function.rs:250:5
+note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.
+
+---- tach_rieng_theo_chi_nhanh_va_khong_dung_den_enabled stdout ----
+
+thread 'tach_rieng_theo_chi_nhanh_va_khong_dung_den_enabled' (11483) panicked at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/laravel-rust-0.1.6/src/foundation/mod.rs:264:13:
+the application failed to boot: booting `laravel::db::provider::DatabaseServiceProvider` failed: database connection `postgres` isn't defined
+stack backtrace:
+   0: __rustc::rust_begin_unwind
+             at /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/panicking.rs:679:5
+   1: core::panicking::panic_fmt
+             at /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/panicking.rs:80:14
+   2: <laravel::foundation::Application>::boot_or_panic::{closure#0}
+   3: {async_fn#0}<core::result::Result<(), laravel::error::Error>, branch_item_sold_out::tach_rieng_theo_chi_nhanh_va_khong_dung_den_enabled::{async_block#0}::{closure_env#0}>
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/laravel-rust-0.1.6/src/foundation/mod.rs:175:30
+   4: {async_block#0}
+             at ./tests/branch_item_sold_out.rs:132:1
+   5: {closure#0}<branch_item_sold_out::tach_rieng_theo_chi_nhanh_va_khong_dung_den_enabled::{async_block_env#0}>
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/runtime/scheduler/current_thread/mod.rs:830:70
+   6: with_budget<core::task::poll::Poll<core::result::Result<(), laravel::error::Error>>, tokio::runtime::scheduler::current_thread::{impl#9}::block_on::{closure#0}::{closure#0}::{closure_env#0}<branch_item_sold_out::tach_rieng_theo_chi_nhanh_va_khong_dung_den_enabled::{async_block_env#0}>>
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/task/coop/mod.rs:167:5
+   7: budget<core::task::poll::Poll<core::result::Result<(), laravel::error::Error>>, tokio::runtime::scheduler::current_thread::{impl#9}::block_on::{closure#0}::{closure#0}::{closure_env#0}<branch_item_sold_out::tach_rieng_theo_chi_nhanh_va_khong_dung_den_enabled::{async_block_env#0}>>
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/task/coop/mod.rs:133:5
+   8: {closure#0}<branch_item_sold_out::tach_rieng_theo_chi_nhanh_va_khong_dung_den_enabled::{async_block_env#0}>
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/runtime/scheduler/current_thread/mod.rs:830:25
+   9: <tokio::runtime::scheduler::current_thread::Context>::enter::<core::task::poll::Poll<core::result::Result<(), laravel::error::Error>>, <tokio::runtime::scheduler::current_thread::CoreGuard>::block_on<branch_item_sold_out::tach_rieng_theo_chi_nhanh_va_khong_dung_den_enabled::{closure#0}>::{closure#0}::{closure#0}>
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/runtime/scheduler/current_thread/mod.rs:486:19
+  10: <tokio::runtime::scheduler::current_thread::CoreGuard>::block_on::<branch_item_sold_out::tach_rieng_theo_chi_nhanh_va_khong_dung_den_enabled::{closure#0}>::{closure#0}
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/runtime/scheduler/current_thread/mod.rs:829:44
+  11: <tokio::runtime::scheduler::current_thread::CoreGuard>::enter::<<tokio::runtime::scheduler::current_thread::CoreGuard>::block_on<branch_item_sold_out::tach_rieng_theo_chi_nhanh_va_khong_dung_den_enabled::{closure#0}>::{closure#0}, core::option::Option<core::result::Result<(), laravel::error::Error>>>::{closure#0}
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/runtime/scheduler/current_thread/mod.rs:906:68
+  12: <tokio::runtime::context::scoped::Scoped<tokio::runtime::scheduler::Context>>::set::<<tokio::runtime::scheduler::current_thread::CoreGuard>::enter<<tokio::runtime::scheduler::current_thread::CoreGuard>::block_on<branch_item_sold_out::tach_rieng_theo_chi_nhanh_va_khong_dung_den_enabled::{closure#0}>::{closure#0}, core::option::Option<core::result::Result<(), laravel::error::Error>>>::{closure#0}, (alloc::boxed::Box<tokio::runtime::scheduler::current_thread::Core>, core::option::Option<core::result::Result<(), laravel::error::Error>>)>
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/runtime/context/scoped.rs:40:9
+  13: tokio::runtime::context::set_scheduler::<(alloc::boxed::Box<tokio::runtime::scheduler::current_thread::Core>, core::option::Option<core::result::Result<(), laravel::error::Error>>), <tokio::runtime::scheduler::current_thread::CoreGuard>::enter<<tokio::runtime::scheduler::current_thread::CoreGuard>::block_on<branch_item_sold_out::tach_rieng_theo_chi_nhanh_va_khong_dung_den_enabled::{closure#0}>::{closure#0}, core::option::Option<core::result::Result<(), laravel::error::Error>>>::{closure#0}>::{closure#0}
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/runtime/context.rs:186:38
+  14: try_with<tokio::runtime::context::Context, tokio::runtime::context::set_scheduler::{closure_env#0}<(alloc::boxed::Box<tokio::runtime::scheduler::current_thread::Core, alloc::alloc::Global>, core::option::Option<core::result::Result<(), laravel::error::Error>>), tokio::runtime::scheduler::current_thread::{impl#9}::enter::{closure_env#0}<tokio::runtime::scheduler::current_thread::{impl#9}::block_on::{closure_env#0}<branch_item_sold_out::tach_rieng_theo_chi_nhanh_va_khong_dung_den_enabled::{async_block_env#0}>, core::option::Option<core::result::Result<(), laravel::error::Error>>>>, (alloc::boxed::Box<tokio::runtime::scheduler::current_thread::Core, alloc::alloc::Global>, core::option::Option<core::result::Result<(), laravel::error::Error>>)>
+             at /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/thread/local.rs:463:12
+  15: <std::thread::local::LocalKey<tokio::runtime::context::Context>>::with::<tokio::runtime::context::set_scheduler<(alloc::boxed::Box<tokio::runtime::scheduler::current_thread::Core>, core::option::Option<core::result::Result<(), laravel::error::Error>>), <tokio::runtime::scheduler::current_thread::CoreGuard>::enter<<tokio::runtime::scheduler::current_thread::CoreGuard>::block_on<branch_item_sold_out::tach_rieng_theo_chi_nhanh_va_khong_dung_den_enabled::{closure#0}>::{closure#0}, core::option::Option<core::result::Result<(), laravel::error::Error>>>::{closure#0}>::{closure#0}, (alloc::boxed::Box<tokio::runtime::scheduler::current_thread::Core>, core::option::Option<core::result::Result<(), laravel::error::Error>>)>
+             at /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/thread/local.rs:427:20
+  16: tokio::runtime::context::set_scheduler::<(alloc::boxed::Box<tokio::runtime::scheduler::current_thread::Core>, core::option::Option<core::result::Result<(), laravel::error::Error>>), <tokio::runtime::scheduler::current_thread::CoreGuard>::enter<<tokio::runtime::scheduler::current_thread::CoreGuard>::block_on<branch_item_sold_out::tach_rieng_theo_chi_nhanh_va_khong_dung_den_enabled::{closure#0}>::{closure#0}, core::option::Option<core::result::Result<(), laravel::error::Error>>>::{closure#0}>
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/runtime/context.rs:186:17
+  17: <tokio::runtime::scheduler::current_thread::CoreGuard>::enter::<<tokio::runtime::scheduler::current_thread::CoreGuard>::block_on<branch_item_sold_out::tach_rieng_theo_chi_nhanh_va_khong_dung_den_enabled::{closure#0}>::{closure#0}, core::option::Option<core::result::Result<(), laravel::error::Error>>>
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/runtime/scheduler/current_thread/mod.rs:906:27
+  18: <tokio::runtime::scheduler::current_thread::CoreGuard>::block_on::<branch_item_sold_out::tach_rieng_theo_chi_nhanh_va_khong_dung_den_enabled::{closure#0}>
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/runtime/scheduler/current_thread/mod.rs:819:24
+  19: {closure#0}<branch_item_sold_out::tach_rieng_theo_chi_nhanh_va_khong_dung_den_enabled::{async_block_env#0}>
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/runtime/scheduler/current_thread/mod.rs:216:33
+  20: tokio::runtime::context::runtime::enter_runtime::<<tokio::runtime::scheduler::current_thread::CurrentThread>::block_on<branch_item_sold_out::tach_rieng_theo_chi_nhanh_va_khong_dung_den_enabled::{closure#0}>::{closure#0}, core::result::Result<(), laravel::error::Error>>
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/runtime/context/runtime.rs:65:16
+  21: block_on<branch_item_sold_out::tach_rieng_theo_chi_nhanh_va_khong_dung_den_enabled::{async_block_env#0}>
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/runtime/scheduler/current_thread/mod.rs:204:9
+  22: <tokio::runtime::runtime::Runtime>::block_on_inner::<branch_item_sold_out::tach_rieng_theo_chi_nhanh_va_khong_dung_den_enabled::{closure#0}>
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/runtime/runtime.rs:379:52
+  23: block_on<branch_item_sold_out::tach_rieng_theo_chi_nhanh_va_khong_dung_den_enabled::{async_block_env#0}>
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/runtime/runtime.rs:348:18
+  24: laravel::testing::__run::<branch_item_sold_out::tach_rieng_theo_chi_nhanh_va_khong_dung_den_enabled::{closure#0}>
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/laravel-rust-0.1.6/src/testing.rs:80:10
+  25: branch_item_sold_out::tach_rieng_theo_chi_nhanh_va_khong_dung_den_enabled
+             at ./tests/branch_item_sold_out.rs:132:1
+  26: branch_item_sold_out::tach_rieng_theo_chi_nhanh_va_khong_dung_den_enabled::{closure#0}
+             at ./tests/branch_item_sold_out.rs:133:83
+  27: <branch_item_sold_out::tach_rieng_theo_chi_nhanh_va_khong_dung_den_enabled::{closure#0} as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ops/function.rs:250:5
+  28: <fn() -> core::result::Result<(), alloc::string::String> as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ops/function.rs:250:5
+note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.
+
+---- tu_choi_gia_tri_sai_va_mon_khong_ton_tai stdout ----
+
+thread 'tu_choi_gia_tri_sai_va_mon_khong_ton_tai' (11484) panicked at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/laravel-rust-0.1.6/src/foundation/mod.rs:264:13:
+the application failed to boot: booting `laravel::db::provider::DatabaseServiceProvider` failed: database connection `postgres` isn't defined
+stack backtrace:
+   0: __rustc::rust_begin_unwind
+             at /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/panicking.rs:679:5
+   1: core::panicking::panic_fmt
+             at /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/panicking.rs:80:14
+   2: <laravel::foundation::Application>::boot_or_panic::{closure#0}
+   3: {async_fn#0}<core::result::Result<(), laravel::error::Error>, branch_item_sold_out::tu_choi_gia_tri_sai_va_mon_khong_ton_tai::{async_block#0}::{closure_env#0}>
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/laravel-rust-0.1.6/src/foundation/mod.rs:175:30
+   4: {async_block#0}
+             at ./tests/branch_item_sold_out.rs:152:1
+   5: {closure#0}<branch_item_sold_out::tu_choi_gia_tri_sai_va_mon_khong_ton_tai::{async_block_env#0}>
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/runtime/scheduler/current_thread/mod.rs:830:70
+   6: with_budget<core::task::poll::Poll<core::result::Result<(), laravel::error::Error>>, tokio::runtime::scheduler::current_thread::{impl#9}::block_on::{closure#0}::{closure#0}::{closure_env#0}<branch_item_sold_out::tu_choi_gia_tri_sai_va_mon_khong_ton_tai::{async_block_env#0}>>
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/task/coop/mod.rs:167:5
+   7: budget<core::task::poll::Poll<core::result::Result<(), laravel::error::Error>>, tokio::runtime::scheduler::current_thread::{impl#9}::block_on::{closure#0}::{closure#0}::{closure_env#0}<branch_item_sold_out::tu_choi_gia_tri_sai_va_mon_khong_ton_tai::{async_block_env#0}>>
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/task/coop/mod.rs:133:5
+   8: {closure#0}<branch_item_sold_out::tu_choi_gia_tri_sai_va_mon_khong_ton_tai::{async_block_env#0}>
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/runtime/scheduler/current_thread/mod.rs:830:25
+   9: <tokio::runtime::scheduler::current_thread::Context>::enter::<core::task::poll::Poll<core::result::Result<(), laravel::error::Error>>, <tokio::runtime::scheduler::current_thread::CoreGuard>::block_on<branch_item_sold_out::tu_choi_gia_tri_sai_va_mon_khong_ton_tai::{closure#0}>::{closure#0}::{closure#0}>
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/runtime/scheduler/current_thread/mod.rs:486:19
+  10: <tokio::runtime::scheduler::current_thread::CoreGuard>::block_on::<branch_item_sold_out::tu_choi_gia_tri_sai_va_mon_khong_ton_tai::{closure#0}>::{closure#0}
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/runtime/scheduler/current_thread/mod.rs:829:44
+  11: <tokio::runtime::scheduler::current_thread::CoreGuard>::enter::<<tokio::runtime::scheduler::current_thread::CoreGuard>::block_on<branch_item_sold_out::tu_choi_gia_tri_sai_va_mon_khong_ton_tai::{closure#0}>::{closure#0}, core::option::Option<core::result::Result<(), laravel::error::Error>>>::{closure#0}
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/runtime/scheduler/current_thread/mod.rs:906:68
+  12: <tokio::runtime::context::scoped::Scoped<tokio::runtime::scheduler::Context>>::set::<<tokio::runtime::scheduler::current_thread::CoreGuard>::enter<<tokio::runtime::scheduler::current_thread::CoreGuard>::block_on<branch_item_sold_out::tu_choi_gia_tri_sai_va_mon_khong_ton_tai::{closure#0}>::{closure#0}, core::option::Option<core::result::Result<(), laravel::error::Error>>>::{closure#0}, (alloc::boxed::Box<tokio::runtime::scheduler::current_thread::Core>, core::option::Option<core::result::Result<(), laravel::error::Error>>)>
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/runtime/context/scoped.rs:40:9
+  13: tokio::runtime::context::set_scheduler::<(alloc::boxed::Box<tokio::runtime::scheduler::current_thread::Core>, core::option::Option<core::result::Result<(), laravel::error::Error>>), <tokio::runtime::scheduler::current_thread::CoreGuard>::enter<<tokio::runtime::scheduler::current_thread::CoreGuard>::block_on<branch_item_sold_out::tu_choi_gia_tri_sai_va_mon_khong_ton_tai::{closure#0}>::{closure#0}, core::option::Option<core::result::Result<(), laravel::error::Error>>>::{closure#0}>::{closure#0}
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/runtime/context.rs:186:38
+  14: try_with<tokio::runtime::context::Context, tokio::runtime::context::set_scheduler::{closure_env#0}<(alloc::boxed::Box<tokio::runtime::scheduler::current_thread::Core, alloc::alloc::Global>, core::option::Option<core::result::Result<(), laravel::error::Error>>), tokio::runtime::scheduler::current_thread::{impl#9}::enter::{closure_env#0}<tokio::runtime::scheduler::current_thread::{impl#9}::block_on::{closure_env#0}<branch_item_sold_out::tu_choi_gia_tri_sai_va_mon_khong_ton_tai::{async_block_env#0}>, core::option::Option<core::result::Result<(), laravel::error::Error>>>>, (alloc::boxed::Box<tokio::runtime::scheduler::current_thread::Core, alloc::alloc::Global>, core::option::Option<core::result::Result<(), laravel::error::Error>>)>
+             at /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/thread/local.rs:463:12
+  15: <std::thread::local::LocalKey<tokio::runtime::context::Context>>::with::<tokio::runtime::context::set_scheduler<(alloc::boxed::Box<tokio::runtime::scheduler::current_thread::Core>, core::option::Option<core::result::Result<(), laravel::error::Error>>), <tokio::runtime::scheduler::current_thread::CoreGuard>::enter<<tokio::runtime::scheduler::current_thread::CoreGuard>::block_on<branch_item_sold_out::tu_choi_gia_tri_sai_va_mon_khong_ton_tai::{closure#0}>::{closure#0}, core::option::Option<core::result::Result<(), laravel::error::Error>>>::{closure#0}>::{closure#0}, (alloc::boxed::Box<tokio::runtime::scheduler::current_thread::Core>, core::option::Option<core::result::Result<(), laravel::error::Error>>)>
+             at /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/thread/local.rs:427:20
+  16: tokio::runtime::context::set_scheduler::<(alloc::boxed::Box<tokio::runtime::scheduler::current_thread::Core>, core::option::Option<core::result::Result<(), laravel::error::Error>>), <tokio::runtime::scheduler::current_thread::CoreGuard>::enter<<tokio::runtime::scheduler::current_thread::CoreGuard>::block_on<branch_item_sold_out::tu_choi_gia_tri_sai_va_mon_khong_ton_tai::{closure#0}>::{closure#0}, core::option::Option<core::result::Result<(), laravel::error::Error>>>::{closure#0}>
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/runtime/context.rs:186:17
+  17: <tokio::runtime::scheduler::current_thread::CoreGuard>::enter::<<tokio::runtime::scheduler::current_thread::CoreGuard>::block_on<branch_item_sold_out::tu_choi_gia_tri_sai_va_mon_khong_ton_tai::{closure#0}>::{closure#0}, core::option::Option<core::result::Result<(), laravel::error::Error>>>
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/runtime/scheduler/current_thread/mod.rs:906:27
+  18: <tokio::runtime::scheduler::current_thread::CoreGuard>::block_on::<branch_item_sold_out::tu_choi_gia_tri_sai_va_mon_khong_ton_tai::{closure#0}>
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/runtime/scheduler/current_thread/mod.rs:819:24
+  19: {closure#0}<branch_item_sold_out::tu_choi_gia_tri_sai_va_mon_khong_ton_tai::{async_block_env#0}>
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/runtime/scheduler/current_thread/mod.rs:216:33
+  20: tokio::runtime::context::runtime::enter_runtime::<<tokio::runtime::scheduler::current_thread::CurrentThread>::block_on<branch_item_sold_out::tu_choi_gia_tri_sai_va_mon_khong_ton_tai::{closure#0}>::{closure#0}, core::result::Result<(), laravel::error::Error>>
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/runtime/context/runtime.rs:65:16
+  21: block_on<branch_item_sold_out::tu_choi_gia_tri_sai_va_mon_khong_ton_tai::{async_block_env#0}>
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/runtime/scheduler/current_thread/mod.rs:204:9
+  22: <tokio::runtime::runtime::Runtime>::block_on_inner::<branch_item_sold_out::tu_choi_gia_tri_sai_va_mon_khong_ton_tai::{closure#0}>
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/runtime/runtime.rs:379:52
+  23: block_on<branch_item_sold_out::tu_choi_gia_tri_sai_va_mon_khong_ton_tai::{async_block_env#0}>
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/runtime/runtime.rs:348:18
+  24: laravel::testing::__run::<branch_item_sold_out::tu_choi_gia_tri_sai_va_mon_khong_ton_tai::{closure#0}>
+             at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/laravel-rust-0.1.6/src/testing.rs:80:10
+  25: branch_item_sold_out::tu_choi_gia_tri_sai_va_mon_khong_ton_tai
+             at ./tests/branch_item_sold_out.rs:152:1
+  26: branch_item_sold_out::tu_choi_gia_tri_sai_va_mon_khong_ton_tai::{closure#0}
+             at ./tests/branch_item_sold_out.rs:153:72
+  27: <branch_item_sold_out::tu_choi_gia_tri_sai_va_mon_khong_ton_tai::{closure#0} as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ops/function.rs:250:5
+  28: <fn() -> core::result::Result<(), alloc::string::String> as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ops/function.rs:250:5
+note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.
+
+
+failures:
+    kitchen_duoc_goi_nhung_chi_chi_nhanh_minh
+    staff_bao_het_mon_roi_mo_ban_lai
+    tach_rieng_theo_chi_nhanh_va_khong_dung_den_enabled
+    tu_choi_gia_tri_sai_va_mon_khong_ton_tai
+
+test result: FAILED. 0 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+error: test failed, to rerun pass `--test branch_item_sold_out`
