@@ -3,7 +3,7 @@ description: Chạy song song /sora-new-feature cho một danh sách hạng mụ
 argument-hint: <mã-1> [mã-2] [mã-3] ...
 allowed-tools: Read, Grep, Glob, Bash(git:*), Agent
 model: claude-haiku-5-5
-effort: medium
+effort: low
 ---
 
 ## Đầu vào
@@ -33,6 +33,7 @@ Lệnh này chỉ nhận mã hạng mục có sẵn trong `docs/lo-trinh.md`. V�
 5. Nếu có mã bị loại ở bước 2–4: hiển thị bảng lý do loại từng mã, rồi hỏi người dùng: tiếp tục chạy batch với **các mã còn hợp lệ**, hay dừng toàn bộ để sửa danh sách. Chỉ tiếp tục khi người dùng xác nhận.
 6. Nếu sau khi loại không còn mã hợp lệ nào → dừng, báo không có hạng mục nào chạy được.
 7. Nếu chỉ còn **đúng 1 mã** hợp lệ → hỏi người dùng có muốn dùng `/sora-new-feature <mã>` thông thường thay vì chạy qua cơ chế song song (không cần worktree cho 1 hạng mục đơn); chỉ tiếp tục theo lệnh này nếu người dùng vẫn muốn.
+8. **Giới hạn kích thước batch**: nếu sau các bước loại ở trên còn **nhiều hơn 4 mã** hợp lệ → dừng, báo: "Batch có <n> hạng mục, vượt giới hạn 4 hạng mục/lần (để tránh tốn quá nhiều token và quá nhiều agent chạy đồng thời). Vui lòng chạy thành nhiều lượt `/sora-new-features`, tối đa 4 mã mỗi lượt." Gợi ý cách chia (ví dụ theo thứ tự danh sách người dùng truyền), không tự động chia và chạy nhiều lượt liên tiếp — mỗi lượt do người dùng gọi riêng.
 
 ## Quy trình thực hiện
 
@@ -83,3 +84,4 @@ Sau khi toàn bộ agent đã báo về, trình bày cho người dùng:
 3. **Các quyết định tự chọn** mà từng agent đã đưa ra khi gặp điểm cần làm rõ — nhắc người dùng xem lại trong PR tương ứng trước khi merge.
 4. **Cảnh báo merge**: các PR hạng mục không sửa `docs/lo-trinh.md` và `wiki/` (đã gom vào PR `[batch]` ở bước 3), nên ít xung đột; vẫn có thể xung đột ở file code dùng chung (`routes`, `mod.rs`, tiền tố migration trùng). Merge PR hạng mục trước, PR `[batch]` sau cùng. Không tự động merge PR nào.
 4. Danh sách worktree đã tạo (đường dẫn, nhánh) để người dùng dọn (`git worktree remove`) sau khi PR tương ứng đã merge hoặc không cần nữa — worktree không có thay đổi gì sẽ được dọn tự động.
+5. **Dọn evidence cũ** (giảm dung lượng `.specify/specs/`): định kỳ, với các hạng mục đã `✅` **và** đã merge vào `main` từ ít nhất một batch trước, có thể xóa `evidence/*.png` (giữ `evidence/testcases.md`) vì ảnh chỉ cần cho lúc review PR — không tự động xóa trong lượt chạy hiện tại, chỉ đề xuất và thực hiện khi người dùng xác nhận trong một PR dọn dẹp riêng (`chore/cleanup-evidence`).
