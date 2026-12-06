@@ -1,8 +1,8 @@
 ---
 title: API chi nhánh
-date: 2026-12-05
-tags: [cong-nghe, chi-nhanh, b-03]
-sources: [.specify/specs/B-03/spec.md, .specify/specs/B-03/plan.md, .specify/specs/B-03/evidence/T003-testcase.md, app/be/src/http/handlers/branches.rs, app/be/src/services/branches.rs, app/be/src/routes/web.rs, app/be/tests/branches.rs]
+date: 2026-12-06
+tags: [cong-nghe, chi-nhanh, b-03, b-07]
+sources: [.specify/specs/B-03/spec.md, .specify/specs/B-03/plan.md, .specify/specs/B-03/evidence/T003-testcase.md, app/be/src/http/handlers/branches.rs, app/be/src/services/branches.rs, app/be/src/routes/web.rs, app/be/tests/branches.rs, .specify/specs/B-07/wiki-note.md, app/be/src/http/handlers/branch_settings.rs]
 ---
 
 # API chi nhánh
@@ -19,7 +19,14 @@ Hạng mục B-03. Dữ liệu ở bảng `branches` (xem [[mo-hinh-du-lieu]]). 
 - Mã: 3–50 ký tự, `a-z 0-9 -`, không bắt đầu/kết thúc `-`, không `--`; duy nhất (kiểm trước khi ghi, unique index làm lưới cuối). Tên bắt buộc ≤ 100; địa chỉ ≤ 255; SĐT 8–15 chữ số, `+` đầu tùy chọn, lưu dạng chuẩn hóa; rỗng = NULL. Sai → 422 theo trường.
 - Ghi nhật ký `branch.create` / `branch.update` (before/after).
 - Quyết định tự chọn: Manager chỉ xem, không sửa; cho đổi mã; không phân trang.
-- Ngoài phạm vi: giờ mở cửa (B-05/B-06), cấu hình (B-07), tạm đóng (B-08), màn FE (B-04).
+- Ngoài phạm vi: giờ mở cửa (B-05/B-06), tạm đóng (B-08), màn FE (B-04).
+
+## Cấu hình vận hành chi nhánh (B-07)
+
+- `GET`/`PUT /branches/{id}/settings` — tách riêng khỏi `PUT /branches/{branch}` để không đổi hợp đồng B-03. Owner sửa, Manager (chi nhánh được giao) chỉ xem; `PUT` yêu cầu đủ cả 3 trường (thiếu trường nào → 422, tránh hiểu sai trạng thái hiện có).
+- 3 cấu hình: `ordering_enabled`, `auto_confirm` (đã có từ `branches`, mặc định `false` theo quyết định đã chốt), `kitchen_alert_minutes` (cột mới, mặc định 15, hợp lệ 1–240 phút).
+- Ghi nhật ký `branch.settings.update`. Màn FE: nút "Vận hành" trên `/admin/branches` mở `BranchSettingsDialog.vue`.
+- Ngoài phạm vi (để hạng mục sau dùng các cờ này): chặn gọi món thật khi `ordering_enabled=false` (làn F/H), bỏ bước xác nhận khi `auto_confirm=true` (làn H/S), đổi màu thẻ KDS theo `kitchen_alert_minutes` (K-05).
 
 ## Màn quản lý chi nhánh (B-04, FE)
 

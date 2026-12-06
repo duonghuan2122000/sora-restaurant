@@ -12,7 +12,7 @@ Khách quét QR → vào thẳng menu đúng chi nhánh + đúng bàn → chọn
 ## 1. Quét QR tại bàn
 - URL dạng `https://<tên-miền>/m/<mã-chi-nhánh>/<token-bàn>`; token ngẫu nhiên ≥ 12 ký tự, không đoán được (không dùng số bàn trần).
 - Kiểm tra: thương hiệu & chi nhánh đang hoạt động, token hợp lệ thuộc đúng chi nhánh, bàn đang bật. Sai → trang lỗi thân thiện "Mã QR không còn hiệu lực, vui lòng gọi nhân viên".
-- Bàn chưa có phiên mở → tạo phiên mới; đã có → khách tham gia phiên đó (nhiều người cùng bàn gọi chung — xem [[mo-hinh-du-lieu]] `table_sessions`).
+- Bàn chưa có phiên mở → tạo phiên mới; đã có → khách tham gia phiên đó (nhiều người cùng bàn gọi chung — xem [[mo-hinh-du-lieu]] `table_sessions`). API đã làm (F-02): xem [[quet-qr-mo-phien]].
 - Ngoài giờ mở cửa: vẫn xem menu, nút gọi món khóa, hiện giờ mở cửa (BR-07, xem [[quy-tac-nghiep-vu]]).
 
 ## 2. Xem thực đơn
@@ -54,4 +54,4 @@ Khách quét QR → vào thẳng menu đúng chi nhánh + đúng bàn → chọn
 Tối đa **50 dòng và 99 phần/dòng** mỗi lượt gọi (BR-17); vượt → hỏi lại khách.
 
 ## Liên quan
-[[xu-ly-don-va-kds]] (vòng đời trạng thái món sau khi gửi) · [[ban-va-qr]] (token QR, phiên bàn) · [[quy-tac-nghiep-vu]] (BR-01…BR-08, BR-12, BR-17) · [[thoi-gian-thuc]] (kênh `session.{token}`, `branch.{id}.menu`)
+[[xu-ly-don-va-kds]] (vòng đời trạng thái món sau khi gửi) · [[ban-va-qr]] (token QR, phiên bàn) · [[quet-qr-mo-phien]] (API quét QR, F-02) · [[quy-tac-nghiep-vu]] (BR-01…BR-08, BR-12, BR-17) · [[thoi-gian-thuc]] (kênh `session.{token}`, `branch.{id}.menu`)

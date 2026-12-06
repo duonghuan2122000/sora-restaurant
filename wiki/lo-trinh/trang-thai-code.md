@@ -1,8 +1,8 @@
 ---
 title: Trạng thái code hiện tại
-date: 2026-12-05
+date: 2026-12-06
 tags: [trang-thai, code, scaffold]
-sources: [app/be, app/fe, .specify/specs/N-03/, .specify/specs/N-04/, .specify/specs/N-05/, .specify/specs/A-01/, .specify/specs/A-02/]
+sources: [app/be, app/fe, .specify/specs/N-03/, .specify/specs/N-04/, .specify/specs/N-05/, .specify/specs/A-01/, .specify/specs/A-02/, .specify/specs/B-07/, .specify/specs/C-09/, .specify/specs/D-02/, .specify/specs/F-02/]
 ---
 
 # Trạng thái code hiện tại
@@ -100,8 +100,15 @@ app/fe/
 N-05 đã xong: BE có kênh thử `spike.private`/`spike.denied` (`routes/channels.rs`), sự kiện `BroadcastSpikePrivate`, route `POST /api/realtime/spike/private`, test `tests/broadcast_auth.rs`; xem [[thoi-gian-thuc]].
 N-01 (spike xác thực cookie session) đã xong. Code mới: BE có bảng `users` tối thiểu (migration `2026_12_05_000001_create_users_table`), model `User` (`src/models/user.rs`), session guard trong `src/app.rs`, `src/routes/web.rs` + `src/http/handlers/auth.rs` (`/auth/csrf`, `/auth/login`, `/auth/me`, `/auth/logout`), CORS thêm `auth/*`, `tests/auth.rs` (4 test), `refresh_database` bật trong `testing.rs`; FE có `lib/api.ts` (`web()`, XSRF), `stores/auth.ts`, `views/AuthSpikeView.vue` (route `/spike/auth`), `__tests__/auth.spec.ts`. Bảng `users` sẽ được N-09 mở rộng. N-03 (spike Reverb + queue, 2026-12-05) cũng đã xong: driver queue `database`, migration `jobs`, sự kiện và route thử; kiểm chứng thật với Reverb local (xem [[thoi-gian-thuc]]). N-04 (Echo trên Vue, 2026-12-05) đã xong: FE kết nối Echo qua `createEcho()`, nhận event kênh `spike.reverb` của N-03 trong `EchoSpikeView.vue` (route `/spike/echo`), chốt quy tắc `.listen('.TênEvent', ...)` (dấu `.` ở đầu, xem [[thoi-gian-thuc]]). Việc kế tiếp: N-05 (`POST /broadcasting/auth`) và migration N-08…N-11.
 
+## Batch 2026-12-06: B-07, C-09, D-02, F-02
+
+- **B-07** xong: cột `branches.kitchen_alert_minutes` (mặc định 15, 1–240); `GET`/`PUT /branches/{id}/settings` (`handlers/branch_settings.rs`, Owner sửa/Manager xem) quản lý `ordering_enabled`, `auto_confirm`, `kitchen_alert_minutes`; FE nút "Vận hành" trên `/admin/branches` (`BranchSettingsDialog.vue`). Chi tiết: [[api-chi-nhanh]].
+- **C-09** xong: migration `option_groups`, `options` (`services/option_groups.rs`, `handlers/option_groups.rs`), route `/menu/option-groups...` đăng ký trong `routes/web.rs` (không phải `routes/api/menu.rs` — xem ghi chú routing). Chi tiết: [[nhom-tuy-chon]].
+- **D-02** xong: `AreaListView.vue` + `AreaFormDialog.vue`, route `/admin/areas`; sắp thứ tự bằng nút lên/xuống. Chi tiết: [[api-khu-vuc]].
+- **F-02** xong: `POST /api/customer/scan/{token}` (`handlers/customer_sessions.rs`, `services/table_sessions.rs`, route `routes/api/customer.rs`), chống trùng phiên bằng `SELECT ... FOR UPDATE`. Chi tiết: [[quet-qr-mo-phien]].
+
 ## Liên quan
-[[lo-trinh-trien-khai]] · [[kien-truc-cong-nghe]] · [[mo-hinh-du-lieu]] · [[thoi-gian-thuc]] (channels.rs rỗng; kết quả N-03) · [[kien-truc-cong-nghe]]
+[[lo-trinh-trien-khai]] · [[kien-truc-cong-nghe]] · [[mo-hinh-du-lieu]] · [[thoi-gian-thuc]] (channels.rs rỗng; kết quả N-03) · [[api-chi-nhanh]] · [[nhom-tuy-chon]] · [[api-khu-vuc]] · [[quet-qr-mo-phien]]
 - B-04 (màn danh sách + form chi nhánh) xong: `app/fe/src/views/admin/BranchListView.vue`, `components/admin/BranchFormDialog.vue`, `lib/branches.ts`, route `/admin/branches` (Owner/Manager xem, chỉ Owner thêm/sửa); FE 182 test qua. Chi tiết: [[api-chi-nhanh]].
 - A-14 (bằng chứng giao diện chọn chi nhánh trên BE thật) xong: ảnh ở `.specify/specs/A-06/evidence/`; ghi nhận lỗi L1 (seeder thiếu `users.created_at` → đăng nhập 500), L2 (thanh trên admin vỡ ở 390/820 px), L3 (nút đăng xuất chỉ có icon) ở `.specify/specs/A-14/evidence/loi-phat-hien.md`, chưa có hạng mục sửa.
 - A-13 xong (PR #53 chờ merge): bộ đếm khóa đăng nhập chuyển sang cache `database` (bảng `cache`, `cache_locks`); chủ dự án đã xác nhận giữ ngưỡng 5 lần (tài khoản + IP) / 20 lần (IP) trong 15 phút.
