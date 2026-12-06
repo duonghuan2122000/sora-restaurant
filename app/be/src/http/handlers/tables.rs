@@ -337,6 +337,47 @@ pub async fn update(
     Ok(Json(after))
 }
 
+/// POST /branches/{branch}/tables/{id}/rotate-qr — đổi QR (thu hồi token), D-06: token cũ hết hiệu lực ngay.
+pub async fn rotate_qr(
+    Authenticated(user): Authenticated<User>,
+    Params(branch_param): Params<BranchParam>,
+    Params(table_param): Params<TableParam>,
+) -> laravel::Result<Json<Table>> {
+    let (branch, id) = (branch_param.branch, table_param.id);
+    find(branch, id).await?;
+
+    let mut rotated = false;
+    for _ in 0..3 {
+        let token = rules::new_token();
+        let result = db::query!(
+            "UPDATE tables SET qr_token = {token}, updated_at = NOW() WHERE id = {id} AND branch_id = {branch}"
+        )
+        .update()
+        .await;
+        if result.is_ok() {
+            rotated = true;
+            break;
+        }
+    }
+    if !rotated {
+        return Err(ApiError::abort(
+            500,
+            "token_failed",
+            "Không đổi được mã QR, hãy thử lại.",
+        ));
+    }
+
+    let after = find(branch, id).await?;
+    audit::record(
+        AuditEntry::new("table.rotate_qr", "table")
+            .user(user.id)
+            .branch(branch)
+            .entity_id(id),
+    )
+    .await?;
+    Ok(Json(after))
+}
+
 /// DELETE /branches/{branch}/tables/{id}
 pub async fn destroy(
     Authenticated(user): Authenticated<User>,

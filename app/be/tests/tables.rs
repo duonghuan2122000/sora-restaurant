@@ -314,3 +314,67 @@ async fn tao_hang_loat_ca_lo_hoac_khong_ban_nao(app: Application) -> laravel::Re
         .assert_status(201);
     Ok(())
 }
+
+async fn rotate(app: &Application, s: &TestResponse, branch: i64, id: i64) -> TestResponse {
+    app.post(format!("/branches/{branch}/tables/{id}/rotate-qr"))
+        .with_cookies_from(s)
+        .header("Accept", "application/json")
+        .await
+}
+
+#[laravel::test]
+async fn doi_qr_sinh_token_moi_va_ghi_nhat_ky(app: Application) -> laravel::Result<()> {
+    let a = branch("sora-a").await?;
+    let area_a = area(a, "Tầng 1").await?;
+    let manager = login_as(&app, "manager", &[a]).await?;
+    let created = add(&app, &manager, a, json!({"name": "B01", "area_id": area_a})).await;
+    let id = created.json()["id"].as_i64().unwrap();
+    let old_token = created.json()["qr_token"].as_str().unwrap().to_owned();
+
+    let rotated = rotate(&app, &manager, a, id).await;
+    rotated.assert_ok().assert_json_path("name", "B01");
+    let new_token = rotated.json()["qr_token"].as_str().unwrap().to_owned();
+    assert_ne!(old_token, new_token);
+    assert!(new_token.len() >= 12);
+
+    // Token cũ không còn gắn với bàn nào.
+    let still_old = db::query!("SELECT id FROM tables WHERE qr_token = {old_token}")
+        .select()
+        .await?;
+    assert!(still_old.is_empty());
+
+    let actions: Vec<String> = db::query!("SELECT action FROM audit_logs WHERE entity = 'table' ORDER BY id")
+        .select()
+        .await?
+        .iter()
+        .map(|row| row.try_get("action"))
+        .collect::<laravel::Result<_>>()?;
+    assert_eq!(actions, vec!["table.create", "table.rotate_qr"]);
+    Ok(())
+}
+
+#[laravel::test]
+async fn doi_qr_khong_cho_chi_nhanh_khac_va_ban_khong_ton_tai(app: Application) -> laravel::Result<()> {
+    let (a, b) = (branch("sora-a").await?, branch("sora-b").await?);
+    let area_a = area(a, "Tầng 1").await?;
+    let owner = login_as(&app, "owner", &[]).await?;
+    let manager_a = login_as(&app, "manager", &[a]).await?;
+    let id = add(&app, &owner, a, json!({"name": "B01", "area_id": area_a}))
+        .await
+        .json()["id"]
+        .as_i64()
+        .unwrap();
+
+    // Manager không được giao chi nhánh b (bàn thuộc chi nhánh a nhưng gọi qua chi nhánh b) → 403.
+    rotate(&app, &manager_a, b, id).await.assert_status(403);
+    // Owner gọi qua chi nhánh b nhưng bàn thuộc chi nhánh a (không tồn tại trong b) → 404.
+    rotate(&app, &owner, b, id).await.assert_status(404);
+    // Bàn không tồn tại trong chính chi nhánh a.
+    rotate(&app, &owner, a, id + 1000).await.assert_status(404);
+
+    for role in ["staff", "kitchen"] {
+        let session = login_as(&app, role, &[a]).await?;
+        rotate(&app, &session, a, id).await.assert_status(403);
+    }
+    Ok(())
+}
