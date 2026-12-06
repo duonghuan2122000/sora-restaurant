@@ -58,3 +58,111 @@ export function buildMenuItemQuery(filter: MenuItemFilter): string {
 export function fetchMenuItems(filter: MenuItemFilter = {}): Promise<MenuItem[]> {
   return web<MenuItem[]>(`/menu/items${buildMenuItemQuery(filter)}`)
 }
+
+export type MenuItemLabel = 'new' | 'best' | 'spicy' | 'veg' | 'special'
+
+const LABEL_NAMES: Record<MenuItemLabel, string> = {
+  new: 'Món mới',
+  best: 'Bán chạy',
+  spicy: 'Cay',
+  veg: 'Chay',
+  special: 'Đặc biệt',
+}
+
+export const MENU_ITEM_LABELS = Object.keys(LABEL_NAMES) as MenuItemLabel[]
+export const MENU_ITEM_STATIONS = Object.keys(STATION_LABELS) as MenuItemStation[]
+export const formatLabel = (l: MenuItemLabel): string => LABEL_NAMES[l]
+
+/** Dữ liệu form món; số để dạng chuỗi để giữ nguyên ô trống. */
+export interface MenuItemInput {
+  category_id: number | null
+  name: string
+  price: string
+  compare_price: string
+  description: string
+  labels: MenuItemLabel[]
+  station: MenuItemStation
+  status: MenuItemStatus
+  time_from: string
+  time_to: string
+}
+
+export const emptyMenuItemInput = (): MenuItemInput => ({
+  category_id: null,
+  name: '',
+  price: '',
+  compare_price: '',
+  description: '',
+  labels: [],
+  station: 'kitchen',
+  status: 'on_sale',
+  time_from: '',
+  time_to: '',
+})
+
+const hhmm = (t: string | null): string => (t ? t.slice(0, 5) : '')
+
+export const menuItemToInput = (i: MenuItem): MenuItemInput => ({
+  category_id: i.category_id,
+  name: i.name,
+  price: String(i.price),
+  compare_price: i.compare_price === null ? '' : String(i.compare_price),
+  description: i.description ?? '',
+  labels: i.labels as MenuItemLabel[],
+  station: i.station,
+  status: i.status,
+  time_from: hhmm(i.time_from),
+  time_to: hhmm(i.time_to),
+})
+
+const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/
+const INT_RE = /^\d+$/
+
+/** Kiểm tra nhanh phía client theo bảng 4.2 (BE vẫn là nguồn quyết định, làm tròn giá ở BE). */
+export function validateMenuItem(input: MenuItemInput): Record<string, string[]> {
+  const e: Record<string, string[]> = {}
+  const name = input.name.trim()
+  if (!name) e.name = ['Vui lòng nhập tên món.']
+  else if (name.length > 80) e.name = ['Tên món tối đa 80 ký tự.']
+  if (input.category_id === null) e.category_id = ['Vui lòng chọn danh mục.']
+  const price = input.price.trim()
+  if (!INT_RE.test(price)) e.price = ['Giá phải là số nguyên từ 0 trở lên.']
+  const compare = input.compare_price.trim()
+  if (compare) {
+    if (!INT_RE.test(compare)) e.compare_price = ['Giá gốc phải là số nguyên.']
+    else if (!e.price && Number(compare) <= Number(price))
+      e.compare_price = ['Giá gốc phải lớn hơn giá bán.']
+  }
+  if (input.description.trim().length > 300) e.description = ['Mô tả tối đa 300 ký tự.']
+  const from = input.time_from.trim()
+  const to = input.time_to.trim()
+  if (from && !TIME_RE.test(from)) e.time_from = ['Giờ phải có dạng HH:MM (00:00–23:59).']
+  if (to && !TIME_RE.test(to)) e.time_to = ['Giờ phải có dạng HH:MM (00:00–23:59).']
+  if (from && !to && !e.time_to) e.time_to = ['Nhập cả giờ kết thúc hoặc để trống cả hai ô.']
+  if (to && !from && !e.time_from) e.time_from = ['Nhập cả giờ bắt đầu hoặc để trống cả hai ô.']
+  return e
+}
+
+/** Nội dung gửi máy chủ: giá là số nguyên JSON, ô tùy chọn trống gửi `null`. */
+export function buildMenuItemPayload(input: MenuItemInput): Record<string, unknown> {
+  return {
+    category_id: input.category_id,
+    name: input.name.trim(),
+    price: Number(input.price.trim()),
+    compare_price: input.compare_price.trim() ? Number(input.compare_price.trim()) : null,
+    description: input.description.trim() || null,
+    labels: input.labels,
+    station: input.station,
+    status: input.status,
+    time_from: input.time_from.trim() || null,
+    time_to: input.time_to.trim() || null,
+  }
+}
+
+export function createMenuItem(input: MenuItemInput): Promise<MenuItem> {
+  return web<MenuItem>('/menu/items', { method: 'POST', body: JSON.stringify(buildMenuItemPayload(input)) })
+}
+
+export function updateMenuItem(id: number, input: MenuItemInput): Promise<MenuItem> {
+  return web<MenuItem>(`/menu/items/${id}`, { method: 'PUT', body: JSON.stringify(buildMenuItemPayload(input)) })
+}
