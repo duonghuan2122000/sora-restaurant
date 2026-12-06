@@ -9,6 +9,7 @@ pub mod categories;
 pub mod health;
 pub mod menu_item_status;
 pub mod menu_items;
+pub mod option_groups;
 pub mod tables;
 pub mod uploads;
 pub mod users;
