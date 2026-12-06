@@ -6,4 +6,4 @@
 - [x] T002 Handler index/update trong `app/be/src/http/handlers/branch_item_sold_out.rs`, khai báo ở `mod.rs`
 - [x] T003 Route trong `app/be/src/routes/web.rs`
 - [x] T004 Test trong `app/be/tests/branch_item_sold_out.rs` (staff, kitchen, tách chi nhánh, 422/404/403)
-- [ ] T005 Chạy `cargo fmt --check`, `cargo clippy`, `cargo test`; log trong `.specify/specs/E-05/evidence/` (build qua; test không chạy được: môi trường không có MySQL, rustfmt/clippy)
+- [x] T005 Chạy `cargo fmt --check`, `cargo clippy`, `cargo test`; log trong `.specify/specs/E-05/evidence/` (fmt, clippy chạy bằng toolchain stable do 1.99 thiếu binary; test toàn bộ qua)

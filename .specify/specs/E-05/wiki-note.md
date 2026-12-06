@@ -5,4 +5,4 @@
 - Quyết định: cột `sold_out` trên `branch_item_overrides` (không dùng `status`), độc lập với `enabled`. Docs mục 8 đã sửa.
 - Quyền: Owner, Manager, Staff, Kitchen trong chi nhánh được giao; audit `branch_item.sold_out`.
 - Trang wiki nên cập nhật: nghiep-vu (báo hết món), cong-nghe (mô hình dữ liệu), lo-trinh (E-05).
-- Còn lại: E-10 dùng `sold_out` trong menu hiệu lực; test chưa chạy được ở môi trường không có MySQL.
+- Còn lại: E-10 dùng `sold_out` trong menu hiệu lực.
