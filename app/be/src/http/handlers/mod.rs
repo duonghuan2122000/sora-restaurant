@@ -5,6 +5,7 @@ pub mod branch_item_overrides;
 pub mod branches;
 pub mod brand;
 pub mod categories;
+pub mod customer_sessions;
 pub mod health;
 pub mod menu_item_status;
 pub mod menu_items;

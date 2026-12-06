@@ -1,0 +1,15 @@
+   Compiling sora-restaurant-be v0.1.0 (/home/user/sora-restaurant/.claude/worktrees/agent-ac5c255f333f77799/app/be)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.94s
+     Running tests/customer_scan.rs (/root/.cargo/build/laravel-rust/debug/deps/customer_scan-385c3ca3536ea3dd)
+
+running 7 tests
+test chi_nhanh_da_dong_han_tra_loi_rieng_khong_tao_phien ... ok
+test chi_nhanh_tam_dong_tra_loi_rieng_khong_tao_phien ... ok
+test ban_co_phien_da_dong_van_tao_phien_moi ... ok
+test ban_tat_tra_loi_rieng_khong_tao_phien ... ok
+test ma_qr_khong_ton_tai_tra_loi_rieng ... ok
+test quet_qr_hop_le_tao_phien_moi ... ok
+test quet_lai_cung_qr_tham_gia_dung_phien_dang_mo ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.11s
+
