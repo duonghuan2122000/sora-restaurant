@@ -1,0 +1,8 @@
+     Running tests/effective_menu.rs (/root/.cargo/build/laravel-rust/debug/deps/effective_menu-bad88931c846b5c5)
+
+running 2 tests
+test danh_muc_an_thi_bo_mon ... ok
+test menu_hieu_luc_ap_dung_ghi_de ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
