@@ -1,19 +1,19 @@
-# Chạy thử cả hệ thống: APP_KEY=$(...) docker compose up --build
+# Bí mật nằm trong .env (không commit): cp .env.example .env, điền giá trị, rồi docker compose up --build
 # Lần đầu: docker compose run --rm migrate (hoặc `migrate-seed` để có tài khoản mẫu dev).
 # Lưu ý: ảnh lưu trên MinIO (S3-compatible) thay cho Garage để dev nhanh; đổi AWS_* khi dùng Garage thật.
 x-be-env: &be-env
   APP_ENV: production
   APP_DEBUG: "false"
-  APP_KEY: ${APP_KEY:?đặt APP_KEY, vd. chạy `cargo run -- key:generate` rồi copy giá trị}
+  APP_KEY: ${APP_KEY:?đặt APP_KEY trong .env}
   APP_URL: http://localhost:8000
   FRONTEND_URL: http://localhost:5173
   DB_CONNECTION: mysql
-  DATABASE_URL: mysql://sora:secret@db:3306/sora_restaurant
+  DATABASE_URL: mysql://sora:${DB_PASSWORD:?đặt DB_PASSWORD trong .env}@db:3306/sora_restaurant
   QUEUE_CONNECTION: database
   CACHE_STORE: database
   FILESYSTEM_DISK: s3
-  AWS_ACCESS_KEY_ID: sora-access
-  AWS_SECRET_ACCESS_KEY: sora-secret-key
+  AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY:?đặt S3_ACCESS_KEY trong .env}
+  AWS_SECRET_ACCESS_KEY: ${S3_SECRET_KEY:?đặt S3_SECRET_KEY trong .env}
   AWS_DEFAULT_REGION: garage
   AWS_BUCKET: sora-media
   AWS_ENDPOINT: http://minio:9000
@@ -21,7 +21,7 @@ x-be-env: &be-env
   BROADCAST_CONNECTION: reverb
   REVERB_APP_ID: sora
   REVERB_APP_KEY: sora-key
-  REVERB_APP_SECRET: ${REVERB_APP_SECRET:-change-me}
+  REVERB_APP_SECRET: ${REVERB_APP_SECRET:?đặt REVERB_APP_SECRET trong .env}
   REVERB_HOST: localhost
   REVERB_PORT: "8080"
   REVERB_SCHEME: http
@@ -39,11 +39,11 @@ services:
     environment:
       MYSQL_DATABASE: sora_restaurant
       MYSQL_USER: sora
-      MYSQL_PASSWORD: secret
-      MYSQL_ROOT_PASSWORD: root
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?đặt DB_ROOT_PASSWORD trong .env}
     volumes: [db-data:/var/lib/mysql]
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot"]
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD"]
       interval: 5s
       retries: 20
 
@@ -51,16 +51,19 @@ services:
     image: minio/minio
     command: server /data --console-address ":9001"
     environment:
-      MINIO_ROOT_USER: sora-access
-      MINIO_ROOT_PASSWORD: sora-secret-key
+      MINIO_ROOT_USER: ${S3_ACCESS_KEY}
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY}
     volumes: [minio-data:/data]
     ports: ["9000:9000", "9001:9001"]
 
   minio-init:
     image: minio/mc
     depends_on: [minio]
+    environment:
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY}
+      S3_SECRET_KEY: ${S3_SECRET_KEY}
     entrypoint: >
-      /bin/sh -c "until mc alias set s http://minio:9000 sora-access sora-secret-key; do sleep 1; done;
+      /bin/sh -c "until mc alias set s http://minio:9000 $$S3_ACCESS_KEY $$S3_SECRET_KEY; do sleep 1; done;
       mc mb -p s/sora-media; mc anonymous set download s/sora-media"
     restart: "no"
 
