@@ -31,6 +31,12 @@ export const adminRoutes: RouteRecordRaw[] = [
         component: () => import('../views/admin/MenuItemListView.vue'),
       },
       {
+        path: 'menu/branch',
+        name: 'admin-branch-menu',
+        meta: { managementOnly: true },
+        component: () => import('../views/admin/BranchMenuView.vue'),
+      },
+      {
         path: 'branches',
         name: 'admin-branches',
         meta: { managementOnly: true },
