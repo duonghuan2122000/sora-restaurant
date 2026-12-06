@@ -1,0 +1,17 @@
+   Compiling sora-restaurant-be v0.1.0 (/home/user/sora-restaurant/.claude/worktrees/agent-aa159bee662a43ec2/app/be)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.38s
+     Running tests/channels_realtime.rs (/root/.cargo/build/laravel-rust/debug/deps/channels_realtime-ecf97b08676778e1)
+
+running 9 tests
+test chua_dang_nhap_bi_tu_choi ... ok
+test kitchen_nghe_duoc_kenh_kitchen_chi_nhanh_duoc_giao ... ok
+test chi_nhanh_khong_ton_tai_bi_tu_choi ... ok
+test kitchen_bi_tu_choi_kenh_service ... ok
+test manager_bi_tu_choi_chi_nhanh_khong_duoc_giao ... ok
+test staff_bi_tu_choi_kenh_kitchen ... ok
+test staff_bi_tu_choi_kenh_service_chi_nhanh_khac ... ok
+test staff_nghe_duoc_kenh_service_chi_nhanh_duoc_giao ... ok
+test owner_va_manager_nghe_duoc_ca_hai_kenh_chi_nhanh_quan_ly ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.79s
+
