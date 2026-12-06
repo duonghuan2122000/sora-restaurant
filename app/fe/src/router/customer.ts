@@ -7,6 +7,11 @@ export const customerRoutes: RouteRecordRaw[] = [
     component: () => import('../layouts/CustomerLayout.vue'),
     children: [
       {
+        path: 't/:token',
+        name: 'customer-scan',
+        component: () => import('../views/customer/ScanView.vue'),
+      },
+      {
         path: '',
         name: 'customer-home',
         component: () => import('../views/placeholder/CustomerHomeView.vue'),
