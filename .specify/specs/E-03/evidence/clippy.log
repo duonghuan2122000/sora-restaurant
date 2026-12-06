@@ -1,0 +1,1 @@
+clippy --all-targets ok (stable, --ignore-rust-version; toolchain 1.99 hỏng)
