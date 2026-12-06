@@ -13,6 +13,7 @@ pub mod item_option_groups;
 pub mod menu_item_status;
 pub mod menu_items;
 pub mod option_groups;
+pub mod orders;
 pub mod service_requests;
 pub mod tables;
 pub mod uploads;

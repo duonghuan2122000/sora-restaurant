@@ -1,4 +1,8 @@
 use laravel::prelude::*;
 
+use crate::http::handlers::orders;
+
 /// Route của làn H — Gửi đơn & đơn của bàn.
-pub fn routes(_route: &mut Router) {}
+pub fn routes(route: &mut Router) {
+    route.get("/customer/sessions/{token}/orders", orders::list);
+}
