@@ -25,6 +25,12 @@ export const adminRoutes: RouteRecordRaw[] = [
         component: () => import('../views/admin/CategoryListView.vue'),
       },
       {
+        path: 'menu/option-groups',
+        name: 'admin-menu-option-groups',
+        meta: { ownerOnly: true },
+        component: () => import('../views/admin/OptionGroupListView.vue'),
+      },
+      {
         path: 'menu/items',
         name: 'admin-menu-items',
         meta: { ownerOnly: true },

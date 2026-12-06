@@ -92,3 +92,9 @@ CI: `.github/workflows/fe.yml` chạy oxlint, eslint (không `--fix`), `npm run 
 - Route `/admin/areas` (`views/admin/AreaListView.vue`, `meta.managementOnly`); mục "Khu vực" trong `adminNav` (`managementOnly`). Lấy chi nhánh từ `auth.currentBranch` (A-06); chưa chọn (owner nhiều chi nhánh) → báo chọn ở `BranchSwitcher`, không gọi API.
 - Hộp thoại `components/admin/AreaFormDialog.vue` (chỉ tên ≤60); sắp thứ tự bằng nút lên/xuống gọi ngay API `reorder` (D-01), lỗi thì khôi phục thứ tự cũ; xóa có xác nhận (409 `area_not_empty` → thông báo riêng).
 - Logic `lib/areas.ts`: `fetchAreas`, `createArea`, `updateArea`, `reorderAreas`, `deleteArea`, `validateArea`, `buildAreaPayload`.
+
+## Màn nhóm tùy chọn (C-10)
+
+- Route `/admin/menu/option-groups` (`views/admin/OptionGroupListView.vue`, `meta.ownerOnly`); mục "Tùy chọn" trong `adminNav`. Hộp thoại `components/admin/OptionFormDialog.vue` dùng chung cho nhóm (`mode="group"`) và lựa chọn (`mode="option"`).
+- Hết hàng/còn hàng nhanh, xóa có xác nhận, đổi thứ tự bằng nút lên/xuống gọi `reorder` (C-09); mỗi thao tác ghi xong tải lại danh sách.
+- Logic `lib/optionGroups.ts`: `fetchOptionGroups`, `create/update/deleteGroup`, `create/update/deleteOption`, `setOptionSoldOut`, `reorderOptions`, `validateGroup`, `validateOption`, `describeSelect`.
