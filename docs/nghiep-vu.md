@@ -276,7 +276,7 @@ Hệ thống dùng riêng cho một chuỗi (không phải SaaS) nên không c�
 | categories | id, branch_id (null = chung), name, sort, visible, time_from, time_to | |
 | menu_items | id, branch_id (null = món chung), category_id, name, description, price, compare_price, image_url, tags[], station, status, approval_status, time_from, time_to, sort, deleted_at | status: available / sold_out / hidden; approval_status chỉ cho món riêng: draft / pending / approved / rejected |
 | item_approvals | id, item_id, proposed (JSON), submitted_by, submitted_at, decision, decided_by, decided_at, reject_reason | Mỗi lần gửi duyệt món riêng hoặc sửa món đã duyệt |
-| branch_item_overrides | branch_id, item_id, enabled, price, status, time_from, time_to | Null = dùng giá trị chung |
+| branch_item_overrides | branch_id, item_id, enabled, sold_out, price, time_from, time_to | Null = dùng giá trị chung |
 | option_groups | id, name, min_select, max_select | min=1 nghĩa là bắt buộc |
 | options | id, group_id, name, price_delta, sold_out, sort | |
 | branch_option_overrides | branch_id, option_id, sold_out | Hết tùy chọn theo chi nhánh |

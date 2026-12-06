@@ -120,6 +120,13 @@ N-01 (spike xác thực cookie session) đã xong. Code mới: BE có bảng `us
 - **D-05** xong (FE): màn `/admin/tables` nhóm bàn theo khu vực, hộp thoại tạo hàng loạt gọi `POST /branches/{id}/tables/bulk` (D-04); chặn dãy ngược/trên 50 bàn ở giao diện. Chi tiết: [[ban-va-qr]].
 - **H-01** xong (BE): migration `order_batches` (`..._000040`) và `order_items` (`..._000041`), model `OrderBatch`/`OrderItem`; mốc thời gian từng trạng thái món là cột riêng trên `order_items`, không có bảng lịch sử. Chi tiết: [[mo-hinh-du-lieu]].
 
+## Batch 2026-12-06 (4): C-11, E-05, F-03
+
+- **C-11** xong (BE): migration `item_option_groups` + 4 API Owner gắn/bỏ/sắp/liệt kê nhóm tùy chọn của món (`handlers/item_option_groups.rs`, route trong `routes/web.rs`); test `tests/item_option_groups.rs`. Chi tiết: [[nhom-tuy-chon]].
+- **E-05** xong (BE): cột `sold_out` trên `branch_item_overrides` (migration `..._000050`), `GET /branches/{branch}/sold-out`, `PUT /branches/{branch}/sold-out/{item}` (`handlers/branch_item_sold_out.rs`); Owner/Manager/Staff/Kitchen trong chi nhánh được giao, audit `branch_item.sold_out`. Chi tiết: [[menu-va-da-chi-nhanh]], [[mo-hinh-du-lieu]]. E-10 sẽ dùng `sold_out` khi tính menu hiệu lực.
+- **F-03** xong (FE): `stores/customerSession.ts`, `views/customer/ScanView.vue`, route `/m/t/:token`; phiên lưu `sessionStorage` khóa `sora-customer-session`; 3 mã lỗi F-02 có thông báo riêng, `network_error` có nút thử lại. Chi tiết: [[quet-qr-mo-phien]].
+- Lưu ý: toolchain 1.99 thiếu rustfmt/clippy trong sandbox, fmt kiểm bằng rustfmt stable, clippy do CI. Chờ merge PR #80, #81, #82.
+
 ## Liên quan
 [[lo-trinh-trien-khai]] · [[kien-truc-cong-nghe]] · [[mo-hinh-du-lieu]] · [[thoi-gian-thuc]] (nay có 2 kênh ủy quyền thật — RT-01) · [[api-chi-nhanh]] · [[nhom-tuy-chon]] · [[api-khu-vuc]] · [[quet-qr-mo-phien]] · [[goi-nhan-vien]]
 - B-04 (màn danh sách + form chi nhánh) xong: `app/fe/src/views/admin/BranchListView.vue`, `components/admin/BranchFormDialog.vue`, `lib/branches.ts`, route `/admin/branches` (Owner/Manager xem, chỉ Owner thêm/sửa); FE 182 test qua. Chi tiết: [[api-chi-nhanh]].

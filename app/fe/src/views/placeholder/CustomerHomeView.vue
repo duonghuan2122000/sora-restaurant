@@ -2,9 +2,12 @@
 import { Button } from '@/components/ui/button'
 import CustomerFooter from '@/components/customer/CustomerFooter.vue'
 import { useCustomerSubtitle } from '@/layouts/useCustomerShell'
+import { useCustomerSessionStore } from '@/stores/customerSession'
 
-// Dữ liệu mẫu: chi nhánh/bàn thật sẽ lấy từ phiên khách (F-03).
-useCustomerSubtitle('Chi nhánh Quận 1 · Bàn 12 · 10:00–22:00')
+const session = useCustomerSessionStore()
+useCustomerSubtitle(() =>
+  session.current ? `${session.current.branch.name} · Bàn ${session.current.table.name}` : '',
+)
 const rows = Array.from({ length: 20 }, (_, i) => `Món mẫu ${i + 1}`)
 </script>
 

@@ -24,11 +24,11 @@ Hệ thống dùng riêng cho một chuỗi (không SaaS) → **không có cột
 | `categories` | id, branch_id (null=chung), name, sort, visible, time_from, time_to | |
 | `menu_items` | id, branch_id (null=món chung), category_id, name, description, price, compare_price, image_url, tags[], station, status, approval_status, time_from, time_to, sort, deleted_at | status: available/sold_out/hidden; approval_status chỉ cho món riêng: draft/pending/approved/rejected |
 | `item_approvals` | id, item_id, proposed (JSON), submitted_by, submitted_at, decision, decided_by, decided_at, reject_reason | Mỗi lần gửi duyệt món riêng hoặc sửa món đã duyệt |
-| `branch_item_overrides` | branch_id, item_id, enabled, price, status, time_from, time_to | Null = dùng giá trị chung |
+| `branch_item_overrides` | branch_id, item_id, enabled, sold_out, price, time_from, time_to | Null = dùng giá trị chung; `sold_out` (bool) độc lập với `enabled`, thay cho cột `status` cũ (cập nhật theo E-05) |
 | `option_groups` | id, name, min_select, max_select | min=1 nghĩa là bắt buộc |
 | `options` | id, group_id, name, price_delta, sold_out, sort | |
 | `branch_option_overrides` | branch_id, option_id, sold_out | Hết tùy chọn theo chi nhánh |
-| `item_option_groups` | item_id, group_id, sort | Nhiều-nhiều |
+| `item_option_groups` | item_id, group_id, sort | Nhiều-nhiều; gắn trùng 409, nhóm xóa mềm tự ẩn khỏi món (C-11) |
 | `table_sessions` | id, branch_id, table_id, status, opened_at, closed_at, items_total, closed_by | status: open/closed/void |
 | `order_batches` | id, session_id, idempotency_key (unique), source, status, note, created_at, confirmed_by | source: guest/staff |
 | `order_items` | id, batch_id, item_id, item_name_snapshot, unit_price_snapshot, qty, options_snapshot (JSON), note, line_total, status, cancel_reason, cancelled_by | Snapshot để đổi giá/tên không ảnh hưởng đơn cũ |
@@ -55,3 +55,5 @@ Cập nhật 2026-12-06 (H-01): `order_batches` và `order_items` đã thành mi
 [[menu-va-da-chi-nhanh]] · [[xu-ly-don-va-kds]] · [[ban-va-qr]] · [[mon-rieng-va-duyet]] · [[vai-tro-va-quyen]] · [[lo-trinh-trien-khai]]
 
 Cập nhật 2026-12-05 (N-10): `audit_logs` đã thành migration (`app/be/database/migrations/2026_12_05_000007_create_audit_logs_table.rs`): `branch_id`/`user_id` nullable, FK `null_on_delete` (giữ lịch sử khi xóa), `entity_id` là chuỗi, `before`/`after` JSON nullable, `at` mặc định thời điểm hiện tại, chỉ mục `(branch_id, at)` và `(entity, entity_id)`. Hàm dùng chung `app::audit::record(AuditEntry::new(action, entity).user(..).branch(..).entity_id(..).before(..).after(..))` trong `app/be/src/audit.rs`. Lưu ý: `before`/`after` là từ khóa dành riêng của MySQL/MariaDB nên SQL tay phải đặt trong dấu backtick.
+
+Cập nhật 2026-12-06 (C-11, E-05): `item_option_groups` đã thành migration + API Owner (xem [[nhom-tuy-chon]]); `branch_item_overrides` có cột `sold_out` (migration `..._000050`), bỏ `status` — docs/nghiep-vu.md mục 8 đã sửa theo E-05.
