@@ -35,6 +35,9 @@ x-be: &be
 services:
   db:
     image: mysql:8
+    # Các INSERT thô không ghi created_at/updated_at, dựa vào hành vi timestamp của MariaDB (dev/test) là tự gán
+    # CURRENT_TIMESTAMP. MySQL 8 mặc định để NULL làm model User lỗi "unexpected null". Phải đặt trước khi migrate.
+    command: ["--explicit-defaults-for-timestamp=OFF"]
     environment:
       MYSQL_DATABASE: sora_restaurant
       MYSQL_USER: sora
