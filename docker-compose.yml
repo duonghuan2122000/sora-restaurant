@@ -1,0 +1,103 @@
+# Chạy thử cả hệ thống: APP_KEY=$(...) docker compose up --build
+# Lần đầu: docker compose run --rm migrate (hoặc `migrate-seed` để có tài khoản mẫu dev).
+# Lưu ý: ảnh lưu trên MinIO (S3-compatible) thay cho Garage để dev nhanh; đổi AWS_* khi dùng Garage thật.
+x-be-env: &be-env
+  APP_ENV: production
+  APP_DEBUG: "false"
+  APP_KEY: ${APP_KEY:?đặt APP_KEY, vd. chạy `cargo run -- key:generate` rồi copy giá trị}
+  APP_URL: http://localhost:8000
+  FRONTEND_URL: http://localhost:5173
+  DB_CONNECTION: mysql
+  DATABASE_URL: mysql://sora:secret@db:3306/sora_restaurant
+  QUEUE_CONNECTION: database
+  CACHE_STORE: database
+  FILESYSTEM_DISK: s3
+  AWS_ACCESS_KEY_ID: sora-access
+  AWS_SECRET_ACCESS_KEY: sora-secret-key
+  AWS_DEFAULT_REGION: garage
+  AWS_BUCKET: sora-media
+  AWS_ENDPOINT: http://minio:9000
+  AWS_USE_PATH_STYLE_ENDPOINT: "true"
+  BROADCAST_CONNECTION: reverb
+  REVERB_APP_ID: sora
+  REVERB_APP_KEY: sora-key
+  REVERB_APP_SECRET: ${REVERB_APP_SECRET:-change-me}
+  REVERB_HOST: localhost
+  REVERB_PORT: "8080"
+  REVERB_SCHEME: http
+
+x-be: &be
+  build: ./app/be
+  environment: *be-env
+  depends_on:
+    db: { condition: service_healthy }
+    minio-init: { condition: service_completed_successfully }
+
+services:
+  db:
+    image: mysql:8
+    environment:
+      MYSQL_DATABASE: sora_restaurant
+      MYSQL_USER: sora
+      MYSQL_PASSWORD: secret
+      MYSQL_ROOT_PASSWORD: root
+    volumes: [db-data:/var/lib/mysql]
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot"]
+      interval: 5s
+      retries: 20
+
+  minio:
+    image: minio/minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: sora-access
+      MINIO_ROOT_PASSWORD: sora-secret-key
+    volumes: [minio-data:/data]
+    ports: ["9000:9000", "9001:9001"]
+
+  minio-init:
+    image: minio/mc
+    depends_on: [minio]
+    entrypoint: >
+      /bin/sh -c "until mc alias set s http://minio:9000 sora-access sora-secret-key; do sleep 1; done;
+      mc mb -p s/sora-media; mc anonymous set download s/sora-media"
+    restart: "no"
+
+  be:
+    <<: *be
+    ports: ["8000:8000"]
+
+  queue:
+    <<: *be
+    command: ["queue:work"]
+
+  reverb:
+    <<: *be
+    command: ["reverb:start"]
+    ports: ["8080:8080"]
+
+  fe:
+    build:
+      context: ./app/fe
+      args:
+        VITE_API_URL: http://localhost:8000
+        VITE_REVERB_APP_KEY: sora-key
+        VITE_REVERB_HOST: localhost
+        VITE_REVERB_PORT: "8080"
+        VITE_REVERB_SCHEME: http
+    ports: ["5173:80"]
+
+  migrate:
+    <<: *be
+    command: ["migrate", "--force"]
+    profiles: [tools]
+
+  migrate-seed:
+    <<: *be
+    command: ["migrate:fresh", "--seed", "--force"]
+    profiles: [tools]
+
+volumes:
+  db-data:
+  minio-data:
