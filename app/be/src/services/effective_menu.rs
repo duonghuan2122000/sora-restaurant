@@ -2,7 +2,7 @@
 //! Chưa lọc theo khung giờ (`time_from/time_to`) — để tầng khách (F) lọc theo giờ hiện tại.
 use laravel::db;
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct EffectiveItem {
     pub id: i64,
     pub category_id: i64,

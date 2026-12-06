@@ -6,6 +6,7 @@ use crate::http::handlers::{
     users,
 };
 use crate::http::middleware::branches::require_branch;
+use crate::http::middleware::menu_cache::bump_menu_cache;
 use crate::http::middleware::roles::{MANAGEMENT, OWNER, STAFF_ANY, require_roles};
 
 /// Route nhóm `web` (có session + CSRF): đăng nhập bằng cookie session cho frontend tách riêng.
@@ -88,6 +89,7 @@ pub fn routes(route: &mut Router) {
     route
         .middleware(require_roles(MANAGEMENT))
         .middleware(require_branch)
+        .middleware(bump_menu_cache)
         .group(|route| {
             route.get("/branches/{branch}/areas", areas::index);
             route.post("/branches/{branch}/areas", areas::store);
@@ -122,48 +124,52 @@ pub fn routes(route: &mut Router) {
     route
         .middleware(require_roles(STAFF_ANY))
         .middleware(require_branch)
+        .middleware(bump_menu_cache)
         .group(|route| {
             route.get("/branches/{branch}/sold-out", branch_item_sold_out::index);
             route.put("/branches/{branch}/sold-out/{item}", branch_item_sold_out::update);
         });
 
     // Danh mục menu chung (C-01): chỉ Owner.
-    route.middleware(require_roles(OWNER)).group(|route| {
-        route.get("/menu/categories", categories::index);
-        route.post("/menu/categories", categories::store);
-        route.post("/menu/categories/reorder", categories::reorder);
-        route.get("/menu/categories/{id}", categories::show);
-        route.put("/menu/categories/{id}", categories::update);
-        route.delete("/menu/categories/{id}", categories::destroy);
-        // Món của menu chung (C-04).
-        route.get("/menu/items", menu_items::index);
-        route.post("/menu/items", menu_items::store);
-        route.post("/menu/items/reorder", menu_items::reorder);
-        route.get("/menu/items/{id}", menu_items::show);
-        route.put("/menu/items/{id}", menu_items::update);
-        route.delete("/menu/items/{id}", menu_items::destroy);
-        route.patch("/menu/items/{id}/status", menu_item_status::update);
-        // Gắn/bỏ/sắp nhóm tùy chọn vào món (C-11).
-        route.get("/menu/items/{id}/option-groups", item_option_groups::index);
-        route.post("/menu/items/{id}/option-groups", item_option_groups::attach);
-        route.post("/menu/items/{id}/option-groups/reorder", item_option_groups::reorder);
-        route.delete("/menu/items/{id}/option-groups/{group}", item_option_groups::detach);
+    route
+        .middleware(require_roles(OWNER))
+        .middleware(bump_menu_cache)
+        .group(|route| {
+            route.get("/menu/categories", categories::index);
+            route.post("/menu/categories", categories::store);
+            route.post("/menu/categories/reorder", categories::reorder);
+            route.get("/menu/categories/{id}", categories::show);
+            route.put("/menu/categories/{id}", categories::update);
+            route.delete("/menu/categories/{id}", categories::destroy);
+            // Món của menu chung (C-04).
+            route.get("/menu/items", menu_items::index);
+            route.post("/menu/items", menu_items::store);
+            route.post("/menu/items/reorder", menu_items::reorder);
+            route.get("/menu/items/{id}", menu_items::show);
+            route.put("/menu/items/{id}", menu_items::update);
+            route.delete("/menu/items/{id}", menu_items::destroy);
+            route.patch("/menu/items/{id}/status", menu_item_status::update);
+            // Gắn/bỏ/sắp nhóm tùy chọn vào món (C-11).
+            route.get("/menu/items/{id}/option-groups", item_option_groups::index);
+            route.post("/menu/items/{id}/option-groups", item_option_groups::attach);
+            route.post("/menu/items/{id}/option-groups/reorder", item_option_groups::reorder);
+            route.delete("/menu/items/{id}/option-groups/{group}", item_option_groups::detach);
 
-        // Nhóm tùy chọn & lựa chọn dùng chung (C-09).
-        route.get("/menu/option-groups", option_groups::index);
-        route.post("/menu/option-groups", option_groups::store);
-        route.get("/menu/option-groups/{id}", option_groups::show);
-        route.put("/menu/option-groups/{id}", option_groups::update);
-        route.delete("/menu/option-groups/{id}", option_groups::destroy);
-        route.post("/menu/option-groups/{group}/options", option_groups::option_store);
-        route.put("/menu/option-groups/{group}/options/{id}", option_groups::option_update);
-        route.post(
-            "/menu/option-groups/{group}/options/reorder",
-            option_groups::option_reorder,
-        );
-        route.delete(
-            "/menu/option-groups/{group}/options/{id}",
-            option_groups::option_destroy,
-        );
-    });
+            // Nhóm tùy chọn & lựa chọn dùng chung (C-09).
+            route.get("/menu/option-groups", option_groups::index);
+            route.post("/menu/option-groups", option_groups::store);
+            route.get("/menu/option-groups/{id}", option_groups::show);
+            route.put("/menu/option-groups/{id}", option_groups::update);
+            route.delete("/menu/option-groups/{id}", option_groups::destroy);
+            route.post("/menu/option-groups/{group}/options", option_groups::option_store);
+            route.put("/menu/option-groups/{group}/options/{id}", option_groups::option_update);
+            route.post(
+                "/menu/option-groups/{group}/options/reorder",
+                option_groups::option_reorder,
+            );
+            route.delete(
+                "/menu/option-groups/{group}/options/{id}",
+                option_groups::option_destroy,
+            );
+        });
 }
