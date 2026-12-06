@@ -60,6 +60,9 @@ services:
       context: ./docker/garage
       dockerfile: Dockerfile.init
     depends_on: [garage]
+    # CLI garage đọc /etc/garage.toml (rpc_bind_addr, ...), thiếu file thì `garage status` luôn lỗi.
+    volumes:
+      - ./docker/garage/garage.toml:/etc/garage.toml:ro
     environment:
       GARAGE_RPC_SECRET: ${GARAGE_RPC_SECRET}
       S3_ACCESS_KEY: ${S3_ACCESS_KEY}
