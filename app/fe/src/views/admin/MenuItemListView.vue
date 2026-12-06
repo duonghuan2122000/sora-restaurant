@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue'
 import { Button } from '@/components/ui/button'
+import MenuItemFormDialog from '@/components/admin/MenuItemFormDialog.vue'
 import { ApiError } from '@/lib/api'
 import { fetchCategories, type Category } from '@/lib/categories'
 import {
@@ -20,6 +21,9 @@ const status = ref<MenuItemStatus | null>(null)
 const search = ref('')
 const loading = ref(true)
 const error = ref('')
+const notice = ref('')
+/** `null` = đóng; `{ item: null }` = thêm mới. */
+const dialog = ref<{ item: MenuItem | null } | null>(null)
 /** Chỉ áp dụng kết quả của yêu cầu mới nhất (tránh kết quả cũ ghi đè khi đổi lọc nhanh). */
 let seq = 0
 
@@ -44,6 +48,12 @@ async function load() {
   }
 }
 
+function onSaved() {
+  notice.value = dialog.value?.item === null ? 'Đã thêm món.' : 'Đã lưu thay đổi.'
+  dialog.value = null
+  void load()
+}
+
 function clearFilters() {
   categoryId.value = null
   status.value = null
@@ -66,6 +76,10 @@ onMounted(async () => {
 
 <template>
   <div class="sora-menu-items">
+    <div class="sora-menu-items__bar">
+      <Button data-testid="add-item" @click="dialog = { item: null }">Thêm món</Button>
+      <p v-if="notice" role="status">{{ notice }}</p>
+    </div>
     <form class="sora-menu-items__filters" role="search" @submit.prevent>
       <label class="sora-menu-items__field">
         <span>Danh mục</span>
@@ -114,9 +128,18 @@ onMounted(async () => {
             {{ formatVnd(item.price) }}
           </span>
           <span class="sora-menu-items__status" :data-status="item.status">{{ formatItemStatus(item.status) }}</span>
+          <Button variant="outline" size="sm" data-testid="edit-item" @click="dialog = { item }">Sửa</Button>
         </div>
       </li>
     </ul>
+
+    <MenuItemFormDialog
+      v-if="dialog"
+      :item="dialog.item"
+      :categories="categories"
+      @saved="onSaved"
+      @close="dialog = null"
+    />
   </div>
 </template>
 
@@ -125,6 +148,12 @@ onMounted(async () => {
   display: flex;
   flex-direction: column;
   gap: 1rem;
+
+  &__bar {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
 
   &__filters {
     display: grid;
