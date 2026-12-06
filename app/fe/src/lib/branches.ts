@@ -15,8 +15,8 @@ export interface Branch {
 
 export const STATUS_LABELS: Record<string, string> = {
   active: 'Đang hoạt động',
-  closed: 'Tạm đóng',
-  inactive: 'Ngừng hoạt động',
+  paused: 'Tạm đóng',
+  closed: 'Đã đóng',
 }
 
 export const statusLabel = (status: string): string => STATUS_LABELS[status] ?? status
@@ -117,3 +117,10 @@ export function validateBranchSettings(settings: BranchSettings): Record<string,
   }
   return errors
 }
+
+/** Tạm đóng (BR-16: 409 khi còn phiên bàn mở) / mở lại chi nhánh (B-08), chỉ Owner. */
+export const pauseBranch = (id: number): Promise<Branch> =>
+  web<Branch>(`/branches/${id}/pause`, { method: 'POST' })
+
+export const reopenBranch = (id: number): Promise<Branch> =>
+  web<Branch>(`/branches/${id}/reopen`, { method: 'POST' })

@@ -69,4 +69,11 @@ describe('quét QR ở FE (F-03)', () => {
     expect(scanErrorMessage(new ApiError(500, 'Sự cố', { code: 'zzz' }))).toBe('Sự cố')
     expect(scanErrorMessage(new Error('x'))).toContain('thử lại')
   })
+
+  it('chi nhánh tạm nghỉ: hiện trang "tạm nghỉ" cho khách (B-09)', async () => {
+    apiMock.mockRejectedValue(new ApiError(403, 'x', { code: 'branch_unavailable' }))
+    const { w } = await mountScan()
+    expect(w.find('h1').text()).toBe('Quán đang tạm nghỉ')
+    expect(w.text()).toContain(scanErrorMessage(new ApiError(403, 'x', { code: 'branch_unavailable' })))
+  })
 })

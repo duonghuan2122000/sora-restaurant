@@ -8,7 +8,10 @@ import { useAuthStore, type AuthRole } from '@/stores/auth'
 
 vi.mock('@/lib/branches', async (orig) => {
   const actual = await orig<typeof import('@/lib/branches')>()
-  return { ...actual, fetchBranchList: vi.fn<typeof actual.fetchBranchList>() }
+  return { ...actual, fetchBranchList: vi.fn<typeof actual.fetchBranchList>(),
+    pauseBranch: vi.fn<typeof actual.pauseBranch>(),
+    reopenBranch: vi.fn<typeof actual.reopenBranch>(),
+  }
 })
 const fetchMock = vi.mocked(lib.fetchBranchList)
 
@@ -81,5 +84,22 @@ describe('BranchListView', () => {
     expect(w.find('[role=dialog]').exists()).toBe(false)
     expect(w.text()).toContain('Đã thêm chi nhánh.')
     expect(fetchMock).toHaveBeenCalledTimes(2)
+  })
+
+  it('owner tạm đóng chi nhánh; 409 hiện thông báo của máy chủ (B-09)', async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    vi.mocked(lib.pauseBranch).mockRejectedValueOnce(new ApiError(409, 'Còn phiên bàn đang mở.', { code: 'conflict' }))
+    const w = await mountAs('owner')
+    const btn = w.find('[data-testid="toggle-status"]')
+    expect(btn.text()).toBe('Tạm đóng')
+    await btn.trigger('click')
+    await flushPromises()
+    expect(lib.pauseBranch).toHaveBeenCalledWith(1)
+    expect(w.text()).toContain('Còn phiên bàn đang mở.')
+  })
+
+  it('manager không thấy nút tạm đóng', async () => {
+    const w = await mountAs('manager')
+    expect(w.find('[data-testid="toggle-status"]').exists()).toBe(false)
   })
 })
