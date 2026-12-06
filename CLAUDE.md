@@ -1,3 +1,7 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
 # Sora Restaurant
 
 App web thực đơn QR cho **chuỗi quán của chính chủ dự án** (không phải SaaS): khách quét QR tại bàn để xem menu và gọi món; nhân viên xác nhận, bếp làm món; chủ chuỗi quản lý menu, giá, chi nhánh và xem doanh thu.
@@ -27,3 +31,7 @@ prototype/    Prototype HTML
 app/be/       Backend API — Laravel for Rust 0.1.6 (xem app/be/CLAUDE.md)
 app/fe/       Frontend — Vue 3 (create-vue) + shadcn-vue (xem app/fe/CLAUDE.md)
 ```
+
+## Tự động hóa trình duyệt
+
+Dùng `agent-browser` cho tự động hóa trình duyệt. Trước lần dùng đầu tiên, chạy `agent-browser skills get core` và làm theo hướng dẫn.
