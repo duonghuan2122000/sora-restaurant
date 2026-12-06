@@ -8,6 +8,7 @@ import {
   MapPin,
   Palette,
   QrCode,
+  SlidersHorizontal,
   UtensilsCrossed,
   Users,
 } from 'lucide-vue-next'
@@ -27,6 +28,7 @@ export const adminNav: AdminNavItem[] = [
   { label: 'Tổng quan', to: '/admin', icon: LayoutDashboard },
   { label: 'Thực đơn', to: '/admin/menu', icon: UtensilsCrossed },
   { label: 'Danh mục', to: '/admin/menu/categories', icon: ListTree, ownerOnly: true },
+  { label: 'Tùy chọn', to: '/admin/menu/option-groups', icon: SlidersHorizontal, ownerOnly: true },
   { label: 'Món ăn', to: '/admin/menu/items', icon: UtensilsCrossed, ownerOnly: true },
   { label: 'Menu chi nhánh', to: '/admin/menu/branch', icon: UtensilsCrossed, managementOnly: true },
   { label: 'Thương hiệu', to: '/admin/brand', icon: Palette, ownerOnly: true },
