@@ -56,7 +56,7 @@ Chủ quán tự sửa món/giá trên trang quản trị (dùng tốt trên đi
 Một thương hiệu nhiều chi nhánh; menu soạn 1 lần ở cấp thương hiệu, mỗi chi nhánh chỉnh phần khác biệt.
 
 - **Menu chung**: danh mục, món, tùy chọn, ảnh, mô tả, giá chuẩn do Owner quản lý; sửa 1 lần áp dụng mọi chi nhánh đang bán món đó.
-- **Ghi đè theo chi nhánh** (`branch_item_overrides`): bật/tắt bán món, giá riêng, trạng thái Tạm hết riêng, khung giờ bán riêng; (`branch_option_overrides`): hết tùy chọn riêng (vd. chi nhánh A hết trân châu).
+- **Ghi đè theo chi nhánh** (`branch_item_overrides`): bật/tắt bán món, giá riêng, trạng thái Tạm hết riêng (cột `sold_out`, độc lập với `enabled`; Owner/Manager/Staff/Kitchen của chi nhánh đều đặt được — E-05), khung giờ bán riêng; (`branch_option_overrides`): hết tùy chọn riêng (vd. chi nhánh A hết trân châu).
 - **Món riêng chi nhánh**: xem page riêng [[mon-rieng-va-duyet]].
 - **Giá hiệu lực** = `COALESCE(branch_item_overrides.price, menu_items.price)`. Đổi giá chung **không ghi đè** chi nhánh đã có giá riêng (BR-13); trang quản trị hiện rõ chi nhánh dùng giá riêng, cho "Trở về giá chung".
 - **Món mới trong menu chung**: Owner chọn áp dụng tất cả hay một số chi nhánh; mặc định tất cả.

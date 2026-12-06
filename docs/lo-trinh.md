@@ -147,7 +147,7 @@ Phần lớn độc lập với nhau, làn nào cũng bắt đầu được ngay
 | C-08 | Gắn ảnh vào món (form + lưu) | BE+FE | 2 | C-07, N-23 | |
 | ✅ C-09 | Migration `option_groups`, `options` + API | BE | 3 | A-05 | min/max chọn, giá cộng thêm, hết lựa chọn |
 | C-10 | Màn nhóm tùy chọn và lựa chọn | FE | 3 | C-09 (hđ) | |
-| C-11 | Migration `item_option_groups` + API gắn/bỏ/sắp nhóm vào món | BE | 2 | C-03, C-09 | |
+| ✅ C-11 | Migration `item_option_groups` + API gắn/bỏ/sắp nhóm vào món | BE | 2 | C-03, C-09 | |
 | C-12 | Phần gắn nhóm tùy chọn trong form món | FE | 2 | C-07, C-11 (hđ) | |
 | ✅ C-13 | API sắp thứ tự danh mục và món | BE | 1 | C-03 | |
 | C-14 | Kéo thả sắp thứ tự (dùng được bằng cảm ứng) | FE | 3 | C-02, C-06, C-13 (hđ) | |
@@ -178,7 +178,7 @@ Phần lớn độc lập với nhau, làn nào cũng bắt đầu được ngay
 | E-02 | Màn "Menu tại chi nhánh" với công tắc bật/tắt | FE | 3 | E-01 (hđ), C-06 | |
 | E-03 | API giá riêng + "Trở về giá chung" | BE | 2 | E-01, N-10 | Ghi nhật ký |
 | E-04 | UI giá riêng + đánh dấu chi nhánh đang dùng giá riêng | FE | 3 | E-02, E-03 (hđ) | |
-| E-05 | API trạng thái Tạm hết theo chi nhánh | BE | 2 | E-01 | Staff, kitchen được gọi |
+| ✅ E-05 | API trạng thái Tạm hết theo chi nhánh | BE | 2 | E-01 | Staff, kitchen được gọi |
 | E-06 | Màn báo hết món nhanh (công tắc Đang bán / Tạm hết) | FE | 3 | E-05 (hđ) | Dùng nhanh trên điện thoại |
 | E-07 | Migration `branch_option_overrides` + API hết tùy chọn | BE | 2 | C-09, E-01 | |
 | E-08 | Hết tùy chọn trong màn báo hết món | FE | 2 | E-06, E-07 (hđ) | |
@@ -195,7 +195,7 @@ F-04…F-12 làm được bằng dữ liệu giả ngay khi hợp đồng của 
 | --- | --- | --- | --- | --- | --- |
 | ✅ F-01 | Migration `table_sessions` | BE | 1 | D-03 | status open / closed / void; token phiên ngẫu nhiên |
 | ✅ F-02 | API quét QR → kiểm tra → mở hoặc tham gia phiên | BE | 3 | F-01, B-05 | Sai token / bàn tắt / chi nhánh tạm đóng → mã lỗi riêng; BR-15 |
-| F-03 | Khởi tạo phiên ở FE + trang lỗi QR thân thiện | FE | 2 | F-02 (hđ), N-16 | |
+| ✅ F-03 | Khởi tạo phiên ở FE + trang lỗi QR thân thiện | FE | 2 | F-02 (hđ), N-16 | |
 | F-04 | Type + dữ liệu giả menu khách | FE | 1 | E-11 (hđ) | |
 | F-05 | Đầu trang menu: logo, chi nhánh, bàn, giờ mở cửa, thông báo | FE | 2 | F-04 | |
 | F-06 | Thanh danh mục dính, cuộn tới danh mục | FE | 2 | F-04 | |
@@ -429,7 +429,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [ ] `C-08` — Gắn ảnh vào món (form + lưu)
 - [x] `C-09` — Migration `option_groups`, `options` + API
 - [ ] `C-10` — Màn nhóm tùy chọn và lựa chọn
-- [ ] `C-11` — Migration `item_option_groups` + API gắn/bỏ/sắp nhóm vào món
+- [x] `C-11` — Migration `item_option_groups` + API gắn/bỏ/sắp nhóm vào món
 - [ ] `C-12` — Phần gắn nhóm tùy chọn trong form món
 - [x] `C-13` — API sắp thứ tự danh mục và món
 - [ ] `C-14` — Kéo thả sắp thứ tự (dùng được bằng cảm ứng)
@@ -454,7 +454,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [ ] `E-02` — Màn "Menu tại chi nhánh" với công tắc bật/tắt
 - [ ] `E-03` — API giá riêng + "Trở về giá chung"
 - [ ] `E-04` — UI giá riêng + đánh dấu chi nhánh đang dùng giá riêng
-- [ ] `E-05` — API trạng thái Tạm hết theo chi nhánh
+- [x] `E-05` — API trạng thái Tạm hết theo chi nhánh
 - [ ] `E-06` — Màn báo hết món nhanh (công tắc Đang bán / Tạm hết)
 - [ ] `E-07` — Migration `branch_option_overrides` + API hết tùy chọn
 - [ ] `E-08` — Hết tùy chọn trong màn báo hết món
@@ -467,7 +467,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 
 - [x] `F-01` — Migration `table_sessions`
 - [x] `F-02` — API quét QR → kiểm tra → mở hoặc tham gia phiên
-- [ ] `F-03` — Khởi tạo phiên ở FE + trang lỗi QR thân thiện
+- [x] `F-03` — Khởi tạo phiên ở FE + trang lỗi QR thân thiện
 - [ ] `F-04` — Type + dữ liệu giả menu khách
 - [ ] `F-05` — Đầu trang menu: logo, chi nhánh, bàn, giờ mở cửa, thông báo
 - [ ] `F-06` — Thanh danh mục dính, cuộn tới danh mục

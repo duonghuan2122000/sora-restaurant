@@ -1,6 +1,6 @@
 ---
 title: Index — Wiki Sora Restaurant
-date: 2026-12-05
+date: 2026-12-06
 ---
 
 # Index
@@ -36,8 +36,8 @@ Catalog toàn bộ page trong wiki. Đọc page này trước khi trả lời c�
 - [[api-khu-vuc]] — `/branches/{branch}/areas`: thêm/đổi tên/sắp xếp lại/xóa khu vực, Owner + Manager chi nhánh được giao, 409 khi còn bàn (D-01); màn FE `/admin/areas` (D-02)
 - [[mon-an-menu]] — bảng `menu_items` (giá nguyên VNĐ, xóa mềm), `count_items` nối thật, xóa danh mục còn món 409 (C-03)
 - [[kiem-vai-tro]] — middleware `require_roles(<nhóm>)` khai báo vai trò theo nhóm route, 401/403, nhóm OWNER/MANAGEMENT/SERVICE/KITCHEN/STAFF_ANY (A-04)
-- [[nhom-tuy-chon]] — `option_groups`/`options`: CRUD Owner-only, không `branch_id`, xóa nhóm kéo theo xóa mềm lựa chọn (C-09)
-- [[quet-qr-mo-phien]] — `POST /api/customer/scan/{token}`: xác định bàn/chi nhánh chỉ qua token, mã lỗi riêng, tạo/tham gia phiên bàn (F-02)
+- [[nhom-tuy-chon]] — `option_groups`/`options`: CRUD Owner-only, không `branch_id`, xóa nhóm kéo theo xóa mềm lựa chọn (C-09); gắn nhóm vào món `item_option_groups` (C-11)
+- [[quet-qr-mo-phien]] — `POST /api/customer/scan/{token}`: xác định bàn/chi nhánh chỉ qua token, mã lỗi riêng, tạo/tham gia phiên bàn (F-02); FE `/m/t/:token` + trang lỗi thân thiện (F-03)
 
 ## Lộ trình & trạng thái (`lo-trinh/`)
 - [[lo-trinh-trien-khai]] — đợt/làn, mốc demo M1-M4, đường găng, giai đoạn 2/3
@@ -80,3 +80,6 @@ Catalog toàn bộ page trong wiki. Đọc page này trước khi trả lời c�
 | `.specify/specs/D-05/` | 2026-12-06 | Màn bàn + hộp thoại tạo hàng loạt FE (wiki-note, evidence) |
 | `.specify/specs/H-01/` | 2026-12-06 | Migration `order_batches`, `order_items` (wiki-note, evidence) |
 | `.specify/specs/RT-01/` | 2026-12-06 | Ủy quyền kênh `branch.{id}.service`/`.kitchen` (wiki-note, evidence) |
+| `.specify/specs/C-11/` | 2026-12-06 | Migration `item_option_groups` + API gắn/bỏ/sắp nhóm vào món (wiki-note, evidence) |
+| `.specify/specs/E-05/` | 2026-12-06 | API Tạm hết theo chi nhánh, cột `sold_out` (wiki-note, evidence) |
+| `.specify/specs/F-03/` | 2026-12-06 | FE khởi tạo phiên từ QR + trang lỗi (wiki-note, evidence) |

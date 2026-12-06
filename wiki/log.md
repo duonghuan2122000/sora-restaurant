@@ -171,3 +171,6 @@ Nguồn: wiki-note của `feature/B-08`, `feature/D-06`, `feature/G-01`, `featur
 
 ## [2026-12-06] ingest | Batch C-06, D-05, H-01
 Nguồn: wiki-note của `feature/C-06`, `feature/D-05`, `feature/H-01`. Cập nhật [[trang-thai-code]] (mục batch 3), [[lo-trinh-trien-khai]], [[mo-hinh-du-lieu]] (H-01), index (nguồn đã ingest). Ghi chú: C-06 và D-05 là FE nên không có mục riêng trong mô hình dữ liệu; chờ merge PR #76, #77, #78 để xác nhận.
+
+## [2026-12-06] ingest | Batch C-11, E-05, F-03
+Nguồn: wiki-note của `feature/C-11`, `feature/E-05`, `feature/F-03`. Cập nhật [[nhom-tuy-chon]] (C-11), [[quet-qr-mo-phien]] (F-03), [[mo-hinh-du-lieu]] và [[menu-va-da-chi-nhanh]] (E-05: `branch_item_overrides.sold_out` thay `status`, khớp docs/nghiep-vu.md mục 8 đã sửa ở nhánh feature/E-05), index, [[trang-thai-code]], [[lo-trinh-trien-khai]]. Đánh ✅ 3 hạng mục và tick checklist mục 10 trong `docs/lo-trinh.md`. Chờ merge PR #80, #81, #82.
