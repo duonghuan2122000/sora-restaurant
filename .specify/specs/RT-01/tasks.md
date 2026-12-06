@@ -1,0 +1,8 @@
+# Tasks: RT-01 — Ủy quyền kênh realtime theo chi nhánh
+
+- [X] T001 Đọc skill `auth-and-authorization` trong `app/be/.agents/skills/` (phần ủy quyền kênh riêng tư có tham số động) để xác định đúng cú pháp tham số kênh của Laravel for Rust 0.1.6.
+- [X] T002 Thêm hàm ủy quyền `branch_service` và `branch_kitchen` trong `app/be/src/routes/channels.rs`: lấy user hiện tại (trả `false` nếu chưa đăng nhập), kiểm vai trò bằng `roles::allows(&user.role, roles::SERVICE)` / `roles::KITCHEN`, rồi gọi `branches::branch_access(&user, branch_id).await` map `Ok(())` → `true`, `Err` 403/404 → `false`, lỗi khác lan ra ngoài.
+- [X] T003 Đăng ký hai kênh `branch.{id}.service` và `branch.{id}.kitchen` trong `routes(channel: &mut Channels)` của `app/be/src/routes/channels.rs`, giữ nguyên `spike.private`/`spike.denied`.
+- [X] T004 [P] Viết test `app/be/tests/channels_realtime.rs` theo 9 kịch bản chấp nhận trong `spec.md` (Staff đúng/sai chi nhánh, Kitchen đúng/sai loại kênh, Owner/Manager qua cả hai kênh, Manager sai chi nhánh, chưa đăng nhập, chi nhánh không tồn tại) — dùng seeder/factory có sẵn (`user_branches`), gọi `POST /broadcasting/auth` như `app/be/tests/broadcast_auth.rs` đã làm mẫu.
+- [X] T005 `cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test` trong `app/be/`; ghi log vào `.specify/specs/RT-01/evidence/cargo-test.log` (trích đoạn qua `tail -40` nếu dài) làm bằng chứng test.
+- [X] T006 Viết `.specify/specs/RT-01/wiki-note.md` (≤ 25 dòng): đã làm gì, file code chính (`channels.rs`), quyết định/quy tắc mới (tái dùng SERVICE/KITCHEN + branch_access, giữ kênh thử N-05), trang wiki nên cập nhật (trang kỹ thuật về broadcasting/kênh riêng tư nếu có).
