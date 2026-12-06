@@ -1,15 +1,8 @@
-             at ./tests/effective_menu.rs:87:55
-  27: <effective_menu::danh_muc_an_thi_bo_mon::{closure#0} as core::ops::function::FnOnce<()>>::call_once
-             at /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ops/function.rs:250:5
-  28: <fn() -> core::result::Result<(), alloc::string::String> as core::ops::function::FnOnce<()>>::call_once
-             at /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ops/function.rs:250:5
-note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.
+     Running tests/effective_menu.rs (/root/.cargo/build/laravel-rust/debug/deps/effective_menu-bad88931c846b5c5)
 
+running 2 tests
+test danh_muc_an_thi_bo_mon ... ok
+test menu_hieu_luc_ap_dung_ghi_de ... ok
 
-failures:
-    danh_muc_an_thi_bo_mon
-    menu_hieu_luc_ap_dung_ghi_de
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
 
-test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
-
-error: test failed, to rerun pass `--test effective_menu`
