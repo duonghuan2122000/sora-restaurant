@@ -93,6 +93,8 @@ pub fn routes(route: &mut Router) {
             route.get("/branches/{branch}/tables/{id}", tables::show);
             route.put("/branches/{branch}/tables/{id}", tables::update);
             route.delete("/branches/{branch}/tables/{id}", tables::destroy);
+            // Đổi QR / thu hồi token (D-06).
+            route.post("/branches/{branch}/tables/{id}/rotate-qr", tables::rotate_qr);
 
             // Ghi đè theo chi nhánh (E-01): bật/tắt bán món của menu chung.
             route.get("/branches/{branch}/item-overrides", branch_item_overrides::index);
