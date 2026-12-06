@@ -1,0 +1,13 @@
+    Blocking waiting for file lock on build directory
+   Compiling sora-restaurant-be v0.1.0 (/home/user/sora-restaurant/.claude/worktrees/agent-a9e8d2b0079d3c702/app/be)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 19.00s
+     Running tests/item_option_groups.rs (/root/.cargo/build/laravel-rust/debug/deps/item_option_groups-535459215901c155)
+
+running 4 tests
+test nhom_da_xoa_mem_khong_con_trong_mon ... ok
+test chi_owner_duoc_dung ... ok
+test validate_trung_thieu_va_khong_ton_tai ... ok
+test gan_bo_va_sap_nhom ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.66s
+

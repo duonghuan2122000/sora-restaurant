@@ -40,6 +40,12 @@ pub struct OptionGroup {
     options: Vec<Option>,
 }
 
+impl OptionGroup {
+    pub fn id(&self) -> i64 {
+        self.id
+    }
+}
+
 fn option_from_row(row: &laravel::db::AnyRow) -> laravel::Result<Option> {
     Ok(Option {
         id: row.try_get("id")?,
@@ -60,7 +66,7 @@ async fn list_options(group_id: i64) -> laravel::Result<Vec<Option>> {
     rows.iter().map(option_from_row).collect()
 }
 
-async fn group_from_row(row: &laravel::db::AnyRow) -> laravel::Result<OptionGroup> {
+pub async fn group_from_row(row: &laravel::db::AnyRow) -> laravel::Result<OptionGroup> {
     let id: i64 = row.try_get("id")?;
     Ok(OptionGroup {
         id,
@@ -72,7 +78,7 @@ async fn group_from_row(row: &laravel::db::AnyRow) -> laravel::Result<OptionGrou
     })
 }
 
-async fn find_group(id: i64) -> laravel::Result<OptionGroup> {
+pub async fn find_group(id: i64) -> laravel::Result<OptionGroup> {
     let row = db::query!(
         "SELECT id, name, min_select, max_select, sort FROM option_groups \
          WHERE id = {id} AND deleted_at IS NULL"

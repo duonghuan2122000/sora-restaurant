@@ -2,7 +2,7 @@ use laravel::prelude::*;
 
 use crate::http::handlers::{
     areas, auth, branch_hours, branch_item_overrides, branch_item_sold_out, branch_settings, branches, brand,
-    categories, menu_item_status, menu_items, option_groups, tables, uploads, users,
+    categories, item_option_groups, menu_item_status, menu_items, option_groups, tables, uploads, users,
 };
 use crate::http::middleware::branches::require_branch;
 use crate::http::middleware::roles::{MANAGEMENT, OWNER, STAFF_ANY, require_roles};
@@ -137,6 +137,11 @@ pub fn routes(route: &mut Router) {
         route.put("/menu/items/{id}", menu_items::update);
         route.delete("/menu/items/{id}", menu_items::destroy);
         route.patch("/menu/items/{id}/status", menu_item_status::update);
+        // Gắn/bỏ/sắp nhóm tùy chọn vào món (C-11).
+        route.get("/menu/items/{id}/option-groups", item_option_groups::index);
+        route.post("/menu/items/{id}/option-groups", item_option_groups::attach);
+        route.post("/menu/items/{id}/option-groups/reorder", item_option_groups::reorder);
+        route.delete("/menu/items/{id}/option-groups/{group}", item_option_groups::detach);
 
         // Nhóm tùy chọn & lựa chọn dùng chung (C-09).
         route.get("/menu/option-groups", option_groups::index);
