@@ -44,7 +44,7 @@ Khách quét QR → vào thẳng menu đúng chi nhánh + đúng bàn → chọn
 - Gọi thêm không giới hạn số lượt tới khi bàn đóng.
 
 ## 7. Gọi nhân viên
-- Nút nhanh: "Gọi phục vụ", "Xin thêm đá/khăn/chén", "Khác" (ghi chú). Mỗi loại chỉ 1 yêu cầu đang mở/bàn, chống spam 30 giây.
+- Nút nhanh: "Gọi phục vụ", "Xin thêm đá/khăn/chén", "Khác" (ghi chú). Mỗi loại chỉ 1 yêu cầu đang mở/bàn, chống spam 30 giây. API đã làm (G-01): xem [[goi-nhan-vien]]. Chưa có nút FE (G-02) hay màn xử lý của nhân viên (G-03).
 
 ## 8. Kết thúc phiên
 - Nhân viên bấm "Đóng bàn" khi khách rời → phiên Đã đóng, không gọi thêm được.
@@ -54,4 +54,4 @@ Khách quét QR → vào thẳng menu đúng chi nhánh + đúng bàn → chọn
 Tối đa **50 dòng và 99 phần/dòng** mỗi lượt gọi (BR-17); vượt → hỏi lại khách.
 
 ## Liên quan
-[[xu-ly-don-va-kds]] (vòng đời trạng thái món sau khi gửi) · [[ban-va-qr]] (token QR, phiên bàn) · [[quet-qr-mo-phien]] (API quét QR, F-02) · [[quy-tac-nghiep-vu]] (BR-01…BR-08, BR-12, BR-17) · [[thoi-gian-thuc]] (kênh `session.{token}`, `branch.{id}.menu`)
+[[xu-ly-don-va-kds]] (vòng đời trạng thái món sau khi gửi) · [[ban-va-qr]] (token QR, phiên bàn) · [[quet-qr-mo-phien]] (API quét QR, F-02) · [[goi-nhan-vien]] (API G-01) · [[quy-tac-nghiep-vu]] (BR-01…BR-08, BR-12, BR-17) · [[thoi-gian-thuc]] (kênh `session.{token}`, `branch.{id}.menu`)

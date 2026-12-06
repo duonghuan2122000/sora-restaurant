@@ -2,7 +2,7 @@
 title: Trạng thái code hiện tại
 date: 2026-12-06
 tags: [trang-thai, code, scaffold]
-sources: [app/be, app/fe, .specify/specs/N-03/, .specify/specs/N-04/, .specify/specs/N-05/, .specify/specs/A-01/, .specify/specs/A-02/, .specify/specs/B-07/, .specify/specs/C-09/, .specify/specs/D-02/, .specify/specs/F-02/]
+sources: [app/be, app/fe, .specify/specs/N-03/, .specify/specs/N-04/, .specify/specs/N-05/, .specify/specs/A-01/, .specify/specs/A-02/, .specify/specs/B-07/, .specify/specs/C-09/, .specify/specs/D-02/, .specify/specs/F-02/, .specify/specs/B-08/, .specify/specs/D-06/, .specify/specs/G-01/, .specify/specs/RT-01/]
 ---
 
 # Trạng thái code hiện tại
@@ -107,8 +107,15 @@ N-01 (spike xác thực cookie session) đã xong. Code mới: BE có bảng `us
 - **D-02** xong: `AreaListView.vue` + `AreaFormDialog.vue`, route `/admin/areas`; sắp thứ tự bằng nút lên/xuống. Chi tiết: [[api-khu-vuc]].
 - **F-02** xong: `POST /api/customer/scan/{token}` (`handlers/customer_sessions.rs`, `services/table_sessions.rs`, route `routes/api/customer.rs`), chống trùng phiên bằng `SELECT ... FOR UPDATE`. Chi tiết: [[quet-qr-mo-phien]].
 
+## Batch 2026-12-06 (2): B-08, D-06, G-01, RT-01
+
+- **B-08** xong: `POST /branches/{branch}/pause` và `/reopen` (Owner-only, dùng lại cột `branches.status`), chặn 409 nếu còn `table_sessions` mở (BR-16). Chi tiết: [[api-chi-nhanh]].
+- **D-06** xong: `POST /branches/{branch}/tables/{id}/rotate-qr` (Owner/Manager), sinh `qr_token` mới, token cũ hết hiệu lực ngay. Chi tiết: [[ban-va-qr]].
+- **G-01** xong: migration `service_requests` + `POST /api/customer/sessions/{token}/service-requests` (call_staff/need_item/other), chặn trùng loại + chống spam 30s + rate limit chung. Trang mới: [[goi-nhan-vien]].
+- **RT-01** xong: ủy quyền thật 2 kênh `branch.{id}.service`, `branch.{id}.kitchen` trong `channels.rs` (thay kênh thử N-05). Chi tiết: [[thoi-gian-thuc]].
+
 ## Liên quan
-[[lo-trinh-trien-khai]] · [[kien-truc-cong-nghe]] · [[mo-hinh-du-lieu]] · [[thoi-gian-thuc]] (channels.rs rỗng; kết quả N-03) · [[api-chi-nhanh]] · [[nhom-tuy-chon]] · [[api-khu-vuc]] · [[quet-qr-mo-phien]]
+[[lo-trinh-trien-khai]] · [[kien-truc-cong-nghe]] · [[mo-hinh-du-lieu]] · [[thoi-gian-thuc]] (nay có 2 kênh ủy quyền thật — RT-01) · [[api-chi-nhanh]] · [[nhom-tuy-chon]] · [[api-khu-vuc]] · [[quet-qr-mo-phien]] · [[goi-nhan-vien]]
 - B-04 (màn danh sách + form chi nhánh) xong: `app/fe/src/views/admin/BranchListView.vue`, `components/admin/BranchFormDialog.vue`, `lib/branches.ts`, route `/admin/branches` (Owner/Manager xem, chỉ Owner thêm/sửa); FE 182 test qua. Chi tiết: [[api-chi-nhanh]].
 - A-14 (bằng chứng giao diện chọn chi nhánh trên BE thật) xong: ảnh ở `.specify/specs/A-06/evidence/`; ghi nhận lỗi L1 (seeder thiếu `users.created_at` → đăng nhập 500), L2 (thanh trên admin vỡ ở 390/820 px), L3 (nút đăng xuất chỉ có icon) ở `.specify/specs/A-14/evidence/loi-phat-hien.md`, chưa có hạng mục sửa.
 - A-13 xong (PR #53 chờ merge): bộ đếm khóa đăng nhập chuyển sang cache `database` (bảng `cache`, `cache_locks`); chủ dự án đã xác nhận giữ ngưỡng 5 lần (tài khoản + IP) / 20 lần (IP) trong 15 phút.

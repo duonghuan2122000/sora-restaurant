@@ -15,7 +15,8 @@ Catalog toàn bộ page trong wiki. Đọc page này trước khi trả lời c�
 - [[luong-khach-goi-mon]] — quét QR → xem menu → chọn món → giỏ → gửi đơn → theo dõi → đóng bàn
 - [[menu-va-da-chi-nhanh]] — danh mục, món, biến thể/tùy chọn, sửa giá, menu chung vs ghi đè chi nhánh
 - [[mon-rieng-va-duyet]] — món riêng chi nhánh, vòng đời duyệt draft→pending→approved/rejected
-- [[ban-va-qr]] — khu vực, bàn, token QR, đổi QR, chuyển/gộp bàn, sơ đồ bàn
+- [[ban-va-qr]] — khu vực, bàn, token QR, đổi QR (D-06), chuyển/gộp bàn, sơ đồ bàn
+- [[goi-nhan-vien]] — khách gọi nhân viên: loại yêu cầu, chặn trùng, chống spam, rate limit (G-01)
 - [[xu-ly-don-va-kds]] — vòng đời trạng thái món, xác nhận đơn, màn hình bếp, đóng bàn
 - [[quy-tac-nghiep-vu]] — BR-01…BR-17, tình huống biên
 - [[mo-hinh-du-lieu]] — toàn bộ bảng dữ liệu, quan hệ, trạng thái triển khai thực tế
@@ -23,13 +24,13 @@ Catalog toàn bộ page trong wiki. Đọc page này trước khi trả lời c�
 
 ## Công nghệ & kiến trúc (`cong-nghe/`)
 - [[kien-truc-cong-nghe]] — stack (Laravel for Rust, MySQL, Vue3+shadcn-vue), lệnh vận hành, bảo mật, hiệu năng
-- [[thoi-gian-thuc]] — Broadcasting + Reverb, các kênh (`branch.{id}.service`, `.kitchen`, `.menu`, `session.{token}`, `user.{id}`; spike ủy quyền kênh private N-05)
+- [[thoi-gian-thuc]] — Broadcasting + Reverb, các kênh (`branch.{id}.service`, `.kitchen` ủy quyền thật — RT-01; `.menu`, `session.{token}`, `user.{id}` còn kế hoạch; spike ủy quyền kênh private N-05)
 - [[luu-tru-file]] — Garage/S3, cấu hình đã kiểm chứng (N-02), quy tắc ảnh công khai vs file riêng tư
 - [[dang-nhap-va-phien]] — đăng nhập phone/email, provider `Accounts` lọc `active`, lỗi chung `invalid_credentials`, bcrypt (A-01); khóa tạm khi sai nhiều lần theo login+IP và IP (A-02); phía FE: store, guard, `/login` (A-03)
 - [[api-nhan-vien]] — `GET/POST /users`, `PATCH /users/{user}`: Owner thấy mọi người, Manager trong phạm vi chi nhánh, tạo staff/kitchen (A-07), trạm bếp (A-08); khóa/mở tài khoản, đặt lại mật khẩu (A-09); màn danh sách FE (A-10) Form tạo/sửa, khóa, đặt lại mật khẩu trên FE (A-11).
 - [[kiem-chi-nhanh]] — `require_branch` / `branch_access` / `branch_scope`: Owner mọi chi nhánh, người khác chỉ chi nhánh được giao (403), `GET /auth/branches/{branch}` (A-05)
 - [[api-thuong-hieu]] — `GET /api/brand` công khai, `PUT /brand` chỉ Owner, validate tên/màu/URL, một bản ghi `brand_settings` (B-01; màn quản trị B-02)
-- [[api-chi-nhanh]] — (kèm màn FE `/admin/branches`, B-04) `GET/POST/PUT /branches`: Owner tạo/sửa, Manager chỉ xem chi nhánh được giao, mã chi nhánh an toàn URL và duy nhất (B-03)
+- [[api-chi-nhanh]] — (kèm màn FE `/admin/branches`, B-04) `GET/POST/PUT /branches`: Owner tạo/sửa, Manager chỉ xem chi nhánh được giao, mã chi nhánh an toàn URL và duy nhất (B-03); tạm đóng/mở lại chi nhánh (B-08)
 - [[gio-mo-cua]] — `is_open` / `next_open` / `status` theo giờ VN, ca qua nửa đêm, ngày nghỉ, định dạng JSON `opening_hours`/`holidays` (B-05)
 - [[danh-muc-menu]] — bảng `categories` + API Owner `/menu/categories` (thêm/sửa/ẩn/xóa mềm, khung giờ HH:MM, 409 khi còn món) (C-01)
 - [[api-khu-vuc]] — `/branches/{branch}/areas`: thêm/đổi tên/sắp xếp lại/xóa khu vực, Owner + Manager chi nhánh được giao, 409 khi còn bàn (D-01); màn FE `/admin/areas` (D-02)
@@ -72,3 +73,7 @@ Catalog toàn bộ page trong wiki. Đọc page này trước khi trả lời c�
 | `.specify/specs/C-09/` | 2026-12-06 | Migration `option_groups`, `options` + API CRUD (wiki-note, evidence) |
 | `.specify/specs/D-02/` | 2026-12-06 | Màn khu vực FE (wiki-note, evidence) |
 | `.specify/specs/F-02/` | 2026-12-06 | API quét QR → mở/tham gia phiên bàn (wiki-note, contracts, evidence) |
+| `.specify/specs/B-08/` | 2026-12-06 | API tạm đóng / mở lại chi nhánh (wiki-note, evidence) |
+| `.specify/specs/D-06/` | 2026-12-06 | API đổi QR (thu hồi token) (wiki-note, evidence) |
+| `.specify/specs/G-01/` | 2026-12-06 | Migration + API khách gọi nhân viên (wiki-note, evidence) |
+| `.specify/specs/RT-01/` | 2026-12-06 | Ủy quyền kênh `branch.{id}.service`/`.kitchen` (wiki-note, evidence) |

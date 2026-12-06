@@ -165,3 +165,6 @@ Nguồn: wiki-note của `feature/B-06`, `feature/C-02`, `feature/C-04`, `featur
 
 ## [2026-12-06] ingest | Batch B-07, C-09, D-02, F-02
 Nguồn: wiki-note của `feature/B-07`, `feature/C-09`, `feature/D-02`, `feature/F-02`. Tạo [[nhom-tuy-chon]], [[quet-qr-mo-phien]]; cập nhật [[api-chi-nhanh]] (B-07), [[api-khu-vuc]] (D-02), [[menu-va-da-chi-nhanh]]/[[mo-hinh-du-lieu]] (C-09), [[ban-va-qr]]/[[luong-khach-goi-mon]] (F-02), index, [[trang-thai-code]], [[lo-trinh-trien-khai]]. Đánh ✅ 4 hạng mục trong `docs/lo-trinh.md`. Ghi chú: routes làn C (C-09) đăng ký ở `routes/web.rs`, không phải `routes/api/menu.rs` như mô tả lý thuyết trong `app/be/AGENTS.md`.
+
+## [2026-12-06] ingest | Batch B-08, D-06, G-01, RT-01
+Nguồn: wiki-note của `feature/B-08`, `feature/D-06`, `feature/G-01`, `feature/RT-01`. Tạo [[goi-nhan-vien]]; cập nhật [[api-chi-nhanh]] (B-08), [[ban-va-qr]] (D-06), [[luong-khach-goi-mon]] (G-01), [[thoi-gian-thuc]] (RT-01, nay có 2 kênh ủy quyền thật), index, [[trang-thai-code]], [[lo-trinh-trien-khai]]. Đánh ✅ 4 hạng mục trong `docs/lo-trinh.md`.
