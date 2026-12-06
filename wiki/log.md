@@ -177,3 +177,6 @@ Nguồn: wiki-note của `feature/C-11`, `feature/E-05`, `feature/F-03`. Cập n
 
 ## [2026-12-06] ingest | Batch B-09, E-03, H-06
 Nguồn: wiki-note của `feature/B-09`, `feature/H-06`. Cập nhật [[api-chi-nhanh]] (B-09), [[luong-khach-goi-mon]] (H-06), [[trang-thai-code]], [[lo-trinh-trien-khai]]. Đánh ✅ 2 hạng mục trong `docs/lo-trinh.md`. E-03 (PR #86) cũng đánh ✅ sau khi test cục bộ và CI qua. Chờ merge PR #85, #86, #87.
+
+## [2026-12-06] ingest | Batch C-07, E-10, RT-03
+Nguồn: wiki-note của `feature/C-07`, `feature/RT-03`. Cập nhật [[thoi-gian-thuc]], [[trang-thai-code]], [[lo-trinh-trien-khai]]; đánh ✅ 2 hạng mục và tick checklist mục 10 trong `docs/lo-trinh.md`. E-10 (PR #91) đã chạy lại test và đạt. Chờ merge PR #89, #90.

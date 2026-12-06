@@ -143,7 +143,7 @@ Phần lớn độc lập với nhau, làn nào cũng bắt đầu được ngay
 | ✅ C-04 | API tạo/sửa món + validate | BE | 3 | C-03 | Theo bảng 4.2: tên 1–80 không trùng trong danh mục, giá ≥ 0 làm tròn, giá gốc > giá bán, mô tả ≤ 300 |
 | ✅ C-05 | API danh sách món (lọc), xóa mềm, đổi trạng thái | BE | 2 | C-03 | Món xóa mềm vẫn đọc được từ đơn cũ |
 | ✅ C-06 | Màn danh sách món (lọc danh mục, trạng thái, tìm) | FE | 3 | C-05 (hđ) | |
-| C-07 | Form món: tên, danh mục, giá, giá gốc, mô tả, nhãn, trạm, trạng thái, khung giờ | FE | 3 | C-04 (hđ) | |
+| ✅ C-07 | Form món: tên, danh mục, giá, giá gốc, mô tả, nhãn, trạm, trạng thái, khung giờ | FE | 3 | C-04 (hđ) | |
 | C-08 | Gắn ảnh vào món (form + lưu) | BE+FE | 2 | C-07, N-23 | |
 | ✅ C-09 | Migration `option_groups`, `options` + API | BE | 3 | A-05 | min/max chọn, giá cộng thêm, hết lựa chọn |
 | C-10 | Màn nhóm tùy chọn và lựa chọn | FE | 3 | C-09 (hđ) | |
@@ -183,7 +183,7 @@ Phần lớn độc lập với nhau, làn nào cũng bắt đầu được ngay
 | E-07 | Migration `branch_option_overrides` + API hết tùy chọn | BE | 2 | C-09, E-01 | |
 | E-08 | Hết tùy chọn trong màn báo hết món | FE | 2 | E-06, E-07 (hđ) | |
 | E-09 | Khung giờ bán riêng chi nhánh: API + UI | BE+FE | 3 | E-02 | |
-| E-10 | Truy vấn menu hiệu lực của chi nhánh | BE | 3 | E-03, E-05, C-11 | Giá = `COALESCE(override.price, price)`; bỏ món tắt/ẩn; test nhiều trường hợp |
+| ✅ E-10 | Truy vấn menu hiệu lực của chi nhánh | BE | 3 | E-03, E-05, C-11 | Giá = `COALESCE(override.price, price)`; bỏ món tắt/ẩn; test nhiều trường hợp |
 | E-11 | Endpoint menu khách + cache theo chi nhánh + xóa cache khi đổi | BE | 3 | E-10 | Hợp đồng type `menu.ts` chốt ở đây |
 | E-12 | "Tự mở bán lại đầu ngày mai": cờ + job | BE+FE | 3 | E-05 | Chạy theo giờ VN, có test |
 
@@ -275,7 +275,7 @@ Có thể bắt đầu sau N-05; mỗi hạng mục chỉ thêm một nhóm sự
 | --- | --- | --- | --- | --- | --- |
 | ✅ RT-01 | Ủy quyền kênh `branch.{id}.service`, `branch.{id}.kitchen` | BE | 2 | N-05, A-05 | Test từ chối chi nhánh khác, sai vai trò |
 | RT-02 | Ủy quyền kênh `user.{id}` | BE | 1 | RT-01 | |
-| RT-03 | Composable Echo dùng chung + trạng thái kết nối | FE | 3 | N-05 | Hiện "Mất kết nối", tự nối lại (BR-12) |
+| ✅ RT-03 | Composable Echo dùng chung + trạng thái kết nối | FE | 3 | N-05 | Hiện "Mất kết nối", tự nối lại (BR-12) |
 | RT-04 | Sự kiện lượt gọi mới → màn nhân viên | BE+FE | 2 | RT-01, RT-03, S-02 | Trễ < 2 giây |
 | RT-05 | Sự kiện đã xác nhận / hủy món → KDS | BE+FE | 2 | RT-01, RT-03, K-02 | |
 | RT-06 | Kênh `session.{token}`: trạng thái món | BE+FE | 2 | RT-03, H-07 | |
@@ -425,7 +425,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [x] `C-04` — API tạo/sửa món + validate
 - [x] `C-05` — API danh sách món (lọc), xóa mềm, đổi trạng thái
 - [x] `C-06` — Màn danh sách món (lọc danh mục, trạng thái, tìm)
-- [ ] `C-07` — Form món: tên, danh mục, giá, giá gốc, mô tả, nhãn, trạm, trạng thái, khung giờ
+- [x] `C-07` — Form món: tên, danh mục, giá, giá gốc, mô tả, nhãn, trạm, trạng thái, khung giờ
 - [ ] `C-08` — Gắn ảnh vào món (form + lưu)
 - [x] `C-09` — Migration `option_groups`, `options` + API
 - [ ] `C-10` — Màn nhóm tùy chọn và lựa chọn
@@ -459,7 +459,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [ ] `E-07` — Migration `branch_option_overrides` + API hết tùy chọn
 - [ ] `E-08` — Hết tùy chọn trong màn báo hết món
 - [ ] `E-09` — Khung giờ bán riêng chi nhánh: API + UI
-- [ ] `E-10` — Truy vấn menu hiệu lực của chi nhánh
+- [x] `E-10` — Truy vấn menu hiệu lực của chi nhánh
 - [ ] `E-11` — Endpoint menu khách + cache theo chi nhánh + xóa cache khi đổi
 - [ ] `E-12` — "Tự mở bán lại đầu ngày mai": cờ + job
 
@@ -533,7 +533,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 
 - [x] `RT-01` — Ủy quyền kênh `branch.{id}.service`, `branch.{id}.kitchen`
 - [ ] `RT-02` — Ủy quyền kênh `user.{id}`
-- [ ] `RT-03` — Composable Echo dùng chung + trạng thái kết nối
+- [x] `RT-03` — Composable Echo dùng chung + trạng thái kết nối
 - [ ] `RT-04` — Sự kiện lượt gọi mới → màn nhân viên
 - [ ] `RT-05` — Sự kiện đã xác nhận / hủy món → KDS
 - [ ] `RT-06` — Kênh `session.{token}`: trạng thái món
