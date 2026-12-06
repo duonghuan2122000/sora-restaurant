@@ -1,7 +1,11 @@
 #!/bin/sh
 # Khởi tạo Garage một lần: layout, access key và bucket. Chạy lại không sao.
 set -e
-export GARAGE_RPC_HOST=garage:3901
+# CLI cần dạng <node id>@host:port. Node id là public key (32 byte) Garage ghi vào volume dùng chung.
+KEY=/var/lib/garage/meta/node_key.pub
+until [ -s "$KEY" ]; do sleep 1; done
+ID=$(od -An -tx1 "$KEY" | tr -d ' \n')
+export GARAGE_RPC_HOST="$ID@garage:3901"
 # In lỗi ra log để biết vì sao chưa kết nối được, và dừng sau ~60 giây thay vì treo mãi.
 n=0
 until garage status; do
@@ -10,7 +14,6 @@ until garage status; do
   sleep 1
 done
 if ! garage bucket info sora-media >/dev/null 2>&1; then
-  ID=$(garage status | awk '/^[0-9a-f]{16}/{print $1; exit}')
   garage layout assign -z dc1 -c 1G "$ID"
   garage layout apply --version 1
   sleep 2
