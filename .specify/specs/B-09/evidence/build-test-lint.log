@@ -1,0 +1,96 @@
+
+> sora-restaurant-fe@0.0.0 build
+> run-p type-check "build-only {@}" --
+
+
+> sora-restaurant-fe@0.0.0 build-only
+> vite build
+
+
+> sora-restaurant-fe@0.0.0 type-check
+> vue-tsc --build
+
+vite v8.4.1 building client environment for production...
+transforming...
+✓ 2546 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                      0.83 kB │ gzip:  0.54 kB
+dist/assets/LogoutButton-CB4YBve4.css                0.12 kB │ gzip:  0.10 kB
+dist/assets/formErrors-CDRh4D83.css                  0.15 kB │ gzip:  0.13 kB
+dist/assets/ScanView-C1zFYUS9.css                    0.30 kB │ gzip:  0.17 kB
+dist/assets/CustomerHomeView-nsGuD0Xd.css            0.35 kB │ gzip:  0.20 kB
+dist/assets/KdsLayout-C4ugx_0O.css                   0.57 kB │ gzip:  0.28 kB
+dist/assets/BranchSwitcher-CaHyq87J.css              0.62 kB │ gzip:  0.31 kB
+dist/assets/BranchSelectView-DWz1jwAw.css            0.96 kB │ gzip:  0.39 kB
+dist/assets/EchoSpikeView-CG7NxPVd.css               1.12 kB │ gzip:  0.39 kB
+dist/assets/LoginView-CTk9dyUf.css                   1.13 kB │ gzip:  0.43 kB
+dist/assets/MenuItemListView-UkdZKU1I.css            1.46 kB │ gzip:  0.47 kB
+dist/assets/CustomerLayout-WtkpuGQX.css              1.53 kB │ gzip:  0.58 kB
+dist/assets/TableListView-qZ0P3N8Q.css               2.46 kB │ gzip:  0.65 kB
+dist/assets/AreaListView-C4WeriND.css                2.47 kB │ gzip:  0.66 kB
+dist/assets/AdminLayout-CqpOqafR.css                 2.49 kB │ gzip:  0.76 kB
+dist/assets/CategoryListView-Bc3xVZRW.css            3.22 kB │ gzip:  0.78 kB
+dist/assets/BrandView-BYy80bpz.css                   3.78 kB │ gzip:  0.98 kB
+dist/assets/StaffListView-BBqUqf-S.css               4.98 kB │ gzip:  0.98 kB
+dist/assets/BranchListView-CqARqkDb.css              5.13 kB │ gzip:  0.94 kB
+dist/assets/index-B0KNbsOA.css                      19.95 kB │ gzip:  4.45 kB
+dist/assets/_plugin-vue_export-helper-BDNMzG2s.js    0.08 kB │ gzip:  0.09 kB
+dist/assets/useApi--qCRhwkd-DahLnf96.js              0.12 kB │ gzip:  0.11 kB
+dist/assets/useCustomerShell-DOVJVUsv.js             0.32 kB │ gzip:  0.23 kB
+dist/assets/utensils-crossed-C4-qFGXV.js             0.35 kB │ gzip:  0.24 kB
+dist/assets/KdsHomeView-ChjOo-VD.js                  0.42 kB │ gzip:  0.34 kB
+dist/assets/AdminHomeView-e5cjpUNk.js                0.44 kB │ gzip:  0.36 kB
+dist/assets/NotFoundView-Dof48YAh.js                 0.45 kB │ gzip:  0.36 kB
+dist/assets/KdsLayout-BddgO_m4.js                    0.65 kB │ gzip:  0.40 kB
+dist/assets/areas-BDb2lxtJ.js                        0.78 kB │ gzip:  0.41 kB
+dist/assets/LogoutButton-CUeiIylq.js                 0.84 kB │ gzip:  0.58 kB
+dist/assets/customerSession-Bq9-qBUM.js              1.01 kB │ gzip:  0.66 kB
+dist/assets/formErrors-CjKqsobz.js                   1.01 kB │ gzip:  0.64 kB
+dist/assets/CustomerLayout-Bs90O0Qr.js               1.02 kB │ gzip:  0.57 kB
+dist/assets/ScanView-DwKlT1cs.js                     1.12 kB │ gzip:  0.75 kB
+dist/assets/CustomerHomeView-DLqc0eoR.js             1.27 kB │ gzip:  0.74 kB
+dist/assets/BranchSwitcher-B8RuzYkR.js               1.27 kB │ gzip:  0.70 kB
+dist/assets/AuthSpikeView-XgZb_Hwh.js                1.43 kB │ gzip:  0.81 kB
+dist/assets/BranchSelectView-BhkCdcn-.js             1.48 kB │ gzip:  0.86 kB
+dist/assets/categories-Bwh-rb7X.js                   1.56 kB │ gzip:  0.73 kB
+dist/assets/PrivateEchoSpikeView-BFJOEMK4.js         1.82 kB │ gzip:  1.04 kB
+dist/assets/EchoSpikeView-Bx7qQ-2f.js                2.05 kB │ gzip:  1.02 kB
+dist/assets/LoginView-CRegS-oy.js                    2.39 kB │ gzip:  1.19 kB
+dist/assets/MenuItemListView-PQB5fm_a.js             4.27 kB │ gzip:  2.03 kB
+dist/assets/AdminLayout-BAwJzsOX.js                  6.31 kB │ gzip:  2.62 kB
+dist/assets/AreaListView-B2KLbe5X.js                 6.34 kB │ gzip:  2.50 kB
+dist/assets/TableListView-BGY3NZbM.js                7.16 kB │ gzip:  2.90 kB
+dist/assets/CategoryListView-Brlk4lAA.js             7.24 kB │ gzip:  2.70 kB
+dist/assets/BrandView-D1O3NOwD.js                    9.80 kB │ gzip:  4.02 kB
+dist/assets/StaffListView-DagZaU8e.js               16.72 kB │ gzip:  5.34 kB
+dist/assets/BranchListView-DEBP8a1H.js              18.07 kB │ gzip:  5.77 kB
+dist/assets/echo-0h-ap2FP.js                        93.38 kB │ gzip: 26.13 kB
+dist/assets/index-DXWL7XN4.js                      153.58 kB │ gzip: 57.43 kB
+
+✓ built in 1.39s
+
+> sora-restaurant-fe@0.0.0 test:unit
+> vitest --run
+
+
+ RUN  v4.1.12 /home/user/sora-restaurant/.claude/worktrees/agent-aa9f10331a7b8f74e/app/fe
+
+
+ Test Files  38 passed (38)
+      Tests  276 passed (276)
+   Start at  14:11:56
+   Duration  15.61s (transform 3.85s, setup 0ms, import 14.90s, tests 3.10s, environment 23.38s)
+
+
+> sora-restaurant-fe@0.0.0 lint
+> run-s "lint:*"
+
+
+> sora-restaurant-fe@0.0.0 lint:oxlint
+> oxlint . --fix
+
+
+> sora-restaurant-fe@0.0.0 lint:eslint
+> eslint . --fix --cache
+

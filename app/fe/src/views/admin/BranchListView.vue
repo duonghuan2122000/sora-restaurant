@@ -5,7 +5,7 @@ import BranchFormDialog from '@/components/admin/BranchFormDialog.vue'
 import BranchHoursDialog from '@/components/admin/BranchHoursDialog.vue'
 import BranchSettingsDialog from '@/components/admin/BranchSettingsDialog.vue'
 import { ApiError } from '@/lib/api'
-import { fetchBranchList, statusLabel, type Branch } from '@/lib/branches'
+import { fetchBranchList, pauseBranch, reopenBranch, statusLabel, type Branch } from '@/lib/branches'
 import { useAuthStore } from '@/stores/auth'
 
 const auth = useAuthStore()
@@ -36,6 +36,20 @@ function onSaved() {
   dialog.value = null
   notice.value = created ? 'Đã thêm chi nhánh.' : 'Đã lưu thay đổi.'
   void load()
+}
+
+async function toggleStatus(b: Branch) {
+  const pausing = b.status === 'active'
+  if (pausing && !window.confirm(`Tạm đóng chi nhánh ${b.name}? Khách sẽ không quét QR để gọi món được.`)) return
+  notice.value = ''
+  try {
+    await (pausing ? pauseBranch(b.id) : reopenBranch(b.id))
+    notice.value = pausing ? 'Đã tạm đóng chi nhánh.' : 'Đã mở lại chi nhánh.'
+    await load()
+  } catch (e) {
+    // 409 (còn phiên bàn mở, sai trạng thái) trả thông báo tiếng Việt từ máy chủ.
+    notice.value = e instanceof ApiError ? e.message : 'Đã có lỗi xảy ra, vui lòng thử lại.'
+  }
 }
 
 const hoursFor = ref<Branch | null>(null)
@@ -83,6 +97,15 @@ onMounted(load)
         <div class="sora-branch-list__actions">
           <Button v-if="isOwner" variant="outline" size="sm" @click="dialog = { branch: b }">
             Sửa
+          </Button>
+          <Button
+            v-if="isOwner && (b.status === 'active' || b.status === 'paused')"
+            variant="outline"
+            size="sm"
+            data-testid="toggle-status"
+            @click="toggleStatus(b)"
+          >
+            {{ b.status === 'active' ? 'Tạm đóng' : 'Mở lại' }}
           </Button>
           <Button variant="outline" size="sm" @click="hoursFor = b">Giờ mở cửa</Button>
           <Button variant="outline" size="sm" @click="settingsFor = b">Vận hành</Button>
