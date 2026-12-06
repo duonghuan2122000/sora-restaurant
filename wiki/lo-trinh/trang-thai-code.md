@@ -146,4 +146,4 @@ N-01 (spike xác thực cookie session) đã xong. Code mới: BE có bảng `us
 
 - **C-07** xong (FE): hộp thoại thêm/sửa món `MenuItemFormDialog.vue` trên `/admin/menu/items`, kiểm tra client theo bảng 4.2 (`lib/menuItems.ts`); BE làm tròn giá và kiểm trùng tên, lỗi 422 hiện dưới ô. Chưa có ảnh (C-08), nhóm tùy chọn (C-12).
 - **RT-03** xong (FE): `useEcho()` + `ConnectionBanner`, xem [[thoi-gian-thuc]].
-- E-10 (PR #91) chưa đánh ✅: test BE chưa chạy được ở môi trường thi công, chờ CI.
+- **E-10** xong (BE): `services/effective_menu.rs` `for_branch(branch_id)`, giá = COALESCE(override.price, price), loại món tắt/ẩn/xóa mềm/danh mục ẩn/món riêng chi nhánh khác; chưa có endpoint (E-11), chưa lọc khung giờ và trạng thái duyệt. Test chạy lại trên MariaDB, toàn bộ `cargo test` đạt.
