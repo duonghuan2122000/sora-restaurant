@@ -30,4 +30,4 @@ Lưới bàn theo khu vực, màu theo trạng thái: **Trống · Có khách ·
 - **Đóng bàn**: xem [[xu-ly-don-va-kds]].
 
 ## Liên quan
-[[luong-khach-goi-mon]] (quét QR → mở/tham gia phiên) · [[xu-ly-don-va-kds]] (đóng bàn, mở lại) · [[quy-tac-nghiep-vu]] (BR-04, BR-15) · [[mo-hinh-du-lieu]] (`areas`, `tables`, `table_sessions`) · [[lo-trinh-trien-khai]] (Làn D)
+[[luong-khach-goi-mon]] (quét QR → mở/tham gia phiên) · [[quet-qr-mo-phien]] (API F-02) · [[api-khu-vuc]] (API/màn khu vực D-01/D-02) · [[xu-ly-don-va-kds]] (đóng bàn, mở lại) · [[quy-tac-nghiep-vu]] (BR-04, BR-15) · [[mo-hinh-du-lieu]] (`areas`, `tables`, `table_sessions`) · [[lo-trinh-trien-khai]] (Làn D)

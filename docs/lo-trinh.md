@@ -128,7 +128,7 @@ Phần lớn độc lập với nhau, làn nào cũng bắt đầu được ngay
 | ✅ B-04 | Màn danh sách + form chi nhánh | FE | 3 | B-03 (hđ), N-17 | |
 | ✅ B-05 | Hàm `is_open(branch, at)` + "giờ mở cửa tiếp theo" | BE | 3 | N-08 | Test giờ VN, qua nửa đêm, ngày nghỉ (BR-07) |
 | ✅ B-06 | Giờ mở cửa theo thứ + ngày nghỉ: API và form | BE+FE | 3 | B-03, B-05 | |
-| B-07 | Cấu hình chi nhánh: cho khách tự gọi, tự xác nhận, ngưỡng cảnh báo bếp | BE+FE | 2 | B-03 | |
+| ✅ B-07 | Cấu hình chi nhánh: cho khách tự gọi, tự xác nhận, ngưỡng cảnh báo bếp | BE+FE | 2 | B-03 | |
 | B-08 | API tạm đóng / mở lại chi nhánh | BE | 2 | B-03, F-01 | Chặn khi còn phiên mở (BR-16); ghi nhật ký |
 | B-09 | Nút tạm đóng + trang QR "tạm nghỉ" cho khách | FE | 2 | B-08, F-03 | |
 | B-10 | Chụp bằng chứng giao diện trên backend thật cho màn thương hiệu (B-02) | FE | 1 | B-02, B-01 | Ảnh `/admin/brand` ở 390 / 820 / 1280 px với Owner từ seeder (xem, sửa, lỗi theo ô, tải logo/ảnh bìa thật), lưu ở `.specify/specs/B-02/evidence/`; vai trò khác không thấy mục "Thương hiệu"; ghi lỗi nếu có |
@@ -145,7 +145,7 @@ Phần lớn độc lập với nhau, làn nào cũng bắt đầu được ngay
 | C-06 | Màn danh sách món (lọc danh mục, trạng thái, tìm) | FE | 3 | C-05 (hđ) | |
 | C-07 | Form món: tên, danh mục, giá, giá gốc, mô tả, nhãn, trạm, trạng thái, khung giờ | FE | 3 | C-04 (hđ) | |
 | C-08 | Gắn ảnh vào món (form + lưu) | BE+FE | 2 | C-07, N-23 | |
-| C-09 | Migration `option_groups`, `options` + API | BE | 3 | A-05 | min/max chọn, giá cộng thêm, hết lựa chọn |
+| ✅ C-09 | Migration `option_groups`, `options` + API | BE | 3 | A-05 | min/max chọn, giá cộng thêm, hết lựa chọn |
 | C-10 | Màn nhóm tùy chọn và lựa chọn | FE | 3 | C-09 (hđ) | |
 | C-11 | Migration `item_option_groups` + API gắn/bỏ/sắp nhóm vào món | BE | 2 | C-03, C-09 | |
 | C-12 | Phần gắn nhóm tùy chọn trong form món | FE | 2 | C-07, C-11 (hđ) | |
@@ -159,7 +159,7 @@ Phần lớn độc lập với nhau, làn nào cũng bắt đầu được ngay
 | Mã | Hạng mục | Phạm vi | Giờ | Phụ thuộc | Tiêu chí xong |
 | --- | --- | --- | --- | --- | --- |
 | ✅ D-01 | Migration `areas` + API | BE | 2 | N-08, A-05 | Theo chi nhánh, có thứ tự |
-| D-02 | Màn khu vực | FE | 2 | D-01 (hđ), N-17 | |
+| ✅ D-02 | Màn khu vực | FE | 2 | D-01 (hđ), N-17 | |
 | ✅ D-03 | Migration `tables` + API CRUD + sinh token | BE | 3 | D-01 | Token ngẫu nhiên ≥ 12 ký tự, unique; tên không trùng trong chi nhánh |
 | ✅ D-04 | API tạo bàn hàng loạt (B01–B20) | BE | 2 | D-03 | Báo rõ tên trùng |
 | D-05 | Màn bàn + hộp thoại tạo hàng loạt | FE | 3 | D-03 (hđ), D-04 (hđ) | |
@@ -194,7 +194,7 @@ F-04…F-12 làm được bằng dữ liệu giả ngay khi hợp đồng của 
 | Mã | Hạng mục | Phạm vi | Giờ | Phụ thuộc | Tiêu chí xong |
 | --- | --- | --- | --- | --- | --- |
 | ✅ F-01 | Migration `table_sessions` | BE | 1 | D-03 | status open / closed / void; token phiên ngẫu nhiên |
-| F-02 | API quét QR → kiểm tra → mở hoặc tham gia phiên | BE | 3 | F-01, B-05 | Sai token / bàn tắt / chi nhánh tạm đóng → mã lỗi riêng; BR-15 |
+| ✅ F-02 | API quét QR → kiểm tra → mở hoặc tham gia phiên | BE | 3 | F-01, B-05 | Sai token / bàn tắt / chi nhánh tạm đóng → mã lỗi riêng; BR-15 |
 | F-03 | Khởi tạo phiên ở FE + trang lỗi QR thân thiện | FE | 2 | F-02 (hđ), N-16 | |
 | F-04 | Type + dữ liệu giả menu khách | FE | 1 | E-11 (hđ) | |
 | F-05 | Đầu trang menu: logo, chi nhánh, bàn, giờ mở cửa, thông báo | FE | 2 | F-04 | |
@@ -412,7 +412,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [x] `B-04` — Màn danh sách + form chi nhánh
 - [x] `B-05` — Hàm `is_open(branch, at)` + "giờ mở cửa tiếp theo"
 - [x] `B-06` — Giờ mở cửa theo thứ + ngày nghỉ: API và form
-- [ ] `B-07` — Cấu hình chi nhánh: cho khách tự gọi, tự xác nhận, ngưỡng cảnh báo bếp
+- [x] `B-07` — Cấu hình chi nhánh: cho khách tự gọi, tự xác nhận, ngưỡng cảnh báo bếp
 - [ ] `B-08` — API tạm đóng / mở lại chi nhánh
 - [ ] `B-09` — Nút tạm đóng + trang QR "tạm nghỉ" cho khách
 - [ ] `B-10` — Chụp bằng chứng giao diện trên backend thật cho màn thương hiệu (B-02)
@@ -427,7 +427,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [ ] `C-06` — Màn danh sách món (lọc danh mục, trạng thái, tìm)
 - [ ] `C-07` — Form món: tên, danh mục, giá, giá gốc, mô tả, nhãn, trạm, trạng thái, khung giờ
 - [ ] `C-08` — Gắn ảnh vào món (form + lưu)
-- [ ] `C-09` — Migration `option_groups`, `options` + API
+- [x] `C-09` — Migration `option_groups`, `options` + API
 - [ ] `C-10` — Màn nhóm tùy chọn và lựa chọn
 - [ ] `C-11` — Migration `item_option_groups` + API gắn/bỏ/sắp nhóm vào món
 - [ ] `C-12` — Phần gắn nhóm tùy chọn trong form món
@@ -439,7 +439,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 ### Làn D — Khu vực, bàn & QR
 
 - [x] `D-01` — Migration `areas` + API
-- [ ] `D-02` — Màn khu vực
+- [x] `D-02` — Màn khu vực
 - [x] `D-03` — Migration `tables` + API CRUD + sinh token
 - [x] `D-04` — API tạo bàn hàng loạt (B01–B20)
 - [ ] `D-05` — Màn bàn + hộp thoại tạo hàng loạt
@@ -466,7 +466,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 ### Làn F — Khách xem menu & giỏ
 
 - [x] `F-01` — Migration `table_sessions`
-- [ ] `F-02` — API quét QR → kiểm tra → mở hoặc tham gia phiên
+- [x] `F-02` — API quét QR → kiểm tra → mở hoặc tham gia phiên
 - [ ] `F-03` — Khởi tạo phiên ở FE + trang lỗi QR thân thiện
 - [ ] `F-04` — Type + dữ liệu giả menu khách
 - [ ] `F-05` — Đầu trang menu: logo, chi nhánh, bàn, giờ mở cửa, thông báo

@@ -32,9 +32,11 @@ Catalog toàn bộ page trong wiki. Đọc page này trước khi trả lời c�
 - [[api-chi-nhanh]] — (kèm màn FE `/admin/branches`, B-04) `GET/POST/PUT /branches`: Owner tạo/sửa, Manager chỉ xem chi nhánh được giao, mã chi nhánh an toàn URL và duy nhất (B-03)
 - [[gio-mo-cua]] — `is_open` / `next_open` / `status` theo giờ VN, ca qua nửa đêm, ngày nghỉ, định dạng JSON `opening_hours`/`holidays` (B-05)
 - [[danh-muc-menu]] — bảng `categories` + API Owner `/menu/categories` (thêm/sửa/ẩn/xóa mềm, khung giờ HH:MM, 409 khi còn món) (C-01)
-- [[api-khu-vuc]] — `/branches/{branch}/areas`: thêm/đổi tên/sắp xếp lại/xóa khu vực, Owner + Manager chi nhánh được giao, 409 khi còn bàn (D-01)
+- [[api-khu-vuc]] — `/branches/{branch}/areas`: thêm/đổi tên/sắp xếp lại/xóa khu vực, Owner + Manager chi nhánh được giao, 409 khi còn bàn (D-01); màn FE `/admin/areas` (D-02)
 - [[mon-an-menu]] — bảng `menu_items` (giá nguyên VNĐ, xóa mềm), `count_items` nối thật, xóa danh mục còn món 409 (C-03)
 - [[kiem-vai-tro]] — middleware `require_roles(<nhóm>)` khai báo vai trò theo nhóm route, 401/403, nhóm OWNER/MANAGEMENT/SERVICE/KITCHEN/STAFF_ANY (A-04)
+- [[nhom-tuy-chon]] — `option_groups`/`options`: CRUD Owner-only, không `branch_id`, xóa nhóm kéo theo xóa mềm lựa chọn (C-09)
+- [[quet-qr-mo-phien]] — `POST /api/customer/scan/{token}`: xác định bàn/chi nhánh chỉ qua token, mã lỗi riêng, tạo/tham gia phiên bàn (F-02)
 
 ## Lộ trình & trạng thái (`lo-trinh/`)
 - [[lo-trinh-trien-khai]] — đợt/làn, mốc demo M1-M4, đường găng, giai đoạn 2/3
@@ -66,3 +68,7 @@ Catalog toàn bộ page trong wiki. Đọc page này trước khi trả lời c�
 | `.specify/specs/C-01/` | 2026-12-05 | Danh mục menu: migration + API (spec, plan, research, data-model, contracts, tasks, evidence) |
 | `.specify/specs/B-03/` | 2026-12-05 | API danh sách / tạo / sửa chi nhánh (spec, plan, tasks, evidence) |
 | `.specify/specs/B-05/` | 2026-12-05 | Hàm is_open + giờ mở cửa tiếp theo (spec, plan, tasks, evidence) |
+| `.specify/specs/B-07/` | 2026-12-06 | Cấu hình vận hành chi nhánh: tự gọi, tự xác nhận, ngưỡng cảnh báo bếp (wiki-note, evidence) |
+| `.specify/specs/C-09/` | 2026-12-06 | Migration `option_groups`, `options` + API CRUD (wiki-note, evidence) |
+| `.specify/specs/D-02/` | 2026-12-06 | Màn khu vực FE (wiki-note, evidence) |
+| `.specify/specs/F-02/` | 2026-12-06 | API quét QR → mở/tham gia phiên bàn (wiki-note, contracts, evidence) |

@@ -22,6 +22,7 @@ pub struct Branch {
     status: String,
     ordering_enabled: bool,
     auto_confirm: bool,
+    kitchen_alert_minutes: i64,
 }
 
 fn from_row(row: &laravel::db::AnyRow) -> laravel::Result<Branch> {
@@ -34,12 +35,14 @@ fn from_row(row: &laravel::db::AnyRow) -> laravel::Result<Branch> {
         status: row.try_get("status")?,
         ordering_enabled: row.try_get("ordering_enabled")?,
         auto_confirm: row.try_get("auto_confirm")?,
+        kitchen_alert_minutes: row.try_get("kitchen_alert_minutes")?,
     })
 }
 
 async fn find(id: i64) -> laravel::Result<Branch> {
     let row = db::query!(
-        "SELECT id, code, name, address, phone, status, ordering_enabled, auto_confirm FROM branches WHERE id = {id}"
+        "SELECT id, code, name, address, phone, status, ordering_enabled, auto_confirm, kitchen_alert_minutes \
+         FROM branches WHERE id = {id}"
     )
     .select_one()
     .await?;
@@ -118,7 +121,8 @@ async fn validate(body: &Value, current_id: Option<i64>) -> laravel::Result<Draf
 /// GET /branches — Owner: tất cả; Manager: chi nhánh được giao.
 pub async fn index(Authenticated(user): Authenticated<User>) -> laravel::Result<Json<Vec<Branch>>> {
     let rows = db::query!(
-        "SELECT id, code, name, address, phone, status, ordering_enabled, auto_confirm FROM branches ORDER BY name, id"
+        "SELECT id, code, name, address, phone, status, ordering_enabled, auto_confirm, kitchen_alert_minutes \
+         FROM branches ORDER BY name, id"
     )
     .select()
     .await?;

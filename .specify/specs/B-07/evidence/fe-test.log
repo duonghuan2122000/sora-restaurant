@@ -1,0 +1,12 @@
+=== npx vitest run ===
+ RUN  v4.1.12
+ Test Files  30 passed (30)
+      Tests  211 passed (211)
+
+=== npm run build ===
+type-check (vue-tsc --build): OK
+build-only (vite build): built in 1.31s, no errors
+
+=== npm run lint ===
+lint:oxlint: OK (no errors)
+lint:eslint: OK (no errors)

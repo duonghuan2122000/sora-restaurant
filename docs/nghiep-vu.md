@@ -132,6 +132,8 @@ Chủ quán tự sửa món và giá trên trang quản trị (dùng tốt trên
   - API cấu hình (B-06): `GET /branches/{id}/hours` (Owner, Manager chi nhánh được giao) trả `opening_hours`, `holidays`, `open`, `next_open`; `PUT /branches/{id}/hours` chỉ Owner, thay cả hai trường (`opening_hours: null` = mở cả ngày). Mỗi ca `HH:MM`, `open` khác `close`, tối đa 4 ca/ngày, ca cùng ngày không chồng nhau; lưu luôn đủ 7 khóa, ca sắp theo giờ mở; ngày nghỉ bỏ trùng, sắp tăng dần, tối đa 400. Lỗi 422 theo khóa `opening_hours.<thứ>`/`holidays`. Ghi nhật ký `branch.hours.update`. Màn `/admin/branches` có nút "Giờ mở cửa" mở hộp thoại (Owner sửa, Manager chỉ xem).
 - Nhân viên: màn danh sách (A-10) `/admin/staff` cho Owner/Manager — lọc vai trò, chi nhánh, trạng thái, tìm theo tên/email/điện thoại, phân trang; Staff/Kitchen không vào được. Thêm/sửa/khóa ở A-11.
 - Cấu hình theo chi nhánh: bật/tắt cho khách tự gọi món (tắt = menu chỉ để xem), tự động xác nhận đơn, ngưỡng cảnh báo bếp.
+  - API (B-07): `GET /branches/{id}/settings` (Owner, Manager chi nhánh được giao) trả `ordering_enabled`, `auto_confirm`, `kitchen_alert_minutes`; `PUT /branches/{id}/settings` chỉ Owner, thay cả ba trường cùng lúc (gửi thiếu trường nào cũng bị 422, tránh hiểu sai trạng thái đang có). Ngưỡng cảnh báo bếp là số nguyên 1–240 phút, mặc định 15. Ghi nhật ký `branch.settings.update`. Việc dùng `ordering_enabled`/`auto_confirm` để chặn gọi món/bỏ xác nhận và dùng ngưỡng để đổi màu thẻ đơn bếp (K-05) nằm ở các hạng mục khác, B-07 chỉ lưu cấu hình.
+  - Màn `/admin/branches` có nút "Vận hành" mở hộp thoại 2 lựa chọn bật/tắt + 1 ô số; Owner sửa, Manager chỉ xem.
 
 **4.7 Đa chi nhánh / cửa hàng**
 
@@ -250,7 +252,7 @@ Hệ thống dùng riêng cho một chuỗi (không phải SaaS) nên không c�
 | Bảng | Trường chính | Ghi chú |
 | --- | --- | --- |
 | brand_settings | name, logo_url, cover_url, brand_color | 1 bản ghi duy nhất |
-| branches | id, code, name, address, phone, opening_hours (JSON), holidays (JSON), ordering_enabled, auto_confirm, status | auto_confirm mặc định false; status: active / paused / closed |
+| branches | id, code, name, address, phone, opening_hours (JSON), holidays (JSON), ordering_enabled, auto_confirm, kitchen_alert_minutes, status | auto_confirm mặc định false; kitchen_alert_minutes mặc định 15 (1–240); status: active / paused / closed |
 | users | id, name, phone/email, password_hash, role, active | role: owner / manager / staff / kitchen |
 | user_branches | user_id, branch_id, station | Chi nhánh được giao; station cho vai trò bếp |
 | areas | id, branch_id, name, name_key, sort | Khu vực; `name_key` = tên chữ thường, unique theo chi nhánh; xóa cứng, còn bàn thì không xóa |

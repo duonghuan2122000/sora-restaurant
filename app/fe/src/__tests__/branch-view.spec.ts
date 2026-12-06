@@ -21,6 +21,7 @@ const mk = (id: number, code: string, name: string): lib.Branch => ({
   status: 'active',
   ordering_enabled: true,
   auto_confirm: false,
+  kitchen_alert_minutes: 15,
 })
 
 async function mountAs(role: AuthRole) {
