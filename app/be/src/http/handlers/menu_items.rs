@@ -292,6 +292,7 @@ pub async fn update(
     .await?;
 
     let after = find(id).await?;
+    rules::record_price_change(id, None, Some(before.price), after.price, user.id).await?;
     audit::record(
         AuditEntry::new("menu_item.update", "menu_item")
             .user(user.id)

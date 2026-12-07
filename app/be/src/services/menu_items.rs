@@ -140,6 +140,27 @@ pub async fn soft_delete(id: i64) -> laravel::Result<bool> {
     Ok(affected > 0)
 }
 
+/// Q-01: ghi lịch sử đổi giá (`branch_id` = None là giá chung) nếu giá thực sự thay đổi.
+/// Không ghi khi `before` là None (món/giá riêng vừa được tạo, chưa có giá cũ để so sánh) hoặc giá không đổi.
+pub async fn record_price_change(
+    item_id: i64,
+    branch_id: Option<i64>,
+    before: Option<i64>,
+    after: i64,
+    changed_by: i64,
+) -> laravel::Result<()> {
+    if before == Some(after) || before.is_none() {
+        return Ok(());
+    }
+    db::query!(
+        "INSERT INTO price_history (item_id, branch_id, old_price, new_price, changed_by, changed_at) \
+         VALUES ({item_id}, {branch_id}, {before}, {after}, {changed_by}, CURRENT_TIMESTAMP)"
+    )
+    .insert()
+    .await?;
+    Ok(())
+}
+
 /// Thứ tự mới phải gồm đúng các mã hiện có, mỗi mã một lần (dùng cho sắp xếp danh mục và món).
 pub fn check_order(ids: &[i64], existing: &[i64]) -> Result<(), &'static str> {
     let mut sent = ids.to_vec();
