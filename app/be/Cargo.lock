@@ -4068,6 +4068,7 @@ dependencies = [
  "mimalloc",
  "serde",
  "serde_json",
+ "tokio",
  "webp",
 ]
 
