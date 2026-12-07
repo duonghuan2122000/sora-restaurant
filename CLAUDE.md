@@ -35,3 +35,11 @@ app/fe/       Frontend — Vue 3 (create-vue) + shadcn-vue (xem app/fe/CLAUDE.md
 ## Tự động hóa trình duyệt
 
 Dùng `agent-browser` cho tự động hóa trình duyệt. Trước lần dùng đầu tiên, chạy `agent-browser skills get core` và làm theo hướng dẫn.
+
+## Tiết kiệm token khi làm việc
+
+- **`gh api` luôn lọc output**: thêm `--jq '{...các field cần}'` (vd. `{number, html_url}`, `{merged, sha}`), không bao giờ in nguyên JSON đầy đủ của PR/repo vào context.
+- **Kiểm tra cấu hình/CI liên quan trước khi quyết định**, đặc biệt khi chọn engine/phiên bản công cụ (vd. `grep` nhanh `.github/workflows/*.yml` trước khi chọn MySQL hay MariaDB) — tránh phải sửa lại, tốn thêm một lượt gọi tool + commit.
+- **Không gọi lại skill `/sora-git-commit` cho mỗi commit nhỏ liên tiếp trong cùng phiên**: chỉ cần nạp quy ước (tiếng Việt, không dòng attribution AI, cấu trúc subject/body) một lần; các commit nhỏ tiếp theo trong cùng phiên áp dụng trực tiếp bằng `git commit` qua Bash.
+- **Bỏ qua bước chờ + kiểm tra `mergeable_state` trước khi merge** nếu PR chỉ đổi tài liệu/cấu hình (không đụng code) — merge thẳng bằng `gh api -X PUT .../merge`.
+- Khi đọc file dài (`docs/lo-trinh.md`, trang wiki) chỉ để tìm/sửa một đoạn nhỏ: `Grep` để định vị trước, chỉ `Read` đúng đoạn (`offset`/`limit`) thay vì đọc cả file.
