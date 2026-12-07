@@ -43,3 +43,4 @@ Dùng `agent-browser` cho tự động hóa trình duyệt. Trước lần dùng
 - **Không gọi lại skill `/sora-git-commit` cho mỗi commit nhỏ liên tiếp trong cùng phiên**: chỉ cần nạp quy ước (tiếng Việt, không dòng attribution AI, cấu trúc subject/body) một lần; các commit nhỏ tiếp theo trong cùng phiên áp dụng trực tiếp bằng `git commit` qua Bash.
 - **Bỏ qua bước chờ + kiểm tra `mergeable_state` trước khi merge** nếu PR chỉ đổi tài liệu/cấu hình (không đụng code) — merge thẳng bằng `gh api -X PUT .../merge`.
 - Khi đọc file dài (`docs/lo-trinh.md`, trang wiki) chỉ để tìm/sửa một đoạn nhỏ: `Grep` để định vị trước, chỉ `Read` đúng đoạn (`offset`/`limit`) thay vì đọc cả file.
+- **Câu trả lời cho người dùng: ngắn gọn.** Chỉ báo kết quả cuối + việc cần làm tiếp (nếu có); không liệt kê lại các bước đã làm, không dán lại số liệu/JSON đã hiện ra ở tool result, không lặp lại thông tin đã báo ở lượt trước.
