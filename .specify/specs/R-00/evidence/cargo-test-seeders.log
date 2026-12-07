@@ -1,0 +1,11 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.23s
+     Running tests/seeders.rs (/root/.cargo/build/laravel-rust/debug/deps/seeders-24b7ead605d077e6)
+
+running 4 tests
+test seed_don_mau_nhieu_ngay_nhieu_chi_nhanh ... ok
+test seed_tao_du_du_lieu_mau ... ok
+test mat_khau_mau_duoc_bam ... ok
+test chay_lai_seed_khong_tao_trung ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.52s
+
