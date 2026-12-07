@@ -29,7 +29,7 @@ Chủ quán tự sửa món/giá trên trang quản trị (dùng tốt trên đi
 | Trạng thái | Có | Đang bán · Tạm hết · Ẩn |
 | Khung giờ bán | Không | Mặc định theo danh mục / cả ngày |
 
-- Sắp thứ tự kéo thả; nhân bản món để tạo nhanh món tương tự.
+- Sắp thứ tự kéo thả; nhân bản món để tạo nhanh món tương tự (C-15: `POST /menu/items/{id}/duplicate`, Owner, chỉ món menu chung — xem [[mon-an-menu]]).
 - Xóa món = **xóa mềm** (`deleted_at`), ẩn khỏi menu, giữ trong lịch sử đơn/báo cáo.
 
 ## Biến thể & tùy chọn thêm
@@ -59,6 +59,7 @@ Một thương hiệu nhiều chi nhánh; menu soạn 1 lần ở cấp thương
 - **Ghi đè theo chi nhánh** (`branch_item_overrides`): bật/tắt bán món, giá riêng, trạng thái Tạm hết riêng (cột `sold_out`, độc lập với `enabled`; Owner/Manager/Staff/Kitchen của chi nhánh đều đặt được — E-05), khung giờ bán riêng; (`branch_option_overrides`): hết tùy chọn riêng (vd. chi nhánh A hết trân châu).
 - **Món riêng chi nhánh**: xem page riêng [[mon-rieng-va-duyet]].
 - **Giá hiệu lực** = `COALESCE(branch_item_overrides.price, menu_items.price)`. Đổi giá chung **không ghi đè** chi nhánh đã có giá riêng (BR-13); trang quản trị hiện rõ chi nhánh dùng giá riêng, cho "Trở về giá chung".
+- **Sửa giá riêng chi nhánh là ghi nguyên tử** (E-13, sau khi phát hiện lỗi 500 khi 2 request sửa giá cùng món/chi nhánh cùng lúc): `branch_item_prices::update` dùng 1 câu `INSERT ... ON DUPLICATE KEY UPDATE` thay vì `SELECT COUNT` rồi rẽ nhánh INSERT/UPDATE (khoảng hở đọc-rồi-ghi cũ). Các API ghi đè theo chi nhánh khác cùng pattern cũ (`branch_item_overrides.rs`, `branch_item_sold_out.rs`) **chưa sửa**, có thể gặp race tương tự — áp dụng cùng cách khi phát hiện lỗi 500 tương tự. Chi tiết kỹ thuật (bug query builder, test đồng thời): [[kien-truc-cong-nghe]].
 - **Món mới trong menu chung**: Owner chọn áp dụng tất cả hay một số chi nhánh; mặc định tất cả.
 - **Đổi giá hàng loạt** chọn phạm vi: giá chung, hoặc giá riêng một/nhiều chi nhánh.
 - **Sao chép chi nhánh**: tạo chi nhánh mới từ chi nhánh có sẵn (ghi đè menu, khu vực, cấu hình) — thuộc **Giai đoạn 2**, chưa chia nhỏ (xem [[lo-trinh-trien-khai]] mục 8).

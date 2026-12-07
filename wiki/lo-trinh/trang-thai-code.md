@@ -147,6 +147,9 @@ N-01 (spike xác thực cookie session) đã xong. Code mới: BE có bảng `us
 - B-09 xong (PR #85): FE nút Tạm đóng/Mở lại (chỉ Owner) ở `BranchListView.vue`; `ScanView` hiện "Quán đang tạm nghỉ" khi `branch_unavailable`; `lib/branches.ts` thêm `pauseBranch`/`reopenBranch`.
 - H-06 xong (PR #87): `GET /api/customer/sessions/{token}/orders` (chỉ đọc, `handlers/orders.rs`) trả `session.status`, `batches[].items[]` (snapshot) và `total` không tính món `cancelled`; token sai → 404 `invalid_session_token`; phiên `closed` vẫn đọc được; chưa phân trang/realtime.
 - E-03 xong (PR #86): `GET/PUT/DELETE /branches/{branch}/item-prices[/{item}]` (`handlers/branch_item_prices.rs`), migration thêm `branch_item_overrides.price` (nullable); DELETE = "Trở về giá chung"; giá làm tròn bằng `round_price`; audit `branch_item.price`. Test cục bộ trên MySQL và CI đều qua.
+- **E-13** xong (PR #117): sửa race condition trong `branch_item_prices::update` (2 request cùng sửa giá → lỗi 500) — đổi sang 1 câu `INSERT ... ON DUPLICATE KEY UPDATE`; test `tokio::join!` 2 request đồng thời. Phát hiện bug `db::table().upsert()` của laravel-rust 0.1.6 dưới tải đồng thời — xem [[kien-truc-cong-nghe]]. Pattern cũ (SELECT COUNT + rẽ nhánh) còn ở `branch_item_overrides.rs`, `branch_item_sold_out.rs`, chưa sửa. Chi tiết nghiệp vụ: [[menu-va-da-chi-nhanh]].
+- **C-15** xong (PR #116): `POST /menu/items/{id}/duplicate` nhân bản món menu chung (Owner) + nút FE ở `/admin/menu/items`. Phát hiện phụ: CORS thiếu `menu/*` trong `cors.rs` — chưa sửa, xem [[mon-an-menu]].
+- **F-04** xong (PR #115, FE): `app/fe/src/lib/customerMenu.ts` — type `MenuItem`/`MenuCategory`/`CustomerMenu` + dữ liệu giả `fakeCustomerMenu`, chuẩn bị cho F-05…F-12. Xem [[kien-truc-cong-nghe]].
 
 ## Batch 2026-12-06 (4): C-07, RT-03
 

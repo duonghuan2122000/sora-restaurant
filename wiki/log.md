@@ -192,3 +192,6 @@ Nguồn: wiki-note của `feature/C-07`, `feature/RT-03`. Cập nhật [[thoi-gi
 
 ## [2026-12-06] ingest | Batch C-10, E-02, E-11
 Nguồn: wiki-note của `feature/C-10`, `feature/E-02`, `feature/E-11`. Cập nhật [[trang-thai-code]]; đánh ✅ 3 hạng mục và tick checklist mục 10 trong `docs/lo-trinh.md`.
+
+## [2026-12-07] ingest | Batch E-13, C-15, F-04
+Nguồn: wiki-note của `feature/E-13`, `feature/C-15`, `feature/F-04`. E-13 sửa race condition `branch_item_prices::update` (ghi nguyên tử `ON DUPLICATE KEY UPDATE`), phát hiện bug `db::table().upsert()` của laravel-rust 0.1.6 dưới tải đồng thời. C-15 thêm nhân bản món menu chung, phát hiện phụ lỗ hổng CORS (`menu/*` thiếu trong `cors.rs`, chưa sửa). F-04 thêm type + dữ liệu giả FE `customerMenu.ts` cho menu khách. Cập nhật [[menu-va-da-chi-nhanh]], [[mon-an-menu]], [[kien-truc-cong-nghe]], [[trang-thai-code]]; đánh ✅ 3 hạng mục và tick checklist mục 10 trong `docs/lo-trinh.md`.
