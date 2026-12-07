@@ -111,6 +111,7 @@ pub async fn update(
         .insert()
         .await?;
     }
+    rules::record_price_change(item, Some(branch), before.or(Some(base)), price, user.id).await?;
     log(user.id, branch, item, before, Some(price)).await?;
     Ok(Json(ItemPrice {
         branch_id: branch,
@@ -136,6 +137,7 @@ pub async fn destroy(
         )
         .update()
         .await?;
+        rules::record_price_change(item, Some(branch), before, base, user.id).await?;
         log(user.id, branch, item, before, None).await?;
     }
     Ok(Json(ItemPrice {
