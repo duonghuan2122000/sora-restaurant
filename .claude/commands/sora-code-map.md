@@ -1,5 +1,5 @@
 ---
-description: Sinh lại docs/code-map.md — bản đồ đường dẫn file theo thư mục, dùng để tra nhanh thay cho Glob/Grep khi cần biết "có file gì trong module X"
+description: Sinh lại docs/code-map.md — bản đồ đường dẫn file theo thư mục. Chỉ dùng khi đã lạc hướng cấu trúc repo (2-3 lượt Glob chưa tìm ra module), KHÔNG phải bước mặc định trước mỗi lần tìm file
 allowed-tools: Bash(./scripts/gen-code-map.sh), Bash(git:*)
 ---
 
