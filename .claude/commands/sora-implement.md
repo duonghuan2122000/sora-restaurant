@@ -44,6 +44,7 @@ Tham số đầu tiên (`$1`) là **Mã PBI** (bắt buộc) — mã hạng mụ
    - Task nào đã đánh dấu `[x]`/`[X]` (bỏ qua, không làm lại)
 
 5. **Thi công theo từng pha, đúng thứ tự**:
+   - Nếu có plugin/skill `ponytail` trong danh sách skill khả dụng: gọi `Skill ponytail:ponytail` **một lần** trước khi viết code của pha đầu tiên (không cần gọi lại mỗi task) — áp dụng nguyên tắc "đã có helper/service nào trong `app/be/src/services/`, `app/fe/src/lib/` chưa, dùng lại trước khi viết mới" cho toàn bộ hạng mục. Nếu không có skill này (môi trường chưa cài), bỏ qua, không báo lỗi.
    - Hoàn thành trọn vẹn một pha trước khi sang pha kế tiếp.
    - Tôn trọng phụ thuộc: task tuần tự làm theo đúng thứ tự; các task `[P]` có thể xử lý cùng lúc nếu không đụng chung file.
    - Nếu tasks.md có task kiểm thử, viết và chạy test trước khi cài đặt phần tương ứng (TDD).
