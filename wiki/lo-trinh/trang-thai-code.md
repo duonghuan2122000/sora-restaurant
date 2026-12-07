@@ -153,3 +153,10 @@ N-01 (spike xác thực cookie session) đã xong. Code mới: BE có bảng `us
 - **C-07** xong (FE): hộp thoại thêm/sửa món `MenuItemFormDialog.vue` trên `/admin/menu/items`, kiểm tra client theo bảng 4.2 (`lib/menuItems.ts`); BE làm tròn giá và kiểm trùng tên, lỗi 422 hiện dưới ô. Chưa có ảnh (C-08), nhóm tùy chọn (C-12).
 - **RT-03** xong (FE): `useEcho()` + `ConnectionBanner`, xem [[thoi-gian-thuc]].
 - **E-10** xong (BE): `services/effective_menu.rs` `for_branch(branch_id)`, giá = COALESCE(override.price, price), loại món tắt/ẩn/xóa mềm/danh mục ẩn/món riêng chi nhánh khác; chưa có endpoint (E-11), chưa lọc khung giờ và trạng thái duyệt. Test chạy lại trên MariaDB, toàn bộ `cargo test` đạt.
+
+## Batch 2026-12-07: P-01, Q-01, R-00
+
+- **P-01** xong (BE): migration cột `menu_items.approval_status` (default `approved`) + bảng `item_approvals` (`item_id`, `proposed` JSON/text, `submitted_by`, `submitted_at`, `decision`, `decided_by`, `decided_at`, `reject_reason`); chỉ migration + 1 test tích hợp, chưa API/UI. Chi tiết: [[mon-rieng-va-duyet]], [[mo-hinh-du-lieu]].
+- **Q-01** xong (BE): bảng `price_history` (`item_id`, `branch_id` null=giá chung, `old_price`, `new_price`, `changed_by`, `changed_at`) + hàm dùng chung `record_price_change` trong `services/menu_items.rs`, gọi từ `menu_items::update` (C-04) và `branch_item_prices::update`/`destroy` (E-03, gồm "trở về giá chung"); không ghi khi món vừa tạo hoặc giá không đổi. Chưa có API đọc (Q-02). Chi tiết: [[mo-hinh-du-lieu]].
+- **R-00** xong (BE): seeder `orders()` (`database/seeders/orders.rs`) sinh `table_sessions` đã đóng kèm `order_batches`/`order_items` trên 10 ngày × 2 chi nhánh, có món `served` và `cancelled`, 1 ngày trống và 1 phiên doanh thu = 0 làm trường hợp biên; idempotent qua `idempotency_key` tiền tố `seed-r00-`, nối vào seeder tổng `database()`. Chi tiết: [[bao-cao]].
+- Cả 3 hạng mục tự cài MySQL/MariaDB cục bộ trong sandbox CI để chạy `cargo test` (chưa có sẵn DB test).
