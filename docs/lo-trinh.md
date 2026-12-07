@@ -117,6 +117,7 @@ Phần lớn độc lập với nhau, làn nào cũng bắt đầu được ngay
 | ✅ A-12 | Thu hồi phiên đăng nhập đang mở khi khóa tài khoản hoặc đặt lại mật khẩu (đóng FR-003 của A-09) | BE | 2 | A-09 | Khóa hoặc đặt lại mật khẩu → mọi phiên đang mở của người đó bị đăng xuất ở yêu cầu kế tiếp, kể cả phiên đã đăng nhập từ trước; có test; phiên của người khác không bị ảnh hưởng |
 | ✅ A-13 | Chốt ngưỡng khóa đăng nhập sai và đưa bộ đếm sang kho dùng chung | BE | 2 | A-02 | Chủ dự án xác nhận ngưỡng hiện tại (5 lần / tài khoản + IP, 20 lần / IP, trong 15 phút) hoặc đổi, rồi ghi vào `yeu-cau-phi-chuc-nang.md`; bộ đếm không mất khi khởi động lại và dùng chung giữa nhiều tiến trình (database hoặc redis, không còn `CACHE_STORE=memory`); có test |
 | ✅ A-14 | Chụp bằng chứng giao diện trên backend thật: màn chọn chi nhánh và bộ chọn chi nhánh trên thanh trên (A-06) | FE | 1 | A-06, A-07 | Ảnh ở 390 / 820 / 1280 px cho `/chon-chi-nhanh` và `BranchSwitcher` (admin + KDS) với tài khoản được giao nhiều chi nhánh từ seeder, lưu ở `.specify/specs/A-06/evidence/`; ghi lỗi nếu có |
+| A-15 | (nice-to-have, để sau) Giảm khoảng hở đọc-rồi-ghi ở giới hạn đăng nhập sai | BE | 1 | A-13 | `rate_limit::check` rồi `rate_limit::hit` có khoảng hở nhỏ khi nhiều request sai cùng IP gửi song song; chỉ làm nếu thực tế gặp tấn công dò mật khẩu, không ưu tiên ở quy mô hiện tại (phát hiện ở audit 2026-12-07) |
 
 ### Làn B — Thương hiệu & chi nhánh · Bảng: `brand_settings`, `branches`
 
@@ -186,6 +187,8 @@ Phần lớn độc lập với nhau, làn nào cũng bắt đầu được ngay
 | ✅ E-10 | Truy vấn menu hiệu lực của chi nhánh | BE | 3 | E-03, E-05, C-11 | Giá = `COALESCE(override.price, price)`; bỏ món tắt/ẩn; test nhiều trường hợp |
 | ✅ E-11 | Endpoint menu khách + cache theo chi nhánh + xóa cache khi đổi | BE | 3 | E-10 | Hợp đồng type `menu.ts` chốt ở đây |
 | E-12 | "Tự mở bán lại đầu ngày mai": cờ + job | BE+FE | 3 | E-05 | Chạy theo giờ VN, có test |
+| E-13 | Sửa race condition khi 2 người cùng sửa giá riêng một món (lỗi 500) | BE | 1 | E-03 | `update` (branch_item_prices.rs) đổi từ `SELECT COUNT` + rẽ nhánh INSERT/UPDATE sang `INSERT ... ON DUPLICATE KEY UPDATE`; test 2 request đồng thời cùng branch_id+item_id không lỗi 500 (phát hiện ở audit 2026-12-07) |
+| E-14 | Tránh ghi audit trùng khi "trở về giá chung" chạy đồng thời | BE | 1 | E-03 | `destroy` (branch_item_prices.rs) thêm `WHERE price IS NOT NULL` vào UPDATE, chỉ ghi `audit_logs`/`record_price_change` khi rows_affected ≥ 1; test 2 request đồng thời chỉ sinh 1 dòng audit (phát hiện ở audit 2026-12-07) |
 
 ### Làn F — Khách xem menu & giỏ · Bảng: `table_sessions` (tạo phiên)
 
@@ -403,6 +406,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [x] `A-12` — Thu hồi phiên đăng nhập đang mở khi khóa tài khoản hoặc đặt lại mật khẩu
 - [x] `A-13` — Chốt ngưỡng khóa đăng nhập sai và đưa bộ đếm sang kho dùng chung
 - [x] `A-14` — Chụp bằng chứng giao diện trên backend thật: màn chọn chi nhánh và bộ chọn chi nhánh (A-06)
+- [ ] `A-15` — (nice-to-have) Giảm khoảng hở đọc-rồi-ghi ở giới hạn đăng nhập sai
 
 ### Làn B — Thương hiệu & chi nhánh
 
@@ -462,6 +466,8 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [x] `E-10` — Truy vấn menu hiệu lực của chi nhánh
 - [x] `E-11` — Endpoint menu khách + cache theo chi nhánh + xóa cache khi đổi
 - [ ] `E-12` — "Tự mở bán lại đầu ngày mai": cờ + job
+- [ ] `E-13` — Sửa race condition khi 2 người cùng sửa giá riêng một món (lỗi 500)
+- [ ] `E-14` — Tránh ghi audit trùng khi "trở về giá chung" chạy đồng thời
 
 ### Làn F — Khách xem menu & giỏ
 
