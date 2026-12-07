@@ -89,28 +89,17 @@ pub async fn update(
     };
     let price = rules::round_price(raw).map_err(invalid)?;
     let base = base_price(item).await?;
-    let exists =
-        db::query!("SELECT COUNT(*) FROM branch_item_overrides WHERE branch_id = {branch} AND item_id = {item}")
-            .scalar::<i64>()
-            .await?
-            .unwrap_or(0);
     let before = current(branch, item).await?;
 
-    if exists > 0 {
-        db::query!(
-            "UPDATE branch_item_overrides SET price = {price}, updated_at = CURRENT_TIMESTAMP \
-             WHERE branch_id = {branch} AND item_id = {item}"
-        )
-        .update()
-        .await?;
-    } else {
-        db::query!(
-            "INSERT INTO branch_item_overrides (branch_id, item_id, price, created_at, updated_at) \
-             VALUES ({branch}, {item}, {price}, NOW(), NOW())"
-        )
-        .insert()
-        .await?;
-    }
+    // INSERT ... ON DUPLICATE KEY UPDATE (dựa trên unique key branch_id+item_id, migration E-01):
+    // tránh race condition giữa SELECT COUNT và INSERT khi 2 request cùng sửa giá đồng thời.
+    db::query!(
+        "INSERT INTO branch_item_overrides (branch_id, item_id, price, created_at, updated_at) \
+         VALUES ({branch}, {item}, {price}, NOW(), NOW()) \
+         ON DUPLICATE KEY UPDATE price = VALUES(price), updated_at = NOW()"
+    )
+    .insert()
+    .await?;
     rules::record_price_change(item, Some(branch), before.or(Some(base)), price, user.id).await?;
     log(user.id, branch, item, before, Some(price)).await?;
     Ok(Json(ItemPrice {

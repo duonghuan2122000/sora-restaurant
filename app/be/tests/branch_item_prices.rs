@@ -126,6 +126,33 @@ async fn dat_gia_rieng_roi_tro_ve_gia_chung(app: Application) -> laravel::Result
 }
 
 #[laravel::test]
+async fn hai_request_dong_thoi_cung_branch_item_khong_loi_500(app: Application) -> laravel::Result<()> {
+    let b = branch("pr-race").await;
+    let item = shared_item("Sữa tươi").await;
+    let owner = login_as(&app, "owner", &[]).await;
+
+    let (r1, r2) = tokio::join!(
+        put_price(&app, &owner, b, item, json!({"price": 20000})),
+        put_price(&app, &owner, b, item, json!({"price": 25000})),
+    );
+    r1.assert_ok();
+    r2.assert_ok();
+
+    let rows: i64 = db::query!("SELECT COUNT(*) FROM branch_item_overrides WHERE branch_id = {b} AND item_id = {item}")
+        .scalar::<i64>()
+        .await?
+        .unwrap_or(0);
+    assert_eq!(rows, 1);
+
+    let price: i64 = db::query!("SELECT price FROM branch_item_overrides WHERE branch_id = {b} AND item_id = {item}")
+        .scalar::<i64>()
+        .await?
+        .unwrap();
+    assert!(price == 20000 || price == 25000);
+    Ok(())
+}
+
+#[laravel::test]
 async fn manager_chi_chi_nhanh_minh_va_staff_bi_chan(app: Application) -> laravel::Result<()> {
     let mine = branch("pr-mine").await;
     let other = branch("pr-other").await;

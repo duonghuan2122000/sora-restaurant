@@ -28,6 +28,9 @@ image = { version = "0.25", default-features = false, features = ["jpeg", "png",
 webp = { version = "0.3", default-features = false }
 
 # Line tables keep panic và backtrace locations nhưng build nhanh hơn, binary nhỏ hơn.
+[dev-dependencies]
+tokio = { version = "1", features = ["macros"] }
+
 [profile.dev]
 debug = "line-tables-only"
 
