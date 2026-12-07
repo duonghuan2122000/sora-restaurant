@@ -13,6 +13,15 @@ Tạo 16 page: `tong-quan-du-an`, `vai-tro-va-quyen`, `luong-khach-goi-mon`, `me
 
 Nhận định chính: dự án mới ở giai đoạn thiết kế xong, **code backend/frontend chỉ là scaffold trần**, chưa có migration/endpoint/màn hình nghiệp vụ nào — chưa bắt đầu Đợt 0 trong lộ trình. `trang-thai-code.md` sẽ cần cập nhật thường xuyên nhất khi code tiến triển.
 
+## [2026-12-07] ingest | Batch R-00, Q-01, P-01 (3 hạng mục chạy song song qua sora-new-features)
+
+Gộp wiki-note của 3 hạng mục thi công song song trong worktree riêng:
+- **R-00**: seeder `orders()` sinh dữ liệu mẫu nhiều ngày/nhiều chi nhánh cho báo cáo.
+- **Q-01**: migration `price_history` + ghi tự động khi đổi giá chung/giá chi nhánh.
+- **P-01**: migration cột `menu_items.approval_status` + bảng `item_approvals` (nền cho làn P — món riêng & duyệt).
+
+Cập nhật page: `bao-cao.md`, `mon-rieng-va-duyet.md`, `mo-hinh-du-lieu.md`, `lo-trinh-trien-khai.md`, `trang-thai-code.md`, `index.md`. Cả 3 hạng mục chỉ có migration/seeder BE, chưa có API/UI — P-02 (API Manager tạo/sửa món riêng) và Q-02 (xem lịch sử giá) đủ điều kiện làm tiếp.
+
 ## [2026-12-05] reorganize | Chuyển wiki từ cấu trúc phẳng sang cây thư mục theo domain
 
 Theo yêu cầu người dùng: tổ chức lại 16 page từ phẳng ở wiki root sang 4 thư mục domain:

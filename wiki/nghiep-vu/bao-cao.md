@@ -25,5 +25,7 @@ Dành cho Owner/Manager (xem [[vai-tro-va-quyen]]).
 ## Lộ trình
 MVP chỉ cần R-00…R-03 (doanh thu theo ngày/tuần/tháng của 1 chi nhánh). Top món, báo cáo hủy, thời gian phục vụ, tổng hợp/so sánh chi nhánh thuộc Đợt 4 — Làn R. Xem [[lo-trinh-trien-khai]].
 
+**R-00 xong** (2026-12-07): seeder `orders()` (`app/be/database/seeders/orders.rs`) sinh dữ liệu mẫu nền cho báo cáo — 10 ngày × 2 chi nhánh, `table_sessions` đã `closed` kèm `order_batches`/`order_items` (đa số `served`, một số `cancelled`), có trường hợp biên (1 ngày trống, 1 phiên doanh thu = 0). Mở đường cho R-01/R-04/R-06/R-07. Xem [[trang-thai-code]].
+
 ## Liên quan
 [[xu-ly-don-va-kds]] (nguồn dữ liệu: order_items đã phục vụ) · [[vai-tro-va-quyen]] (Owner vs Manager scope) · [[mo-hinh-du-lieu]] (`order_batches`, `order_items`, `table_sessions`)
