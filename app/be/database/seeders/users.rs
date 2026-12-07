@@ -38,7 +38,7 @@ pub async fn users() -> laravel::Result<()> {
         if existing.is_none() {
             let password = hash::make(SAMPLE_PASSWORD).await?;
             db::query!(
-                "INSERT INTO users (name, email, phone, role, active, password) VALUES ({name}, {email}, {phone}, {role}, true, {password})"
+                "INSERT INTO users (name, email, phone, role, active, password, created_at, updated_at) VALUES ({name}, {email}, {phone}, {role}, true, {password}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)"
             )
             .insert()
             .await?;
