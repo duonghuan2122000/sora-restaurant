@@ -149,6 +149,8 @@ pub fn routes(route: &mut Router) {
             route.put("/menu/items/{id}", menu_items::update);
             route.delete("/menu/items/{id}", menu_items::destroy);
             route.patch("/menu/items/{id}/status", menu_item_status::update);
+            // Nhân bản món (C-15).
+            route.post("/menu/items/{id}/duplicate", menu_items::duplicate);
             // Gắn/bỏ/sắp nhóm tùy chọn vào món (C-11).
             route.get("/menu/items/{id}/option-groups", item_option_groups::index);
             route.post("/menu/items/{id}/option-groups", item_option_groups::attach);

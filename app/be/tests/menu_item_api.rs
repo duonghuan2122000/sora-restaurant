@@ -261,6 +261,145 @@ async fn sua_tung_phan_chuyen_danh_muc_va_audit(app: Application) -> laravel::Re
     Ok(())
 }
 
+/// C-15: nhân bản món (cả nhóm tùy chọn gắn vào, C-11).
+#[laravel::test]
+async fn nhan_ban_mon_sao_du_thuoc_tinh_va_nhom_tuy_chon(app: Application) -> laravel::Result<()> {
+    let owner = login_as(&app, "owner").await?;
+    let cat = category(&app, &owner, "Đồ uống").await;
+    let mut body = item(cat, "Trà sữa");
+    body["compare_price"] = json!(60000);
+    body["description"] = json!("Trà sữa trân châu");
+    body["labels"] = json!(["new", "best"]);
+    body["status"] = json!("sold_out");
+    let id = create_ok(&app, &owner, body).await;
+
+    let group_x = app
+        .post("/menu/option-groups")
+        .with_cookies_from(&owner)
+        .header("Accept", "application/json")
+        .json(json!({"name": "Mức đường", "min_select": 1, "max_select": 1}))
+        .await
+        .json()["id"]
+        .as_i64()
+        .unwrap();
+    let group_y = app
+        .post("/menu/option-groups")
+        .with_cookies_from(&owner)
+        .header("Accept", "application/json")
+        .json(json!({"name": "Mức đá", "min_select": 1, "max_select": 1}))
+        .await
+        .json()["id"]
+        .as_i64()
+        .unwrap();
+    app.post(format!("/menu/items/{id}/option-groups"))
+        .with_cookies_from(&owner)
+        .header("Accept", "application/json")
+        .json(json!({"group_id": group_x}))
+        .await
+        .assert_status(201);
+    app.post(format!("/menu/items/{id}/option-groups"))
+        .with_cookies_from(&owner)
+        .header("Accept", "application/json")
+        .json(json!({"group_id": group_y}))
+        .await
+        .assert_status(201);
+
+    let res = app
+        .post(format!("/menu/items/{id}/duplicate"))
+        .with_cookies_from(&owner)
+        .header("Accept", "application/json")
+        .await;
+    res.assert_status(201)
+        .assert_json_path("name", "Trà sữa (bản sao)")
+        .assert_json_path("price", 55000)
+        .assert_json_path("compare_price", 60000)
+        .assert_json_path("description", "Trà sữa trân châu")
+        .assert_json_path("labels", json!(["new", "best"]))
+        .assert_json_path("status", "on_sale")
+        .assert_json_path("category_id", cat);
+    let new_id = res.json()["id"].as_i64().unwrap();
+    assert_ne!(new_id, id);
+
+    let groups = app
+        .get(format!("/menu/items/{new_id}/option-groups"))
+        .with_cookies_from(&owner)
+        .header("Accept", "application/json")
+        .await;
+    groups
+        .assert_ok()
+        .assert_json_path("0.id", group_x)
+        .assert_json_path("1.id", group_y);
+
+    let audits = db::query!("SELECT COUNT(*) FROM audit_logs WHERE action = 'menu_item.duplicate'")
+        .scalar::<i64>()
+        .await?
+        .unwrap_or(0);
+    assert_eq!(audits, 1);
+    Ok(())
+}
+
+#[laravel::test]
+async fn nhan_ban_mon_ten_qua_dai_bi_tu_choi(app: Application) -> laravel::Result<()> {
+    let owner = login_as(&app, "owner").await?;
+    let cat = category(&app, &owner, "A").await;
+    let long_name = "ố".repeat(70); // 70 + " (bản sao)" (10) = 80 (vừa đủ)
+    let id = create_ok(&app, &owner, item(cat, &long_name)).await;
+    app.post(format!("/menu/items/{id}/duplicate"))
+        .with_cookies_from(&owner)
+        .header("Accept", "application/json")
+        .await
+        .assert_status(201);
+
+    let too_long = "ố".repeat(71); // 71 + 10 = 81, vượt 80
+    let id2 = create_ok(&app, &owner, item(cat, &too_long)).await;
+    app.post(format!("/menu/items/{id2}/duplicate"))
+        .with_cookies_from(&owner)
+        .header("Accept", "application/json")
+        .await
+        .assert_status(422);
+    Ok(())
+}
+
+#[laravel::test]
+async fn nhan_ban_mon_da_xoa_tra_404(app: Application) -> laravel::Result<()> {
+    let owner = login_as(&app, "owner").await?;
+    let cat = category(&app, &owner, "A").await;
+    let id = create_ok(&app, &owner, item(cat, "Phở")).await;
+    app::services::menu_items::soft_delete(id).await?;
+
+    app.post(format!("/menu/items/{id}/duplicate"))
+        .with_cookies_from(&owner)
+        .header("Accept", "application/json")
+        .await
+        .assert_status(404);
+    app.post("/menu/items/999999/duplicate")
+        .with_cookies_from(&owner)
+        .header("Accept", "application/json")
+        .await
+        .assert_status(404);
+    Ok(())
+}
+
+#[laravel::test]
+async fn nhan_ban_mon_chi_owner_duoc_dung(app: Application) -> laravel::Result<()> {
+    let owner = login_as(&app, "owner").await?;
+    let cat = category(&app, &owner, "A").await;
+    let id = create_ok(&app, &owner, item(cat, "Phở")).await;
+
+    app.post(format!("/menu/items/{id}/duplicate"))
+        .header("Accept", "application/json")
+        .await
+        .assert_status(401);
+
+    let manager = login_as(&app, "manager").await?;
+    app.post(format!("/menu/items/{id}/duplicate"))
+        .with_cookies_from(&manager)
+        .header("Accept", "application/json")
+        .await
+        .assert_status(403);
+    Ok(())
+}
+
 #[laravel::test]
 async fn chi_owner_duoc_dung(app: Application) -> laravel::Result<()> {
     let owner = login_as(&app, "owner").await?;

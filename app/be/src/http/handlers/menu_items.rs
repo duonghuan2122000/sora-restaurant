@@ -304,6 +304,55 @@ pub async fn update(
     Ok(Json(after))
 }
 
+/// POST /menu/items/{id}/duplicate — nhân bản món (C-15): sao thuộc tính + nhóm tùy chọn gắn (C-11),
+/// tên thêm hậu tố " (bản sao)", trạng thái Đang bán, xếp cuối danh mục.
+pub async fn duplicate(
+    Authenticated(user): Authenticated<User>,
+    Params(id): Params<i64>,
+) -> laravel::Result<(StatusCode, Json<Item>)> {
+    let before = find(id).await?;
+    let name = rules::duplicate_name(&before.name).map_err(|m| invalid("name", m))?;
+    let key = name.to_lowercase();
+    let labels = before.labels.join(",");
+    let sort = rules::next_sort(before.category_id).await?;
+    let status = "on_sale";
+
+    db::query!(
+        "INSERT INTO menu_items (category_id, name, name_key, price, compare_price, description, labels, station, \
+         status, time_from, time_to, sort) VALUES ({before.category_id}, {name}, {key}, {before.price}, \
+         {before.compare_price}, {before.description}, {labels}, {before.station}, {status}, {before.time_from}, \
+         {before.time_to}, {sort})"
+    )
+    .insert()
+    .await?;
+
+    let new_id = db::query!(
+        "SELECT MAX(id) FROM menu_items WHERE category_id = {before.category_id} AND name_key = {key} \
+         AND deleted_at IS NULL"
+    )
+    .scalar::<i64>()
+    .await?
+    .unwrap_or_default();
+
+    db::query!(
+        "INSERT INTO item_option_groups (item_id, group_id, sort) \
+         SELECT {new_id}, group_id, sort FROM item_option_groups WHERE item_id = {id}"
+    )
+    .insert()
+    .await?;
+
+    let created = find(new_id).await?;
+    audit::record(
+        AuditEntry::new("menu_item.duplicate", "menu_item")
+            .user(user.id)
+            .entity_id(new_id)
+            .before(json!({"id": before.id, "name": before.name}))
+            .after(json!(created)),
+    )
+    .await?;
+    Ok((StatusCode::CREATED, Json(created)))
+}
+
 #[laravel::query]
 pub struct ItemFilter {
     category_id: Option<i64>,

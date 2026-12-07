@@ -6,6 +6,7 @@ import { ApiError } from '@/lib/api'
 import { fetchCategories, type Category } from '@/lib/categories'
 import {
   MENU_ITEM_STATUSES,
+  duplicateMenuItem,
   fetchMenuItems,
   formatItemStatus,
   formatStation,
@@ -52,6 +53,22 @@ function onSaved() {
   notice.value = dialog.value?.item === null ? 'Đã thêm món.' : 'Đã lưu thay đổi.'
   dialog.value = null
   void load()
+}
+
+const duplicating = ref<number | null>(null)
+
+async function onDuplicate(item: MenuItem) {
+  duplicating.value = item.id
+  error.value = ''
+  try {
+    await duplicateMenuItem(item.id)
+    notice.value = 'Đã nhân bản món.'
+    await load()
+  } catch (e) {
+    error.value = generic(e)
+  } finally {
+    duplicating.value = null
+  }
 }
 
 function clearFilters() {
@@ -129,6 +146,15 @@ onMounted(async () => {
           </span>
           <span class="sora-menu-items__status" :data-status="item.status">{{ formatItemStatus(item.status) }}</span>
           <Button variant="outline" size="sm" data-testid="edit-item" @click="dialog = { item }">Sửa</Button>
+          <Button
+            variant="outline"
+            size="sm"
+            data-testid="duplicate-item"
+            :disabled="duplicating === item.id"
+            @click="onDuplicate(item)"
+          >
+            Nhân bản
+          </Button>
         </div>
       </li>
     </ul>

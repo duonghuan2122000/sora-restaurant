@@ -11,11 +11,16 @@ vi.mock('@/lib/categories', async (orig) => {
 })
 vi.mock('@/lib/menuItems', async (orig) => {
   const actual = await orig<typeof import('@/lib/menuItems')>()
-  return { ...actual, fetchMenuItems: vi.fn<typeof actual.fetchMenuItems>() }
+  return {
+    ...actual,
+    fetchMenuItems: vi.fn<typeof actual.fetchMenuItems>(),
+    duplicateMenuItem: vi.fn<typeof actual.duplicateMenuItem>(),
+  }
 })
 
 const catsMock = vi.mocked(categoriesLib.fetchCategories)
 const itemsMock = vi.mocked(lib.fetchMenuItems)
+const duplicateMock = vi.mocked(lib.duplicateMenuItem)
 
 const cat = (id: number, name: string): categoriesLib.Category => ({
   id,
@@ -137,5 +142,26 @@ describe('MenuItemListView', () => {
     await flushPromises()
     expect(w.text()).toContain('Bún chả')
     expect(w.text()).not.toContain('Kết quả cũ')
+  })
+
+  it('nhân bản món: gọi đúng API, tải lại danh sách và báo thành công', async () => {
+    const w = mountView()
+    await flushPromises()
+    duplicateMock.mockResolvedValue(item(3, 'Phở bò (bản sao)'))
+    itemsMock.mockResolvedValueOnce([item(1, 'Phở bò'), item(2, 'Trà đào'), item(3, 'Phở bò (bản sao)')])
+    await w.findAll('[data-testid="duplicate-item"]')[0]!.trigger('click')
+    await flushPromises()
+    expect(duplicateMock).toHaveBeenCalledWith(1)
+    expect(w.find('[role="status"]').text()).toContain('Đã nhân bản món.')
+    expect(w.findAll('[data-testid="item-row"]')).toHaveLength(3)
+  })
+
+  it('nhân bản món lỗi: hiện thông báo lỗi, không tải lại thành công', async () => {
+    const w = mountView()
+    await flushPromises()
+    duplicateMock.mockRejectedValueOnce(new ApiError(422, 'Tên món tối đa 80 ký tự.', { code: 'validation_error' }))
+    await w.findAll('[data-testid="duplicate-item"]')[0]!.trigger('click')
+    await flushPromises()
+    expect(w.find('[role="alert"]').text()).toContain('Tên món tối đa 80 ký tự.')
   })
 })
