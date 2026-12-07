@@ -161,6 +161,11 @@ pub async fn record_price_change(
     Ok(())
 }
 
+/// Tên bản sao (C-15): hậu tố cố định, vẫn kiểm theo quy tắc tên món.
+pub fn duplicate_name(name: &str) -> Result<String, &'static str> {
+    clean_name(&format!("{name} (bản sao)"))
+}
+
 /// Thứ tự mới phải gồm đúng các mã hiện có, mỗi mã một lần (dùng cho sắp xếp danh mục và món).
 pub fn check_order(ids: &[i64], existing: &[i64]) -> Result<(), &'static str> {
     let mut sent = ids.to_vec();

@@ -166,3 +166,8 @@ export function createMenuItem(input: MenuItemInput): Promise<MenuItem> {
 export function updateMenuItem(id: number, input: MenuItemInput): Promise<MenuItem> {
   return web<MenuItem>(`/menu/items/${id}`, { method: 'PUT', body: JSON.stringify(buildMenuItemPayload(input)) })
 }
+
+/** Nhân bản món (C-15): sao thuộc tính + nhóm tùy chọn gắn vào, tên thêm hậu tố "(bản sao)". */
+export function duplicateMenuItem(id: number): Promise<MenuItem> {
+  return web<MenuItem>(`/menu/items/${id}/duplicate`, { method: 'POST' })
+}
