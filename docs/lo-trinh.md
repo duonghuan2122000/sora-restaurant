@@ -152,7 +152,7 @@ Phần lớn độc lập với nhau, làn nào cũng bắt đầu được ngay
 | C-12 | Phần gắn nhóm tùy chọn trong form món | FE | 2 | C-07, C-11 (hđ) | |
 | ✅ C-13 | API sắp thứ tự danh mục và món | BE | 1 | C-03 | |
 | C-14 | Kéo thả sắp thứ tự (dùng được bằng cảm ứng) | FE | 3 | C-02, C-06, C-13 (hđ) | |
-| C-15 | Nhân bản món (cả nhóm tùy chọn) | BE+FE | 2 | C-11 | Tên thêm "(bản sao)" |
+| ✅ C-15 | Nhân bản món (cả nhóm tùy chọn) | BE+FE | 2 | C-11 | Tên thêm "(bản sao)" |
 | C-16 | Áp dụng món mới cho tất cả hoặc một số chi nhánh | BE+FE | 3 | C-04, E-01 | Mặc định tất cả |
 
 ### Làn D — Khu vực, bàn & QR · Bảng: `areas`, `tables`
@@ -187,7 +187,7 @@ Phần lớn độc lập với nhau, làn nào cũng bắt đầu được ngay
 | ✅ E-10 | Truy vấn menu hiệu lực của chi nhánh | BE | 3 | E-03, E-05, C-11 | Giá = `COALESCE(override.price, price)`; bỏ món tắt/ẩn; test nhiều trường hợp |
 | ✅ E-11 | Endpoint menu khách + cache theo chi nhánh + xóa cache khi đổi | BE | 3 | E-10 | Hợp đồng type `menu.ts` chốt ở đây |
 | E-12 | "Tự mở bán lại đầu ngày mai": cờ + job | BE+FE | 3 | E-05 | Chạy theo giờ VN, có test |
-| E-13 | Sửa race condition khi 2 người cùng sửa giá riêng một món (lỗi 500) | BE | 1 | E-03 | `update` (branch_item_prices.rs) đổi từ `SELECT COUNT` + rẽ nhánh INSERT/UPDATE sang `INSERT ... ON DUPLICATE KEY UPDATE`; test 2 request đồng thời cùng branch_id+item_id không lỗi 500 (phát hiện ở audit 2026-12-07) |
+| ✅ E-13 | Sửa race condition khi 2 người cùng sửa giá riêng một món (lỗi 500) | BE | 1 | E-03 | `update` (branch_item_prices.rs) đổi từ `SELECT COUNT` + rẽ nhánh INSERT/UPDATE sang `INSERT ... ON DUPLICATE KEY UPDATE`; test 2 request đồng thời cùng branch_id+item_id không lỗi 500 (phát hiện ở audit 2026-12-07) |
 | E-14 | Tránh ghi audit trùng khi "trở về giá chung" chạy đồng thời | BE | 1 | E-03 | `destroy` (branch_item_prices.rs) thêm `WHERE price IS NOT NULL` vào UPDATE, chỉ ghi `audit_logs`/`record_price_change` khi rows_affected ≥ 1; test 2 request đồng thời chỉ sinh 1 dòng audit (phát hiện ở audit 2026-12-07) |
 
 ### Làn F — Khách xem menu & giỏ · Bảng: `table_sessions` (tạo phiên)
@@ -199,7 +199,7 @@ F-04…F-12 làm được bằng dữ liệu giả ngay khi hợp đồng của 
 | ✅ F-01 | Migration `table_sessions` | BE | 1 | D-03 | status open / closed / void; token phiên ngẫu nhiên |
 | ✅ F-02 | API quét QR → kiểm tra → mở hoặc tham gia phiên | BE | 3 | F-01, B-05 | Sai token / bàn tắt / chi nhánh tạm đóng → mã lỗi riêng; BR-15 |
 | ✅ F-03 | Khởi tạo phiên ở FE + trang lỗi QR thân thiện | FE | 2 | F-02 (hđ), N-16 | |
-| F-04 | Type + dữ liệu giả menu khách | FE | 1 | E-11 (hđ) | |
+| ✅ F-04 | Type + dữ liệu giả menu khách | FE | 1 | E-11 (hđ) | |
 | F-05 | Đầu trang menu: logo, chi nhánh, bàn, giờ mở cửa, thông báo | FE | 2 | F-04 | |
 | F-06 | Thanh danh mục dính, cuộn tới danh mục | FE | 2 | F-04 | |
 | F-07 | Thẻ món + danh sách món (nhãn, Tạm hết, ảnh lazy-load) | FE | 3 | F-04 | |
@@ -437,7 +437,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [ ] `C-12` — Phần gắn nhóm tùy chọn trong form món
 - [x] `C-13` — API sắp thứ tự danh mục và món
 - [ ] `C-14` — Kéo thả sắp thứ tự (dùng được bằng cảm ứng)
-- [ ] `C-15` — Nhân bản món (cả nhóm tùy chọn)
+- [x] `C-15` — Nhân bản món (cả nhóm tùy chọn)
 - [ ] `C-16` — Áp dụng món mới cho tất cả hoặc một số chi nhánh
 
 ### Làn D — Khu vực, bàn & QR
@@ -466,7 +466,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [x] `E-10` — Truy vấn menu hiệu lực của chi nhánh
 - [x] `E-11` — Endpoint menu khách + cache theo chi nhánh + xóa cache khi đổi
 - [ ] `E-12` — "Tự mở bán lại đầu ngày mai": cờ + job
-- [ ] `E-13` — Sửa race condition khi 2 người cùng sửa giá riêng một món (lỗi 500)
+- [x] `E-13` — Sửa race condition khi 2 người cùng sửa giá riêng một món (lỗi 500)
 - [ ] `E-14` — Tránh ghi audit trùng khi "trở về giá chung" chạy đồng thời
 
 ### Làn F — Khách xem menu & giỏ
@@ -474,7 +474,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [x] `F-01` — Migration `table_sessions`
 - [x] `F-02` — API quét QR → kiểm tra → mở hoặc tham gia phiên
 - [x] `F-03` — Khởi tạo phiên ở FE + trang lỗi QR thân thiện
-- [ ] `F-04` — Type + dữ liệu giả menu khách
+- [x] `F-04` — Type + dữ liệu giả menu khách
 - [ ] `F-05` — Đầu trang menu: logo, chi nhánh, bàn, giờ mở cửa, thông báo
 - [ ] `F-06` — Thanh danh mục dính, cuộn tới danh mục
 - [ ] `F-07` — Thẻ món + danh sách món (nhãn, Tạm hết, ảnh lazy-load)

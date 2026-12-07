@@ -78,6 +78,9 @@ Catalog toàn bộ page trong wiki. Đọc page này trước khi trả lời c�
 | `.specify/specs/G-01/` | 2026-12-06 | Migration + API khách gọi nhân viên (wiki-note, evidence) |
 | `.specify/specs/C-06/` | 2026-12-06 | Màn danh sách món menu chung FE (wiki-note, evidence) |
 | `.specify/specs/D-05/` | 2026-12-06 | Màn bàn + hộp thoại tạo hàng loạt FE (wiki-note, evidence) |
+| `.specify/specs/E-13/` | 2026-12-07 | Sửa race condition sửa giá riêng chi nhánh (wiki-note, evidence) |
+| `.specify/specs/C-15/` | 2026-12-07 | Nhân bản món menu chung (wiki-note, evidence) |
+| `.specify/specs/F-04/` | 2026-12-07 | Type + dữ liệu giả FE menu khách (wiki-note, evidence) |
 | `.specify/specs/H-01/` | 2026-12-06 | Migration `order_batches`, `order_items` (wiki-note, evidence) |
 | `.specify/specs/RT-01/` | 2026-12-06 | Ủy quyền kênh `branch.{id}.service`/`.kitchen` (wiki-note, evidence) |
 | `.specify/specs/C-11/` | 2026-12-06 | Migration `item_option_groups` + API gắn/bỏ/sắp nhóm vào món (wiki-note, evidence) |

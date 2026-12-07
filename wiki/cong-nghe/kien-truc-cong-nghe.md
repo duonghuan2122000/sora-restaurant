@@ -25,6 +25,8 @@ sources: [docs/yeu-cau-phi-chuc-nang.md#1-công-nghệ-sử-dụng, app/be/Cargo
 
 **Tài liệu đúng phiên bản nằm trong crate** (không tin kiến thức sẵn có về framework vì còn mới): `~/.cargo/registry/src/*/laravel-rust-0.1.6/docs/` (cần `cargo fetch` nếu chưa có). Trang web: https://laravel.com/rust/docs
 
+**Bug đã biết (0.1.6, phát hiện ở E-13)**: `db::table().upsert()` của query builder đôi khi sinh INSERT thuần (thiếu `ON DUPLICATE KEY UPDATE`) dưới tải đồng thời thật — tái lập được bằng test 2 request `tokio::join!` ghi cùng khóa. Workaround: dùng raw SQL qua `db::query!("INSERT ... ON DUPLICATE KEY UPDATE ...")` cho mọi upsert cần đúng dưới concurrency, không dùng `db::table().upsert()`, cho tới khi framework fix (theo dõi changelog khi nâng phiên bản). Xem áp dụng thực tế: [[menu-va-da-chi-nhanh]] (sửa giá riêng chi nhánh).
+
 ## Lệnh vận hành
 
 **Backend** (`app/be`):
@@ -47,7 +49,7 @@ npm run build        # gồm type-check
 npm run test:unit
 npm run lint
 ```
-Vue 3 + TypeScript + vue-router + Pinia + Vitest; Tailwind CSS v4; **shadcn-vue** (`components.json`: style new-york, màu neutral, icon lucide). Component UI ở `src/components/ui/`. Gọi backend qua `src/lib/api.ts` (`VITE_API_URL`); WebSocket qua `src/lib/echo.ts`.
+Vue 3 + TypeScript + vue-router + Pinia + Vitest; Tailwind CSS v4; **shadcn-vue** (`components.json`: style new-york, màu neutral, icon lucide). Component UI ở `src/components/ui/`. Gọi backend qua `src/lib/api.ts` (`VITE_API_URL`); WebSocket qua `src/lib/echo.ts`. `src/lib/*.ts` còn chứa type + helper theo domain dùng chung FE (vd. `menuItems.ts`, và từ F-04 `customerMenu.ts` — type `MenuItem`/`MenuCategory`/`CustomerMenu` phản chiếu hợp đồng JSON `GET /api/customer/sessions/{token}/menu` (E-11) + dữ liệu giả `fakeCustomerMenu` tĩnh trong code, dùng để dựng UI menu khách F-05…F-12 trước khi nối API thật; không thêm trường ngoài hợp đồng E-11).
 
 Nếu `npm install` (npm 10) lỗi `Cannot read properties of null (reading 'edgesOut')`, dùng `npx npm@11 install`. Thêm component shadcn-vue: `npx shadcn-vue@latest add <tên>`.
 
