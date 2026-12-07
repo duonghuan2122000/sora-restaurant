@@ -27,5 +27,8 @@ Nháp (draft) → Chờ duyệt (pending) → Đã duyệt (approved) | Từ ch�
 ## Đối chiếu với prototype
 `prototype/index.html` có dữ liệu mẫu minh họa đúng luồng này (hàm `seed()`): món `x2` "Bánh xèo miền Tây" ở trạng thái `pending`, món `x4` "Sinh tố bơ" ở trạng thái `rejected` kèm `reason`, món `x5` "Cà phê muối" đã `approved` nhưng có `draft` (đề xuất sửa giá/mô tả chờ duyệt lại) — khớp đúng nghiệp vụ "sửa món đã duyệt phải duyệt lại, khách vẫn thấy bản cũ trong lúc chờ".
 
+## Trạng thái triển khai thực tế
+**P-01 xong** (2026-12-07): migration nền — cột `menu_items.approval_status` (mặc định `approved`, không phá món hiện có) và bảng `item_approvals` đã thành schema thật (`app/be/database/migrations/2026_12_07_000001_alter_menu_items_add_approval_status.rs`, `..._000002_create_item_approvals_table.rs`). Chỉ migration, chưa có API/UI (P-02 tiếp theo: Manager tạo/sửa món riêng, gửi duyệt). `decision`/`reject_reason` không ràng buộc ở CSDL — bắt buộc lý do khi từ chối sẽ validate ở tầng ứng dụng (P-04). Xem [[trang-thai-code]].
+
 ## Liên quan
-[[vai-tro-va-quyen]] (Manager đề xuất, Owner duyệt) · [[menu-va-da-chi-nhanh]] · [[mo-hinh-du-lieu]] (`item_approvals`) · [[lo-trinh-trien-khai]] (Làn P, đợt 4 — chưa triển khai)
+[[vai-tro-va-quyen]] (Manager đề xuất, Owner duyệt) · [[menu-va-da-chi-nhanh]] · [[mo-hinh-du-lieu]] (`item_approvals`) · [[lo-trinh-trien-khai]] (Làn P, đợt 4 — P-01 xong, P-02…P-08 chưa triển khai)

@@ -294,7 +294,7 @@ Có thể bắt đầu sau N-05; mỗi hạng mục chỉ thêm một nhóm sự
 
 | Mã | Hạng mục | Phạm vi | Giờ | Phụ thuộc | Tiêu chí xong |
 | --- | --- | --- | --- | --- | --- |
-| R-00 | Seeder đơn mẫu nhiều ngày, nhiều chi nhánh | BE | 3 | H-01 | |
+| ✅ R-00 | Seeder đơn mẫu nhiều ngày, nhiều chi nhánh | BE | 3 | H-01 | |
 | R-01 | API doanh thu theo ngày của chi nhánh | BE | 3 | R-00 | Manager chỉ thấy chi nhánh mình (**MVP**) |
 | R-02 | Màn doanh thu theo ngày | FE | 3 | R-01 (hđ) | **MVP** |
 | R-03 | Theo tuần/tháng, số phiên, số món, trung bình/bàn | BE+FE | 2 | R-02 | **MVP** |
@@ -310,7 +310,7 @@ Có thể bắt đầu sau N-05; mỗi hạng mục chỉ thêm một nhóm sự
 
 | Mã | Hạng mục | Phạm vi | Giờ | Phụ thuộc | Tiêu chí xong |
 | --- | --- | --- | --- | --- | --- |
-| Q-01 | Migration `price_history` + ghi khi đổi giá chung và giá chi nhánh | BE | 2 | C-04, E-03 | |
+| ✅ Q-01 | Migration `price_history` + ghi khi đổi giá chung và giá chi nhánh | BE | 2 | C-04, E-03 | |
 | Q-02 | Xem lịch sử giá của món | FE | 2 | Q-01 (hđ) | Thời điểm, người sửa, cũ → mới |
 | Q-03 | API đổi giá chung kèm danh sách chi nhánh đang giữ giá riêng | BE | 2 | Q-01 | BR-13: tùy chọn áp đè lên giá riêng |
 | Q-04 | Màn xác nhận đổi giá chung (BR-13) | FE | 2 | Q-03 (hđ) | |
@@ -321,7 +321,7 @@ Có thể bắt đầu sau N-05; mỗi hạng mục chỉ thêm một nhóm sự
 
 | Mã | Hạng mục | Phạm vi | Giờ | Phụ thuộc | Tiêu chí xong |
 | --- | --- | --- | --- | --- | --- |
-| P-01 | Migration `item_approvals`, cột `approval_status` | BE | 2 | C-03 | |
+| ✅ P-01 | Migration `item_approvals`, cột `approval_status` | BE | 2 | C-03 | |
 | P-02 | API Manager tạo/sửa món riêng ở trạng thái Nháp, gửi duyệt | BE | 3 | P-01, A-05 | Món riêng không hiện ở chi nhánh khác |
 | P-03 | Màn món riêng của chi nhánh (Manager) | FE | 3 | P-02 (hđ), C-07 | Hiện trạng thái và lý do từ chối |
 | P-04 | API Owner duyệt / từ chối (bắt buộc lý do) | BE | 2 | P-02, N-10 | Ghi nhật ký |
@@ -546,7 +546,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 
 ### Làn R — Báo cáo
 
-- [ ] `R-00` — Seeder đơn mẫu nhiều ngày, nhiều chi nhánh
+- [x] `R-00` — Seeder đơn mẫu nhiều ngày, nhiều chi nhánh
 - [ ] `R-01` — API doanh thu theo ngày của chi nhánh
 - [ ] `R-02` — Màn doanh thu theo ngày
 - [ ] `R-03` — Theo tuần/tháng, số phiên, số món, trung bình/bàn
@@ -560,7 +560,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 
 ### Làn Q — Lịch sử giá & sửa giá hàng loạt
 
-- [ ] `Q-01` — Migration `price_history` + ghi khi đổi giá chung và giá chi nhánh
+- [x] `Q-01` — Migration `price_history` + ghi khi đổi giá chung và giá chi nhánh
 - [ ] `Q-02` — Xem lịch sử giá của món
 - [ ] `Q-03` — API đổi giá chung kèm danh sách chi nhánh đang giữ giá riêng
 - [ ] `Q-04` — Màn xác nhận đổi giá chung (BR-13)
@@ -569,7 +569,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 
 ### Làn P — Món riêng chi nhánh & duyệt
 
-- [ ] `P-01` — Migration `item_approvals`, cột `approval_status`
+- [x] `P-01` — Migration `item_approvals`, cột `approval_status`
 - [ ] `P-02` — API Manager tạo/sửa món riêng ở trạng thái Nháp, gửi duyệt
 - [ ] `P-03` — Màn món riêng của chi nhánh (Manager)
 - [ ] `P-04` — API Owner duyệt / từ chối (bắt buộc lý do)

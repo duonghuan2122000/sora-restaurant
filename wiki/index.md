@@ -83,3 +83,6 @@ Catalog toàn bộ page trong wiki. Đọc page này trước khi trả lời c�
 | `.specify/specs/C-11/` | 2026-12-06 | Migration `item_option_groups` + API gắn/bỏ/sắp nhóm vào món (wiki-note, evidence) |
 | `.specify/specs/E-05/` | 2026-12-06 | API Tạm hết theo chi nhánh, cột `sold_out` (wiki-note, evidence) |
 | `.specify/specs/F-03/` | 2026-12-06 | FE khởi tạo phiên từ QR + trang lỗi (wiki-note, evidence) |
+| `.specify/specs/R-00/` | 2026-12-07 | Seeder đơn mẫu nhiều ngày, nhiều chi nhánh (wiki-note, evidence) |
+| `.specify/specs/Q-01/` | 2026-12-07 | Migration `price_history` + ghi khi đổi giá chung/chi nhánh (wiki-note, evidence) |
+| `.specify/specs/P-01/` | 2026-12-07 | Migration `item_approvals`, cột `approval_status` (wiki-note, evidence) |
