@@ -165,7 +165,7 @@ Phần lớn độc lập với nhau, làn nào cũng bắt đầu được ngay
 | ✅ D-04 | API tạo bàn hàng loạt (B01–B20) | BE | 2 | D-03 | Báo rõ tên trùng |
 | ✅ D-05 | Màn bàn + hộp thoại tạo hàng loạt | FE | 3 | D-03 (hđ), D-04 (hđ) | |
 | ✅ D-06 | API đổi QR (thu hồi token) | BE | 2 | D-03, N-10 | Token cũ hết hiệu lực ngay; ghi nhật ký |
-| D-07 | Tải QR PNG/SVG từng bàn + nút đổi QR | FE | 2 | D-05, D-06 (hđ) | URL `/m/<mã-chi-nhánh>/<token-bàn>` |
+| ✅ D-07 | Tải QR PNG/SVG từng bàn + nút đổi QR | FE | 2 | D-05, D-06 (hđ) | URL `/m/<mã-chi-nhánh>/<token-bàn>` |
 | D-08 | PDF in hàng loạt mẫu standee A6 | BE hoặc FE | 3 | D-07, B-01 | Logo, tên chi nhánh, tên bàn, dòng hướng dẫn |
 | D-09 | QR chung chi nhánh (chỉ xem menu) | BE+FE | 2 | D-07, F-03 | Không có nút gọi món |
 
@@ -178,7 +178,7 @@ Phần lớn độc lập với nhau, làn nào cũng bắt đầu được ngay
 | ✅ E-01 | Migration `branch_item_overrides` + API bật/tắt bán món tại chi nhánh | BE | 3 | C-03, B-03 | Owner mọi chi nhánh, Manager chi nhánh mình |
 | ✅ E-02 | Màn "Menu tại chi nhánh" với công tắc bật/tắt | FE | 3 | E-01 (hđ), C-06 | |
 | ✅ E-03 | API giá riêng + "Trở về giá chung" | BE | 2 | E-01, N-10 | Ghi nhật ký |
-| E-04 | UI giá riêng + đánh dấu chi nhánh đang dùng giá riêng | FE | 3 | E-02, E-03 (hđ) | |
+| ✅ E-04 | UI giá riêng + đánh dấu chi nhánh đang dùng giá riêng | FE | 3 | E-02, E-03 (hđ) | |
 | ✅ E-05 | API trạng thái Tạm hết theo chi nhánh | BE | 2 | E-01 | Staff, kitchen được gọi |
 | E-06 | Màn báo hết món nhanh (công tắc Đang bán / Tạm hết) | FE | 3 | E-05 (hđ) | Dùng nhanh trên điện thoại |
 | E-07 | Migration `branch_option_overrides` + API hết tùy chọn | BE | 2 | C-09, E-01 | |
@@ -200,7 +200,7 @@ F-04…F-12 làm được bằng dữ liệu giả ngay khi hợp đồng của 
 | ✅ F-02 | API quét QR → kiểm tra → mở hoặc tham gia phiên | BE | 3 | F-01, B-05 | Sai token / bàn tắt / chi nhánh tạm đóng → mã lỗi riêng; BR-15 |
 | ✅ F-03 | Khởi tạo phiên ở FE + trang lỗi QR thân thiện | FE | 2 | F-02 (hđ), N-16 | |
 | ✅ F-04 | Type + dữ liệu giả menu khách | FE | 1 | E-11 (hđ) | |
-| F-05 | Đầu trang menu: logo, chi nhánh, bàn, giờ mở cửa, thông báo | FE | 2 | F-04 | |
+| ✅ F-05 | Đầu trang menu: logo, chi nhánh, bàn, giờ mở cửa, thông báo | FE | 2 | F-04 | |
 | F-06 | Thanh danh mục dính, cuộn tới danh mục | FE | 2 | F-04 | |
 | F-07 | Thẻ món + danh sách món (nhãn, Tạm hết, ảnh lazy-load) | FE | 3 | F-04 | |
 | F-08 | Tìm món bỏ dấu ("bun bo" → "Bún bò") | FE | 2 | F-07 | Test unit hàm bỏ dấu |
@@ -448,7 +448,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [x] `D-04` — API tạo bàn hàng loạt (B01–B20)
 - [x] `D-05` — Màn bàn + hộp thoại tạo hàng loạt
 - [x] `D-06` — API đổi QR (thu hồi token)
-- [ ] `D-07` — Tải QR PNG/SVG từng bàn + nút đổi QR
+- [x] `D-07` — Tải QR PNG/SVG từng bàn + nút đổi QR
 - [ ] `D-08` — PDF in hàng loạt mẫu standee A6
 - [ ] `D-09` — QR chung chi nhánh (chỉ xem menu)
 
@@ -457,7 +457,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [x] `E-01` — Migration `branch_item_overrides` + API bật/tắt bán món tại chi nhánh
 - [x] `E-02` — Màn "Menu tại chi nhánh" với công tắc bật/tắt
 - [x] `E-03` — API giá riêng + "Trở về giá chung"
-- [ ] `E-04` — UI giá riêng + đánh dấu chi nhánh đang dùng giá riêng
+- [x] `E-04` — UI giá riêng + đánh dấu chi nhánh đang dùng giá riêng
 - [x] `E-05` — API trạng thái Tạm hết theo chi nhánh
 - [ ] `E-06` — Màn báo hết món nhanh (công tắc Đang bán / Tạm hết)
 - [ ] `E-07` — Migration `branch_option_overrides` + API hết tùy chọn
@@ -475,7 +475,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [x] `F-02` — API quét QR → kiểm tra → mở hoặc tham gia phiên
 - [x] `F-03` — Khởi tạo phiên ở FE + trang lỗi QR thân thiện
 - [x] `F-04` — Type + dữ liệu giả menu khách
-- [ ] `F-05` — Đầu trang menu: logo, chi nhánh, bàn, giờ mở cửa, thông báo
+- [x] `F-05` — Đầu trang menu: logo, chi nhánh, bàn, giờ mở cửa, thông báo
 - [ ] `F-06` — Thanh danh mục dính, cuộn tới danh mục
 - [ ] `F-07` — Thẻ món + danh sách món (nhãn, Tạm hết, ảnh lazy-load)
 - [ ] `F-08` — Tìm món bỏ dấu ("bun bo" → "Bún bò")
