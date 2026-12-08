@@ -14,7 +14,7 @@ fn cors(env: &Env) -> Cors {
             "api", "auth", "branches", "brand", "customer", "menu", "realtime", "uploads", "users",
         ]
         .iter()
-        .map(|p| format!("{p}/*"))
+        .flat_map(|p| [p.to_string(), format!("{p}/*")])
         .chain(["broadcasting/auth".to_owned()])
         .collect(),
         methods: Allowed::Any,
