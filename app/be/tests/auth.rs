@@ -92,6 +92,16 @@ async fn only_the_frontend_origin_is_allowed_by_cors(app: Application) {
 }
 
 #[laravel::test]
+async fn cors_covers_group_root_paths(app: Application) {
+    for path in ["/users", "/branches", "/menu/items"] {
+        app.get(path)
+            .header("Origin", "http://localhost:5173")
+            .await
+            .assert_header("access-control-allow-origin", "http://localhost:5173");
+    }
+}
+
+#[laravel::test]
 async fn wrong_password_is_rejected(app: Application) -> laravel::Result<()> {
     make_user().await?;
 
