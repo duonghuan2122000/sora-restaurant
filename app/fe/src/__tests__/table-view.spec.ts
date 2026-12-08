@@ -18,12 +18,14 @@ vi.mock('@/lib/tables', async (orig) => {
     ...actual,
     fetchTables: vi.fn<typeof actual.fetchTables>(),
     bulkCreateTables: vi.fn<typeof actual.bulkCreateTables>(),
+    rotateTableQr: vi.fn<typeof actual.rotateTableQr>(),
   }
 })
 
 const fetchAreasMock = vi.mocked(areasLib.fetchAreas)
 const fetchTablesMock = vi.mocked(tablesLib.fetchTables)
 const bulkMock = vi.mocked(tablesLib.bulkCreateTables)
+const rotateMock = vi.mocked(tablesLib.rotateTableQr)
 
 const branch: AuthBranch = { id: 2, code: 'sora-q1', name: 'Sora Q1', station: null }
 const areas = [
@@ -56,6 +58,33 @@ describe('TableListView', () => {
       table(3, 'S01', 2),
     ])
     bulkMock.mockReset()
+    rotateMock.mockReset()
+  })
+
+  it('đổi QR: hủy xác nhận thì không gọi API', async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(false)
+    const w = await mountWithBranch()
+    await w.find('[data-testid=rotate-qr]').trigger('click')
+    expect(rotateMock).not.toHaveBeenCalled()
+  })
+
+  it('đổi QR: xác nhận thì gọi API và báo thành công', async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    rotateMock.mockResolvedValue({ ...table(1, 'B01', 1), qr_token: 'y'.repeat(12) })
+    const w = await mountWithBranch()
+    await w.find('[data-testid=rotate-qr]').trigger('click')
+    await flushPromises()
+    expect(rotateMock).toHaveBeenCalledWith(2, 1)
+    expect(w.find('[role=status]').text()).toContain('Đã đổi QR bàn B01')
+  })
+
+  it('đổi QR: lỗi API hiện thông báo', async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    rotateMock.mockRejectedValue(new ApiError(403, 'Không có quyền.', { code: 'forbidden' }))
+    const w = await mountWithBranch()
+    await w.find('[data-testid=rotate-qr]').trigger('click')
+    await flushPromises()
+    expect(w.find('[role=status]').text()).toContain('Không có quyền')
   })
 
   it('chưa chọn chi nhánh → không gọi API', async () => {
