@@ -1,7 +1,15 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { ApiError } from '@/lib/api'
-import { enabledMap, fetchItemOverrides, setItemEnabled } from '@/lib/branchMenu'
+import {
+  enabledMap,
+  fetchItemOverrides,
+  fetchItemPrices,
+  priceMap,
+  resetItemPrice,
+  setItemEnabled,
+  setItemPrice,
+} from '@/lib/branchMenu'
 import { fetchCategories, type Category } from '@/lib/categories'
 import { fetchMenuItems, formatItemStatus, type MenuItem } from '@/lib/menuItems'
 import { formatVnd } from '@/lib/format'
@@ -19,6 +27,56 @@ const loading = ref(true)
 const error = ref('')
 const problem = ref('')
 const busyId = ref<number | null>(null)
+const prices = ref<Record<number, number>>({})
+const editingId = ref<number | null>(null)
+const draft = ref('')
+const draftError = ref('')
+
+const hasOwn = (id: number) => prices.value[id] !== undefined
+const effective = (item: MenuItem) => prices.value[item.id] ?? item.price
+
+function startEdit(item: MenuItem) {
+  editingId.value = item.id
+  draft.value = String(effective(item))
+  draftError.value = ''
+}
+
+async function savePrice(item: MenuItem) {
+  if (branchId.value === null || busyId.value !== null) return
+  const n = Number(draft.value)
+  if (draft.value.trim() === '' || !Number.isInteger(n) || n < 0) {
+    draftError.value = 'Giá phải là số nguyên không âm.'
+    return
+  }
+  busyId.value = item.id
+  problem.value = ''
+  try {
+    const p = await setItemPrice(branchId.value, item.id, n)
+    prices.value = { ...prices.value, [item.id]: p.price as number }
+    editingId.value = null
+  } catch (e) {
+    draftError.value = generic(e)
+  } finally {
+    busyId.value = null
+  }
+}
+
+async function resetPrice(item: MenuItem) {
+  if (branchId.value === null || busyId.value !== null) return
+  busyId.value = item.id
+  problem.value = ''
+  try {
+    await resetItemPrice(branchId.value, item.id)
+    prices.value = Object.fromEntries(
+      Object.entries(prices.value).filter(([id]) => Number(id) !== item.id),
+    )
+    editingId.value = null
+  } catch (e) {
+    problem.value = generic(e)
+  } finally {
+    busyId.value = null
+  }
+}
 
 const generic = (e: unknown) =>
   e instanceof ApiError ? e.message : 'Đã có lỗi xảy ra, vui lòng thử lại.'
@@ -37,14 +95,17 @@ async function load() {
   loading.value = true
   error.value = ''
   try {
-    const [cats, list, overrides] = await Promise.all([
+    const [cats, list, overrides, ownPrices] = await Promise.all([
       fetchCategories(),
       fetchMenuItems(),
       fetchItemOverrides(branchId.value),
+      fetchItemPrices(branchId.value),
     ])
     categories.value = cats
     items.value = list
     enabled.value = enabledMap(overrides)
+    prices.value = priceMap(ownPrices)
+    editingId.value = null
   } catch (e) {
     error.value = generic(e)
   } finally {
@@ -99,8 +160,37 @@ onMounted(load)
           <div class="sora-branch-menu__main">
             <span class="sora-branch-menu__name">{{ item.name }}</span>
             <span class="sora-branch-menu__meta">
-              {{ categoryName(item.category_id) }} · {{ formatVnd(item.price) }} ·
+              {{ categoryName(item.category_id) }} · {{ formatVnd(effective(item)) }} ·
               {{ formatItemStatus(item.status) }}
+            </span>
+            <span v-if="hasOwn(item.id)" class="sora-branch-menu__badge" data-testid="own-price">
+              Giá riêng (giá chung {{ formatVnd(item.price) }})
+            </span>
+            <form
+              v-if="editingId === item.id"
+              class="sora-branch-menu__edit"
+              @submit.prevent="savePrice(item)"
+            >
+              <input v-model="draft" inputmode="numeric" aria-label="Giá riêng (VNĐ)" data-testid="price-input" />
+              <Button type="submit" size="sm" :disabled="busyId === item.id" data-testid="price-save">Lưu</Button>
+              <Button type="button" size="sm" variant="outline" @click="editingId = null">Hủy</Button>
+              <span v-if="draftError" role="alert" data-testid="price-error">{{ draftError }}</span>
+            </form>
+            <span v-else class="sora-branch-menu__actions">
+              <Button type="button" size="sm" variant="outline" data-testid="price-edit" @click="startEdit(item)">
+                Đặt giá riêng
+              </Button>
+              <Button
+                v-if="hasOwn(item.id)"
+                type="button"
+                size="sm"
+                variant="outline"
+                :disabled="busyId === item.id"
+                data-testid="price-reset"
+                @click="resetPrice(item)"
+              >
+                Trở về giá chung
+              </Button>
             </span>
           </div>
           <button
@@ -174,6 +264,29 @@ onMounted(load)
   &__name {
     font-weight: 600;
     overflow-wrap: anywhere;
+  }
+
+  &__badge {
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  &__edit,
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  &__edit input {
+    min-height: 2rem;
+    width: 8rem;
+    padding: 0 0.5rem;
+    border: 1px solid currentColor;
+    border-radius: 0.375rem;
+    background: transparent;
+    color: inherit;
   }
 
   &__meta {

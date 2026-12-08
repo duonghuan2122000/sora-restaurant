@@ -10,7 +10,11 @@ import { useAuthStore } from '@/stores/auth'
 
 vi.mock('@/lib/branchMenu', async (orig) => {
   const a = await orig<typeof import('@/lib/branchMenu')>()
-  return { ...a, fetchItemOverrides: vi.fn<typeof a.fetchItemOverrides>(), setItemEnabled: vi.fn<typeof a.setItemEnabled>() }
+  return { ...a, fetchItemOverrides: vi.fn<typeof a.fetchItemOverrides>(), setItemEnabled: vi.fn<typeof a.setItemEnabled>(),
+    fetchItemPrices: vi.fn<typeof a.fetchItemPrices>(),
+    setItemPrice: vi.fn<typeof a.setItemPrice>(),
+    resetItemPrice: vi.fn<typeof a.resetItemPrice>(),
+  }
 })
 vi.mock('@/lib/categories', async (orig) => {
   const a = await orig<typeof import('@/lib/categories')>()
@@ -39,6 +43,7 @@ beforeEach(() => {
   ] as cats.Category[])
   vi.mocked(items.fetchMenuItems).mockResolvedValue([item(1, 'Phở bò'), item(2, 'Trà đào', 2)])
   vi.mocked(bm.fetchItemOverrides).mockResolvedValue([{ branch_id: 1, item_id: 2, enabled: false }])
+  vi.mocked(bm.fetchItemPrices).mockResolvedValue([{ branch_id: 1, item_id: 1, price: 60000, base_price: 55000 }])
 })
 
 describe('BranchMenuView', () => {
@@ -82,5 +87,29 @@ describe('BranchMenuView', () => {
     await flushPromises()
     expect(w.find('[data-testid=no-branch]').exists()).toBe(true)
     expect(bm.fetchItemOverrides).not.toHaveBeenCalled()
+  })
+
+  it('đánh dấu món giá riêng, đặt giá và trở về giá chung', async () => {
+    vi.mocked(bm.setItemPrice).mockResolvedValue({ branch_id: 1, item_id: 2, price: 30000, base_price: 55000 })
+    vi.mocked(bm.resetItemPrice).mockResolvedValue({ branch_id: 1, item_id: 1, price: null, base_price: 55000 })
+    const w = mountView()
+    await flushPromises()
+    expect(w.findAll('[data-testid=own-price]')).toHaveLength(1)
+    expect(w.findAll('[data-testid=item-row]')[0]!.text()).toContain('60.000')
+
+    await w.findAll('[data-testid=price-edit]')[1]!.trigger('click')
+    await w.find('[data-testid=price-input]').setValue('abc')
+    await w.find('form').trigger('submit')
+    expect(w.find('[data-testid=price-error]').exists()).toBe(true)
+    await w.find('[data-testid=price-input]').setValue('30000')
+    await w.find('form').trigger('submit')
+    await flushPromises()
+    expect(bm.setItemPrice).toHaveBeenCalledWith(1, 2, 30000)
+    expect(w.findAll('[data-testid=own-price]')).toHaveLength(2)
+
+    await w.findAll('[data-testid=price-reset]')[0]!.trigger('click')
+    await flushPromises()
+    expect(bm.resetItemPrice).toHaveBeenCalledWith(1, 1)
+    expect(w.findAll('[data-testid=own-price]')).toHaveLength(1)
   })
 })
