@@ -19,6 +19,30 @@ export interface CustomerMenu {
   categories: MenuCategory[]
 }
 
+/** Dữ liệu đầu trang menu khách (F-05): thương hiệu, chi nhánh, bàn, giờ mở cửa, thông báo. */
+export interface MenuHeader {
+  brand: { name: string; logo_url: string | null }
+  branch: { name: string }
+  table: { name: string }
+  /** Giờ hôm nay dạng chuỗi hiển thị; `null` = chưa cấu hình (mở cả ngày). */
+  hours_text: string | null
+  open: boolean
+  /** Dòng giờ mở tiếp theo khi đang đóng, ví dụ "Mở lại 10:00 Thứ Hai". */
+  next_open_text: string | null
+  /** Ghi chú/thông báo của chi nhánh (Wi-Fi, khuyến mãi...). */
+  notice: string | null
+}
+
+export const fakeMenuHeader: MenuHeader = {
+  brand: { name: 'Sora Restaurant', logo_url: null },
+  branch: { name: 'Sora Quận 1' },
+  table: { name: '12' },
+  hours_text: '10:00 – 22:00',
+  open: true,
+  next_open_text: null,
+  notice: 'Wi-Fi: sora-guest / mật khẩu 12345678',
+}
+
 /** Dữ liệu giả dùng chung cho các màn hình menu khách trong lúc chưa nối API thật (F-05…F-12). */
 export const fakeCustomerMenu: CustomerMenu = {
   categories: [

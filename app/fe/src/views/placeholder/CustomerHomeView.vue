@@ -1,10 +1,18 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { Button } from '@/components/ui/button'
 import CustomerFooter from '@/components/customer/CustomerFooter.vue'
+import MenuHeader from '@/components/customer/MenuHeader.vue'
+import { fakeMenuHeader, type MenuHeader as MenuHeaderData } from '@/lib/customerMenu'
 import { useCustomerSubtitle } from '@/layouts/useCustomerShell'
 import { useCustomerSessionStore } from '@/stores/customerSession'
 
 const session = useCustomerSessionStore()
+// Chi nhánh/bàn lấy từ phiên quét; phần còn lại là dữ liệu giả đến khi nối API menu (E-11).
+const header = computed<MenuHeaderData>(() => ({
+  ...fakeMenuHeader,
+  ...(session.current && { branch: session.current.branch, table: session.current.table }),
+}))
 useCustomerSubtitle(() =>
   session.current ? `${session.current.branch.name} · Bàn ${session.current.table.name}` : '',
 )
@@ -13,6 +21,7 @@ const rows = Array.from({ length: 20 }, (_, i) => `Món mẫu ${i + 1}`)
 
 <template>
   <section class="sora-customer-home">
+    <MenuHeader :header="header" />
     <h1 class="sora-customer-home__title">Khách (/m)</h1>
     <p class="sora-customer-home__hint">Trang tạm trong khung khách (N-16).</p>
     <ul class="sora-customer-home__list">

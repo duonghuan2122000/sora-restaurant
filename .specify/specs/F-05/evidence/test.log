@@ -1,0 +1,29 @@
+dist/assets/MenuItemListView-Bq0U_Lue.js            10.37 kB │ gzip:  3.47 kB
+dist/assets/OptionGroupListView-DA16yJw5.js         10.56 kB │ gzip:  3.57 kB
+dist/assets/StaffListView-CR1Ixc4Z.js               16.72 kB │ gzip:  5.34 kB
+dist/assets/BranchListView-BpexFSZk.js              18.07 kB │ gzip:  5.77 kB
+dist/assets/echo-Bbws63Xk.js                        93.38 kB │ gzip: 26.13 kB
+dist/assets/index-DfE1cOht.js                      154.16 kB │ gzip: 57.61 kB
+
+✓ built in 2.49s
+
+ RUN  v4.1.12 /home/user/sora-restaurant/.claude/worktrees/agent-a10d3cad0d81b04c7/app/fe
+
+
+ Test Files  44 passed (44)
+      Tests  304 passed (304)
+   Start at  15:19:12
+   Duration  21.87s (transform 5.19s, setup 0ms, import 21.03s, tests 4.75s, environment 31.50s)
+
+
+> sora-restaurant-fe@0.0.0 lint
+> run-s "lint:*"
+
+
+> sora-restaurant-fe@0.0.0 lint:oxlint
+> oxlint . --fix
+
+
+> sora-restaurant-fe@0.0.0 lint:eslint
+> eslint . --fix --cache
+
