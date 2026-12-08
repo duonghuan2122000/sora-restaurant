@@ -21,8 +21,8 @@ pub struct User {
     pub password: PasswordHash,
     #[serde(skip)]
     pub remember_token: Option<RememberToken>,
-    pub created_at: Timestamp,
-    pub updated_at: Timestamp,
+    pub created_at: Option<Timestamp>,
+    pub updated_at: Option<Timestamp>,
 }
 
 /// Chỉ tìm được tài khoản đang hoạt động: tài khoản tắt không đăng nhập được và bị đăng xuất ở yêu cầu kế tiếp.
