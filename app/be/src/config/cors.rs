@@ -2,7 +2,7 @@ use laravel::config::cors::{Allowed, Cors};
 use laravel::config::{self, Env};
 use laravel::time::ToSpan;
 
-/// Frontend chạy ở tên miền khác (FRONTEND_URL), nên cho phép nó gọi /api/* và /broadcasting/auth.
+/// Frontend chạy ở tên miền khác (FRONTEND_URL), nên cho phép nó gọi mọi nhóm route của API (không có tiền tố /api) và /broadcasting/auth.
 #[config::section]
 fn cors(env: &Env) -> Cors {
     let frontend = env
@@ -10,7 +10,13 @@ fn cors(env: &Env) -> Cors {
         .unwrap_or_else(|| "http://localhost:5173".to_owned());
 
     Cors {
-        paths: vec!["api/*".to_owned(), "auth/*".to_owned(), "broadcasting/auth".to_owned()],
+        paths: [
+            "api", "auth", "branches", "brand", "customer", "menu", "realtime", "uploads", "users",
+        ]
+        .iter()
+        .map(|p| format!("{p}/*"))
+        .chain(["broadcasting/auth".to_owned()])
+        .collect(),
         methods: Allowed::Any,
         origins: Allowed::only([frontend.as_str()]),
         origin_patterns: Vec::new(),
