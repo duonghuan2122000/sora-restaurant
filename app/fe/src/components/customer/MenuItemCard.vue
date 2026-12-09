@@ -3,10 +3,15 @@ import { formatVnd } from '@/lib/format'
 import type { MenuItem } from '@/lib/customerMenu'
 
 defineProps<{ item: MenuItem }>()
+defineEmits<{ select: [item: MenuItem] }>()
 </script>
 
 <template>
-  <article class="sora-menu-card" :class="{ 'sora-menu-card--sold-out': item.sold_out }">
+  <article
+    class="sora-menu-card"
+    :class="{ 'sora-menu-card--sold-out': item.sold_out }"
+    @click="!item.sold_out && $emit('select', item)"
+  >
     <div class="sora-menu-card__body">
       <h3 class="sora-menu-card__title">{{ item.name }}</h3>
       <p v-if="item.description" class="sora-menu-card__desc">{{ item.description }}</p>

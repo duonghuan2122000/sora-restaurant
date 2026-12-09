@@ -3,11 +3,15 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { Button } from '@/components/ui/button'
 import CategoryBar from '@/components/customer/CategoryBar.vue'
 import CustomerFooter from '@/components/customer/CustomerFooter.vue'
+import ItemDetailSheet from '@/components/customer/ItemDetailSheet.vue'
+import { useCartStore } from '@/stores/cart'
+import type { LineSelection } from '@/lib/cartLine'
 import MenuItemList from '@/components/customer/MenuItemList.vue'
 import MenuHeader from '@/components/customer/MenuHeader.vue'
 import {
   fakeCustomerMenu,
   fakeMenuHeader,
+  type MenuItem,
   type MenuHeader as MenuHeaderData,
 } from '@/lib/customerMenu'
 import { matchesQuery } from '@/lib/searchText'
@@ -15,6 +19,12 @@ import { useCustomerSubtitle } from '@/layouts/useCustomerShell'
 import { useCustomerSessionStore } from '@/stores/customerSession'
 
 const session = useCustomerSessionStore()
+const cart = useCartStore()
+const picked = ref<MenuItem | null>(null)
+function onAdd(sel: LineSelection, qty: number) {
+  cart.add(sel, qty)
+  picked.value = null
+}
 // Chi nhánh/bàn lấy từ phiên quét; phần còn lại là dữ liệu giả đến khi nối API menu (E-11).
 const header = computed<MenuHeaderData>(() => ({
   ...fakeMenuHeader,
@@ -79,8 +89,14 @@ onBeforeUnmount(() => observer?.disconnect())
       class="sora-customer-home__cat"
     >
       <h2 class="sora-customer-home__title">{{ c.name }}</h2>
-      <MenuItemList :items="c.items" />
+      <MenuItemList :items="c.items" @select="picked = $event" />
     </section>
+    <ItemDetailSheet
+      v-if="picked"
+      :item="picked"
+      @close="picked = null"
+      @add="onAdd"
+    />
     <CustomerFooter>
       <Button class="flex-1" variant="outline">Gọi nhân viên</Button>
       <Button class="flex-1">Xem giỏ</Button>
