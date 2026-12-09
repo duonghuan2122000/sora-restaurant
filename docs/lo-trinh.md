@@ -202,11 +202,11 @@ F-04…F-12 làm được bằng dữ liệu giả ngay khi hợp đồng của 
 | ✅ F-04 | Type + dữ liệu giả menu khách | FE | 1 | E-11 (hđ) | |
 | ✅ F-05 | Đầu trang menu: logo, chi nhánh, bàn, giờ mở cửa, thông báo | FE | 2 | F-04 | |
 | ✅ F-06 | Thanh danh mục dính, cuộn tới danh mục | FE | 2 | F-04 | |
-| F-07 | Thẻ món + danh sách món (nhãn, Tạm hết, ảnh lazy-load) | FE | 3 | F-04 | |
+| ✅ F-07 | Thẻ món + danh sách món (nhãn, Tạm hết, ảnh lazy-load) | FE | 3 | F-04 | |
 | F-08 | Tìm món bỏ dấu ("bun bo" → "Bún bò") | FE | 2 | F-07 | Test unit hàm bỏ dấu |
 | F-09 | Bảng chi tiết món: chọn biến thể/topping theo min/max, ghi chú ≤ 200, số lượng | FE | 3 | F-07 | |
 | ✅ F-10 | Hàm tính giá dòng và khóa gộp dòng | FE | 1 | F-04 | (biến thể + topping) × SL; test unit |
-| F-11 | Store giỏ: thêm, gộp dòng, sửa, xóa, lưu theo phiên | FE | 3 | F-10 | Tải lại không mất (BR-12); test unit |
+| ✅ F-11 | Store giỏ: thêm, gộp dòng, sửa, xóa, lưu theo phiên | FE | 3 | F-10 | Tải lại không mất (BR-12); test unit |
 | F-12 | Màn giỏ hàng | FE | 3 | F-11 | |
 | F-13 | Ngoài giờ mở cửa / ngoài khung giờ món | FE | 3 | F-07, B-05 | Khóa gọi, hiện "Bán từ 6:00" / giờ mở tiếp theo (BR-07, BR-08) |
 
@@ -298,7 +298,7 @@ Có thể bắt đầu sau N-05; mỗi hạng mục chỉ thêm một nhóm sự
 | Mã | Hạng mục | Phạm vi | Giờ | Phụ thuộc | Tiêu chí xong |
 | --- | --- | --- | --- | --- | --- |
 | ✅ R-00 | Seeder đơn mẫu nhiều ngày, nhiều chi nhánh | BE | 3 | H-01 | |
-| R-01 | API doanh thu theo ngày của chi nhánh | BE | 3 | R-00 | Manager chỉ thấy chi nhánh mình (**MVP**) |
+| ✅ R-01 | API doanh thu theo ngày của chi nhánh | BE | 3 | R-00 | Manager chỉ thấy chi nhánh mình (**MVP**) |
 | R-02 | Màn doanh thu theo ngày | FE | 3 | R-01 (hđ) | **MVP** |
 | R-03 | Theo tuần/tháng, số phiên, số món, trung bình/bàn | BE+FE | 2 | R-02 | **MVP** |
 | R-04 | API top món bán chạy / bán ế (danh mục, khung giờ) | BE | 2 | R-00 | |
@@ -477,11 +477,11 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [x] `F-04` — Type + dữ liệu giả menu khách
 - [x] `F-05` — Đầu trang menu: logo, chi nhánh, bàn, giờ mở cửa, thông báo
 - [x] `F-06` — Thanh danh mục dính, cuộn tới danh mục
-- [ ] `F-07` — Thẻ món + danh sách món (nhãn, Tạm hết, ảnh lazy-load)
+- [x] `F-07` — Thẻ món + danh sách món (nhãn, Tạm hết, ảnh lazy-load)
 - [ ] `F-08` — Tìm món bỏ dấu ("bun bo" → "Bún bò")
 - [ ] `F-09` — Bảng chi tiết món: chọn biến thể/topping theo min/max, ghi chú ≤ 200, số lượng
 - [x] `F-10` — Hàm tính giá dòng và khóa gộp dòng
-- [ ] `F-11` — Store giỏ: thêm, gộp dòng, sửa, xóa, lưu theo phiên
+- [x] `F-11` — Store giỏ: thêm, gộp dòng, sửa, xóa, lưu theo phiên
 - [ ] `F-12` — Màn giỏ hàng
 - [ ] `F-13` — Ngoài giờ mở cửa / ngoài khung giờ món
 
@@ -553,7 +553,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 ### Làn R — Báo cáo
 
 - [x] `R-00` — Seeder đơn mẫu nhiều ngày, nhiều chi nhánh
-- [ ] `R-01` — API doanh thu theo ngày của chi nhánh
+- [x] `R-01` — API doanh thu theo ngày của chi nhánh
 - [ ] `R-02` — Màn doanh thu theo ngày
 - [ ] `R-03` — Theo tuần/tháng, số phiên, số món, trung bình/bàn
 - [ ] `R-04` — API top món bán chạy / bán ế (danh mục, khung giờ)

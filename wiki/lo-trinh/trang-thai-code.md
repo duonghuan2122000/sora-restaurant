@@ -156,6 +156,9 @@ N-01 (spike xác thực cookie session) đã xong. Code mới: BE có bảng `us
 - **F-06** xong (PR #128, FE): `components/customer/CategoryBar.vue` — thanh danh mục dính, cuộn ngang, bấm cuộn tới danh mục, IntersectionObserver cập nhật mục đang xem; danh mục rỗng bị ẩn; dữ liệu giả F-04.
 - **F-10** xong (PR #127, FE): `lib/cartLine.ts` — `lineUnitPrice`, `lineTotal`, `lineKey` (khóa gộp dòng = JSON `[itemId, variantId, topping sắp xếp, note.trim()]`); F-11 dùng lại, đổi định dạng khóa phải migrate giỏ đã lưu.
 - **E-14** xong (PR #129, BE): `branch_item_prices::destroy` thêm `AND price IS NOT NULL`, chỉ ghi audit khi rows_affected ≥ 1; test 2 request đồng thời chỉ sinh 1 audit.
+- **F-07** xong (PR #132, FE): `MenuItemCard.vue`, `MenuItemList.vue` (`components/customer/`) — tên, mô tả, giá, nhãn, "Tạm hết" mờ, ảnh lazy-load; `MenuItem` thêm trường tùy chọn `description`, `image_url`, `labels` (hợp đồng E-11 chưa có, BE cần bổ sung khi nối API thật).
+- **F-11** xong (PR #131, FE): `stores/cart.ts` — thêm, gộp dòng theo `lineKey`, sửa, xóa, lưu `localStorage` khóa `sora-cart` (BR-12); tối đa 99/dòng, giỏ không lưu giá.
+- **R-01** xong (PR #133, BE): `GET /branches/{branch}/reports/revenue?from&to` (`handlers/reports.rs`, route ở `web.rs`) — doanh thu = món `served` của phiên `closed`, ngày theo UTC+7, mặc định 7 ngày, tối đa 92 ngày; Manager chỉ chi nhánh mình. R-02 (FE) dùng hợp đồng này.
 
 ## Batch 2026-12-06 (4): C-07, RT-03
 
