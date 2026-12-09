@@ -2,8 +2,8 @@ use laravel::prelude::*;
 
 use crate::http::handlers::{
     areas, auth, branch_hours, branch_item_overrides, branch_item_prices, branch_item_sold_out, branch_settings,
-    branches, brand, categories, item_option_groups, menu_item_status, menu_items, option_groups, tables, uploads,
-    users,
+    branches, brand, categories, item_option_groups, menu_item_status, menu_items, option_groups, reports, tables,
+    uploads, users,
 };
 use crate::http::middleware::branches::require_branch;
 use crate::http::middleware::menu_cache::bump_menu_cache;
@@ -83,6 +83,8 @@ pub fn routes(route: &mut Router) {
             route.get("/branches/{branch}", branches::show);
             route.get("/branches/{branch}/hours", branch_hours::show);
             route.get("/branches/{branch}/settings", branch_settings::show);
+            // Doanh thu theo ngày của chi nhánh (R-01).
+            route.get("/branches/{branch}/reports/revenue", reports::revenue);
         });
 
     // Khu vực của chi nhánh (D-01): Owner + Manager, Manager chỉ chi nhánh được giao.
