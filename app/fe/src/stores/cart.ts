@@ -61,9 +61,25 @@ export const useCartStore = defineStore('cart', () => {
     if (found) found.qty = clamp(qty)
   }
 
+  /** Đổi ghi chú đổi khóa dòng; trùng dòng khác thì gộp số lượng. */
+  function setNote(key: string, note: string) {
+    const found = lines.value.find((l) => l.key === key)
+    if (!found) return
+    const next = { ...found, note: note.trim().slice(0, 200) }
+    const newKey = lineKey(next)
+    const other = lines.value.find((l) => l.key === newKey && l !== found)
+    if (other) {
+      other.qty = clamp(other.qty + found.qty)
+      lines.value = lines.value.filter((l) => l !== found)
+    } else {
+      found.note = next.note
+      found.key = newKey
+    }
+  }
+
   function clear() {
     lines.value = []
   }
 
-  return { lines, count, add, setQty, remove, clear }
+  return { lines, count, add, setQty, setNote, remove, clear }
 })
