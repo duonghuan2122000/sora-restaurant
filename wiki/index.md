@@ -87,6 +87,9 @@ Catalog toàn bộ page trong wiki. Đọc page này trước khi trả lời c�
 | `.specify/specs/F-06/` | 2026-12-09 | Thanh danh mục dính FE (wiki-note, evidence) |
 | `.specify/specs/F-10/` | 2026-12-09 | Hàm giá dòng giỏ + khóa gộp dòng (wiki-note, evidence) |
 | `.specify/specs/E-14/` | 2026-12-09 | Chống ghi audit trùng khi trở về giá chung (wiki-note, evidence) |
+| `.specify/specs/F-07/` | 2026-12-09 | Thẻ món + danh sách món khách (wiki-note, evidence) |
+| `.specify/specs/F-11/` | 2026-12-09 | Store giỏ hàng Pinia + localStorage (wiki-note, evidence) |
+| `.specify/specs/R-01/` | 2026-12-09 | API doanh thu theo ngày của chi nhánh (wiki-note, evidence) |
 | `.specify/specs/H-01/` | 2026-12-06 | Migration `order_batches`, `order_items` (wiki-note, evidence) |
 | `.specify/specs/RT-01/` | 2026-12-06 | Ủy quyền kênh `branch.{id}.service`/`.kitchen` (wiki-note, evidence) |
 | `.specify/specs/C-11/` | 2026-12-06 | Migration `item_option_groups` + API gắn/bỏ/sắp nhóm vào món (wiki-note, evidence) |

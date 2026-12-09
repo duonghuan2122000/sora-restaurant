@@ -201,3 +201,6 @@ Nguồn: wiki-note của `feature/F-05`, `feature/D-07`, `feature/E-04`. F-05 đ
 
 ## [2026-12-09] ingest | Batch E-14, F-06, F-10
 Nguồn: wiki-note của `feature/E-14`, `feature/F-06`, `feature/F-10`. E-14 chống audit trùng ở `branch_item_prices::destroy`, F-06 thanh danh mục dính, F-10 hàm giá dòng và khóa gộp dòng giỏ. Cập nhật [[trang-thai-code]]; đánh ✅ 3 hạng mục trong lộ trình.
+
+## [2026-12-09] ingest | Batch F-07, F-11, R-01
+Nguồn: wiki-note của `feature/F-07`, `feature/F-11`, `feature/R-01`. F-07 thẻ/danh sách món khách, F-11 store giỏ (localStorage), R-01 API doanh thu theo ngày. Cập nhật [[trang-thai-code]]; đánh ✅ 3 hạng mục trong lộ trình.
