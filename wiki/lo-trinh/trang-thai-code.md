@@ -150,6 +150,9 @@ N-01 (spike xác thực cookie session) đã xong. Code mới: BE có bảng `us
 - **E-13** xong (PR #117): sửa race condition trong `branch_item_prices::update` (2 request cùng sửa giá → lỗi 500) — đổi sang 1 câu `INSERT ... ON DUPLICATE KEY UPDATE`; test `tokio::join!` 2 request đồng thời. Phát hiện bug `db::table().upsert()` của laravel-rust 0.1.6 dưới tải đồng thời — xem [[kien-truc-cong-nghe]]. Pattern cũ (SELECT COUNT + rẽ nhánh) còn ở `branch_item_overrides.rs`, `branch_item_sold_out.rs`, chưa sửa. Chi tiết nghiệp vụ: [[menu-va-da-chi-nhanh]].
 - **C-15** xong (PR #116): `POST /menu/items/{id}/duplicate` nhân bản món menu chung (Owner) + nút FE ở `/admin/menu/items`. Phát hiện phụ: CORS thiếu `menu/*` trong `cors.rs` — chưa sửa, xem [[mon-an-menu]].
 - **F-04** xong (PR #115, FE): `app/fe/src/lib/customerMenu.ts` — type `MenuItem`/`MenuCategory`/`CustomerMenu` + dữ liệu giả `fakeCustomerMenu`, chuẩn bị cho F-05…F-12. Xem [[kien-truc-cong-nghe]].
+- **F-05** xong (PR #123, FE): `components/customer/MenuHeader.vue` + type `MenuHeader`/`fakeMenuHeader` trong `lib/customerMenu.ts` — đầu trang menu khách (logo, chi nhánh, bàn, giờ mở cửa, thông báo). Logo/giờ/thông báo là dữ liệu giả vì hợp đồng E-11 chưa có trường này; chi nhánh và bàn lấy từ phiên quét (F-03).
+- **D-07** xong (PR #125, FE): màn bàn có Tải PNG/SVG và Đổi QR (gọi API D-06). `lib/qr.ts` sinh QR ở trình duyệt bằng thư viện `qrcode`; URL `window.location.origin/m/<mã-chi-nhánh>/<token>`. PDF hàng loạt là D-08, QR chung là D-09.
+- **E-04** xong (PR #124, FE): `/admin/menu/branch` hiện giá hiệu lực, nhãn "Giá riêng (giá chung X)", đặt giá riêng và "Trở về giá chung" (API E-03); `lib/branchMenu.ts`. Không cập nhật lạc quan, giá lấy từ phản hồi BE.
 
 ## Batch 2026-12-06 (4): C-07, RT-03
 
