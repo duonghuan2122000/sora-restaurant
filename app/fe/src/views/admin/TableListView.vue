@@ -4,7 +4,8 @@ import { Button } from '@/components/ui/button'
 import TableBulkDialog from '@/components/admin/TableBulkDialog.vue'
 import { ApiError } from '@/lib/api'
 import { fetchAreas, type Area } from '@/lib/areas'
-import { fetchTables, type Table } from '@/lib/tables'
+import { downloadQr } from '@/lib/qr'
+import { fetchTables, qrUrl, rotateTableQr, type Table } from '@/lib/tables'
 import { useAuthStore } from '@/stores/auth'
 
 const auth = useAuthStore()
@@ -16,6 +17,35 @@ const loading = ref(true)
 const error = ref('')
 const notice = ref('')
 const dialogOpen = ref(false)
+const rotating = ref<number | null>(null)
+
+const tableQrUrl = (t: Table) =>
+  qrUrl(window.location.origin, auth.currentBranch?.code ?? '', t.qr_token)
+
+async function download(t: Table, format: 'png' | 'svg') {
+  error.value = ''
+  try {
+    await downloadQr(tableQrUrl(t), t.name, format)
+  } catch (e) {
+    error.value = generic(e)
+  }
+}
+
+async function rotate(t: Table) {
+  if (branchId.value === null || rotating.value !== null) return
+  if (!window.confirm(`Đổi QR bàn ${t.name}? QR cũ hết hiệu lực ngay, cần in lại QR mới.`)) return
+  rotating.value = t.id
+  notice.value = ''
+  try {
+    const fresh = await rotateTableQr(branchId.value, t.id)
+    tables.value = tables.value.map((x) => (x.id === t.id ? { ...x, ...fresh } : x))
+    notice.value = `Đã đổi QR bàn ${t.name}. Hãy tải và in lại.`
+  } catch (e) {
+    notice.value = generic(e)
+  } finally {
+    rotating.value = null
+  }
+}
 
 /** Nhóm bàn theo khu vực, giữ thứ tự khu vực của server. */
 const groups = computed(() =>
@@ -103,6 +133,19 @@ onMounted(load)
               <strong>{{ t.name }}</strong>
               <span class="sora-table-list__meta">{{ t.seats }} ghế</span>
               <span v-if="!t.active" class="sora-table-list__off">Tắt</span>
+              <div class="sora-table-list__actions">
+                <Button size="sm" variant="outline" @click="download(t, 'png')">Tải PNG</Button>
+                <Button size="sm" variant="outline" @click="download(t, 'svg')">Tải SVG</Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  :disabled="rotating !== null"
+                  data-testid="rotate-qr"
+                  @click="rotate(t)"
+                >
+                  Đổi QR
+                </Button>
+              </div>
             </li>
           </ul>
         </section>
@@ -181,6 +224,13 @@ onMounted(load)
   &__meta {
     font-size: 0.75rem;
     color: var(--muted-foreground);
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    margin-top: 0.25rem;
   }
 
   &__off {
