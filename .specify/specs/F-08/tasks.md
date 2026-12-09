@@ -1,0 +1,4 @@
+- [x] T001 Hàm bỏ dấu + khớp app/fe/src/lib/searchText.ts
+- [x] T002 Ô tìm + lọc trong app/fe/src/views/placeholder/CustomerHomeView.vue
+- [x] T003 Test unit app/fe/src/__tests__/searchText.spec.ts
+- [x] T004 Bằng chứng evidence/test-summary.md
