@@ -204,3 +204,6 @@ Nguồn: wiki-note của `feature/E-14`, `feature/F-06`, `feature/F-10`. E-14 ch
 
 ## [2026-12-09] ingest | Batch F-07, F-11, R-01
 Nguồn: wiki-note của `feature/F-07`, `feature/F-11`, `feature/R-01`. F-07 thẻ/danh sách món khách, F-11 store giỏ (localStorage), R-01 API doanh thu theo ngày. Cập nhật [[trang-thai-code]]; đánh ✅ 3 hạng mục trong lộ trình.
+
+## [2026-12-09] ingest | Batch F-08, F-12, H-02
+Nguồn: wiki-note của `feature/F-08`, `feature/F-12`, `feature/H-02`. F-08 tìm món bỏ dấu, F-12 màn giỏ hàng, H-02 hàm định giá giỏ ở server. Cập nhật [[trang-thai-code]], `index.md` và `docs/lo-trinh.md`.

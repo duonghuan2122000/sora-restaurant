@@ -203,11 +203,11 @@ F-04…F-12 làm được bằng dữ liệu giả ngay khi hợp đồng của 
 | ✅ F-05 | Đầu trang menu: logo, chi nhánh, bàn, giờ mở cửa, thông báo | FE | 2 | F-04 | |
 | ✅ F-06 | Thanh danh mục dính, cuộn tới danh mục | FE | 2 | F-04 | |
 | ✅ F-07 | Thẻ món + danh sách món (nhãn, Tạm hết, ảnh lazy-load) | FE | 3 | F-04 | |
-| F-08 | Tìm món bỏ dấu ("bun bo" → "Bún bò") | FE | 2 | F-07 | Test unit hàm bỏ dấu |
+| ✅ F-08 | Tìm món bỏ dấu ("bun bo" → "Bún bò") | FE | 2 | F-07 | Test unit hàm bỏ dấu |
 | F-09 | Bảng chi tiết món: chọn biến thể/topping theo min/max, ghi chú ≤ 200, số lượng | FE | 3 | F-07 | |
 | ✅ F-10 | Hàm tính giá dòng và khóa gộp dòng | FE | 1 | F-04 | (biến thể + topping) × SL; test unit |
 | ✅ F-11 | Store giỏ: thêm, gộp dòng, sửa, xóa, lưu theo phiên | FE | 3 | F-10 | Tải lại không mất (BR-12); test unit |
-| F-12 | Màn giỏ hàng | FE | 3 | F-11 | |
+| ✅ F-12 | Màn giỏ hàng | FE | 3 | F-11 | |
 | F-13 | Ngoài giờ mở cửa / ngoài khung giờ món | FE | 3 | F-07, B-05 | Khóa gọi, hiện "Bán từ 6:00" / giờ mở tiếp theo (BR-07, BR-08) |
 
 ## 6. Đợt 3 — Đơn, phục vụ, bếp (MVP)
@@ -217,7 +217,7 @@ F-04…F-12 làm được bằng dữ liệu giả ngay khi hợp đồng của 
 | Mã | Hạng mục | Phạm vi | Giờ | Phụ thuộc | Tiêu chí xong |
 | --- | --- | --- | --- | --- | --- |
 | ✅ H-01 | Migration `order_batches`, `order_items` (gồm mốc thời gian từng trạng thái món) | BE | 2 | F-01 | Snapshot tên/giá/tùy chọn |
-| H-02 | Hàm kiểm tra và định giá giỏ ở server | BE | 3 | E-10, H-01 | Trả lỗi theo dòng: hết món, đổi giá, ngoài khung giờ, tùy chọn sai (BR-01, BR-02, BR-08) |
+| ✅ H-02 | Hàm kiểm tra và định giá giỏ ở server | BE | 3 | E-10, H-01 | Trả lỗi theo dòng: hết món, đổi giá, ngoài khung giờ, tùy chọn sai (BR-01, BR-02, BR-08) |
 | H-03 | Endpoint gửi lượt gọi | BE | 3 | H-02, F-02 | Idempotency (BR-03); 50 dòng × 99 phần (BR-17); tự xác nhận nếu `auto_confirm`; rate limit |
 | H-04 | Màn xác nhận gửi đơn | FE | 2 | F-12, H-03 (hđ) | Chống bấm 2 lần; giỏ xóa khi thành công |
 | H-05 | Xử lý lỗi hết món / đổi giá khi gửi | FE | 3 | H-04 | Bỏ món hết, đồng ý giá mới rồi gửi lại |
@@ -478,17 +478,17 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [x] `F-05` — Đầu trang menu: logo, chi nhánh, bàn, giờ mở cửa, thông báo
 - [x] `F-06` — Thanh danh mục dính, cuộn tới danh mục
 - [x] `F-07` — Thẻ món + danh sách món (nhãn, Tạm hết, ảnh lazy-load)
-- [ ] `F-08` — Tìm món bỏ dấu ("bun bo" → "Bún bò")
+- [x] `F-08` — Tìm món bỏ dấu ("bun bo" → "Bún bò")
 - [ ] `F-09` — Bảng chi tiết món: chọn biến thể/topping theo min/max, ghi chú ≤ 200, số lượng
 - [x] `F-10` — Hàm tính giá dòng và khóa gộp dòng
 - [x] `F-11` — Store giỏ: thêm, gộp dòng, sửa, xóa, lưu theo phiên
-- [ ] `F-12` — Màn giỏ hàng
+- [x] `F-12` — Màn giỏ hàng
 - [ ] `F-13` — Ngoài giờ mở cửa / ngoài khung giờ món
 
 ### Làn H — Gửi đơn & đơn của bàn
 
 - [x] `H-01` — Migration `order_batches`, `order_items` (gồm mốc thời gian từng trạng thái món)
-- [ ] `H-02` — Hàm kiểm tra và định giá giỏ ở server
+- [x] `H-02` — Hàm kiểm tra và định giá giỏ ở server
 - [ ] `H-03` — Endpoint gửi lượt gọi
 - [ ] `H-04` — Màn xác nhận gửi đơn
 - [ ] `H-05` — Xử lý lỗi hết món / đổi giá khi gửi
