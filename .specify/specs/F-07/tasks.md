@@ -1,0 +1,5 @@
+- [x] T001 Mở rộng MenuItem + dữ liệu giả app/fe/src/lib/customerMenu.ts
+- [x] T002 MenuItemCard/MenuItemList app/fe/src/components/customer/
+- [x] T003 Dùng trong app/fe/src/views/placeholder/CustomerHomeView.vue
+- [x] T004 Test app/fe/src/__tests__/menuItemCard.spec.ts
+- [x] T005 Bằng chứng evidence/test-summary.md
