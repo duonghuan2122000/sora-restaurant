@@ -120,14 +120,17 @@ pub async fn destroy(
     let base = base_price(item).await?;
     let before = current(branch, item).await?;
     if before.is_some() {
-        db::query!(
+        // Chỉ request đổi được NULL mới ghi audit, tránh trùng khi 2 request chạy đồng thời.
+        let affected = db::query!(
             "UPDATE branch_item_overrides SET price = NULL, updated_at = CURRENT_TIMESTAMP \
-             WHERE branch_id = {branch} AND item_id = {item}"
+             WHERE branch_id = {branch} AND item_id = {item} AND price IS NOT NULL"
         )
         .update()
         .await?;
-        rules::record_price_change(item, Some(branch), before, base, user.id).await?;
-        log(user.id, branch, item, before, None).await?;
+        if affected >= 1 {
+            rules::record_price_change(item, Some(branch), before, base, user.id).await?;
+            log(user.id, branch, item, before, None).await?;
+        }
     }
     Ok(Json(ItemPrice {
         branch_id: branch,

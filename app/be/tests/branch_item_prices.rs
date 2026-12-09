@@ -153,6 +153,27 @@ async fn hai_request_dong_thoi_cung_branch_item_khong_loi_500(app: Application) 
 }
 
 #[laravel::test]
+async fn hai_request_tro_ve_gia_chung_dong_thoi_chi_ghi_mot_audit(app: Application) -> laravel::Result<()> {
+    let b = branch("pr-race-reset").await;
+    let item = shared_item("Nước cam").await;
+    let owner = login_as(&app, "owner", &[]).await;
+    put_price(&app, &owner, b, item, json!({"price": 20000}))
+        .await
+        .assert_ok();
+
+    let (r1, r2) = tokio::join!(reset(&app, &owner, b, item), reset(&app, &owner, b, item));
+    r1.assert_ok();
+    r2.assert_ok();
+
+    let logs = db::query!("SELECT COUNT(*) FROM audit_logs WHERE action = 'branch_item.price'")
+        .scalar::<i64>()
+        .await?
+        .unwrap_or(0);
+    assert_eq!(logs, 2); // 1 lần đặt + 1 lần trở về
+    Ok(())
+}
+
+#[laravel::test]
 async fn manager_chi_chi_nhanh_minh_va_staff_bi_chan(app: Application) -> laravel::Result<()> {
     let mine = branch("pr-mine").await;
     let other = branch("pr-other").await;
