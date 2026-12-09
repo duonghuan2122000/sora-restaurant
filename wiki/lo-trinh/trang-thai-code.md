@@ -153,6 +153,9 @@ N-01 (spike xác thực cookie session) đã xong. Code mới: BE có bảng `us
 - **F-05** xong (PR #123, FE): `components/customer/MenuHeader.vue` + type `MenuHeader`/`fakeMenuHeader` trong `lib/customerMenu.ts` — đầu trang menu khách (logo, chi nhánh, bàn, giờ mở cửa, thông báo). Logo/giờ/thông báo là dữ liệu giả vì hợp đồng E-11 chưa có trường này; chi nhánh và bàn lấy từ phiên quét (F-03).
 - **D-07** xong (PR #125, FE): màn bàn có Tải PNG/SVG và Đổi QR (gọi API D-06). `lib/qr.ts` sinh QR ở trình duyệt bằng thư viện `qrcode`; URL `window.location.origin/m/<mã-chi-nhánh>/<token>`. PDF hàng loạt là D-08, QR chung là D-09.
 - **E-04** xong (PR #124, FE): `/admin/menu/branch` hiện giá hiệu lực, nhãn "Giá riêng (giá chung X)", đặt giá riêng và "Trở về giá chung" (API E-03); `lib/branchMenu.ts`. Không cập nhật lạc quan, giá lấy từ phản hồi BE.
+- **F-06** xong (PR #128, FE): `components/customer/CategoryBar.vue` — thanh danh mục dính, cuộn ngang, bấm cuộn tới danh mục, IntersectionObserver cập nhật mục đang xem; danh mục rỗng bị ẩn; dữ liệu giả F-04.
+- **F-10** xong (PR #127, FE): `lib/cartLine.ts` — `lineUnitPrice`, `lineTotal`, `lineKey` (khóa gộp dòng = JSON `[itemId, variantId, topping sắp xếp, note.trim()]`); F-11 dùng lại, đổi định dạng khóa phải migrate giỏ đã lưu.
+- **E-14** xong (PR #129, BE): `branch_item_prices::destroy` thêm `AND price IS NOT NULL`, chỉ ghi audit khi rows_affected ≥ 1; test 2 request đồng thời chỉ sinh 1 audit.
 
 ## Batch 2026-12-06 (4): C-07, RT-03
 

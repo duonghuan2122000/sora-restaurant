@@ -188,7 +188,7 @@ Phần lớn độc lập với nhau, làn nào cũng bắt đầu được ngay
 | ✅ E-11 | Endpoint menu khách + cache theo chi nhánh + xóa cache khi đổi | BE | 3 | E-10 | Hợp đồng type `menu.ts` chốt ở đây |
 | E-12 | "Tự mở bán lại đầu ngày mai": cờ + job | BE+FE | 3 | E-05 | Chạy theo giờ VN, có test |
 | ✅ E-13 | Sửa race condition khi 2 người cùng sửa giá riêng một món (lỗi 500) | BE | 1 | E-03 | `update` (branch_item_prices.rs) đổi từ `SELECT COUNT` + rẽ nhánh INSERT/UPDATE sang `INSERT ... ON DUPLICATE KEY UPDATE`; test 2 request đồng thời cùng branch_id+item_id không lỗi 500 (phát hiện ở audit 2026-12-07) |
-| E-14 | Tránh ghi audit trùng khi "trở về giá chung" chạy đồng thời | BE | 1 | E-03 | `destroy` (branch_item_prices.rs) thêm `WHERE price IS NOT NULL` vào UPDATE, chỉ ghi `audit_logs`/`record_price_change` khi rows_affected ≥ 1; test 2 request đồng thời chỉ sinh 1 dòng audit (phát hiện ở audit 2026-12-07) |
+| ✅ E-14 | Tránh ghi audit trùng khi "trở về giá chung" chạy đồng thời | BE | 1 | E-03 | `destroy` (branch_item_prices.rs) thêm `WHERE price IS NOT NULL` vào UPDATE, chỉ ghi `audit_logs`/`record_price_change` khi rows_affected ≥ 1; test 2 request đồng thời chỉ sinh 1 dòng audit (phát hiện ở audit 2026-12-07) |
 
 ### Làn F — Khách xem menu & giỏ · Bảng: `table_sessions` (tạo phiên)
 
@@ -201,11 +201,11 @@ F-04…F-12 làm được bằng dữ liệu giả ngay khi hợp đồng của 
 | ✅ F-03 | Khởi tạo phiên ở FE + trang lỗi QR thân thiện | FE | 2 | F-02 (hđ), N-16 | |
 | ✅ F-04 | Type + dữ liệu giả menu khách | FE | 1 | E-11 (hđ) | |
 | ✅ F-05 | Đầu trang menu: logo, chi nhánh, bàn, giờ mở cửa, thông báo | FE | 2 | F-04 | |
-| F-06 | Thanh danh mục dính, cuộn tới danh mục | FE | 2 | F-04 | |
+| ✅ F-06 | Thanh danh mục dính, cuộn tới danh mục | FE | 2 | F-04 | |
 | F-07 | Thẻ món + danh sách món (nhãn, Tạm hết, ảnh lazy-load) | FE | 3 | F-04 | |
 | F-08 | Tìm món bỏ dấu ("bun bo" → "Bún bò") | FE | 2 | F-07 | Test unit hàm bỏ dấu |
 | F-09 | Bảng chi tiết món: chọn biến thể/topping theo min/max, ghi chú ≤ 200, số lượng | FE | 3 | F-07 | |
-| F-10 | Hàm tính giá dòng và khóa gộp dòng | FE | 1 | F-04 | (biến thể + topping) × SL; test unit |
+| ✅ F-10 | Hàm tính giá dòng và khóa gộp dòng | FE | 1 | F-04 | (biến thể + topping) × SL; test unit |
 | F-11 | Store giỏ: thêm, gộp dòng, sửa, xóa, lưu theo phiên | FE | 3 | F-10 | Tải lại không mất (BR-12); test unit |
 | F-12 | Màn giỏ hàng | FE | 3 | F-11 | |
 | F-13 | Ngoài giờ mở cửa / ngoài khung giờ món | FE | 3 | F-07, B-05 | Khóa gọi, hiện "Bán từ 6:00" / giờ mở tiếp theo (BR-07, BR-08) |
@@ -467,7 +467,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [x] `E-11` — Endpoint menu khách + cache theo chi nhánh + xóa cache khi đổi
 - [ ] `E-12` — "Tự mở bán lại đầu ngày mai": cờ + job
 - [x] `E-13` — Sửa race condition khi 2 người cùng sửa giá riêng một món (lỗi 500)
-- [ ] `E-14` — Tránh ghi audit trùng khi "trở về giá chung" chạy đồng thời
+- [x] `E-14` — Tránh ghi audit trùng khi "trở về giá chung" chạy đồng thời
 
 ### Làn F — Khách xem menu & giỏ
 
@@ -476,11 +476,11 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [x] `F-03` — Khởi tạo phiên ở FE + trang lỗi QR thân thiện
 - [x] `F-04` — Type + dữ liệu giả menu khách
 - [x] `F-05` — Đầu trang menu: logo, chi nhánh, bàn, giờ mở cửa, thông báo
-- [ ] `F-06` — Thanh danh mục dính, cuộn tới danh mục
+- [x] `F-06` — Thanh danh mục dính, cuộn tới danh mục
 - [ ] `F-07` — Thẻ món + danh sách món (nhãn, Tạm hết, ảnh lazy-load)
 - [ ] `F-08` — Tìm món bỏ dấu ("bun bo" → "Bún bò")
 - [ ] `F-09` — Bảng chi tiết món: chọn biến thể/topping theo min/max, ghi chú ≤ 200, số lượng
-- [ ] `F-10` — Hàm tính giá dòng và khóa gộp dòng
+- [x] `F-10` — Hàm tính giá dòng và khóa gộp dòng
 - [ ] `F-11` — Store giỏ: thêm, gộp dòng, sửa, xóa, lưu theo phiên
 - [ ] `F-12` — Màn giỏ hàng
 - [ ] `F-13` — Ngoài giờ mở cửa / ngoài khung giờ món
