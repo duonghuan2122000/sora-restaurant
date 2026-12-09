@@ -1,0 +1,4 @@
+npm run lint: qua (oxlint + eslint, không lỗi)
+npm run build: qua (type-check + vite build)
+npx vitest run: Test Files 46 passed (46), Tests 312 passed (312)
+Test mới: app/fe/src/__tests__/categoryBar.spec.ts (2 test)
