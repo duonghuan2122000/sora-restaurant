@@ -159,6 +159,9 @@ N-01 (spike xác thực cookie session) đã xong. Code mới: BE có bảng `us
 - **F-07** xong (PR #132, FE): `MenuItemCard.vue`, `MenuItemList.vue` (`components/customer/`) — tên, mô tả, giá, nhãn, "Tạm hết" mờ, ảnh lazy-load; `MenuItem` thêm trường tùy chọn `description`, `image_url`, `labels` (hợp đồng E-11 chưa có, BE cần bổ sung khi nối API thật).
 - **F-11** xong (PR #131, FE): `stores/cart.ts` — thêm, gộp dòng theo `lineKey`, sửa, xóa, lưu `localStorage` khóa `sora-cart` (BR-12); tối đa 99/dòng, giỏ không lưu giá.
 - **R-01** xong (PR #133, BE): `GET /branches/{branch}/reports/revenue?from&to` (`handlers/reports.rs`, route ở `web.rs`) — doanh thu = món `served` của phiên `closed`, ngày theo UTC+7, mặc định 7 ngày, tối đa 92 ngày; Manager chỉ chi nhánh mình. R-02 (FE) dùng hợp đồng này.
+- **F-08** xong (PR #135, FE): `lib/searchText.ts` (`foldVietnamese`, `matchesQuery`) + ô tìm trên `CustomerHomeView.vue` — truy vấn tách từ, mọi từ phải có trong tên món (bỏ dấu, đ→d); danh mục hết món khớp thì ẩn.
+- **F-12** xong (PR #136, FE): màn giỏ hàng `/m/cart` (`views/customer/CartView.vue`) — sửa SL, xóa dòng, ghi chú ≤ 200 (`setNote` trong store giỏ, đổi khóa dòng, gộp nếu trùng), tổng tiền; tên/giá tạm từ `fakeCustomerMenu`; nút "Gửi đơn" chờ H-04.
+- **H-02** xong (PR #137, BE): `services/cart.rs::price_cart` — kiểm tra và định giá giỏ, lỗi theo dòng (không còn bán, hết món, đổi giá, ngoài khung giờ, tùy chọn sai, SL sai; BR-01/02/08), SL 1..=99; chưa xét khung giờ danh mục; chưa có endpoint (H-03).
 
 ## Batch 2026-12-06 (4): C-07, RT-03
 
