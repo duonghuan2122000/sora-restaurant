@@ -1,0 +1,4 @@
+- [x] T001 Thêm `window` vào `EffectiveItem` trong app/be/src/services/effective_menu.rs
+- [x] T002 Viết app/be/src/services/cart.rs và đăng ký trong services/mod.rs
+- [x] T003 Test app/be/tests/cart_pricing.rs và unit test in_window
+- [x] T004 Chạy fmt/clippy/test, ghi log vào .specify/specs/H-02/evidence/test.log

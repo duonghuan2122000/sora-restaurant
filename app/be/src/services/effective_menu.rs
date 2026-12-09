@@ -13,6 +13,8 @@ pub struct EffectiveItem {
     pub station: String,
     /// Hết món: trạng thái chung `sold_out` hoặc ghi đè `sold_out` của chi nhánh.
     pub sold_out: bool,
+    /// Khung giờ bán `HH:MM` của món (H-02); `None` là bán cả ngày.
+    pub window: Option<(String, String)>,
 }
 
 /// Món bán được của chi nhánh, theo thứ tự danh mục rồi món. Bỏ món xóa mềm, ẩn (`hidden`),
@@ -20,7 +22,7 @@ pub struct EffectiveItem {
 pub async fn for_branch(branch_id: i64) -> laravel::Result<Vec<EffectiveItem>> {
     let rows = db::query!(
         "SELECT m.id, m.category_id, m.name, COALESCE(o.price, m.price) AS price, m.compare_price, m.station, \
-         (m.status = 'sold_out' OR COALESCE(o.sold_out, 0) = 1) AS sold_out \
+         (m.status = 'sold_out' OR COALESCE(o.sold_out, 0) = 1) AS sold_out, m.time_from, m.time_to \
          FROM menu_items m JOIN categories c ON c.id = m.category_id \
          LEFT JOIN branch_item_overrides o ON o.item_id = m.id AND o.branch_id = {branch_id} \
          WHERE m.deleted_at IS NULL AND c.deleted_at IS NULL AND c.visible = 1 \
@@ -40,6 +42,9 @@ pub async fn for_branch(branch_id: i64) -> laravel::Result<Vec<EffectiveItem>> {
                 compare_price: r.try_get("compare_price")?,
                 station: r.try_get("station")?,
                 sold_out: r.try_get::<i64>("sold_out")? != 0,
+                window: r
+                    .try_get::<Option<String>>("time_from")?
+                    .zip(r.try_get::<Option<String>>("time_to")?),
             })
         })
         .collect()
