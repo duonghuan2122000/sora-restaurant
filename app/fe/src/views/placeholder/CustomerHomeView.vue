@@ -10,6 +10,7 @@ import {
   fakeMenuHeader,
   type MenuHeader as MenuHeaderData,
 } from '@/lib/customerMenu'
+import { matchesQuery } from '@/lib/searchText'
 import { useCustomerSubtitle } from '@/layouts/useCustomerShell'
 import { useCustomerSessionStore } from '@/stores/customerSession'
 
@@ -24,8 +25,14 @@ useCustomerSubtitle(() =>
 )
 
 // Danh mục rỗng không hiện (dữ liệu giả đến khi nối API menu).
-const categories = fakeCustomerMenu.categories.filter((c) => c.items.length > 0)
-const activeId = ref<number | null>(categories[0]?.id ?? null)
+const query = ref('')
+// Lọc theo tên món (bỏ dấu); danh mục không còn món khớp thì ẩn.
+const categories = computed(() =>
+  fakeCustomerMenu.categories
+    .map((c) => ({ ...c, items: c.items.filter((i) => matchesQuery(i.name, query.value)) }))
+    .filter((c) => c.items.length > 0),
+)
+const activeId = ref<number | null>(categories.value[0]?.id ?? null)
 const sectionId = (id: number) => `sora-cat-${id}`
 
 function goTo(id: number) {
@@ -45,7 +52,7 @@ onMounted(() => {
     },
     { rootMargin: '-48px 0px -70% 0px' },
   )
-  for (const c of categories) {
+  for (const c of categories.value) {
     const el = document.getElementById(sectionId(c.id))
     if (el) observer.observe(el)
   }
@@ -56,7 +63,15 @@ onBeforeUnmount(() => observer?.disconnect())
 <template>
   <section class="sora-customer-home">
     <MenuHeader :header="header" />
+    <input
+      v-model="query"
+      type="search"
+      class="sora-customer-home__search"
+      placeholder="Tìm món (vd. bun bo)"
+      aria-label="Tìm món"
+    />
     <CategoryBar :categories="categories" :model-value="activeId" @select="goTo" />
+    <p v-if="!categories.length" class="sora-customer-home__empty">Không tìm thấy món phù hợp.</p>
     <section
       v-for="c in categories"
       :id="sectionId(c.id)"
@@ -77,6 +92,20 @@ onBeforeUnmount(() => observer?.disconnect())
 .sora-customer-home {
   &__cat {
     scroll-margin-top: 52px; // chừa chỗ cho thanh danh mục dính
+  }
+
+  &__search {
+    width: 100%;
+    margin-top: 10px;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+
+  &__empty {
+    margin-top: 24px;
+    text-align: center;
+    color: var(--muted-foreground);
   }
 
   &__title {
