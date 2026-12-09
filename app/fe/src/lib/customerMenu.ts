@@ -11,6 +11,12 @@ export interface MenuItem {
   image_url?: string | null
   /** Nhãn hiển thị: Món mới, Bán chạy, Cay, Chay. */
   labels?: string[]
+  /** Biến thể (size): chọn đúng 1, bắt buộc. `price` là giá của biến thể. */
+  variants?: { id: number; name: string; price: number; sold_out?: boolean }[]
+  /** Topping/thêm: chọn từ `topping_min` đến `topping_max` (mặc định 0 và số topping). */
+  toppings?: { id: number; name: string; price_delta: number; sold_out?: boolean }[]
+  topping_min?: number
+  topping_max?: number
 }
 
 export interface MenuCategory {
@@ -89,6 +95,15 @@ export const fakeCustomerMenu: CustomerMenu = {
           station: 'bep',
           sold_out: false,
           labels: ['Cay', 'Món mới'],
+          variants: [
+            { id: 1, name: 'Nhỏ', price: 59000 },
+            { id: 2, name: 'Lớn', price: 69000 },
+          ],
+          toppings: [
+            { id: 11, name: 'Thêm giò', price_delta: 10000 },
+            { id: 12, name: 'Thêm chả', price_delta: 8000 },
+          ],
+          topping_max: 2,
         },
         {
           id: 202,
