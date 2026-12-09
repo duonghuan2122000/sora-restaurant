@@ -198,3 +198,6 @@ Nguồn: wiki-note của `feature/E-13`, `feature/C-15`, `feature/F-04`. E-13 s�
 
 ## [2026-12-08] ingest | Batch F-05, D-07, E-04
 Nguồn: wiki-note của `feature/F-05`, `feature/D-07`, `feature/E-04`. F-05 đầu trang menu khách (dữ liệu giả), D-07 tải QR PNG/SVG + đổi QR (thêm dependency `qrcode`), E-04 UI giá riêng chi nhánh. Cập nhật [[trang-thai-code]]; đánh ✅ 3 hạng mục trong lộ trình. Ngoài batch: lỗ hổng CORS ghi ở [[mon-an-menu]] đã được sửa (PR #120, #122).
+
+## [2026-12-09] ingest | Batch E-14, F-06, F-10
+Nguồn: wiki-note của `feature/E-14`, `feature/F-06`, `feature/F-10`. E-14 chống audit trùng ở `branch_item_prices::destroy`, F-06 thanh danh mục dính, F-10 hàm giá dòng và khóa gộp dòng giỏ. Cập nhật [[trang-thai-code]]; đánh ✅ 3 hạng mục trong lộ trình.
