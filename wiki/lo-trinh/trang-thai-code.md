@@ -162,6 +162,9 @@ N-01 (spike xác thực cookie session) đã xong. Code mới: BE có bảng `us
 - **F-08** xong (PR #135, FE): `lib/searchText.ts` (`foldVietnamese`, `matchesQuery`) + ô tìm trên `CustomerHomeView.vue` — truy vấn tách từ, mọi từ phải có trong tên món (bỏ dấu, đ→d); danh mục hết món khớp thì ẩn.
 - **F-12** xong (PR #136, FE): màn giỏ hàng `/m/cart` (`views/customer/CartView.vue`) — sửa SL, xóa dòng, ghi chú ≤ 200 (`setNote` trong store giỏ, đổi khóa dòng, gộp nếu trùng), tổng tiền; tên/giá tạm từ `fakeCustomerMenu`; nút "Gửi đơn" chờ H-04.
 - **H-02** xong (PR #137, BE): `services/cart.rs::price_cart` — kiểm tra và định giá giỏ, lỗi theo dòng (không còn bán, hết món, đổi giá, ngoài khung giờ, tùy chọn sai, SL sai; BR-01/02/08), SL 1..=99; chưa xét khung giờ danh mục; chưa có endpoint (H-03).
+- **F-09** xong (PR #139, FE): `ItemDetailSheet` + `lib/itemDetail.ts` — chọn biến thể (1, bắt buộc), topping theo min/max, ghi chú ≤ 200, SL 1–99, tổng tiền, thêm vào giỏ qua store. `MenuItem` có thêm `variants`/`toppings`/`topping_min`/`topping_max` (tùy chọn; BE E-11 cần trả khi nối API).
+- **E-06** xong (PR #140, FE): màn `/admin/sold-out` (`views/admin/SoldOutView.vue`, `lib/soldOut.ts`) — công tắc Đang bán / Tạm hết theo chi nhánh đang làm việc, gọi API E-05, có ô tìm bỏ dấu; mở cho mọi vai trò có chi nhánh. Chưa có đường dẫn từ KDS cho kitchen.
+- **R-02** xong (PR #141, FE): màn `/admin/reports` (`views/admin/RevenueView.vue`, `lib/revenue.ts`) — chọn khoảng ngày (mặc định 7 ngày giờ VN, tối đa 92 ngày), thẻ tổng và bảng từng ngày, dùng API R-01; route `managementOnly`.
 
 ## Batch 2026-12-06 (4): C-07, RT-03
 
