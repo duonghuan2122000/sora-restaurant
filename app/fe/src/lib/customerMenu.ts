@@ -7,6 +7,10 @@ export interface MenuItem {
   compare_price: number | null
   station: string
   sold_out: boolean
+  description?: string | null
+  image_url?: string | null
+  /** Nhãn hiển thị: Món mới, Bán chạy, Cay, Chay. */
+  labels?: string[]
 }
 
 export interface MenuCategory {
@@ -58,6 +62,8 @@ export const fakeCustomerMenu: CustomerMenu = {
           compare_price: null,
           station: 'quay',
           sold_out: false,
+          description: 'Tôm, thịt, rau sống cuốn bánh tráng, chấm tương.',
+          labels: ['Bán chạy'],
         },
         {
           id: 102,
@@ -82,6 +88,7 @@ export const fakeCustomerMenu: CustomerMenu = {
           compare_price: null,
           station: 'bep',
           sold_out: false,
+          labels: ['Cay', 'Món mới'],
         },
         {
           id: 202,

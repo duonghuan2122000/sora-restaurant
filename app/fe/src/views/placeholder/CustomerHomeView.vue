@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { Button } from '@/components/ui/button'
 import CategoryBar from '@/components/customer/CategoryBar.vue'
 import CustomerFooter from '@/components/customer/CustomerFooter.vue'
+import MenuItemList from '@/components/customer/MenuItemList.vue'
 import MenuHeader from '@/components/customer/MenuHeader.vue'
 import {
   fakeCustomerMenu,
@@ -63,9 +64,7 @@ onBeforeUnmount(() => observer?.disconnect())
       class="sora-customer-home__cat"
     >
       <h2 class="sora-customer-home__title">{{ c.name }}</h2>
-      <ul class="sora-customer-home__list">
-        <li v-for="i in c.items" :key="i.id" class="sora-customer-home__row">{{ i.name }}</li>
-      </ul>
+      <MenuItemList :items="c.items" />
     </section>
     <CustomerFooter>
       <Button class="flex-1" variant="outline">Gọi nhân viên</Button>
@@ -84,17 +83,6 @@ onBeforeUnmount(() => observer?.disconnect())
     margin-top: 14px;
     font-size: 18px;
     font-weight: 600;
-  }
-
-  &__list {
-    margin-top: 8px;
-    list-style: none;
-    padding: 0;
-  }
-
-  &__row {
-    padding: 14px 0;
-    border-bottom: 1px solid var(--border);
   }
 }
 </style>
