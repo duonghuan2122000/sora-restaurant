@@ -101,3 +101,6 @@ Catalog toàn bộ page trong wiki. Đọc page này trước khi trả lời c�
 | `.specify/specs/R-00/` | 2026-12-07 | Seeder đơn mẫu nhiều ngày, nhiều chi nhánh (wiki-note, evidence) |
 | `.specify/specs/Q-01/` | 2026-12-07 | Migration `price_history` + ghi khi đổi giá chung/chi nhánh (wiki-note, evidence) |
 | `.specify/specs/P-01/` | 2026-12-07 | Migration `item_approvals`, cột `approval_status` (wiki-note, evidence) |
+| `.specify/specs/F-09/` | 2026-12-09 | Bảng chi tiết món khách (wiki-note, evidence) |
+| `.specify/specs/E-06/` | 2026-12-09 | Màn báo hết món nhanh (wiki-note, evidence) |
+| `.specify/specs/R-02/` | 2026-12-09 | Màn doanh thu theo ngày (wiki-note, evidence) |

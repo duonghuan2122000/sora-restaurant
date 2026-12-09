@@ -180,7 +180,7 @@ Phần lớn độc lập với nhau, làn nào cũng bắt đầu được ngay
 | ✅ E-03 | API giá riêng + "Trở về giá chung" | BE | 2 | E-01, N-10 | Ghi nhật ký |
 | ✅ E-04 | UI giá riêng + đánh dấu chi nhánh đang dùng giá riêng | FE | 3 | E-02, E-03 (hđ) | |
 | ✅ E-05 | API trạng thái Tạm hết theo chi nhánh | BE | 2 | E-01 | Staff, kitchen được gọi |
-| E-06 | Màn báo hết món nhanh (công tắc Đang bán / Tạm hết) | FE | 3 | E-05 (hđ) | Dùng nhanh trên điện thoại |
+| ✅ E-06 | Màn báo hết món nhanh (công tắc Đang bán / Tạm hết) | FE | 3 | E-05 (hđ) | Dùng nhanh trên điện thoại |
 | E-07 | Migration `branch_option_overrides` + API hết tùy chọn | BE | 2 | C-09, E-01 | |
 | E-08 | Hết tùy chọn trong màn báo hết món | FE | 2 | E-06, E-07 (hđ) | |
 | E-09 | Khung giờ bán riêng chi nhánh: API + UI | BE+FE | 3 | E-02 | |
@@ -204,7 +204,7 @@ F-04…F-12 làm được bằng dữ liệu giả ngay khi hợp đồng của 
 | ✅ F-06 | Thanh danh mục dính, cuộn tới danh mục | FE | 2 | F-04 | |
 | ✅ F-07 | Thẻ món + danh sách món (nhãn, Tạm hết, ảnh lazy-load) | FE | 3 | F-04 | |
 | ✅ F-08 | Tìm món bỏ dấu ("bun bo" → "Bún bò") | FE | 2 | F-07 | Test unit hàm bỏ dấu |
-| F-09 | Bảng chi tiết món: chọn biến thể/topping theo min/max, ghi chú ≤ 200, số lượng | FE | 3 | F-07 | |
+| ✅ F-09 | Bảng chi tiết món: chọn biến thể/topping theo min/max, ghi chú ≤ 200, số lượng | FE | 3 | F-07 | |
 | ✅ F-10 | Hàm tính giá dòng và khóa gộp dòng | FE | 1 | F-04 | (biến thể + topping) × SL; test unit |
 | ✅ F-11 | Store giỏ: thêm, gộp dòng, sửa, xóa, lưu theo phiên | FE | 3 | F-10 | Tải lại không mất (BR-12); test unit |
 | ✅ F-12 | Màn giỏ hàng | FE | 3 | F-11 | |
@@ -299,7 +299,7 @@ Có thể bắt đầu sau N-05; mỗi hạng mục chỉ thêm một nhóm sự
 | --- | --- | --- | --- | --- | --- |
 | ✅ R-00 | Seeder đơn mẫu nhiều ngày, nhiều chi nhánh | BE | 3 | H-01 | |
 | ✅ R-01 | API doanh thu theo ngày của chi nhánh | BE | 3 | R-00 | Manager chỉ thấy chi nhánh mình (**MVP**) |
-| R-02 | Màn doanh thu theo ngày | FE | 3 | R-01 (hđ) | **MVP** |
+| ✅ R-02 | Màn doanh thu theo ngày | FE | 3 | R-01 (hđ) | **MVP** |
 | R-03 | Theo tuần/tháng, số phiên, số món, trung bình/bàn | BE+FE | 2 | R-02 | **MVP** |
 | R-04 | API top món bán chạy / bán ế (danh mục, khung giờ) | BE | 2 | R-00 | |
 | R-05 | Màn top món | FE | 2 | R-04 (hđ) | |
@@ -459,7 +459,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [x] `E-03` — API giá riêng + "Trở về giá chung"
 - [x] `E-04` — UI giá riêng + đánh dấu chi nhánh đang dùng giá riêng
 - [x] `E-05` — API trạng thái Tạm hết theo chi nhánh
-- [ ] `E-06` — Màn báo hết món nhanh (công tắc Đang bán / Tạm hết)
+- [x] `E-06` — Màn báo hết món nhanh (công tắc Đang bán / Tạm hết)
 - [ ] `E-07` — Migration `branch_option_overrides` + API hết tùy chọn
 - [ ] `E-08` — Hết tùy chọn trong màn báo hết món
 - [ ] `E-09` — Khung giờ bán riêng chi nhánh: API + UI
@@ -479,7 +479,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [x] `F-06` — Thanh danh mục dính, cuộn tới danh mục
 - [x] `F-07` — Thẻ món + danh sách món (nhãn, Tạm hết, ảnh lazy-load)
 - [x] `F-08` — Tìm món bỏ dấu ("bun bo" → "Bún bò")
-- [ ] `F-09` — Bảng chi tiết món: chọn biến thể/topping theo min/max, ghi chú ≤ 200, số lượng
+- [x] `F-09` — Bảng chi tiết món: chọn biến thể/topping theo min/max, ghi chú ≤ 200, số lượng
 - [x] `F-10` — Hàm tính giá dòng và khóa gộp dòng
 - [x] `F-11` — Store giỏ: thêm, gộp dòng, sửa, xóa, lưu theo phiên
 - [x] `F-12` — Màn giỏ hàng
@@ -554,7 +554,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 
 - [x] `R-00` — Seeder đơn mẫu nhiều ngày, nhiều chi nhánh
 - [x] `R-01` — API doanh thu theo ngày của chi nhánh
-- [ ] `R-02` — Màn doanh thu theo ngày
+- [x] `R-02` — Màn doanh thu theo ngày
 - [ ] `R-03` — Theo tuần/tháng, số phiên, số món, trung bình/bàn
 - [ ] `R-04` — API top món bán chạy / bán ế (danh mục, khung giờ)
 - [ ] `R-05` — Màn top món

@@ -207,3 +207,12 @@ Nguồn: wiki-note của `feature/F-07`, `feature/F-11`, `feature/R-01`. F-07 th
 
 ## [2026-12-09] ingest | Batch F-08, F-12, H-02
 Nguồn: wiki-note của `feature/F-08`, `feature/F-12`, `feature/H-02`. F-08 tìm món bỏ dấu, F-12 màn giỏ hàng, H-02 hàm định giá giỏ ở server. Cập nhật [[trang-thai-code]], `index.md` và `docs/lo-trinh.md`.
+
+## [2026-12-09] ingest | Batch F-09, E-06, R-02
+
+Gộp wiki-note của 3 hạng mục FE chạy song song:
+- **F-09**: bảng chi tiết món (biến thể/topping/ghi chú/SL), PR #139.
+- **E-06**: màn `/admin/sold-out` báo hết món nhanh, PR #140.
+- **R-02**: màn `/admin/reports` doanh thu theo ngày, PR #141.
+
+Cập nhật: `trang-thai-code.md`, `index.md`, `docs/lo-trinh.md`.
