@@ -1,0 +1,4 @@
+- [x] T001 lib menuItems.ts: 2 hàm API
+- [x] T002 MenuItemFormDialog.vue: màn xác nhận
+- [x] T003 test app/fe/src/__tests__/menu-item-form.spec.ts (3 ca)
+- [x] T004 bằng chứng: vitest 349 pass, build, lint qua

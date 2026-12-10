@@ -171,3 +171,22 @@ export function updateMenuItem(id: number, input: MenuItemInput): Promise<MenuIt
 export function duplicateMenuItem(id: number): Promise<MenuItem> {
   return web<MenuItem>(`/menu/items/${id}/duplicate`, { method: 'POST' })
 }
+
+/** Chi nhánh đang giữ giá riêng của một món (BR-13, Q-03). */
+export interface BranchPrice {
+  branch_id: number
+  branch_name: string
+  price: number
+}
+
+export function fetchPriceOverrides(id: number): Promise<BranchPrice[]> {
+  return web<BranchPrice[]>(`/menu/items/${id}/price-overrides`)
+}
+
+/** Đổi giá chung; `override` = true thì đè lên cả giá riêng của chi nhánh. */
+export function updateBasePrice(id: number, price: number, override: boolean): Promise<unknown> {
+  return web(`/menu/items/${id}/base-price`, {
+    method: 'PUT',
+    body: JSON.stringify({ price, override_branches: override }),
+  })
+}
