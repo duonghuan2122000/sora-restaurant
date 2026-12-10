@@ -225,3 +225,12 @@ Gộp wiki-note của 3 hạng mục BE chạy song song:
 - **Q-03**: API đổi giá chung kèm chi nhánh giữ giá riêng (BR-13), PR #144.
 
 Cập nhật: `trang-thai-code.md`, `thoi-gian-thuc.md`, `index.md`, `docs/lo-trinh.md`.
+
+## [2026-12-10] ingest | Batch E-12, R-03, Q-04
+
+Gộp wiki-note của 3 hạng mục chạy song song:
+- **E-12**: cờ `reopen_next_day` + job mở bán lại 00:00 giờ VN, PR #149.
+- **R-03**: doanh thu gom theo ngày/tuần/tháng, PR #148.
+- **Q-04**: màn xác nhận đổi giá chung BR-13 ở form món, PR #147.
+
+Cập nhật: `trang-thai-code.md`, `index.md`, `docs/lo-trinh.md`.
