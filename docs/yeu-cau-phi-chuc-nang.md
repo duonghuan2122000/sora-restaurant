@@ -46,6 +46,7 @@ AWS_URL=https://media.sora.vn      # domain công khai/CDN phục vụ ảnh
 
 - Ảnh món, logo, ảnh bìa: bucket cho phép đọc công khai, URL tạo bằng `storage::disk("s3")?.url(...)` (dùng `AWS_URL`). Framework không tự đổi ACL; quyền đọc do chính sách bucket trên Garage quyết định.
 - File nội bộ (xuất báo cáo, PDF in QR): bucket riêng tư, phát URL tạm bằng `storage::temporary_url(..., 5.minutes())`.
+  - **R-08**: đĩa `private` (`src/config/filesystems.rs`) trỏ bucket `AWS_PRIVATE_BUCKET` (`sora-private`), dùng chung endpoint/khóa `AWS_*`; `GET /branches/{branch}/reports/revenue/export` ghi CSV `exports/revenue/<branch>/<uuid>.csv` và trả `{url, filename, expires_in: 300}`.
 - Tải ảnh từ trình duyệt: dùng `storage::temporary_upload_url` để trình duyệt tải thẳng lên Garage; backend kiểm tra loại file và kích thước, rồi nén về WebP ≤ 300 KB.
 - **API tải ảnh (N-21)**, nhóm `web` (cần session; không có tiền tố `/api`), code `app/be/src/http/handlers/uploads.rs`, test `tests/uploads.rs`:
   - `POST /uploads/presign` `{purpose: logo|cover|item, content_type: image/jpeg|png|webp, size: 1..5242880}` → `{key: "uploads/<purpose>/<uuid>.<jpg|png|webp>", upload: {url, method, headers}, expires_in: 300, max_size}`; sai loại/cỡ/mục đích → 422 `validation_failed` kèm `errors.<trường>`.

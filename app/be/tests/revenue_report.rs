@@ -2,6 +2,7 @@
 use app::models::User;
 use laravel::db;
 use laravel::model::create;
+use laravel::stream::TryStreamExt;
 use laravel::testing::TestResponse;
 use laravel::testing::prelude::*;
 use serde_json::json;
@@ -198,4 +199,50 @@ async fn gom_theo_tuan_va_thang(app: Application) {
 fn ymd(n: i64) -> String {
     let (y, m, d) = app::services::opening_hours::civil_from_days(n);
     format!("{y:04}-{m:02}-{d:02}")
+}
+
+async fn export(app: &Application, s: &TestResponse, id: i64, query: &str) -> TestResponse {
+    app.get(format!("/branches/{id}/reports/revenue/export{query}"))
+        .with_cookies_from(s)
+        .header("Accept", "application/json")
+        .await
+}
+
+#[laravel::test]
+async fn xuat_csv_vao_bucket_rieng_tra_url_tam(app: Application) -> laravel::Result<()> {
+    let disk = laravel::storage::fake("private")?;
+    let (a, ta, ia) = branch("sora-a").await;
+    let (b, _, _) = branch("sora-b").await;
+    session(a, ta, ia, "e1", "closed", vn_ts(0, 10), &[(2, 200, "served")]).await;
+
+    let (manager, s) = login_as(&app, "manager").await;
+    db::query!("INSERT INTO user_branches (user_id, branch_id) VALUES ({manager.id}, {a})")
+        .insert()
+        .await?;
+    let r = export(&app, &s, a, "").await;
+    r.assert_ok().assert_json_path("expires_in", 300);
+    let j = r.json();
+    assert!(j["filename"].as_str().unwrap().ends_with(".csv"));
+    assert!(!j["url"].as_str().unwrap().is_empty());
+    // File nằm ở đĩa riêng tư, đúng nội dung: dòng ngày hôm nay + dòng tổng.
+    let files: Vec<String> = disk.files(&format!("exports/revenue/{a}")).try_collect().await?;
+    assert_eq!(files.len(), 1, "{files:?}");
+    let body = String::from_utf8(disk.get(&files[0]).await?.to_vec()).unwrap();
+    assert!(
+        body.starts_with("ngay,so_phien,so_mon,doanh_thu,trung_binh_phien\n"),
+        "{body}"
+    );
+    assert!(body.contains(",1,2,200,200\n"), "{body}");
+    assert!(body.ends_with("tong,1,2,200,200\n"), "{body}");
+
+    // Quyền và validate giống API xem.
+    export(&app, &s, b, "").await.assert_forbidden();
+    export(&app, &s, a, "?from=abc").await.assert_unprocessable();
+    let (_, staff) = login_as(&app, "staff").await;
+    export(&app, &staff, a, "").await.assert_forbidden();
+    app.get(format!("/branches/{a}/reports/revenue/export"))
+        .header("Accept", "application/json")
+        .await
+        .assert_unauthorized();
+    Ok(())
 }
