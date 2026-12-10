@@ -1,0 +1,2 @@
+   Compiling sora-restaurant-be v0.1.0 (/home/user/sora-restaurant/.claude/worktrees/agent-abc16d46129a25b43/app/be)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.43s

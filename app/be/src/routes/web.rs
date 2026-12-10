@@ -149,6 +149,7 @@ pub fn routes(route: &mut Router) {
             route.get("/menu/items", menu_items::index);
             route.post("/menu/items", menu_items::store);
             route.post("/menu/items/reorder", menu_items::reorder);
+            route.post("/menu/items/bulk-price", pricing::bulk);
             route.get("/menu/items/{id}", menu_items::show);
             route.put("/menu/items/{id}", menu_items::update);
             route.delete("/menu/items/{id}", menu_items::destroy);
