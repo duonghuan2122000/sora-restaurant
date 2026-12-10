@@ -12,8 +12,11 @@ export interface RevenueDay extends RevenueTotals {
   date: string
 }
 
+export type RevenueGroup = 'day' | 'week' | 'month'
+
 export interface RevenueReport {
   branch_id: number
+  group: RevenueGroup
   from: string
   to: string
   days: RevenueDay[]
@@ -42,6 +45,13 @@ export function validateRange(from: string, to: string): string {
   return ''
 }
 
-export function fetchRevenue(branchId: number, from: string, to: string): Promise<RevenueReport> {
-  return web<RevenueReport>(`/branches/${branchId}/reports/revenue?from=${from}&to=${to}`)
+export function fetchRevenue(
+  branchId: number,
+  from: string,
+  to: string,
+  group: RevenueGroup = 'day',
+): Promise<RevenueReport> {
+  return web<RevenueReport>(
+    `/branches/${branchId}/reports/revenue?from=${from}&to=${to}&group=${group}`,
+  )
 }

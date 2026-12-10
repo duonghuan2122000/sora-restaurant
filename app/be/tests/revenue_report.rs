@@ -165,3 +165,37 @@ async fn phan_quyen_va_validate(app: Application) {
         .await
         .assert_unauthorized();
 }
+
+#[laravel::test]
+async fn gom_theo_tuan_va_thang(app: Application) {
+    let (a, ta, ia) = branch("sora-a").await;
+    // Phiên hôm nay và 40 ngày trước → khác tháng/tuần khi xem 92 ngày.
+    session(a, ta, ia, "w1", "closed", vn_ts(0, 10), &[(2, 100, "served")]).await;
+    session(a, ta, ia, "w2", "closed", vn_ts(40, 10), &[(1, 500, "served")]).await;
+    let (_, s) = login_as(&app, "owner").await;
+    let today = (laravel::now().timestamp().as_second() + 7 * 3600).div_euclid(86_400);
+    let (from, to) = (today - 60, today);
+    let q = |g: &str| format!("?from={}&to={}&group={g}", ymd(from), ymd(to));
+    let day = get(&app, &s, a, &q("day")).await.assert_ok().json();
+    assert_eq!(day["days"].as_array().unwrap().len(), 61);
+    for g in ["week", "month"] {
+        let v = get(&app, &s, a, &q(g)).await.assert_ok().json();
+        let rows = v["days"].as_array().unwrap();
+        assert!(rows.len() < 61 && rows.len() >= 2, "{g}");
+        let rev: i64 = rows.iter().map(|r| r["revenue"].as_i64().unwrap()).sum();
+        assert_eq!(rev, 600, "{g}");
+        assert_eq!(v["totals"]["sessions"], 2);
+        assert_eq!(v["group"], g);
+    }
+    // Kỳ tuần bắt đầu thứ Hai.
+    let w = get(&app, &s, a, &q("week")).await.json();
+    let first = w["days"][1]["date"].as_str().unwrap().to_string();
+    let n = app::services::opening_hours::parse_date(&first).unwrap();
+    assert_eq!((n + 3).rem_euclid(7), 0);
+    get(&app, &s, a, "?group=year").await.assert_unprocessable();
+}
+
+fn ymd(n: i64) -> String {
+    let (y, m, d) = app::services::opening_hours::civil_from_days(n);
+    format!("{y:04}-{m:02}-{d:02}")
+}
