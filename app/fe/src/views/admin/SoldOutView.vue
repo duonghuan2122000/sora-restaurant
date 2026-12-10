@@ -13,6 +13,7 @@ const branchId = computed(() => auth.currentBranch?.id ?? null)
 const items = ref<MenuItem[]>([])
 const soldOut = ref<Set<number>>(new Set())
 const query = ref('')
+const reopenNextDay = ref(false)
 const loading = ref(true)
 const error = ref('')
 const problem = ref('')
@@ -46,7 +47,7 @@ async function toggle(item: MenuItem) {
   busyId.value = item.id
   problem.value = ''
   try {
-    const r = await setSoldOut(branchId.value, item.id, !soldOut.value.has(item.id))
+    const r = await setSoldOut(branchId.value, item.id, !soldOut.value.has(item.id), reopenNextDay.value)
     const next = new Set(soldOut.value)
     if (r.sold_out) next.add(item.id)
     else next.delete(item.id)
@@ -76,6 +77,10 @@ onMounted(load)
         aria-label="Tìm món"
         data-testid="search"
       />
+      <label class="sora-sold-out__reopen">
+        <input v-model="reopenNextDay" type="checkbox" data-testid="reopen" />
+        Tự mở bán lại vào đầu ngày mai (món báo hết từ giờ)
+      </label>
       <p v-if="problem" role="alert" data-testid="problem">{{ problem }}</p>
 
       <p v-if="loading" class="sora-sold-out__state" role="status">Đang tải menu…</p>

@@ -5,14 +5,15 @@ export interface SoldOut {
   branch_id: number
   item_id: number
   sold_out: boolean
+  reopen_next_day?: boolean // E-12: tự mở bán lại 00:00 giờ VN hôm sau
 }
 
 export const fetchSoldOut = (branchId: number) => web<SoldOut[]>(`/branches/${branchId}/sold-out`)
 
-export const setSoldOut = (branchId: number, itemId: number, soldOut: boolean) =>
+export const setSoldOut = (branchId: number, itemId: number, soldOut: boolean, reopenNextDay = false) =>
   web<SoldOut>(`/branches/${branchId}/sold-out/${itemId}`, {
     method: 'PUT',
-    body: JSON.stringify({ sold_out: soldOut }),
+    body: JSON.stringify({ sold_out: soldOut, reopen_next_day: reopenNextDay }),
   })
 
 export const soldOutSet = (list: SoldOut[]): Set<number> =>

@@ -47,8 +47,18 @@ describe('SoldOutView', () => {
     await flushPromises()
     await w.findAll('[data-testid=toggle]')[0]!.trigger('click')
     await flushPromises()
-    expect(so.setSoldOut).toHaveBeenCalledWith(1, 1, true)
+    expect(so.setSoldOut).toHaveBeenCalledWith(1, 1, true, false)
     expect(w.findAll('[data-testid=toggle]')[0]!.attributes('aria-checked')).toBe('true')
+  })
+
+  it('tick tự mở bán lại thì gửi cờ reopen_next_day', async () => {
+    vi.mocked(so.setSoldOut).mockResolvedValue({ branch_id: 1, item_id: 1, sold_out: true })
+    const w = mountView()
+    await flushPromises()
+    await w.get('[data-testid=reopen]').setValue(true)
+    await w.findAll('[data-testid=toggle]')[0]!.trigger('click')
+    await flushPromises()
+    expect(so.setSoldOut).toHaveBeenCalledWith(1, 1, true, true)
   })
 
   it('lỗi API giữ nguyên trạng thái và báo lỗi', async () => {
