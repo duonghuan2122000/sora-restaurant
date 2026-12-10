@@ -12,7 +12,10 @@ function mountCart() {
   setActivePinia(pinia)
   const router = createRouter({
     history: createMemoryHistory(),
-    routes: [{ path: '/m', name: 'customer-home', component: { template: '<p/>' } }],
+    routes: [
+      { path: '/m', name: 'customer-home', component: { template: '<p/>' } },
+      { path: '/m/confirm', name: 'customer-confirm', component: { template: '<p/>' } },
+    ],
   })
   const cart = useCartStore()
   const w = mount(CartView, {
