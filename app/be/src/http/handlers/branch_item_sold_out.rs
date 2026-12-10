@@ -17,6 +17,7 @@ pub struct SoldOut {
     branch_id: i64,
     item_id: i64,
     sold_out: bool,
+    reopen_next_day: bool,
 }
 
 #[derive(Deserialize)]
@@ -28,7 +29,7 @@ pub struct ItemParam {
 pub async fn index(Params(param): Params<BranchParam>) -> laravel::Result<Json<Vec<SoldOut>>> {
     let branch = param.branch;
     let rows = db::query!(
-        "SELECT item_id FROM branch_item_overrides WHERE branch_id = {branch} AND sold_out = 1 ORDER BY item_id"
+        "SELECT item_id, reopen_next_day FROM branch_item_overrides WHERE branch_id = {branch} AND sold_out = 1 ORDER BY item_id"
     )
     .select()
     .await?;
@@ -39,6 +40,7 @@ pub async fn index(Params(param): Params<BranchParam>) -> laravel::Result<Json<V
                     branch_id: branch,
                     item_id: row.try_get("item_id")?,
                     sold_out: true,
+                    reopen_next_day: row.try_get("reopen_next_day")?,
                 })
             })
             .collect::<laravel::Result<_>>()?,
@@ -59,6 +61,8 @@ pub async fn update(
             InvalidInput::new().with("sold_out", "Trạng thái Tạm hết phải là true hoặc false."),
         ));
     };
+    // Cờ chỉ có nghĩa khi đang Tạm hết; mở bán lại thủ công thì xóa cờ.
+    let reopen = sold_out && body.get("reopen_next_day").and_then(Value::as_bool).unwrap_or(false);
     let exists =
         db::query!("SELECT COUNT(*) FROM menu_items WHERE id = {item} AND deleted_at IS NULL AND branch_id IS NULL")
             .scalar::<i64>()
@@ -74,15 +78,15 @@ pub async fn update(
 
     if before.is_some() {
         db::query!(
-            "UPDATE branch_item_overrides SET sold_out = {sold_out}, updated_at = CURRENT_TIMESTAMP \
+            "UPDATE branch_item_overrides SET sold_out = {sold_out}, reopen_next_day = {reopen}, updated_at = CURRENT_TIMESTAMP \
              WHERE branch_id = {branch} AND item_id = {item}"
         )
         .update()
         .await?;
     } else {
         db::query!(
-            "INSERT INTO branch_item_overrides (branch_id, item_id, sold_out, created_at, updated_at) \
-             VALUES ({branch}, {item}, {sold_out}, NOW(), NOW())"
+            "INSERT INTO branch_item_overrides (branch_id, item_id, sold_out, reopen_next_day, created_at, updated_at) \
+             VALUES ({branch}, {item}, {sold_out}, {reopen}, NOW(), NOW())"
         )
         .insert()
         .await?;
@@ -94,12 +98,13 @@ pub async fn update(
             .branch(branch)
             .entity_id(item)
             .before(json!({ "sold_out": before.unwrap_or(false) }))
-            .after(json!({ "sold_out": sold_out })),
+            .after(json!({ "sold_out": sold_out, "reopen_next_day": reopen })),
     )
     .await?;
     Ok(Json(SoldOut {
         branch_id: branch,
         item_id: item,
         sold_out,
+        reopen_next_day: reopen,
     }))
 }

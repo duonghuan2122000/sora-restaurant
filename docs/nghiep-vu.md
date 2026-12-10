@@ -127,7 +127,7 @@ Chủ quán tự sửa món và giá trên trang quản trị (dùng tốt trên
 **4.4 Báo hết món nhanh**
 
 - Màn hình riêng liệt kê toàn bộ món với một công tắc Đang bán / Tạm hết; nhân viên và bếp cũng bật/tắt được.
-- Tùy chọn "Tự mở bán lại vào đầu ngày mai" để không quên bật lại.
+- Tùy chọn "Tự mở bán lại vào đầu ngày mai" để không quên bật lại: cờ `reopen_next_day` đi kèm lúc báo hết; job chạy lúc 00:00 giờ VN (17:00 UTC) mở bán lại mọi món có cờ rồi xóa cờ. Mở bán lại thủ công cũng xóa cờ.
 
 **4.5 Sửa giá**
 
