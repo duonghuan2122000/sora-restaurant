@@ -6,7 +6,7 @@ use laravel::prelude::*;
 use laravel::validation::InvalidInput;
 use serde::Serialize;
 
-use crate::services::opening_hours::{VN_OFFSET_SECS, civil_from_days, parse_date};
+use crate::services::opening_hours::{VN_OFFSET_SECS, civil_from_days, days_from_civil, parse_date};
 
 /// Số ngày tối đa của một lần xem.
 const MAX_DAYS: i64 = 92;
@@ -17,6 +17,8 @@ const DEFAULT_DAYS: i64 = 7;
 pub struct RevenueQuery {
     from: Option<String>,
     to: Option<String>,
+    /// `day` (mặc định), `week` (thứ Hai đầu tuần) hoặc `month`; `date` của mỗi dòng là ngày đầu kỳ.
+    group: Option<String>,
 }
 
 #[derive(Serialize, Default, Clone, Copy)]
@@ -39,6 +41,7 @@ pub struct Revenue {
     branch_id: i64,
     from: String,
     to: String,
+    group: String,
     days: Vec<Day>,
     totals: Totals,
 }
@@ -54,6 +57,18 @@ fn totals(sessions: i64, items: i64, revenue: i64) -> Totals {
         items,
         revenue,
         avg_per_session: if sessions > 0 { revenue / sessions } else { 0 },
+    }
+}
+
+/// Ngày đầu kỳ chứa ngày `n` (số ngày kể từ epoch).
+fn bucket_start(n: i64, group: &str) -> i64 {
+    match group {
+        "week" => n - (n + 3).rem_euclid(7), // epoch là thứ Năm
+        "month" => {
+            let (y, m, _) = civil_from_days(n);
+            days_from_civil(y, m, 1)
+        }
+        _ => n,
     }
 }
 
@@ -84,6 +99,13 @@ fn date_range(from: &Option<String>, to: &Option<String>) -> laravel::Result<(i6
 /// GET /branches/{branch}/reports/revenue?from=YYYY-MM-DD&to=YYYY-MM-DD
 pub async fn revenue(Params(branch_id): Params<i64>, Query(q): Query<RevenueQuery>) -> laravel::Result<Json<Revenue>> {
     let (from, to) = date_range(&q.from, &q.to)?;
+    let group = q.group.as_deref().unwrap_or("day");
+    if !["day", "week", "month"].contains(&group) {
+        return Err(laravel::Error::new(
+            422,
+            InvalidInput::new().with("group", "Nhóm phải là day, week hoặc month."),
+        ));
+    }
 
     // Ngày VN [from, to] → Unix giây UTC.
     let start = from * 86_400 - VN_OFFSET_SECS;
@@ -117,15 +139,22 @@ pub async fn revenue(Params(branch_id): Params<i64>, Query(q): Query<RevenueQuer
     }
 
     let (mut ts, mut ti, mut tr) = (0, 0, 0);
-    let days = (from..=to)
-        .map(|n| {
-            let date = fmt_day(n);
-            let (s, i, r) = by_date.get(&date).copied().unwrap_or_default();
-            (ts, ti, tr) = (ts + s, ti + i, tr + r);
-            Day {
-                date,
-                totals: totals(s, i, r),
-            }
+    // Gộp từng ngày vào kỳ; kỳ đầu/cuối chỉ tính phần nằm trong [from, to].
+    let mut buckets: Vec<(i64, (i64, i64, i64))> = Vec::new();
+    for n in from..=to {
+        let (s, i, r) = by_date.get(&fmt_day(n)).copied().unwrap_or_default();
+        (ts, ti, tr) = (ts + s, ti + i, tr + r);
+        let start = bucket_start(n, group);
+        match buckets.last_mut() {
+            Some((b, acc)) if *b == start => *acc = (acc.0 + s, acc.1 + i, acc.2 + r),
+            _ => buckets.push((start, (s, i, r))),
+        }
+    }
+    let days = buckets
+        .into_iter()
+        .map(|(start, (s, i, r))| Day {
+            date: fmt_day(start),
+            totals: totals(s, i, r),
         })
         .collect();
 
@@ -133,6 +162,7 @@ pub async fn revenue(Params(branch_id): Params<i64>, Query(q): Query<RevenueQuer
         branch_id,
         from: fmt_day(from),
         to: fmt_day(to),
+        group: group.to_string(),
         days,
         totals: totals(ts, ti, tr),
     }))

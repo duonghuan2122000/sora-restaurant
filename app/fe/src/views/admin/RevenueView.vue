@@ -3,7 +3,13 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { Button } from '@/components/ui/button'
 import { ApiError } from '@/lib/api'
 import { formatDate, formatVnd } from '@/lib/format'
-import { defaultRange, fetchRevenue, validateRange, type RevenueReport } from '@/lib/revenue'
+import {
+  defaultRange,
+  fetchRevenue,
+  validateRange,
+  type RevenueGroup,
+  type RevenueReport,
+} from '@/lib/revenue'
 import { useAuthStore } from '@/stores/auth'
 
 const auth = useAuthStore()
@@ -12,6 +18,7 @@ const branchId = computed(() => auth.currentBranch?.id ?? null)
 const range = defaultRange()
 const from = ref(range.from)
 const to = ref(range.to)
+const group = ref<RevenueGroup>('day')
 const report = ref<RevenueReport | null>(null)
 const loading = ref(false)
 const error = ref('')
@@ -24,7 +31,7 @@ async function load() {
   if (error.value) return
   loading.value = true
   try {
-    report.value = await fetchRevenue(branchId.value, from.value, to.value)
+    report.value = await fetchRevenue(branchId.value, from.value, to.value, group.value)
   } catch (e) {
     error.value = e instanceof ApiError ? e.message : 'Đã có lỗi xảy ra, vui lòng thử lại.'
   } finally {
@@ -32,7 +39,7 @@ async function load() {
   }
 }
 
-watch([branchId, from, to], load)
+watch([branchId, from, to, group], load)
 onMounted(load)
 </script>
 
@@ -46,6 +53,14 @@ onMounted(load)
       <div class="sora-revenue__bar">
         <label>Từ <input v-model="from" type="date" data-testid="from" /></label>
         <label>Đến <input v-model="to" type="date" data-testid="to" /></label>
+        <label>
+          Xem theo
+          <select v-model="group" data-testid="group">
+            <option value="day">Ngày</option>
+            <option value="week">Tuần</option>
+            <option value="month">Tháng</option>
+          </select>
+        </label>
       </div>
 
       <p v-if="loading" class="sora-revenue__state" role="status">Đang tải doanh thu…</p>
@@ -78,7 +93,7 @@ onMounted(load)
           <table class="sora-revenue__table">
             <thead>
               <tr>
-                <th>Ngày</th>
+                <th>{{ { day: 'Ngày', week: 'Tuần từ', month: 'Tháng từ' }[group] }}</th>
                 <th>Phiên</th>
                 <th>Món</th>
                 <th>Doanh thu</th>
@@ -112,7 +127,8 @@ onMounted(load)
     flex-wrap: wrap;
     gap: 0.75rem;
 
-    input {
+    input,
+    select {
       margin-left: 0.25rem;
       padding: 0.25rem 0.5rem;
       border: 1px solid var(--border);

@@ -39,6 +39,7 @@ describe('RevenueView', () => {
   it('hiện tổng và từng ngày', async () => {
     fetchMock.mockResolvedValue({
       branch_id: 2,
+      group: 'day',
       from: '2026-12-08',
       to: '2026-12-09',
       days: [
@@ -51,6 +52,23 @@ describe('RevenueView', () => {
     expect(w.findAll('[data-testid="day-row"]')).toHaveLength(2)
     expect(w.get('[data-testid="totals"]').text()).toContain('90.000 đ')
     expect(w.findAll('[data-testid="day-row"]')[0]?.text()).toContain('08/12/2026')
+  })
+
+  it('đổi sang xem theo tuần → gọi lại API với group=week', async () => {
+    fetchMock.mockClear()
+    fetchMock.mockResolvedValue({
+      branch_id: 2,
+      group: 'week',
+      from: '2026-12-01',
+      to: '2026-12-09',
+      days: [],
+      totals: t(0, 0),
+    })
+    const w = await mountView()
+    await w.get('[data-testid="group"]').setValue('week')
+    await flushPromises()
+    expect(fetchMock).toHaveBeenLastCalledWith(2, expect.any(String), expect.any(String), 'week')
+    expect(w.text()).toContain('Tuần từ')
   })
 
   it('lỗi API → hiện thông báo', async () => {
