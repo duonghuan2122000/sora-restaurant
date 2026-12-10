@@ -59,18 +59,8 @@ services:
     volumes:
       - ./docker/garage/garage.toml:/etc/garage.toml:ro
       - garage-data:/var/lib/garage
-    ports: ["3900:3900"]
-
-  # Giao diện quản trị Garage (bucket, key, layout) tại http://localhost:3909
-  garage-webui:
-    image: khairul169/garage-webui:1.1.0
-    depends_on: [garage]
-    volumes:
-      - ./docker/garage/garage.toml:/etc/garage.toml:ro
-    environment:
-      API_BASE_URL: http://garage:3903
-      API_ADMIN_KEY: ${GARAGE_ADMIN_TOKEN}
-    ports: ["3909:3909"]
+    # 3900: S3 API. 3903: GUI quản trị tích hợp sẵn từ Garage v2.6.0, đăng nhập bằng GARAGE_ADMIN_TOKEN.
+    ports: ["3900:3900", "127.0.0.1:3903:3903"]
 
   garage-init:
     build:
