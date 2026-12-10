@@ -216,3 +216,12 @@ Gộp wiki-note của 3 hạng mục FE chạy song song:
 - **R-02**: màn `/admin/reports` doanh thu theo ngày, PR #141.
 
 Cập nhật: `trang-thai-code.md`, `index.md`, `docs/lo-trinh.md`.
+
+## [2026-12-10] ingest | Batch RT-02, R-04, Q-03
+
+Gộp wiki-note của 3 hạng mục BE chạy song song:
+- **RT-02**: kênh private `user.{id}`, PR #143.
+- **R-04**: API top món bán chạy / bán ế, PR #145.
+- **Q-03**: API đổi giá chung kèm chi nhánh giữ giá riêng (BR-13), PR #144.
+
+Cập nhật: `trang-thai-code.md`, `thoi-gian-thuc.md`, `index.md`, `docs/lo-trinh.md`.

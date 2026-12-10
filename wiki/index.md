@@ -103,4 +103,7 @@ Catalog toàn bộ page trong wiki. Đọc page này trước khi trả lời c�
 | `.specify/specs/P-01/` | 2026-12-07 | Migration `item_approvals`, cột `approval_status` (wiki-note, evidence) |
 | `.specify/specs/F-09/` | 2026-12-09 | Bảng chi tiết món khách (wiki-note, evidence) |
 | `.specify/specs/E-06/` | 2026-12-09 | Màn báo hết món nhanh (wiki-note, evidence) |
+| `.specify/specs/RT-02/` | 2026-12-10 | Ủy quyền kênh `user.{id}` (wiki-note, evidence) |
+| `.specify/specs/R-04/` | 2026-12-10 | API top món bán chạy / bán ế (wiki-note, evidence) |
+| `.specify/specs/Q-03/` | 2026-12-10 | API đổi giá chung giữ/đè giá riêng (spec, plan, tasks, wiki-note, evidence) |
 | `.specify/specs/R-02/` | 2026-12-09 | Màn doanh thu theo ngày (wiki-note, evidence) |

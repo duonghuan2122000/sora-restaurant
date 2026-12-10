@@ -277,7 +277,7 @@ Có thể bắt đầu sau N-05; mỗi hạng mục chỉ thêm một nhóm sự
 | Mã | Hạng mục | Phạm vi | Giờ | Phụ thuộc | Tiêu chí xong |
 | --- | --- | --- | --- | --- | --- |
 | ✅ RT-01 | Ủy quyền kênh `branch.{id}.service`, `branch.{id}.kitchen` | BE | 2 | N-05, A-05 | Test từ chối chi nhánh khác, sai vai trò |
-| RT-02 | Ủy quyền kênh `user.{id}` | BE | 1 | RT-01 | |
+| ✅ RT-02 | Ủy quyền kênh `user.{id}` | BE | 1 | RT-01 | |
 | ✅ RT-03 | Composable Echo dùng chung + trạng thái kết nối | FE | 3 | N-05 | Hiện "Mất kết nối", tự nối lại (BR-12) |
 | RT-04 | Sự kiện lượt gọi mới → màn nhân viên | BE+FE | 2 | RT-01, RT-03, S-02 | Trễ < 2 giây |
 | RT-05 | Sự kiện đã xác nhận / hủy món → KDS | BE+FE | 2 | RT-01, RT-03, K-02 | |
@@ -301,7 +301,7 @@ Có thể bắt đầu sau N-05; mỗi hạng mục chỉ thêm một nhóm sự
 | ✅ R-01 | API doanh thu theo ngày của chi nhánh | BE | 3 | R-00 | Manager chỉ thấy chi nhánh mình (**MVP**) |
 | ✅ R-02 | Màn doanh thu theo ngày | FE | 3 | R-01 (hđ) | **MVP** |
 | R-03 | Theo tuần/tháng, số phiên, số món, trung bình/bàn | BE+FE | 2 | R-02 | **MVP** |
-| R-04 | API top món bán chạy / bán ế (danh mục, khung giờ) | BE | 2 | R-00 | |
+| ✅ R-04 | API top món bán chạy / bán ế (danh mục, khung giờ) | BE | 2 | R-00 | |
 | R-05 | Màn top món | FE | 2 | R-04 (hđ) | |
 | R-06 | Báo cáo hủy món: API + màn | BE+FE | 3 | R-00, S-05 | Ai, chi nhánh, lúc nào, lý do, giá trị |
 | R-07 | Thời gian phục vụ trung bình: API + màn | BE+FE | 3 | R-00, S-10 | Gọi → xác nhận → sẵn sàng → phục vụ |
@@ -315,7 +315,7 @@ Có thể bắt đầu sau N-05; mỗi hạng mục chỉ thêm một nhóm sự
 | --- | --- | --- | --- | --- | --- |
 | ✅ Q-01 | Migration `price_history` + ghi khi đổi giá chung và giá chi nhánh | BE | 2 | C-04, E-03 | |
 | Q-02 | Xem lịch sử giá của món | FE | 2 | Q-01 (hđ) | Thời điểm, người sửa, cũ → mới |
-| Q-03 | API đổi giá chung kèm danh sách chi nhánh đang giữ giá riêng | BE | 2 | Q-01 | BR-13: tùy chọn áp đè lên giá riêng |
+| ✅ Q-03 | API đổi giá chung kèm danh sách chi nhánh đang giữ giá riêng | BE | 2 | Q-01 | BR-13: tùy chọn áp đè lên giá riêng |
 | Q-04 | Màn xác nhận đổi giá chung (BR-13) | FE | 2 | Q-03 (hđ) | |
 | Q-05 | API sửa giá hàng loạt (%, số tiền, phạm vi) + xem trước | BE | 3 | Q-01 | Làm tròn theo cấu hình |
 | Q-06 | Màn sửa giá hàng loạt + xem trước | FE | 3 | Q-05 (hđ) | |
@@ -538,7 +538,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 ### Làn RT — Thời gian thực
 
 - [x] `RT-01` — Ủy quyền kênh `branch.{id}.service`, `branch.{id}.kitchen`
-- [ ] `RT-02` — Ủy quyền kênh `user.{id}`
+- [x] `RT-02` — Ủy quyền kênh `user.{id}`
 - [x] `RT-03` — Composable Echo dùng chung + trạng thái kết nối
 - [ ] `RT-04` — Sự kiện lượt gọi mới → màn nhân viên
 - [ ] `RT-05` — Sự kiện đã xác nhận / hủy món → KDS
@@ -556,7 +556,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [x] `R-01` — API doanh thu theo ngày của chi nhánh
 - [x] `R-02` — Màn doanh thu theo ngày
 - [ ] `R-03` — Theo tuần/tháng, số phiên, số món, trung bình/bàn
-- [ ] `R-04` — API top món bán chạy / bán ế (danh mục, khung giờ)
+- [x] `R-04` — API top món bán chạy / bán ế (danh mục, khung giờ)
 - [ ] `R-05` — Màn top món
 - [ ] `R-06` — Báo cáo hủy món: API + màn
 - [ ] `R-07` — Thời gian phục vụ trung bình: API + màn
@@ -568,7 +568,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 
 - [x] `Q-01` — Migration `price_history` + ghi khi đổi giá chung và giá chi nhánh
 - [ ] `Q-02` — Xem lịch sử giá của món
-- [ ] `Q-03` — API đổi giá chung kèm danh sách chi nhánh đang giữ giá riêng
+- [x] `Q-03` — API đổi giá chung kèm danh sách chi nhánh đang giữ giá riêng
 - [ ] `Q-04` — Màn xác nhận đổi giá chung (BR-13)
 - [ ] `Q-05` — API sửa giá hàng loạt (%, số tiền, phạm vi) + xem trước
 - [ ] `Q-06` — Màn sửa giá hàng loạt + xem trước
