@@ -57,8 +57,8 @@ fn totals(sessions: i64, items: i64, revenue: i64) -> Totals {
     }
 }
 
-/// GET /branches/{branch}/reports/revenue?from=YYYY-MM-DD&to=YYYY-MM-DD
-pub async fn revenue(Params(branch_id): Params<i64>, Query(q): Query<RevenueQuery>) -> laravel::Result<Json<Revenue>> {
+/// Đọc `from`/`to` (YYYY-MM-DD, giờ VN): mặc định 7 ngày gần nhất, tối đa 92 ngày; sai thì 422.
+fn date_range(from: &Option<String>, to: &Option<String>) -> laravel::Result<(i64, i64)> {
     let today = (laravel::now().timestamp().as_second() + VN_OFFSET_SECS).div_euclid(86_400);
     let mut errors = InvalidInput::new();
     let mut day = |key: &'static str, value: &Option<String>, default: i64| match value {
@@ -68,8 +68,8 @@ pub async fn revenue(Params(branch_id): Params<i64>, Query(q): Query<RevenueQuer
             default
         }),
     };
-    let to = day("to", &q.to, today);
-    let from = day("from", &q.from, to - (DEFAULT_DAYS - 1));
+    let to = day("to", to, today);
+    let from = day("from", from, to - (DEFAULT_DAYS - 1));
     if errors.is_empty() && from > to {
         errors = errors.with("from", "Ngày bắt đầu phải trước hoặc bằng ngày kết thúc.");
     } else if errors.is_empty() && to - from + 1 > MAX_DAYS {
@@ -78,6 +78,12 @@ pub async fn revenue(Params(branch_id): Params<i64>, Query(q): Query<RevenueQuer
     if !errors.is_empty() {
         return Err(laravel::Error::new(422, errors));
     }
+    Ok((from, to))
+}
+
+/// GET /branches/{branch}/reports/revenue?from=YYYY-MM-DD&to=YYYY-MM-DD
+pub async fn revenue(Params(branch_id): Params<i64>, Query(q): Query<RevenueQuery>) -> laravel::Result<Json<Revenue>> {
+    let (from, to) = date_range(&q.from, &q.to)?;
 
     // Ngày VN [from, to] → Unix giây UTC.
     let start = from * 86_400 - VN_OFFSET_SECS;
@@ -129,5 +135,119 @@ pub async fn revenue(Params(branch_id): Params<i64>, Query(q): Query<RevenueQuer
         to: fmt_day(to),
         days,
         totals: totals(ts, ti, tr),
+    }))
+}
+
+#[laravel::query]
+pub struct TopItemsQuery {
+    from: Option<String>,
+    to: Option<String>,
+    category_id: Option<i64>,
+    /// Khung giờ gọi món (giờ VN): hour_from <= giờ < hour_to, mặc định cả ngày 0..24.
+    hour_from: Option<i64>,
+    hour_to: Option<i64>,
+    /// `best` (mặc định) = bán chạy, `worst` = bán ế (kể cả món chưa bán được phần nào).
+    sort: Option<String>,
+    /// `qty` (mặc định) hoặc `revenue`.
+    by: Option<String>,
+    limit: Option<i64>,
+}
+
+#[derive(Serialize)]
+pub struct TopItem {
+    item_id: i64,
+    name: String,
+    category_id: i64,
+    qty: i64,
+    revenue: i64,
+}
+
+#[derive(Serialize)]
+pub struct TopItems {
+    branch_id: i64,
+    from: String,
+    to: String,
+    items: Vec<TopItem>,
+}
+
+/// GET /branches/{branch}/reports/top-items?from&to&category_id&hour_from&hour_to&sort=best|worst&by=qty|revenue&limit
+/// Chỉ tính món `served` của phiên `closed` (cùng định nghĩa doanh thu với `revenue`).
+pub async fn top_items(
+    Params(branch_id): Params<i64>,
+    Query(q): Query<TopItemsQuery>,
+) -> laravel::Result<Json<TopItems>> {
+    let (from, to) = date_range(&q.from, &q.to)?;
+    let (hf, ht) = (q.hour_from.unwrap_or(0), q.hour_to.unwrap_or(24));
+    let limit = q.limit.unwrap_or(10);
+    let mut errors = InvalidInput::new();
+    if !(0..=23).contains(&hf) || !(1..=24).contains(&ht) || hf >= ht {
+        errors = errors.with("hour_from", "Khung giờ phải thỏa 0 <= hour_from < hour_to <= 24.");
+    }
+    if !matches!(q.sort.as_deref(), None | Some("best" | "worst")) {
+        errors = errors.with("sort", "sort phải là best hoặc worst.");
+    }
+    if !matches!(q.by.as_deref(), None | Some("qty" | "revenue")) {
+        errors = errors.with("by", "by phải là qty hoặc revenue.");
+    }
+    if !(1..=50).contains(&limit) {
+        errors = errors.with("limit", "limit từ 1 đến 50.");
+    }
+    if !errors.is_empty() {
+        return Err(laravel::Error::new(422, errors));
+    }
+    let worst = q.sort.as_deref() == Some("worst");
+    let by_revenue = q.by.as_deref() == Some("revenue");
+    let cat = q.category_id.unwrap_or(0); // 0 = mọi danh mục
+    let start = from * 86_400 - VN_OFFSET_SECS;
+    let end = (to + 1) * 86_400 - VN_OFFSET_SECS;
+    // LEFT JOIN: món chưa bán được phần nào vẫn có dòng (cần cho "bán ế").
+    let rows = db::query!(
+        "SELECT mi.id AS id, mi.name AS name, mi.category_id AS category_id, \
+                CAST(COALESCE(SUM(sold.qty), 0) AS SIGNED) AS qty, \
+                CAST(COALESCE(SUM(sold.line_total), 0) AS SIGNED) AS revenue \
+         FROM menu_items mi \
+         LEFT JOIN (SELECT oi.item_id, oi.qty, oi.line_total \
+                    FROM order_items oi \
+                    JOIN order_batches ob ON ob.id = oi.batch_id \
+                    JOIN table_sessions ts ON ts.id = ob.session_id \
+                    WHERE oi.status = 'served' AND ts.status = 'closed' AND ts.branch_id = {branch_id} \
+                      AND ts.closed_at >= FROM_UNIXTIME({start}) AND ts.closed_at < FROM_UNIXTIME({end}) \
+                      AND HOUR(DATE_ADD(oi.created_at, INTERVAL 7 HOUR)) >= {hf} \
+                      AND HOUR(DATE_ADD(oi.created_at, INTERVAL 7 HOUR)) < {ht}) sold ON sold.item_id = mi.id \
+         WHERE mi.deleted_at IS NULL AND (mi.branch_id IS NULL OR mi.branch_id = {branch_id}) \
+           AND ({cat} = 0 OR mi.category_id = {cat}) \
+         GROUP BY mi.id, mi.name, mi.category_id"
+    )
+    .select()
+    .await?;
+
+    let mut items = Vec::with_capacity(rows.len());
+    for row in &rows {
+        items.push(TopItem {
+            item_id: row.try_get("id")?,
+            name: row.try_get("name")?,
+            category_id: row.try_get("category_id")?,
+            qty: row.try_get("qty")?,
+            revenue: row.try_get("revenue")?,
+        });
+    }
+    let key = |i: &TopItem| {
+        if by_revenue {
+            (i.revenue, i.qty)
+        } else {
+            (i.qty, i.revenue)
+        }
+    };
+    items.sort_by(|a, b| {
+        let o = key(a).cmp(&key(b));
+        (if worst { o } else { o.reverse() }).then(a.item_id.cmp(&b.item_id))
+    });
+    items.truncate(limit as usize);
+
+    Ok(Json(TopItems {
+        branch_id,
+        from: fmt_day(from),
+        to: fmt_day(to),
+        items,
     }))
 }

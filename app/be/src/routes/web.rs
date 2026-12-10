@@ -85,6 +85,8 @@ pub fn routes(route: &mut Router) {
             route.get("/branches/{branch}/settings", branch_settings::show);
             // Doanh thu theo ngày của chi nhánh (R-01).
             route.get("/branches/{branch}/reports/revenue", reports::revenue);
+            // Top món bán chạy / bán ế (R-04).
+            route.get("/branches/{branch}/reports/top-items", reports::top_items);
         });
 
     // Khu vực của chi nhánh (D-01): Owner + Manager, Manager chỉ chi nhánh được giao.
