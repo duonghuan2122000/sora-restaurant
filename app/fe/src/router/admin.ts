@@ -37,6 +37,12 @@ export const adminRoutes: RouteRecordRaw[] = [
         component: () => import('../views/admin/MenuItemListView.vue'),
       },
       {
+        path: 'menu/bulk-price',
+        name: 'admin-bulk-price',
+        meta: { ownerOnly: true },
+        component: () => import('../views/admin/BulkPriceView.vue'),
+      },
+      {
         path: 'menu/branch',
         name: 'admin-branch-menu',
         meta: { managementOnly: true },

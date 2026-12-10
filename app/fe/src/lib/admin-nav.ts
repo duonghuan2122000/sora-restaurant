@@ -1,6 +1,7 @@
 import type { Component } from 'vue'
 import {
   BarChart3,
+  BadgePercent,
   Building2,
   ClipboardList,
   LayoutDashboard,
@@ -32,6 +33,7 @@ export const adminNav: AdminNavItem[] = [
   { label: 'Danh mục', to: '/admin/menu/categories', icon: ListTree, ownerOnly: true },
   { label: 'Tùy chọn', to: '/admin/menu/option-groups', icon: SlidersHorizontal, ownerOnly: true },
   { label: 'Món ăn', to: '/admin/menu/items', icon: UtensilsCrossed, ownerOnly: true },
+  { label: 'Sửa giá hàng loạt', to: '/admin/menu/bulk-price', icon: BadgePercent, ownerOnly: true },
   { label: 'Menu chi nhánh', to: '/admin/menu/branch', icon: UtensilsCrossed, managementOnly: true },
   { label: 'Báo hết món', to: '/admin/sold-out', icon: PackageX },
   { label: 'Thương hiệu', to: '/admin/brand', icon: Palette, ownerOnly: true },
