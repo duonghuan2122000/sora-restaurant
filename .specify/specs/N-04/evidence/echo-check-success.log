@@ -1,4 +1,0 @@
-CONNECTED
-RECV BroadcastSpikeImmediate { message: 'immediate' }
-RECV BroadcastSpikeQueued { message: 'queued' }
-elapsed_ms 2064 queued= true immediate= true

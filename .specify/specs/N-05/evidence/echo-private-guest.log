@@ -1,5 +1,0 @@
-AUTH private-spike.private 403
-STATE spike.private denied
-AUTH private-spike.denied 403
-STATE spike.denied denied
-RESULT {"spike.private":"denied","spike.denied":"denied"} received= false 

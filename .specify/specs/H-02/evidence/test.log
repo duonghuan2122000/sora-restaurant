@@ -1,6 +1,0 @@
-test services::cart::tests::khung_gio ... ok
-test services::categories::tests::khung_gio ... ok
-test result: ok. 52 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 28.19s
-     Running tests/cart_pricing.rs (/root/.cargo/build/laravel-rust/debug/deps/cart_pricing-d7ba07f85b922c22)
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
-test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s

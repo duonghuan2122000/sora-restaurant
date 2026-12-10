@@ -1,6 +1,0 @@
-test owner_them_danh_muc_co_khung_gio ... ok
-test validate_ten_trung_ten_va_khung_gio ... ok
-test vai_tro_khac_owner_bi_403_chua_dang_nhap_401 ... ok
-test sua_an_hien_va_xoa_khung_gio ... ok
-test xoa_mem_va_dung_lai_ten ... ok
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s

@@ -31,7 +31,7 @@
 ## Pha cuối: Polish & Cross-cutting
 
 - [X] T008 Viết app/fe/src/__tests__/branch.spec.ts (store, guard, view, switcher) và chạy `npm run test:unit`, `npm run lint`, `npm run build`
-- [X] T009 Chụp ảnh màn chọn chi nhánh ở 390/820/1280 px, ghi test-cases.md và test-output.txt vào .specify/specs/A-06/evidence/
+- [X] T009 Chụp ảnh màn chọn chi nhánh ở 390/820/1280 px, ghi test-cases.md và test-output.txt (đã dọn) vào .specify/specs/A-06/evidence/
 - [X] T010 Cập nhật app/fe/CLAUDE.md (mục A-06) và docs nếu cần
 
 ## Sơ đồ phụ thuộc

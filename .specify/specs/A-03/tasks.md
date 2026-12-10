@@ -34,7 +34,7 @@
 
 ## Pha cuối: Polish & Cross-cutting
 
-- [x] T012 Chạy `npm run build`, `npm run test:unit`, `npm run lint`, `npm run format`; chụp ảnh `/login` ở 390/820/1280 và ghi `evidence/` (`test-cases.md`, `test-output.txt`, ảnh)
+- [x] T012 Chạy `npm run build`, `npm run test:unit`, `npm run lint`, `npm run format`; chụp ảnh `/login` ở 390/820/1280 và ghi `evidence/` (`test-cases.md`, `test-output.txt` (đã dọn), ảnh)
 - [x] T013 Cập nhật `app/fe/CLAUDE.md` (mục đăng nhập/guard) và `docs/` nếu cần
 
 ## Sơ đồ phụ thuộc

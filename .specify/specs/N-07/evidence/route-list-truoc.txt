@@ -1,4 +1,0 @@
-Method         URI                 Handler
-GET|HEAD       /api/health         health::show
-POST           /broadcasting/auth  laravel::channels::Channels
-GET|POST|HEAD  /_workflow/resume   laravel::url::accept

@@ -8,6 +8,6 @@
 - [X] T004 Xử lý race khi đổi bộ lọc nhanh: chỉ áp dụng kết quả của yêu cầu mới nhất trong `MenuItemListView.vue`
 - [X] T005 Thêm route `menu/items` (`admin-menu-items`, `ownerOnly`) vào `app/fe/src/router/admin.ts` và mục "Món ăn" ownerOnly vào `app/fe/src/lib/admin-nav.ts` (FR-009)
 - [X] T006 [P] Test `app/fe/src/__tests__/menu-item-list-view.spec.ts`: hiển thị dòng món, lọc danh mục/trạng thái/tìm gọi đúng tham số, kết hợp AND, không khớp, menu trống, lỗi + thử lại (SC-002, SC-004)
-- [X] T007 Chạy kiểm tra: `cd app/fe && npm run test:unit -- --run` (hoặc lệnh test có sẵn) và type-check/lint; ghi kết quả tóm tắt vào `.specify/specs/C-06/evidence/test-output.txt`
+- [X] T007 Chạy kiểm tra: `cd app/fe && npm run test:unit -- --run` (hoặc lệnh test có sẵn) và type-check/lint; ghi kết quả tóm tắt vào `.specify/specs/C-06/evidence/test-output.txt` (đã dọn)
 - [X] T008 Viết `.specify/specs/C-06/evidence/test-cases.md`: bảng ca kiểm thử ánh xạ tới kịch bản chấp nhận 1–9 của spec
 - [ ] T009 Chụp bằng chứng giao diện màn danh sách (nếu có công cụ chụp sẵn trong repo; nếu không, ghi lý do vào test-cases.md)

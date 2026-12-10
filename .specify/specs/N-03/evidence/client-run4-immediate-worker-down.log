@@ -1,5 +1,0 @@
-2026-12-05T03:31:41.247Z OPEN
-2026-12-05T03:31:41.248Z RECV {"event":"pusher:connection_established","data":"{\"socket_id\":\"92947384.4\",\"activity_timeout\":30}"}
-2026-12-05T03:31:41.249Z RECV {"event":"pusher_internal:subscription_succeeded","data":"{}","channel":"spike.reverb"}
-2026-12-05T03:31:44.197Z RECV {"event":"BroadcastSpikeImmediate","data":"{\"message\":\"immediate\"}","channel":"spike.reverb"}
-2026-12-05T03:31:53.244Z CLOSE 1006
