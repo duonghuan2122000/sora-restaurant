@@ -133,6 +133,7 @@ Phần lớn độc lập với nhau, làn nào cũng bắt đầu được ngay
 | ✅ B-08 | API tạm đóng / mở lại chi nhánh | BE | 2 | B-03, F-01 | Chặn khi còn phiên mở (BR-16); ghi nhật ký |
 | ✅ B-09 | Nút tạm đóng + trang QR "tạm nghỉ" cho khách | FE | 2 | B-08, F-03 | |
 | B-10 | Chụp bằng chứng giao diện trên backend thật cho màn thương hiệu (B-02) | FE | 1 | B-02, B-01 | Ảnh `/admin/brand` ở 390 / 820 / 1280 px với Owner từ seeder (xem, sửa, lỗi theo ô, tải logo/ảnh bìa thật), lưu ở `.specify/specs/B-02/evidence/`; vai trò khác không thấy mục "Thương hiệu"; ghi lỗi nếu có |
+| B-11 | Sửa lỗi tải logo/ảnh bìa không lên khi chạy docker: URL ký dùng host `garage:3900` mà trình duyệt không truy cập được; kiểm tra thêm CORS bucket và URL hiển thị ảnh | BE | 2 | B-02, N-23 | Tải logo ở `/admin/brand` lên Garage thành công từ trình duyệt và hiển thị lại được; địa chỉ công khai tách khỏi địa chỉ nội bộ của BE; ghi chú lỗi ở `.specify/specs/B-11/evidence/loi-phat-hien.md` |
 
 ### Làn C — Menu chung · Bảng: `categories`, `menu_items`, `option_groups`, `options`, `item_option_groups`
 
@@ -420,6 +421,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [x] `B-08` — API tạm đóng / mở lại chi nhánh
 - [x] `B-09` — Nút tạm đóng + trang QR "tạm nghỉ" cho khách
 - [ ] `B-10` — Chụp bằng chứng giao diện trên backend thật cho màn thương hiệu (B-02)
+- [ ] `B-11` — Sửa lỗi tải logo/ảnh bìa không lên khi chạy docker (URL ký dùng host nội bộ `garage`)
 
 ### Làn C — Menu chung
 
