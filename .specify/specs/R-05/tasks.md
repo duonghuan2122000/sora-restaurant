@@ -1,0 +1,5 @@
+- [x] T001 Thêm `app/fe/src/lib/topItems.ts`
+- [x] T002 Thêm `app/fe/src/views/admin/TopItemsView.vue`
+- [x] T003 Thêm route trong `app/fe/src/router/admin.ts` và mục nav trong `app/fe/src/lib/admin-nav.ts`
+- [x] T004 Test `app/fe/src/__tests__/top-items-view.spec.ts`, `top-items.spec.ts`
+- [x] T005 Chạy build/test/lint, ghi log vào `.specify/specs/R-05/evidence/`

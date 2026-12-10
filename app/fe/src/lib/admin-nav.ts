@@ -10,6 +10,7 @@ import {
   Palette,
   QrCode,
   SlidersHorizontal,
+  Trophy,
   UtensilsCrossed,
   Users,
 } from 'lucide-vue-next'
@@ -40,4 +41,5 @@ export const adminNav: AdminNavItem[] = [
   { label: 'Nhân viên', to: '/admin/staff', icon: Users, managementOnly: true },
   { label: 'Đơn chờ xác nhận', to: '/admin/orders', icon: ClipboardList },
   { label: 'Báo cáo', to: '/admin/reports', icon: BarChart3 },
+  { label: 'Top món', to: '/admin/reports/top-items', icon: Trophy, managementOnly: true },
 ]
