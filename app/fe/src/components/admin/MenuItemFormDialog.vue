@@ -2,6 +2,7 @@
 import { computed, reactive, ref } from 'vue'
 import { Button } from '@/components/ui/button'
 import FieldError from '@/components/FieldError.vue'
+import { formatVnd } from '@/lib/format'
 import { useFormErrors, orphans } from '@/lib/formErrors'
 import type { Category } from '@/lib/categories'
 import {
@@ -10,6 +11,9 @@ import {
   MENU_ITEM_STATUSES,
   createMenuItem,
   emptyMenuItemInput,
+  fetchPriceOverrides,
+  updateBasePrice,
+  type BranchPrice,
   formatItemStatus,
   formatLabel,
   formatStation,
@@ -33,6 +37,9 @@ const FIELDS = [
 const form = reactive(props.item ? menuItemToInput(props.item) : emptyMenuItemInput())
 const errs = useFormErrors()
 const busy = ref(false)
+const confirming = ref(false)
+const kept = ref<BranchPrice[]>([])
+const overrideAll = ref(false)
 const extra = computed(() => orphans(errs.errors, FIELDS))
 
 async function submit() {
@@ -45,9 +52,39 @@ async function submit() {
   }
   busy.value = true
   try {
-    const saved = props.item ? await updateMenuItem(props.item.id, form) : await createMenuItem(form)
-    emit('saved', saved)
+    // BR-13: đổi giá chung mà có chi nhánh giữ giá riêng → hỏi xác nhận trước khi lưu.
+    if (props.item && Number(form.price) !== props.item.price) {
+      kept.value = await fetchPriceOverrides(props.item.id)
+      if (kept.value.length > 0) {
+        confirming.value = true
+        return
+      }
+    }
+    await save(false)
   } catch (e) {
+    errs.setFromError(e)
+  } finally {
+    busy.value = false
+  }
+}
+
+/** Lưu món; giá chung đi qua endpoint riêng để áp dụng lựa chọn BR-13. */
+async function save(override: boolean) {
+  if (!props.item) return emit('saved', await createMenuItem(form))
+  const newPrice = Number(form.price)
+  const priceChanged = newPrice !== props.item.price
+  const saved = await updateMenuItem(props.item.id, priceChanged ? { ...form, price: String(props.item.price) } : form)
+  if (priceChanged) await updateBasePrice(props.item.id, newPrice, override)
+  emit('saved', { ...saved, price: priceChanged ? newPrice : saved.price })
+}
+
+async function confirmPrice() {
+  if (busy.value) return
+  busy.value = true
+  try {
+    await save(overrideAll.value)
+  } catch (e) {
+    confirming.value = false
     errs.setFromError(e)
   } finally {
     busy.value = false
@@ -57,7 +94,29 @@ async function submit() {
 
 <template>
   <div class="sora-item-form__backdrop" @keydown.esc="emit('close')">
+    <section v-if="confirming" class="sora-item-form" role="dialog" aria-modal="true" aria-label="Xác nhận đổi giá chung">
+      <h2 class="sora-item-form__title">Xác nhận đổi giá chung</h2>
+      <p>
+        Giá chung đổi từ {{ formatVnd(item?.price) }} sang {{ formatVnd(form.price) }}. Các chi nhánh sau đang có giá riêng:
+      </p>
+      <ul data-testid="kept-branches">
+        <li v-for="b in kept" :key="b.branch_id">{{ b.branch_name }}: {{ formatVnd(b.price) }}</li>
+      </ul>
+      <label class="sora-item-form__check">
+        <input v-model="overrideAll" type="checkbox" name="override_branches" />
+        <span>Áp giá mới đè lên cả giá riêng của các chi nhánh trên</span>
+      </label>
+      <small class="sora-item-form__hint">Mặc định giá riêng được giữ nguyên.</small>
+      <p v-if="errs.message.value" class="sora-item-form__error" role="alert">{{ errs.message.value }}</p>
+      <div class="sora-item-form__actions">
+        <Button type="button" variant="outline" @click="emit('close')">Hủy</Button>
+        <Button type="button" data-testid="confirm-price" :disabled="busy" @click="confirmPrice">
+          {{ busy ? 'Đang lưu…' : 'Xác nhận' }}
+        </Button>
+      </div>
+    </section>
     <form
+      v-else
       class="sora-item-form"
       role="dialog"
       aria-modal="true"

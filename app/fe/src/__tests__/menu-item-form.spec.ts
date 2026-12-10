@@ -10,6 +10,8 @@ vi.mock('@/lib/menuItems', async (orig) => {
     ...actual,
     createMenuItem: vi.fn<typeof actual.createMenuItem>(),
     updateMenuItem: vi.fn<typeof actual.updateMenuItem>(),
+    fetchPriceOverrides: vi.fn<typeof actual.fetchPriceOverrides>(),
+    updateBasePrice: vi.fn<typeof actual.updateBasePrice>(),
   }
 })
 const createMock = vi.mocked(lib.createMenuItem)
@@ -88,5 +90,53 @@ describe('MenuItemFormDialog', () => {
     await w.find('form').trigger('submit')
     await flushPromises()
     expect(w.text()).toContain('Tên món đã tồn tại.')
+  })
+})
+
+describe('BR-13: xác nhận đổi giá chung', () => {
+  const item = { id: 5, category_id: 1, name: 'Phở', price: 50000, compare_price: null, description: null,
+    labels: [], station: 'kitchen', status: 'on_sale', time_from: null, time_to: null, sort: 1 } as lib.MenuItem
+  const mk = () => mount(MenuItemFormDialog, { props: { item, categories: cats } })
+  const submitNewPrice = async (w: ReturnType<typeof mk>) => {
+    await fill(w, { price: '55000' })
+    await w.find('form').trigger('submit')
+    await flushPromises()
+  }
+  const q1 = [{ branch_id: 2, branch_name: 'Q1', price: 60000 }]
+
+  it('có chi nhánh giữ giá riêng → hiện màn xác nhận, mặc định giữ', async () => {
+    vi.mocked(lib.fetchPriceOverrides).mockResolvedValue(q1)
+    updateMock.mockResolvedValue({ ...item })
+    vi.mocked(lib.updateBasePrice).mockResolvedValue({})
+    const w = mk()
+    await submitNewPrice(w)
+    expect(w.find('[data-testid=kept-branches]').text()).toContain('Q1')
+    expect(updateMock).not.toHaveBeenCalled()
+    await w.find('[data-testid=confirm-price]').trigger('click')
+    await flushPromises()
+    expect(lib.updateBasePrice).toHaveBeenCalledWith(5, 55000, false)
+    expect(w.emitted('saved')).toBeTruthy()
+  })
+
+  it('chọn đè → gửi override = true', async () => {
+    vi.mocked(lib.fetchPriceOverrides).mockResolvedValue(q1)
+    updateMock.mockResolvedValue({ ...item })
+    vi.mocked(lib.updateBasePrice).mockResolvedValue({})
+    const w = mk()
+    await submitNewPrice(w)
+    await w.find('[name=override_branches]').setValue(true)
+    await w.find('[data-testid=confirm-price]').trigger('click')
+    await flushPromises()
+    expect(lib.updateBasePrice).toHaveBeenCalledWith(5, 55000, true)
+  })
+
+  it('không có giá riêng → lưu thẳng, không hỏi', async () => {
+    vi.mocked(lib.fetchPriceOverrides).mockResolvedValue([])
+    updateMock.mockResolvedValue({ ...item })
+    vi.mocked(lib.updateBasePrice).mockResolvedValue({})
+    const w = mk()
+    await submitNewPrice(w)
+    expect(w.find('[data-testid=kept-branches]').exists()).toBe(false)
+    expect(lib.updateBasePrice).toHaveBeenCalledWith(5, 55000, false)
   })
 })
