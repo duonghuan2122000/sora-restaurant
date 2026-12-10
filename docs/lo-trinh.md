@@ -218,7 +218,7 @@ F-04…F-12 làm được bằng dữ liệu giả ngay khi hợp đồng của 
 | --- | --- | --- | --- | --- | --- |
 | ✅ H-01 | Migration `order_batches`, `order_items` (gồm mốc thời gian từng trạng thái món) | BE | 2 | F-01 | Snapshot tên/giá/tùy chọn |
 | ✅ H-02 | Hàm kiểm tra và định giá giỏ ở server | BE | 3 | E-10, H-01 | Trả lỗi theo dòng: hết món, đổi giá, ngoài khung giờ, tùy chọn sai (BR-01, BR-02, BR-08) |
-| H-03 | Endpoint gửi lượt gọi | BE | 3 | H-02, F-02 | Idempotency (BR-03); 50 dòng × 99 phần (BR-17); tự xác nhận nếu `auto_confirm`; rate limit |
+| ✅ H-03 | Endpoint gửi lượt gọi | BE | 3 | H-02, F-02 | Idempotency (BR-03); 50 dòng × 99 phần (BR-17); tự xác nhận nếu `auto_confirm`; rate limit |
 | H-04 | Màn xác nhận gửi đơn | FE | 2 | F-12, H-03 (hđ) | Chống bấm 2 lần; giỏ xóa khi thành công |
 | H-05 | Xử lý lỗi hết món / đổi giá khi gửi | FE | 3 | H-04 | Bỏ món hết, đồng ý giá mới rồi gửi lại |
 | ✅ H-06 | API đơn của bàn (mọi lượt gọi trong phiên) | BE | 2 | H-01 | |
@@ -302,7 +302,7 @@ Có thể bắt đầu sau N-05; mỗi hạng mục chỉ thêm một nhóm sự
 | ✅ R-02 | Màn doanh thu theo ngày | FE | 3 | R-01 (hđ) | **MVP** |
 | ✅ R-03 | Theo tuần/tháng, số phiên, số món, trung bình/bàn | BE+FE | 2 | R-02 | **MVP** |
 | ✅ R-04 | API top món bán chạy / bán ế (danh mục, khung giờ) | BE | 2 | R-00 | |
-| R-05 | Màn top món | FE | 2 | R-04 (hđ) | |
+| ✅ R-05 | Màn top món | FE | 2 | R-04 (hđ) | |
 | R-06 | Báo cáo hủy món: API + màn | BE+FE | 3 | R-00, S-05 | Ai, chi nhánh, lúc nào, lý do, giá trị |
 | R-07 | Thời gian phục vụ trung bình: API + màn | BE+FE | 3 | R-00, S-10 | Gọi → xác nhận → sẵn sàng → phục vụ |
 | R-08 | Xuất CSV | BE | 3 | R-01, N-02 | Bucket riêng tư, tải bằng URL tạm |
@@ -317,7 +317,7 @@ Có thể bắt đầu sau N-05; mỗi hạng mục chỉ thêm một nhóm sự
 | Q-02 | Xem lịch sử giá của món | FE | 2 | Q-01 (hđ) | Thời điểm, người sửa, cũ → mới |
 | ✅ Q-03 | API đổi giá chung kèm danh sách chi nhánh đang giữ giá riêng | BE | 2 | Q-01 | BR-13: tùy chọn áp đè lên giá riêng |
 | ✅ Q-04 | Màn xác nhận đổi giá chung (BR-13) | FE | 2 | Q-03 (hđ) | |
-| Q-05 | API sửa giá hàng loạt (%, số tiền, phạm vi) + xem trước | BE | 3 | Q-01 | Làm tròn theo cấu hình |
+| ✅ Q-05 | API sửa giá hàng loạt (%, số tiền, phạm vi) + xem trước | BE | 3 | Q-01 | Làm tròn theo cấu hình |
 | Q-06 | Màn sửa giá hàng loạt + xem trước | FE | 3 | Q-05 (hđ) | |
 
 ### Làn P — Món riêng chi nhánh & duyệt · Bảng: `item_approvals`, cột `approval_status`
@@ -489,7 +489,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 
 - [x] `H-01` — Migration `order_batches`, `order_items` (gồm mốc thời gian từng trạng thái món)
 - [x] `H-02` — Hàm kiểm tra và định giá giỏ ở server
-- [ ] `H-03` — Endpoint gửi lượt gọi
+- [x] `H-03` — Endpoint gửi lượt gọi
 - [ ] `H-04` — Màn xác nhận gửi đơn
 - [ ] `H-05` — Xử lý lỗi hết món / đổi giá khi gửi
 - [x] `H-06` — API đơn của bàn (mọi lượt gọi trong phiên)
@@ -557,7 +557,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [x] `R-02` — Màn doanh thu theo ngày
 - [x] `R-03` — Theo tuần/tháng, số phiên, số món, trung bình/bàn
 - [x] `R-04` — API top món bán chạy / bán ế (danh mục, khung giờ)
-- [ ] `R-05` — Màn top món
+- [x] `R-05` — Màn top món
 - [ ] `R-06` — Báo cáo hủy món: API + màn
 - [ ] `R-07` — Thời gian phục vụ trung bình: API + màn
 - [ ] `R-08` — Xuất CSV
@@ -570,7 +570,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [ ] `Q-02` — Xem lịch sử giá của món
 - [x] `Q-03` — API đổi giá chung kèm danh sách chi nhánh đang giữ giá riêng
 - [x] `Q-04` — Màn xác nhận đổi giá chung (BR-13)
-- [ ] `Q-05` — API sửa giá hàng loạt (%, số tiền, phạm vi) + xem trước
+- [x] `Q-05` — API sửa giá hàng loạt (%, số tiền, phạm vi) + xem trước
 - [ ] `Q-06` — Màn sửa giá hàng loạt + xem trước
 
 ### Làn P — Món riêng chi nhánh & duyệt

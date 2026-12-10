@@ -108,5 +108,8 @@ Catalog toàn bộ page trong wiki. Đọc page này trước khi trả lời c�
 | `.specify/specs/E-12/` | 2026-12-10 | Tự mở bán lại đầu ngày mai: cờ + job (wiki-note) |
 | `.specify/specs/R-03/` | 2026-12-10 | Doanh thu theo tuần/tháng (wiki-note, evidence) |
 | `.specify/specs/Q-04/` | 2026-12-10 | Màn xác nhận đổi giá chung BR-13 (wiki-note) |
+| `.specify/specs/H-03/` | 2026-12-10 | Endpoint gửi lượt gọi (wiki-note, evidence) |
+| `.specify/specs/R-05/` | 2026-12-10 | Màn top món (wiki-note, evidence) |
+| `.specify/specs/Q-05/` | 2026-12-10 | API sửa giá hàng loạt + xem trước (wiki-note, evidence) |
 | `.specify/specs/Q-03/` | 2026-12-10 | API đổi giá chung giữ/đè giá riêng (spec, plan, tasks, wiki-note, evidence) |
 | `.specify/specs/R-02/` | 2026-12-09 | Màn doanh thu theo ngày (wiki-note, evidence) |

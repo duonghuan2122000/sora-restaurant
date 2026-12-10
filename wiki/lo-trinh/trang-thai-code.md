@@ -170,6 +170,9 @@ N-01 (spike xác thực cookie session) đã xong. Code mới: BE có bảng `us
 - **E-12** xong (PR #149, BE+FE): cột `branch_item_overrides.reopen_next_day`; `PUT /branches/{b}/sold-out/{item}` nhận `reopen_next_day`; job `reopen_sold_out` (`src/console/mod.rs`) chạy 17:00 UTC = 00:00 giờ VN, cần `schedule:run` mỗi phút ở môi trường triển khai; checkbox ở `SoldOutView.vue`.
 - **R-03** xong (PR #148, BE+FE): `revenue` nhận `group=day|week|month` (tuần bắt đầu thứ Hai giờ VN, `date` = đầu kỳ, kỳ biên chỉ tính phần trong from..to, sai -> 422); ô "Xem theo" ở `RevenueView.vue`.
 - **Q-04** xong (PR #147, FE): `MenuItemFormDialog.vue` có bước xác nhận BR-13 — liệt kê chi nhánh giữ giá riêng, mặc định giữ, tích ô để đè (gọi `PUT base-price` của Q-03).
+- **H-03** xong (PR #152, BE): `POST /api/customer/sessions/{token}/orders` (`handlers/orders.rs`) — idempotency theo `idempotency_key` (BR-03, trùng trả 200 `replayed`, khóa phiên khác 409), 1..50 dòng × 1..99 phần (BR-17), tự xác nhận nếu `auto_confirm`, lỗi theo dòng `errors.line_N`, rate limit 10 lượt/5 phút/phiên. Chưa có test rate limit và thông báo bếp realtime.
+- **R-05** xong (PR #151, FE): màn `/admin/reports/top-items` (`TopItemsView.vue`, `lib/topItems.ts`) dùng API R-04; lọc ngày, danh mục, khung giờ, bán chạy/ế, theo SL/doanh thu; mục nav "Top món".
+- **Q-05** xong (PR #153, BE): `POST /menu/items/bulk-price` (Owner; `handlers/pricing.rs`) — mode percent|amount, scope all|category|items, `apply=false` là xem trước; làm tròn nửa lên theo hằng `PRICE_STEP` (chưa là cấu hình thật); giữ giá riêng chi nhánh; món giá âm/không nhỏ hơn giá gốc vào `skipped`.
 - **Q-03** xong (PR #144, BE): `GET /menu/items/{id}/price-overrides` và `PUT /menu/items/{id}/base-price` (`handlers/pricing.rs`, chỉ Owner) — đổi giá chung, mặc định giữ giá riêng; `override_branches=true` đặt giá riêng về NULL và ghi `price_history`. Q-04 (FE) làm màn xác nhận.
 
 ## Batch 2026-12-06 (4): C-07, RT-03
