@@ -4,4 +4,4 @@
 - [x] T002 Sửa `app/be/database/seeders/mod.rs`: thêm `mod orders;`, `pub use orders::orders;`, gọi `orders().await?;` trong `database()` sau `users().await?;`.
 - [x] T003 [P] Viết test `app/be/tests/seeders.rs`: sau `app.seed(seeders::database)`, kiểm tra có order_batches/order_items của nhiều chi nhánh/nhiều ngày, có ít nhất 1 order_item `cancelled`, tổng `line_total` của order_items `served` thuộc session `closed` > 0 (đúng định nghĩa doanh thu), và tồn tại session có doanh thu = 0 (toàn bộ món trong session đó bị hủy).
 - [x] T004 [P] Viết test "chạy lại seeder không tạo trùng": gọi `seeders::database()` 2 lần, so sánh số lượng order_batches/order_items giữ nguyên ở lần gọi thứ 2 (dựa vào `app/be/tests/seeders.rs::chay_lai_seed_khong_tao_trung` đã có, mở rộng assert cho bảng order_batches/order_items).
-- [x] T005 Chạy `cargo test --test seeders` trong `app/be/`, ghi log ra `.specify/specs/R-00/evidence/cargo-test-seeders.log`, trích dòng tổng kết (PASS/FAIL) làm bằng chứng.
+- [x] T005 Chạy `cargo test --test seeders` trong `app/be/`, ghi log ra `.specify/specs/R-00/evidence/cargo-test-seeders.log` (đã dọn), trích dòng tổng kết (PASS/FAIL) làm bằng chứng.

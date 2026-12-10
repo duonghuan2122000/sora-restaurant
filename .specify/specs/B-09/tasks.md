@@ -2,4 +2,4 @@
 - [x] T002 Nút tạm đóng/mở lại app/fe/src/views/admin/BranchListView.vue
 - [x] T003 Trang tạm nghỉ app/fe/src/views/customer/ScanView.vue
 - [x] T004 Test app/fe/src/__tests__/branch-view.spec.ts, customer-scan.spec.ts
-- [x] T005 Chụp bằng chứng build/test/lint .specify/specs/B-09/evidence/build-test-lint.log
+- [x] T005 Chụp bằng chứng build/test/lint .specify/specs/B-09/evidence/build-test-lint.log (đã dọn)

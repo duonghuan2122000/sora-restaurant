@@ -1,5 +1,0 @@
-test services::areas::tests::khoa_ten_la_chu_thuong ... ok
-test services::areas::tests::ten_hop_le_1_den_60_ky_tu ... ok
-test services::areas::tests::danh_sach_thu_tu_phai_du_va_khong_lap ... ok
-test services::areas::tests::con_ban_thi_khong_xoa_duoc ... ok
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 26 filtered out; finished in 0.00s

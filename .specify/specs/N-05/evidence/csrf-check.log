@@ -1,3 +1,0 @@
-login 200
-thiếu X-XSRF-TOKEN -> 419
-có X-XSRF-TOKEN   -> 200

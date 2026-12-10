@@ -1,4 +1,0 @@
-test phan_quyen_va_validate ... ok
-test gom_theo_tuan_va_thang ... ok
-test doanh_thu_chi_tinh_mon_served_cua_phien_closed ... ok
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.13s

@@ -1,6 +1,0 @@
-running 2 tests
-test doanh_thu_chi_tinh_mon_served_cua_phien_closed ... ok
-test phan_quyen_va_validate ... ok
-
-test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
-

@@ -26,7 +26,7 @@
 ## Pha cuối: Polish & Cross-cutting
 
 - [x] T009 Chạy `npm run build`, `npm run test:unit`, `npm run lint`, `npm run format`
-- [x] T010 Chụp ảnh 390/820/1280 px sáng/tối, ghi `evidence/test-cases.md` + `test-output.txt` trong `.specify/specs/N-16/evidence/`
+- [x] T010 Chụp ảnh 390/820/1280 px sáng/tối, ghi `evidence/test-cases.md` + `test-output.txt` (đã dọn) trong `.specify/specs/N-16/evidence/`
 - [x] T011 Cập nhật `app/fe/CLAUDE.md` (mục layout khách)
 
 ## Sơ đồ phụ thuộc

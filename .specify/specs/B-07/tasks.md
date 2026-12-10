@@ -6,7 +6,7 @@
 - [x] T004 Khai báo module trong `app/be/src/http/handlers/mod.rs` (`pub mod branch_settings;`) và nối route trong `app/be/src/routes/web.rs` (`GET`/`PUT /branches/{branch}/settings`, đúng middleware vai trò + `require_branch`).
 - [x] T005 Cập nhật `app/be/src/http/handlers/branches.rs` (`Branch` struct, `from_row`, `find`, `index`) thêm trường `kitchen_alert_minutes` vào các câu SELECT hiện có.
 - [x] T006 [P] Viết `app/be/tests/branch_settings.rs`: Owner xem/sửa được; Manager chỉ xem (403 khi sửa); Staff/Kitchen 403; chưa đăng nhập 401; ngưỡng 0/âm/>240/không phải số → 422 theo field `kitchen_alert_minutes`; thiếu trường → 422; lưu đúng giá trị và audit log trước/sau.
-- [x] T007 Chạy `cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test` trong `app/be`, ghi log tóm tắt vào `.specify/specs/B-07/evidence/be-test.log`.
+- [x] T007 Chạy `cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test` trong `app/be`, ghi log tóm tắt vào `.specify/specs/B-07/evidence/be-test.log` (đã dọn).
 - [x] T008 Cập nhật `app/fe/src/lib/branches.ts`: `Branch.kitchen_alert_minutes`, type `BranchSettings`, `fetchBranchSettings`, `saveBranchSettings`, `validateBranchSettings` (khớp luật 1–240).
 - [x] T009 Tạo `app/fe/src/components/admin/BranchSettingsDialog.vue` (theo mẫu `BranchHoursDialog.vue`): 2 checkbox + 1 input số, `can-edit` ẩn nút lưu/disable input cho Manager, hiện lỗi 422 dưới đúng ô.
 - [x] T010 [P] Sửa `app/fe/src/views/admin/BranchListView.vue`: thêm nút "Vận hành" mở `BranchSettingsDialog`, nối `@saved`.
