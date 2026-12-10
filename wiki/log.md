@@ -234,3 +234,12 @@ Gộp wiki-note của 3 hạng mục chạy song song:
 - **Q-04**: màn xác nhận đổi giá chung BR-13 ở form món, PR #147.
 
 Cập nhật: `trang-thai-code.md`, `index.md`, `docs/lo-trinh.md`.
+
+## [2026-12-10] ingest | Batch H-03, R-05, Q-05
+
+Gộp wiki-note của 3 hạng mục chạy song song:
+- **H-03**: endpoint gửi lượt gọi (idempotency, BR-17, auto_confirm), PR #152.
+- **R-05**: màn top món (FE), PR #151.
+- **Q-05**: API sửa giá hàng loạt + xem trước, PR #153.
+
+Cập nhật: `trang-thai-code.md`, `index.md`, `docs/lo-trinh.md`.
