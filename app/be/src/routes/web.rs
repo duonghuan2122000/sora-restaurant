@@ -85,6 +85,8 @@ pub fn routes(route: &mut Router) {
             route.get("/branches/{branch}/settings", branch_settings::show);
             // Doanh thu theo ngày của chi nhánh (R-01).
             route.get("/branches/{branch}/reports/revenue", reports::revenue);
+            // Xuất CSV doanh thu, URL tạm từ bucket riêng tư (R-08).
+            route.get("/branches/{branch}/reports/revenue/export", reports::export_revenue);
             // Top món bán chạy / bán ế (R-04).
             route.get("/branches/{branch}/reports/top-items", reports::top_items);
         });

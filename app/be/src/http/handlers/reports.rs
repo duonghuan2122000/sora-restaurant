@@ -12,6 +12,8 @@ use crate::services::opening_hours::{VN_OFFSET_SECS, civil_from_days, days_from_
 const MAX_DAYS: i64 = 92;
 /// Mặc định: 7 ngày gần nhất tính cả hôm nay.
 const DEFAULT_DAYS: i64 = 7;
+/// Đĩa bucket riêng tư (`AWS_PRIVATE_BUCKET`, xem `config/filesystems.rs`).
+const EXPORT_DISK: &str = "private";
 
 #[laravel::query]
 pub struct RevenueQuery {
@@ -98,6 +100,10 @@ fn date_range(from: &Option<String>, to: &Option<String>) -> laravel::Result<(i6
 
 /// GET /branches/{branch}/reports/revenue?from=YYYY-MM-DD&to=YYYY-MM-DD
 pub async fn revenue(Params(branch_id): Params<i64>, Query(q): Query<RevenueQuery>) -> laravel::Result<Json<Revenue>> {
+    Ok(Json(revenue_data(branch_id, &q).await?))
+}
+
+async fn revenue_data(branch_id: i64, q: &RevenueQuery) -> laravel::Result<Revenue> {
     let (from, to) = date_range(&q.from, &q.to)?;
     let group = q.group.as_deref().unwrap_or("day");
     if !["day", "week", "month"].contains(&group) {
@@ -158,13 +164,52 @@ pub async fn revenue(Params(branch_id): Params<i64>, Query(q): Query<RevenueQuer
         })
         .collect();
 
-    Ok(Json(Revenue {
+    Ok(Revenue {
         branch_id,
         from: fmt_day(from),
         to: fmt_day(to),
         group: group.to_string(),
         days,
         totals: totals(ts, ti, tr),
+    })
+}
+
+#[derive(Serialize)]
+pub struct Export {
+    url: String,
+    filename: String,
+    expires_in: u64,
+}
+
+/// GET /branches/{branch}/reports/revenue/export?from&to&group — ghi CSV vào bucket riêng tư (đĩa `private`)
+/// và trả URL tạm 5 phút (R-08). Cùng bộ lọc và quyền với `revenue`; không bao giờ trả URL công khai.
+pub async fn export_revenue(
+    Params(branch_id): Params<i64>,
+    Query(q): Query<RevenueQuery>,
+) -> laravel::Result<Json<Export>> {
+    let r = revenue_data(branch_id, &q).await?;
+    let mut csv = String::from("ngay,so_phien,so_mon,doanh_thu,trung_binh_phien\n");
+    for d in &r.days {
+        let t = d.totals;
+        csv.push_str(&format!(
+            "{},{},{},{},{}\n",
+            d.date, t.sessions, t.items, t.revenue, t.avg_per_session
+        ));
+    }
+    let t = r.totals;
+    csv.push_str(&format!(
+        "tong,{},{},{},{}\n",
+        t.sessions, t.items, t.revenue, t.avg_per_session
+    ));
+
+    let path = format!("exports/revenue/{branch_id}/{}.csv", laravel::str::uuid());
+    let disk = laravel::storage::disk(EXPORT_DISK)?;
+    disk.put(&path, csv.into_bytes()).await?;
+    let url = disk.temporary_url(&path, 5.minutes()).await?;
+    Ok(Json(Export {
+        url: url.to_string(),
+        filename: format!("doanh-thu-{branch_id}-{}_{}.csv", r.from, r.to),
+        expires_in: 300,
     }))
 }
 
