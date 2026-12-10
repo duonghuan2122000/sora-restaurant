@@ -1,0 +1,4 @@
+- [x] T001 Thêm lib/orders.ts, ConfirmView.vue, route confirm trong app/fe/src
+- [x] T002 Nối nút Gửi đơn ở CartView.vue
+- [x] T003 Test app/fe/src/__tests__/confirm-view.spec.ts
+- [x] T004 Bằng chứng: evidence/vitest.txt

@@ -68,8 +68,10 @@ function onNote(key: string, e: Event) {
         <span>
           Tổng <b data-test="sum">{{ formatVnd(total) }}</b>
         </span>
-        <!-- shortcut: chưa điều hướng, màn xác nhận gửi đơn là H-04. -->
-        <Button :disabled="!rows.length">Gửi đơn</Button>
+        <Button v-if="rows.length" as-child>
+          <RouterLink :to="{ name: 'customer-confirm' }">Gửi đơn</RouterLink>
+        </Button>
+        <Button v-else disabled>Gửi đơn</Button>
       </div>
     </CustomerFooter>
   </section>

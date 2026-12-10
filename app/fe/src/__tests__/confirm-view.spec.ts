@@ -1,0 +1,68 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { flushPromises, mount } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
+import { createMemoryHistory, createRouter } from 'vue-router'
+import ConfirmView from '@/views/customer/ConfirmView.vue'
+import { useCartStore } from '@/stores/cart'
+import { useCustomerSessionStore } from '@/stores/customerSession'
+import { ApiError } from '@/lib/api'
+import * as orders from '@/lib/orders'
+
+const sel = { itemId: 101, variantId: null, toppingIds: [], note: '' }
+
+function mountConfirm() {
+  const pinia = createPinia()
+  setActivePinia(pinia)
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [{ path: '/m', name: 'customer-home', component: { template: '<p/>' } }],
+  })
+  const cart = useCartStore()
+  cart.add(sel, 2)
+  useCustomerSessionStore().current = {
+    branch: { id: 1, code: 'b', name: 'B' },
+    table: { id: 1, name: 'T1' },
+    session: { token: 'tok', status: 'open' },
+    joined: false,
+  }
+  const w = mount(ConfirmView, {
+    global: { plugins: [pinia, router], stubs: { CustomerFooter: { template: '<div><slot /></div>' } } },
+  })
+  return { w, cart, router }
+}
+
+describe('màn xác nhận gửi đơn (H-04)', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    vi.restoreAllMocks()
+  })
+
+  it('bấm 2 lần chỉ gửi 1 lần; thành công xóa giỏ và về thực đơn', async () => {
+    const { w, cart, router } = mountConfirm()
+    let done!: (v: orders.CreatedOrder) => void
+    const spy = vi.spyOn(orders, 'submitOrder').mockReturnValue(new Promise((r) => (done = r)))
+    await w.get('[data-test=send]').trigger('click')
+    await w.get('[data-test=send]').trigger('click')
+    expect(spy).toHaveBeenCalledTimes(1)
+    done({ id: 1, status: 'pending', replayed: false })
+    await flushPromises()
+    expect(cart.lines).toHaveLength(0)
+    expect(router.currentRoute.value.name).toBe('customer-home')
+  })
+
+  it('lỗi giữ giỏ, thử lại dùng cùng khóa idempotency', async () => {
+    const { w, cart } = mountConfirm()
+    const spy = vi
+      .spyOn(orders, 'submitOrder')
+      .mockRejectedValueOnce(new ApiError(0, 'Mất mạng', { code: 'network_error' }))
+      .mockResolvedValueOnce({ id: 1, status: 'pending', replayed: true })
+    await w.get('[data-test=send]').trigger('click')
+    await flushPromises()
+    expect(w.get('[data-test=error]').text()).toBe('Mất mạng')
+    expect(cart.lines).toHaveLength(1)
+    await w.get('[data-test=send]').trigger('click')
+    await flushPromises()
+    expect(spy.mock.calls[0]![1]).toBe(spy.mock.calls[1]![1])
+    expect(cart.lines).toHaveLength(0)
+  })
+})
