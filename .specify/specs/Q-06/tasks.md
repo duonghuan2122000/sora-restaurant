@@ -1,0 +1,5 @@
+- [x] T001 lib `app/fe/src/lib/bulkPrice.ts`
+- [x] T002 view `app/fe/src/views/admin/BulkPriceView.vue`
+- [x] T003 route + nav `app/fe/src/router/admin.ts`, `app/fe/src/lib/admin-nav.ts`
+- [x] T004 test `app/fe/src/__tests__/bulk-price-view.spec.ts`
+- [x] T005 bằng chứng test/lint/build `.specify/specs/Q-06/evidence/summary.md`
