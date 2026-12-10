@@ -16,6 +16,7 @@ pub mod menu_item_status;
 pub mod menu_items;
 pub mod option_groups;
 pub mod orders;
+pub mod pricing;
 pub mod reports;
 pub mod service_requests;
 pub mod tables;
