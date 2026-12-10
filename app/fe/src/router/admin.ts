@@ -72,6 +72,12 @@ export const adminRoutes: RouteRecordRaw[] = [
         component: () => import('../views/admin/RevenueView.vue'),
       },
       {
+        path: 'reports/top-items',
+        name: 'admin-top-items',
+        meta: { managementOnly: true },
+        component: () => import('../views/admin/TopItemsView.vue'),
+      },
+      {
         path: 'staff',
         name: 'admin-staff',
         meta: { managementOnly: true },
