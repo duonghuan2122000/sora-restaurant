@@ -26,6 +26,8 @@ x-be-env: &be-env
   REVERB_SCHEME: http
 
 x-be: &be
+  # Đặt tên ảnh chung để compose chỉ build backend một lần cho be/queue/reverb/migrate.
+  image: sora-be
   build: ./app/be
   environment: *be-env
   depends_on:

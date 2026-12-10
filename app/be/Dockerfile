@@ -1,6 +1,8 @@
 # syntax=docker/dockerfile:1
 FROM rust:1.99-bookworm AS build
 WORKDIR /src
+# rust-toolchain.toml đòi rustfmt/clippy; cài trước COPY để lớp này được cache, không tải lại mỗi lần sửa code.
+RUN rustup component add rustfmt clippy
 COPY . .
 RUN --mount=type=cache,target=/usr/local/cargo/registry \
     --mount=type=cache,target=/src/target \
