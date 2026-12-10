@@ -243,3 +243,12 @@ Gộp wiki-note của 3 hạng mục chạy song song:
 - **Q-05**: API sửa giá hàng loạt + xem trước, PR #153.
 
 Cập nhật: `trang-thai-code.md`, `index.md`, `docs/lo-trinh.md`.
+
+## [2026-12-10] ingest | Batch H-04, R-08, Q-06
+
+Gộp wiki-note của 3 hạng mục chạy song song:
+- **H-04**: màn xác nhận gửi đơn (FE), PR #157.
+- **R-08**: xuất CSV doanh thu (BE), PR #158.
+- **Q-06**: màn sửa giá hàng loạt + xem trước (FE), PR #156.
+
+Cập nhật: `trang-thai-code.md`, `index.md`, `docs/lo-trinh.md`.
