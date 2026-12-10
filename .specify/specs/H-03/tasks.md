@@ -1,0 +1,4 @@
+- [x] T001 Handler `create` trong app/be/src/http/handlers/orders.rs
+- [x] T002 Route POST trong app/be/src/routes/api/orders.rs
+- [x] T003 Test app/be/tests/order_submit.rs (thành công, idempotency, 50 dòng, lỗi dòng, auto_confirm, phiên đóng)
+- [x] T004 Chạy fmt/clippy/test, lưu log vào .specify/specs/H-03/evidence/
