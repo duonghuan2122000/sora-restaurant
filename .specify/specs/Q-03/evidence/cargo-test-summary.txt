@@ -1,0 +1,3 @@
+cargo fmt --check: OK
+cargo clippy --all-targets -D warnings: OK
+cargo test: 277 passed, 0 failed (gồm tests/base_price.rs: 4 test mới)

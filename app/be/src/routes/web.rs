@@ -2,8 +2,8 @@ use laravel::prelude::*;
 
 use crate::http::handlers::{
     areas, auth, branch_hours, branch_item_overrides, branch_item_prices, branch_item_sold_out, branch_settings,
-    branches, brand, categories, item_option_groups, menu_item_status, menu_items, option_groups, reports, tables,
-    uploads, users,
+    branches, brand, categories, item_option_groups, menu_item_status, menu_items, option_groups, pricing, reports,
+    tables, uploads, users,
 };
 use crate::http::middleware::branches::require_branch;
 use crate::http::middleware::menu_cache::bump_menu_cache;
@@ -150,6 +150,8 @@ pub fn routes(route: &mut Router) {
             route.get("/menu/items/{id}", menu_items::show);
             route.put("/menu/items/{id}", menu_items::update);
             route.delete("/menu/items/{id}", menu_items::destroy);
+            route.get("/menu/items/{id}/price-overrides", pricing::overrides);
+            route.put("/menu/items/{id}/base-price", pricing::update_base);
             route.patch("/menu/items/{id}/status", menu_item_status::update);
             // Nhân bản món (C-15).
             route.post("/menu/items/{id}/duplicate", menu_items::duplicate);
