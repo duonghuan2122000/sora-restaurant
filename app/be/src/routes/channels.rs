@@ -18,6 +18,12 @@ pub fn routes(channel: &mut Channels) {
     channel.private("branch.{id}.service", branch_service);
     // RT-01: chỉ Owner/Manager/Kitchen được giao chi nhánh {id} nghe được việc bếp của chi nhánh đó.
     channel.private("branch.{id}.kitchen", branch_kitchen);
+    // RT-02: kênh cá nhân, chỉ chính chủ tài khoản `{id}` nghe được (thông báo duyệt món...).
+    channel.private("user.{id}", user_channel);
+}
+
+async fn user_channel(Params(user_id): Params<i64>, auth: Auth<User>) -> laravel::Result<bool> {
+    Ok(auth.user().await?.is_some_and(|user| user.id == user_id))
 }
 
 async fn spike_private(_user: Authenticated<User>) -> bool {

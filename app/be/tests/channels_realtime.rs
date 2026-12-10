@@ -192,3 +192,35 @@ async fn chi_nhanh_khong_ton_tai_bi_tu_choi(app: Application) -> laravel::Result
         .assert_forbidden();
     Ok(())
 }
+
+#[laravel::test(app = app_with_reverb)]
+async fn chu_tai_khoan_nghe_duoc_kenh_user_cua_minh(app: Application) -> laravel::Result<()> {
+    let manager = user("manager").await?;
+    let session = login(&app, &manager).await;
+
+    auth(&app, Some(&session), &format!("private-user.{}", manager.id))
+        .await
+        .assert_ok();
+    Ok(())
+}
+
+#[laravel::test(app = app_with_reverb)]
+async fn khong_nghe_duoc_kenh_user_cua_nguoi_khac_ke_ca_owner(app: Application) -> laravel::Result<()> {
+    let (owner, staff) = (user("owner").await?, user("staff").await?);
+    let session = login(&app, &owner).await;
+
+    auth(&app, Some(&session), &format!("private-user.{}", staff.id))
+        .await
+        .assert_forbidden();
+    Ok(())
+}
+
+#[laravel::test(app = app_with_reverb)]
+async fn chua_dang_nhap_bi_tu_choi_kenh_user(app: Application) -> laravel::Result<()> {
+    let staff = user("staff").await?;
+
+    auth(&app, None, &format!("private-user.{}", staff.id))
+        .await
+        .assert_forbidden();
+    Ok(())
+}
