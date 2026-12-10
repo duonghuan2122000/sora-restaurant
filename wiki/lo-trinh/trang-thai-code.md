@@ -167,6 +167,9 @@ N-01 (spike xác thực cookie session) đã xong. Code mới: BE có bảng `us
 - **R-02** xong (PR #141, FE): màn `/admin/reports` (`views/admin/RevenueView.vue`, `lib/revenue.ts`) — chọn khoảng ngày (mặc định 7 ngày giờ VN, tối đa 92 ngày), thẻ tổng và bảng từng ngày, dùng API R-01; route `managementOnly`.
 - **RT-02** xong (PR #143, BE): kênh private `user.{id}` (`routes/channels.rs`, `user_channel`) — chỉ đúng tài khoản có id = `{id}` nghe được, Owner cũng không nghe kênh người khác, chưa đăng nhập bị từ chối; 3 test trong `channels_realtime.rs`. P-08 dùng kênh này.
 - **R-04** xong (PR #145, BE): `GET /branches/{branch}/reports/top-items` (`handlers/reports.rs`, tách `date_range` dùng chung với R-01) — top bán chạy/bán ế theo SL hoặc doanh thu, lọc danh mục + khung giờ VN, `limit` mặc định 10 tối đa 50; chỉ tính món served của phiên closed. R-05 (FE) dùng hợp đồng này.
+- **E-12** xong (PR #149, BE+FE): cột `branch_item_overrides.reopen_next_day`; `PUT /branches/{b}/sold-out/{item}` nhận `reopen_next_day`; job `reopen_sold_out` (`src/console/mod.rs`) chạy 17:00 UTC = 00:00 giờ VN, cần `schedule:run` mỗi phút ở môi trường triển khai; checkbox ở `SoldOutView.vue`.
+- **R-03** xong (PR #148, BE+FE): `revenue` nhận `group=day|week|month` (tuần bắt đầu thứ Hai giờ VN, `date` = đầu kỳ, kỳ biên chỉ tính phần trong from..to, sai -> 422); ô "Xem theo" ở `RevenueView.vue`.
+- **Q-04** xong (PR #147, FE): `MenuItemFormDialog.vue` có bước xác nhận BR-13 — liệt kê chi nhánh giữ giá riêng, mặc định giữ, tích ô để đè (gọi `PUT base-price` của Q-03).
 - **Q-03** xong (PR #144, BE): `GET /menu/items/{id}/price-overrides` và `PUT /menu/items/{id}/base-price` (`handlers/pricing.rs`, chỉ Owner) — đổi giá chung, mặc định giữ giá riêng; `override_branches=true` đặt giá riêng về NULL và ghi `price_history`. Q-04 (FE) làm màn xác nhận.
 
 ## Batch 2026-12-06 (4): C-07, RT-03

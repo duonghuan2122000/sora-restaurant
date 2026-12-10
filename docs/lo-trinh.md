@@ -186,7 +186,7 @@ Phần lớn độc lập với nhau, làn nào cũng bắt đầu được ngay
 | E-09 | Khung giờ bán riêng chi nhánh: API + UI | BE+FE | 3 | E-02 | |
 | ✅ E-10 | Truy vấn menu hiệu lực của chi nhánh | BE | 3 | E-03, E-05, C-11 | Giá = `COALESCE(override.price, price)`; bỏ món tắt/ẩn; test nhiều trường hợp |
 | ✅ E-11 | Endpoint menu khách + cache theo chi nhánh + xóa cache khi đổi | BE | 3 | E-10 | Hợp đồng type `menu.ts` chốt ở đây |
-| E-12 | "Tự mở bán lại đầu ngày mai": cờ + job | BE+FE | 3 | E-05 | Chạy theo giờ VN, có test |
+| ✅ E-12 | "Tự mở bán lại đầu ngày mai": cờ + job | BE+FE | 3 | E-05 | Chạy theo giờ VN, có test |
 | ✅ E-13 | Sửa race condition khi 2 người cùng sửa giá riêng một món (lỗi 500) | BE | 1 | E-03 | `update` (branch_item_prices.rs) đổi từ `SELECT COUNT` + rẽ nhánh INSERT/UPDATE sang `INSERT ... ON DUPLICATE KEY UPDATE`; test 2 request đồng thời cùng branch_id+item_id không lỗi 500 (phát hiện ở audit 2026-12-07) |
 | ✅ E-14 | Tránh ghi audit trùng khi "trở về giá chung" chạy đồng thời | BE | 1 | E-03 | `destroy` (branch_item_prices.rs) thêm `WHERE price IS NOT NULL` vào UPDATE, chỉ ghi `audit_logs`/`record_price_change` khi rows_affected ≥ 1; test 2 request đồng thời chỉ sinh 1 dòng audit (phát hiện ở audit 2026-12-07) |
 
@@ -300,7 +300,7 @@ Có thể bắt đầu sau N-05; mỗi hạng mục chỉ thêm một nhóm sự
 | ✅ R-00 | Seeder đơn mẫu nhiều ngày, nhiều chi nhánh | BE | 3 | H-01 | |
 | ✅ R-01 | API doanh thu theo ngày của chi nhánh | BE | 3 | R-00 | Manager chỉ thấy chi nhánh mình (**MVP**) |
 | ✅ R-02 | Màn doanh thu theo ngày | FE | 3 | R-01 (hđ) | **MVP** |
-| R-03 | Theo tuần/tháng, số phiên, số món, trung bình/bàn | BE+FE | 2 | R-02 | **MVP** |
+| ✅ R-03 | Theo tuần/tháng, số phiên, số món, trung bình/bàn | BE+FE | 2 | R-02 | **MVP** |
 | ✅ R-04 | API top món bán chạy / bán ế (danh mục, khung giờ) | BE | 2 | R-00 | |
 | R-05 | Màn top món | FE | 2 | R-04 (hđ) | |
 | R-06 | Báo cáo hủy món: API + màn | BE+FE | 3 | R-00, S-05 | Ai, chi nhánh, lúc nào, lý do, giá trị |
@@ -316,7 +316,7 @@ Có thể bắt đầu sau N-05; mỗi hạng mục chỉ thêm một nhóm sự
 | ✅ Q-01 | Migration `price_history` + ghi khi đổi giá chung và giá chi nhánh | BE | 2 | C-04, E-03 | |
 | Q-02 | Xem lịch sử giá của món | FE | 2 | Q-01 (hđ) | Thời điểm, người sửa, cũ → mới |
 | ✅ Q-03 | API đổi giá chung kèm danh sách chi nhánh đang giữ giá riêng | BE | 2 | Q-01 | BR-13: tùy chọn áp đè lên giá riêng |
-| Q-04 | Màn xác nhận đổi giá chung (BR-13) | FE | 2 | Q-03 (hđ) | |
+| ✅ Q-04 | Màn xác nhận đổi giá chung (BR-13) | FE | 2 | Q-03 (hđ) | |
 | Q-05 | API sửa giá hàng loạt (%, số tiền, phạm vi) + xem trước | BE | 3 | Q-01 | Làm tròn theo cấu hình |
 | Q-06 | Màn sửa giá hàng loạt + xem trước | FE | 3 | Q-05 (hđ) | |
 
@@ -465,7 +465,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [ ] `E-09` — Khung giờ bán riêng chi nhánh: API + UI
 - [x] `E-10` — Truy vấn menu hiệu lực của chi nhánh
 - [x] `E-11` — Endpoint menu khách + cache theo chi nhánh + xóa cache khi đổi
-- [ ] `E-12` — "Tự mở bán lại đầu ngày mai": cờ + job
+- [x] `E-12` — "Tự mở bán lại đầu ngày mai": cờ + job
 - [x] `E-13` — Sửa race condition khi 2 người cùng sửa giá riêng một món (lỗi 500)
 - [x] `E-14` — Tránh ghi audit trùng khi "trở về giá chung" chạy đồng thời
 
@@ -555,7 +555,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [x] `R-00` — Seeder đơn mẫu nhiều ngày, nhiều chi nhánh
 - [x] `R-01` — API doanh thu theo ngày của chi nhánh
 - [x] `R-02` — Màn doanh thu theo ngày
-- [ ] `R-03` — Theo tuần/tháng, số phiên, số món, trung bình/bàn
+- [x] `R-03` — Theo tuần/tháng, số phiên, số món, trung bình/bàn
 - [x] `R-04` — API top món bán chạy / bán ế (danh mục, khung giờ)
 - [ ] `R-05` — Màn top món
 - [ ] `R-06` — Báo cáo hủy món: API + màn
@@ -569,7 +569,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [x] `Q-01` — Migration `price_history` + ghi khi đổi giá chung và giá chi nhánh
 - [ ] `Q-02` — Xem lịch sử giá của món
 - [x] `Q-03` — API đổi giá chung kèm danh sách chi nhánh đang giữ giá riêng
-- [ ] `Q-04` — Màn xác nhận đổi giá chung (BR-13)
+- [x] `Q-04` — Màn xác nhận đổi giá chung (BR-13)
 - [ ] `Q-05` — API sửa giá hàng loạt (%, số tiền, phạm vi) + xem trước
 - [ ] `Q-06` — Màn sửa giá hàng loạt + xem trước
 
