@@ -1,0 +1,5 @@
+- [x] T001 Thêm đĩa s3_public trong app/be/src/config/filesystems.rs
+- [x] T002 Dùng s3_public cho presign/URL hiển thị trong app/be/src/http/handlers/uploads.rs
+- [x] T003 Cấu hình docker-compose.yml, .env.example, docker/garage (web endpoint, CORS)
+- [x] T004 cargo check qua
+- [ ] T005 Kiểm tra tải logo thật qua trình duyệt với docker compose (chưa làm được trong môi trường này)

@@ -16,5 +16,18 @@ fn filesystems(env: &Env) -> Filesystems {
         disk = disk.path_style();
     }
     filesystems.add_disk("private", disk);
+    // Đĩa `s3_public`: cùng bucket nhưng ký URL bằng địa chỉ trình duyệt truy cập được (AWS_PUBLIC_ENDPOINT),
+    // vì chữ ký gắn với host nên không thể đổi host sau khi ký. BE vẫn kết nối kho qua AWS_ENDPOINT nội bộ.
+    let public_endpoint = env.get::<String>("AWS_PUBLIC_ENDPOINT").filter(|v| !v.is_empty());
+    let mut public = S3Disk::new(get("AWS_BUCKET"), get("AWS_DEFAULT_REGION"))
+        .credentials(get("AWS_ACCESS_KEY_ID"), get("AWS_SECRET_ACCESS_KEY"))
+        .endpoint(public_endpoint.unwrap_or_else(|| get("AWS_ENDPOINT")));
+    if env.get::<bool>("AWS_USE_PATH_STYLE_ENDPOINT").unwrap_or(false) {
+        public = public.path_style();
+    }
+    if let Some(url) = env.get::<String>("AWS_URL").filter(|v| !v.is_empty()) {
+        public = public.public_url(url);
+    }
+    filesystems.add_disk("s3_public", public);
     filesystems
 }

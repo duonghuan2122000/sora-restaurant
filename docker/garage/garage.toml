@@ -16,3 +16,8 @@ api_bind_addr = "[::]:3900"
 [admin]
 api_bind_addr = "[::]:3903"
 # admin_token lấy từ biến môi trường GARAGE_ADMIN_TOKEN
+
+[s3_web]
+# Đọc công khai ảnh bucket sora-media (bật bằng `garage bucket website --allow`), URL dạng <bucket>.web.garage.localhost:3902.
+bind_addr = "[::]:3902"
+root_domain = ".web.garage.localhost"

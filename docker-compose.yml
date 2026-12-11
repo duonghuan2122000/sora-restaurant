@@ -16,6 +16,9 @@ x-be-env: &be-env
   AWS_DEFAULT_REGION: garage
   AWS_BUCKET: sora-media
   AWS_ENDPOINT: http://garage:3900
+  # Địa chỉ trình duyệt truy cập được: dùng ký URL tải lên; AWS_URL là gốc URL hiển thị ảnh (web endpoint Garage, cổng 3902).
+  AWS_PUBLIC_ENDPOINT: http://localhost:3900
+  AWS_URL: http://sora-media.web.garage.localhost:3902
   AWS_USE_PATH_STYLE_ENDPOINT: "true"
   BROADCAST_CONNECTION: reverb
   REVERB_APP_ID: sora
@@ -60,7 +63,7 @@ services:
       - ./docker/garage/garage.toml:/etc/garage.toml:ro
       - garage-data:/var/lib/garage
     # 3900: S3 API. 3903: GUI quản trị tích hợp sẵn từ Garage v2.6.0, đăng nhập bằng GARAGE_ADMIN_TOKEN.
-    ports: ["3900:3900", "127.0.0.1:3903:3903"]
+    ports: ["3900:3900", "3902:3902", "127.0.0.1:3903:3903"]
 
   garage-init:
     build:
@@ -75,6 +78,7 @@ services:
       GARAGE_RPC_SECRET: ${GARAGE_RPC_SECRET}
       S3_ACCESS_KEY: ${S3_ACCESS_KEY}
       S3_SECRET_KEY: ${S3_SECRET_KEY}
+      FRONTEND_URL: http://localhost:5173
     restart: "no"
 
   be:

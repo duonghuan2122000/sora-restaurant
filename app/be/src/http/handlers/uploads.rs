@@ -17,6 +17,8 @@ pub const MAX_SIZE: u64 = 5 * 1024 * 1024;
 const EXPIRES_IN: u64 = 300;
 const PURPOSES: [&str; 3] = ["logo", "cover", "item"];
 const DISK: &str = "s3";
+/// Cùng bucket, nhưng ký URL tải lên và dựng URL hiển thị bằng địa chỉ công khai cho trình duyệt.
+const PUBLIC_DISK: &str = "s3_public";
 
 #[laravel::input]
 #[validate(anyone)]
@@ -118,7 +120,7 @@ pub async fn presign(
     }
 
     let key = format!("uploads/{}/{}.{}", form.purpose, str::uuid(), ext);
-    let upload = storage::disk(DISK)?.temporary_upload_url(&key, 5.minutes()).await?;
+    let upload = storage::disk(PUBLIC_DISK)?.temporary_upload_url(&key, 5.minutes()).await?;
     let headers = upload
         .headers
         .iter()
@@ -171,7 +173,7 @@ pub async fn confirm(
     let Some(webp) = processed else {
         return Ok(Json(ConfirmResponse {
             path: form.key.clone(),
-            url: disk.url(&form.key).await?,
+            url: storage::disk(PUBLIC_DISK)?.url(&form.key).await?,
             content_type,
             size,
         }));
@@ -185,7 +187,7 @@ pub async fn confirm(
         disk.delete(&form.key).await?;
     }
     Ok(Json(ConfirmResponse {
-        url: disk.url(&path).await?,
+        url: storage::disk(PUBLIC_DISK)?.url(&path).await?,
         path,
         content_type: "image/webp",
         size,
