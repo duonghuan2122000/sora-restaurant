@@ -120,7 +120,9 @@ pub async fn presign(
     }
 
     let key = format!("uploads/{}/{}.{}", form.purpose, str::uuid(), ext);
-    let upload = storage::disk(PUBLIC_DISK)?.temporary_upload_url(&key, 5.minutes()).await?;
+    let upload = storage::disk(PUBLIC_DISK)?
+        .temporary_upload_url(&key, 5.minutes())
+        .await?;
     let headers = upload
         .headers
         .iter()
