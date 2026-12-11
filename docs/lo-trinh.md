@@ -221,7 +221,7 @@ F-04…F-12 làm được bằng dữ liệu giả ngay khi hợp đồng của 
 | ✅ H-02 | Hàm kiểm tra và định giá giỏ ở server | BE | 3 | E-10, H-01 | Trả lỗi theo dòng: hết món, đổi giá, ngoài khung giờ, tùy chọn sai (BR-01, BR-02, BR-08) |
 | ✅ H-03 | Endpoint gửi lượt gọi | BE | 3 | H-02, F-02 | Idempotency (BR-03); 50 dòng × 99 phần (BR-17); tự xác nhận nếu `auto_confirm`; rate limit |
 | ✅ H-04 | Màn xác nhận gửi đơn | FE | 2 | F-12, H-03 (hđ) | Chống bấm 2 lần; giỏ xóa khi thành công |
-| H-05 | Xử lý lỗi hết món / đổi giá khi gửi | FE | 3 | H-04 | Bỏ món hết, đồng ý giá mới rồi gửi lại |
+| ✅ H-05 | Xử lý lỗi hết món / đổi giá khi gửi | FE | 3 | H-04 | Bỏ món hết, đồng ý giá mới rồi gửi lại |
 | ✅ H-06 | API đơn của bàn (mọi lượt gọi trong phiên) | BE | 2 | H-01 | |
 | H-07 | Trang "Đơn của bàn" | FE | 3 | H-06 (hđ) | Trạng thái từng món; tổng tham khảo không tính món hủy |
 | H-08 | Khách tự hủy món Chờ xác nhận: API + nút | BE+FE | 2 | H-07 | Từ Đang làm trở đi bị chặn |
@@ -493,7 +493,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [x] `H-02` — Hàm kiểm tra và định giá giỏ ở server
 - [x] `H-03` — Endpoint gửi lượt gọi
 - [x] `H-04` — Màn xác nhận gửi đơn
-- [ ] `H-05` — Xử lý lỗi hết món / đổi giá khi gửi
+- [x] `H-05` — Xử lý lỗi hết món / đổi giá khi gửi
 - [x] `H-06` — API đơn của bàn (mọi lượt gọi trong phiên)
 - [ ] `H-07` — Trang "Đơn của bàn"
 - [ ] `H-08` — Khách tự hủy món Chờ xác nhận: API + nút
