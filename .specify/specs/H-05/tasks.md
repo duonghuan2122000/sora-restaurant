@@ -1,0 +1,4 @@
+- [x] T001 parseLineIssues + seen_price trong app/fe/src/lib/orders.ts
+- [x] T002 UI lỗi theo dòng trong app/fe/src/views/customer/ConfirmView.vue
+- [x] T003 Test hết món, đổi giá trong app/fe/src/__tests__/confirm-view.spec.ts
+- [x] T004 Bằng chứng test: .specify/specs/H-05/evidence/vitest.txt
