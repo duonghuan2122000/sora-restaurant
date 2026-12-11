@@ -252,3 +252,10 @@ Gộp wiki-note của 3 hạng mục chạy song song:
 - **Q-06**: màn sửa giá hàng loạt + xem trước (FE), PR #156.
 
 Cập nhật: `trang-thai-code.md`, `index.md`, `docs/lo-trinh.md`.
+
+## 2026-12-11 — Batch H-05 (+ B-11, Q-02 chưa ✅)
+
+- **H-05**: xử lý lỗi hết món / đổi giá (FE), PR #166.
+- **B-11**: PR #164, chưa ✅ (chưa chạy thử docker). **Q-02**: PR #165, chưa ✅ (thiếu endpoint BE).
+
+Cập nhật: `trang-thai-code.md`, `index.md`, `docs/lo-trinh.md`.
