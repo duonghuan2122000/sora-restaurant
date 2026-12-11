@@ -53,6 +53,7 @@ async fn chua_dang_nhap_bi_tu_choi(app: Application) {
 #[laravel::test]
 async fn presign_hop_le_tra_url_tai_len(app: Application) -> laravel::Result<()> {
     storage::fake("s3")?;
+    storage::fake("s3_public")?;
     let login = login(&app).await?;
 
     let response = app
@@ -72,6 +73,7 @@ async fn presign_hop_le_tra_url_tai_len(app: Application) -> laravel::Result<()>
 #[laravel::test]
 async fn presign_tu_choi_sai_loai_qua_co_hoac_sai_muc_dich(app: Application) -> laravel::Result<()> {
     storage::fake("s3")?;
+    storage::fake("s3_public")?;
     let login = login(&app).await?;
 
     for (body, field) in [
@@ -98,6 +100,7 @@ async fn presign_tu_choi_sai_loai_qua_co_hoac_sai_muc_dich(app: Application) -> 
 #[laravel::test]
 async fn confirm_anh_lon_duoc_nen_webp_vuong(app: Application) -> laravel::Result<()> {
     let disk = storage::fake("s3")?;
+    storage::fake("s3_public")?;
     let login = login(&app).await?;
     let key = format!("uploads/logo/{UUID}.jpg");
     disk.put(&key, image_bytes(1400, 1000, image::ImageFormat::Jpeg))
@@ -130,6 +133,7 @@ async fn confirm_anh_lon_duoc_nen_webp_vuong(app: Application) -> laravel::Resul
 #[laravel::test]
 async fn confirm_anh_hong_bi_xoa(app: Application) -> laravel::Result<()> {
     let disk = storage::fake("s3")?;
+    storage::fake("s3_public")?;
     let login = login(&app).await?;
     let key = format!("uploads/logo/{UUID}.png");
     disk.put(&key, PNG.to_vec()).await?;
@@ -147,6 +151,7 @@ async fn confirm_anh_hong_bi_xoa(app: Application) -> laravel::Result<()> {
 #[laravel::test]
 async fn confirm_chua_tai_len_tra_404(app: Application) -> laravel::Result<()> {
     storage::fake("s3")?;
+    storage::fake("s3_public")?;
     let login = login(&app).await?;
     app.post("/uploads/confirm")
         .header("Accept", "application/json")
@@ -161,6 +166,7 @@ async fn confirm_chua_tai_len_tra_404(app: Application) -> laravel::Result<()> {
 #[laravel::test]
 async fn confirm_noi_dung_sai_bi_xoa(app: Application) -> laravel::Result<()> {
     let disk = storage::fake("s3")?;
+    storage::fake("s3_public")?;
     let login = login(&app).await?;
     let key = format!("uploads/item/{UUID}.png");
     disk.put(&key, b"GIF89a not a png".to_vec()).await?;
@@ -179,6 +185,7 @@ async fn confirm_noi_dung_sai_bi_xoa(app: Application) -> laravel::Result<()> {
 #[laravel::test]
 async fn confirm_qua_5mb_bi_xoa(app: Application) -> laravel::Result<()> {
     let disk = storage::fake("s3")?;
+    storage::fake("s3_public")?;
     let login = login(&app).await?;
     let key = format!("uploads/item/{UUID}.png");
     let mut big = PNG.to_vec();
@@ -198,6 +205,7 @@ async fn confirm_qua_5mb_bi_xoa(app: Application) -> laravel::Result<()> {
 #[laravel::test]
 async fn confirm_key_sai_mau_bi_tu_choi(app: Application) -> laravel::Result<()> {
     storage::fake("s3")?;
+    storage::fake("s3_public")?;
     let login = login(&app).await?;
     for key in [
         "../etc/passwd",

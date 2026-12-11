@@ -34,6 +34,7 @@ async fn presign(app: &Application, login: &TestResponse) -> TestResponse {
 #[laravel::test]
 async fn owner_va_manager_duoc_qua(app: Application) -> laravel::Result<()> {
     storage::fake("s3")?;
+    storage::fake("s3_public")?;
     for role in ["owner", "manager"] {
         let login = login_as(&app, role).await?;
         presign(&app, &login).await.assert_ok();
@@ -44,6 +45,7 @@ async fn owner_va_manager_duoc_qua(app: Application) -> laravel::Result<()> {
 #[laravel::test]
 async fn staff_va_kitchen_bi_403(app: Application) -> laravel::Result<()> {
     storage::fake("s3")?;
+    storage::fake("s3_public")?;
     for role in ["staff", "kitchen"] {
         let login = login_as(&app, role).await?;
         presign(&app, &login)

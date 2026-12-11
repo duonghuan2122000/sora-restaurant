@@ -22,3 +22,6 @@ Phát hiện khi chạy bằng `docker compose` (FE `http://localhost:5173`, BE 
 - Cấu hình CORS bucket `sora-media` trong `docker/garage/init.sh` (cho origin FE, method `PUT`/`GET`).
 - Cùng cách xử lý cho `sora-private` (R-08 trả URL tải CSV) vì dùng URL tạm theo cùng cơ chế.
 - Bổ sung vào B-10 một bước kiểm tra tải logo thật qua trình duyệt.
+
+## Kết quả sửa (B-11)
+L1: đã tách `AWS_PUBLIC_ENDPOINT`. L2: thêm CORS trong `init.sh`. L3: thêm web endpoint Garage + `AWS_URL`. Mới qua `cargo check`; chưa chạy thật qua docker/trình duyệt (môi trường không có docker).

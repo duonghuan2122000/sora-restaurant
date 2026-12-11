@@ -21,3 +21,10 @@ if ! garage bucket info sora-media >/dev/null 2>&1; then
   garage bucket create sora-media
   garage bucket allow --read --write --owner sora-media --key sora
 fi
+# Cho đọc công khai và CORS (PUT từ FE) — chạy mỗi lần vì idempotent.
+garage bucket website --allow sora-media
+cat > /tmp/cors.json <<EOF
+{"CORSRules":[{"AllowedOrigins":["${FRONTEND_URL:-http://localhost:5173}"],"AllowedMethods":["PUT","GET","HEAD"],"AllowedHeaders":["*"],"MaxAgeSeconds":3600}]}
+EOF
+AWS_ACCESS_KEY_ID="$S3_ACCESS_KEY" AWS_SECRET_ACCESS_KEY="$S3_SECRET_KEY" AWS_DEFAULT_REGION=garage \
+  aws --endpoint-url http://garage:3900 s3api put-bucket-cors --bucket sora-media --cors-configuration file:///tmp/cors.json
