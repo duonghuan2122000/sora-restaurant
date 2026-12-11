@@ -2,6 +2,7 @@
 import { onMounted, ref, watch } from 'vue'
 import { Button } from '@/components/ui/button'
 import MenuItemFormDialog from '@/components/admin/MenuItemFormDialog.vue'
+import PriceHistoryDialog from '@/components/admin/PriceHistoryDialog.vue'
 import { ApiError } from '@/lib/api'
 import { fetchCategories, type Category } from '@/lib/categories'
 import {
@@ -25,6 +26,7 @@ const error = ref('')
 const notice = ref('')
 /** `null` = đóng; `{ item: null }` = thêm mới. */
 const dialog = ref<{ item: MenuItem | null } | null>(null)
+const history = ref<MenuItem | null>(null)
 /** Chỉ áp dụng kết quả của yêu cầu mới nhất (tránh kết quả cũ ghi đè khi đổi lọc nhanh). */
 let seq = 0
 
@@ -146,6 +148,7 @@ onMounted(async () => {
           </span>
           <span class="sora-menu-items__status" :data-status="item.status">{{ formatItemStatus(item.status) }}</span>
           <Button variant="outline" size="sm" data-testid="edit-item" @click="dialog = { item }">Sửa</Button>
+          <Button variant="outline" size="sm" data-testid="price-history" @click="history = item">Lịch sử giá</Button>
           <Button
             variant="outline"
             size="sm"
@@ -158,6 +161,8 @@ onMounted(async () => {
         </div>
       </li>
     </ul>
+
+    <PriceHistoryDialog v-if="history" :item-id="history.id" :item-name="history.name" @close="history = null" />
 
     <MenuItemFormDialog
       v-if="dialog"

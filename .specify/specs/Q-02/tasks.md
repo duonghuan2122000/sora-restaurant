@@ -1,0 +1,5 @@
+- [x] T001 Thêm lib `app/fe/src/lib/priceHistory.ts`
+- [x] T002 Thêm `app/fe/src/components/admin/PriceHistoryDialog.vue`
+- [x] T003 Nút mở dialog ở `app/fe/src/views/admin/MenuItemListView.vue`
+- [x] T004 Test `app/fe/src/__tests__/price-history.spec.ts`
+- [x] T005 Log test: `.specify/specs/Q-02/evidence/test.log`
