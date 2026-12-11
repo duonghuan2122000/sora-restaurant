@@ -65,4 +65,35 @@ describe('màn xác nhận gửi đơn (H-04)', () => {
     expect(spy.mock.calls[0]![1]).toBe(spy.mock.calls[1]![1])
     expect(cart.lines).toHaveLength(0)
   })
+
+  it('hết món: báo, bỏ món rồi gửi lại (BR-01)', async () => {
+    const { w, cart } = mountConfirm()
+    const spy = vi
+      .spyOn(orders, 'submitOrder')
+      .mockRejectedValueOnce(new ApiError(422, 'Lỗi', { errors: { line_0: ['sold_out'] } }))
+      .mockResolvedValueOnce({ id: 1, status: 'pending', replayed: false })
+    await w.get('[data-test=send]').trigger('click')
+    await flushPromises()
+    expect(w.get('[data-test=issue]').text()).toContain('hết')
+    expect(w.get('[data-test=send]').attributes('disabled')).toBeDefined()
+    await w.get('[data-test=drop]').trigger('click')
+    expect(cart.lines).toHaveLength(0)
+    expect(spy).toHaveBeenCalledTimes(1)
+  })
+
+  it('đổi giá: đồng ý giá mới rồi gửi lại với giá đó (BR-02)', async () => {
+    const { w } = mountConfirm()
+    const spy = vi
+      .spyOn(orders, 'submitOrder')
+      .mockRejectedValueOnce(new ApiError(422, 'Lỗi', { errors: { line_0: ['price_changed:50000:60000'] } }))
+      .mockResolvedValueOnce({ id: 1, status: 'pending', replayed: false })
+    await w.get('[data-test=send]').trigger('click')
+    await flushPromises()
+    await w.get('[data-test=accept]').trigger('click')
+    expect(w.get('[data-test=sum]').text()).toContain('120')
+    await w.get('[data-test=send]').trigger('click')
+    await flushPromises()
+    expect(spy).toHaveBeenCalledTimes(2)
+    expect(Object.values(spy.mock.calls[1]![3]!)).toEqual([60000])
+  })
 })
