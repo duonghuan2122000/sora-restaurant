@@ -194,7 +194,7 @@ N-01 (spike xác thực cookie session) đã xong. Code mới: BE có bảng `us
 - **E-07** xong (PR #168, BE): bảng `branch_option_overrides` + API `GET|PUT /branches/{branch}/option-sold-out`; CI (fmt, clippy, test MySQL) xanh. Chưa áp vào menu khách/giá đơn (hạng mục sau).
 - **S-01** xong (PR #173, BE): `GET /branches/{branch}/order-batches/pending` và `POST .../{id}/confirm` (ghi `confirmed_by/at`, món pending → cooking); CI xanh.
 - **G-02** xong (PR #174, FE): nút "Gọi nhân viên" + `CallStaffSheet.vue`, gọi API G-01.
-- **E-08** có PR #172 (FE, khu "Tùy chọn" ở `/admin/sold-out`) nhưng chưa ✅: danh sách lấy từ `GET /menu/option-groups` chỉ Owner gọi được (`routes/web.rs`), Manager/Staff/Kitchen sẽ 403 — cần endpoint đọc cho mọi vai trò.
+- **E-08** xong (PR #172, FE+BE): khu "Tùy chọn" ở `/admin/sold-out`; thêm `GET /branches/{branch}/option-groups` (mọi vai trò vận hành) vì `/menu/option-groups` chỉ Owner; CI xanh.
 - **B-11** (PR #164) và **Q-02** (PR #165) đã có PR nhưng chưa ✅: B-11 chưa chạy thử trên docker; Q-02 chờ endpoint BE `price-history`.
 - **R-08** xong (PR #158, BE): `GET /branches/{branch}/reports/revenue/export` ghi CSV vào đĩa `private` (`AWS_PRIVATE_BUCKET`) và trả URL tạm 5 phút. Chưa chạy thật với Garage; file không tự xóa (cần lifecycle bucket). Chưa có FE, chưa xuất top món.
 - **Q-06** xong (PR #156, FE): màn `/admin/menu/bulk-price` (Owner, `BulkPriceView.vue`, `lib/bulkPrice.ts`) dùng API Q-05: xem trước rồi áp dụng; sửa ô thì xóa bản xem trước; hiện chi nhánh giữ giá riêng (BR-13) và món bị bỏ qua.

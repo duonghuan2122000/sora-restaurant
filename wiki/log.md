@@ -265,7 +265,7 @@ Cập nhật: `trang-thai-code.md`, `index.md`, `docs/lo-trinh.md`.
 - **S-09**: UI đóng/mở lại bàn (FE), PR #169, giả định hợp đồng S-07/S-08.
 - **E-07**: BE hết tùy chọn theo chi nhánh, PR #168, CI xanh.
 
-## 2026-12-12 — Batch S-01, G-02 (+ E-08 chưa ✅)
+## 2026-12-12 — Batch S-01, G-02, E-08
 - **S-01**: API lượt chờ xác nhận + xác nhận (BE), PR #173.
 - **G-02**: nút gọi nhân viên (FE), PR #174.
-- **E-08**: PR #172, chưa ✅ vì `/menu/option-groups` chỉ Owner.
+- **E-08**: hết tùy chọn trong màn báo hết món, PR #172, CI xanh.
