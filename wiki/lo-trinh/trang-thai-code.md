@@ -189,6 +189,9 @@ N-01 (spike xác thực cookie session) đã xong. Code mới: BE có bảng `us
 - Cả 3 hạng mục tự cài MySQL/MariaDB cục bộ trong sandbox CI để chạy `cargo test` (chưa có sẵn DB test).
 - **H-04** xong (PR #157, FE): màn `/m/confirm` (`ConfirmView.vue`, `lib/orders.ts`) gọi `POST .../orders` (H-03); khóa nút khi đang gửi, `idempotency_key` giữ nguyên khi thử lại cùng giỏ (BR-03), thành công thì xóa giỏ về `/m`. Chưa có lỗi theo dòng (H-05), hỏi lại BR-17, màn theo dõi đơn.
 - **H-05** xong (PR #166, FE): `ConfirmView.vue` đọc lỗi 422 theo dòng (`parseLineIssues` trong `lib/orders.ts`): hết món/ngoài giờ có nút Bỏ món, đổi giá có nút Đồng ý giá mới rồi gửi lại (kèm `seen_price`).
+- **C-12** xong (PR #170, FE): phần "Nhóm tùy chọn" trong form sửa món (`ItemOptionGroupsSection.vue`), gắn/bỏ/đổi thứ tự có hiệu lực ngay qua API C-11; món mới phải lưu trước.
+- **S-09** xong (PR #169, FE): màn `/admin/table-sessions` đóng bàn (xác nhận) / mở lại (Manager/Owner, 10 phút). BE S-07/S-08 chưa có: FE bám hợp đồng giả định ghi đầu `lib/tableSessions.ts`.
+- **E-07** xong (PR #168, BE): bảng `branch_option_overrides` + API `GET|PUT /branches/{branch}/option-sold-out`; CI (fmt, clippy, test MySQL) xanh. Chưa áp vào menu khách/giá đơn (hạng mục sau).
 - **B-11** (PR #164) và **Q-02** (PR #165) đã có PR nhưng chưa ✅: B-11 chưa chạy thử trên docker; Q-02 chờ endpoint BE `price-history`.
 - **R-08** xong (PR #158, BE): `GET /branches/{branch}/reports/revenue/export` ghi CSV vào đĩa `private` (`AWS_PRIVATE_BUCKET`) và trả URL tạm 5 phút. Chưa chạy thật với Garage; file không tự xóa (cần lifecycle bucket). Chưa có FE, chưa xuất top món.
 - **Q-06** xong (PR #156, FE): màn `/admin/menu/bulk-price` (Owner, `BulkPriceView.vue`, `lib/bulkPrice.ts`) dùng API Q-05: xem trước rồi áp dụng; sửa ô thì xóa bản xem trước; hiện chi nhánh giữ giá riêng (BR-13) và món bị bỏ qua.
