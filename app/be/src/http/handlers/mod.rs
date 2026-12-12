@@ -4,6 +4,7 @@ pub mod branch_hours;
 pub mod branch_item_overrides;
 pub mod branch_item_prices;
 pub mod branch_item_sold_out;
+pub mod branch_option_sold_out;
 pub mod branch_settings;
 pub mod branches;
 pub mod brand;
