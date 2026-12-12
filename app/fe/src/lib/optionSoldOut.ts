@@ -1,4 +1,5 @@
 import { web } from '@/lib/api'
+import type { OptionGroup } from '@/lib/optionGroups'
 
 /** Trạng thái Tạm hết của tùy chọn theo chi nhánh, hợp đồng E-07 (GET chỉ trả tùy chọn đang hết). */
 export interface OptionSoldOut {
@@ -15,3 +16,7 @@ export const setOptionBranchSoldOut = (branchId: number, optionId: number, soldO
     method: 'PUT',
     body: JSON.stringify({ sold_out: soldOut }),
   })
+
+/** Danh sách nhóm tùy chọn để bật/tắt hết; khác `/menu/option-groups` (chỉ Owner), staff và bếp cũng gọi được. */
+export const fetchBranchOptionGroups = (branchId: number) =>
+  web<OptionGroup[]>(`/branches/${branchId}/option-groups`)

@@ -3,8 +3,8 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { ApiError } from '@/lib/api'
 import { fetchMenuItems, type MenuItem } from '@/lib/menuItems'
 import { matchesQuery } from '@/lib/searchText'
-import { fetchOptionGroups, type OptionGroup } from '@/lib/optionGroups'
-import { fetchOptionSoldOut, setOptionBranchSoldOut } from '@/lib/optionSoldOut'
+import type { OptionGroup } from '@/lib/optionGroups'
+import { fetchBranchOptionGroups, fetchOptionSoldOut, setOptionBranchSoldOut } from '@/lib/optionSoldOut'
 import { fetchSoldOut, setSoldOut, soldOutSet } from '@/lib/soldOut'
 import { Button } from '@/components/ui/button'
 import { useAuthStore } from '@/stores/auth'
@@ -49,7 +49,7 @@ async function load() {
     const [list, out, gs, optOutList] = await Promise.all([
       fetchMenuItems(),
       fetchSoldOut(branchId.value),
-      fetchOptionGroups(),
+      fetchBranchOptionGroups(branchId.value),
       fetchOptionSoldOut(branchId.value),
     ])
     items.value = list

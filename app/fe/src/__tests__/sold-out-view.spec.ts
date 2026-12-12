@@ -4,7 +4,6 @@ import { createPinia, setActivePinia } from 'pinia'
 import SoldOutView from '@/views/admin/SoldOutView.vue'
 import { ApiError } from '@/lib/api'
 import * as so from '@/lib/soldOut'
-import * as og from '@/lib/optionGroups'
 import * as oso from '@/lib/optionSoldOut'
 import * as items from '@/lib/menuItems'
 import { useAuthStore } from '@/stores/auth'
@@ -18,15 +17,12 @@ vi.mock('@/lib/menuItems', async (orig) => {
   return { ...a, fetchMenuItems: vi.fn<typeof a.fetchMenuItems>() }
 })
 
-vi.mock('@/lib/optionGroups', async (orig) => {
-  const a = await orig<typeof import('@/lib/optionGroups')>()
-  return { ...a, fetchOptionGroups: vi.fn<typeof a.fetchOptionGroups>() }
-})
 vi.mock('@/lib/optionSoldOut', async (orig) => {
   const a = await orig<typeof import('@/lib/optionSoldOut')>()
   return {
     ...a,
     fetchOptionSoldOut: vi.fn<typeof a.fetchOptionSoldOut>(),
+    fetchBranchOptionGroups: vi.fn<typeof a.fetchBranchOptionGroups>(),
     setOptionBranchSoldOut: vi.fn<typeof a.setOptionBranchSoldOut>(),
   }
 })
@@ -44,7 +40,7 @@ beforeEach(() => {
   vi.clearAllMocks()
   vi.mocked(items.fetchMenuItems).mockResolvedValue([item(1, 'Phở bò'), item(2, 'Trà đào')])
   vi.mocked(so.fetchSoldOut).mockResolvedValue([{ branch_id: 1, item_id: 2, sold_out: true }])
-  vi.mocked(og.fetchOptionGroups).mockResolvedValue([
+  vi.mocked(oso.fetchBranchOptionGroups).mockResolvedValue([
     {
       id: 1,
       name: 'Topping',

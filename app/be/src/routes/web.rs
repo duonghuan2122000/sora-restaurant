@@ -134,6 +134,7 @@ pub fn routes(route: &mut Router) {
         .group(|route| {
             route.get("/branches/{branch}/sold-out", branch_item_sold_out::index);
             route.put("/branches/{branch}/sold-out/{item}", branch_item_sold_out::update);
+            route.get("/branches/{branch}/option-groups", option_groups::index);
             route.get("/branches/{branch}/option-sold-out", branch_option_sold_out::index);
             route.put(
                 "/branches/{branch}/option-sold-out/{option}",
