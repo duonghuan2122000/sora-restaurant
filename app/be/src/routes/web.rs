@@ -3,11 +3,11 @@ use laravel::prelude::*;
 use crate::http::handlers::{
     areas, auth, branch_hours, branch_item_overrides, branch_item_prices, branch_item_sold_out, branch_option_sold_out,
     branch_settings, branches, brand, categories, item_option_groups, menu_item_status, menu_items, option_groups,
-    pricing, reports, tables, uploads, users,
+    pricing, reports, service_batches, tables, uploads, users,
 };
 use crate::http::middleware::branches::require_branch;
 use crate::http::middleware::menu_cache::bump_menu_cache;
-use crate::http::middleware::roles::{MANAGEMENT, OWNER, STAFF_ANY, require_roles};
+use crate::http::middleware::roles::{MANAGEMENT, OWNER, SERVICE, STAFF_ANY, require_roles};
 
 /// Route nhóm `web` (có session + CSRF): đăng nhập bằng cookie session cho frontend tách riêng.
 pub fn routes(route: &mut Router) {
@@ -22,6 +22,18 @@ pub fn routes(route: &mut Router) {
         .middleware(require_branch)
         .group(|route| {
             route.get("/auth/branches/{branch}", auth::branch);
+        });
+
+    // Lượt gọi chờ xác nhận + xác nhận (S-01): Owner/Manager/Staff, đúng chi nhánh được giao.
+    route
+        .middleware(require_roles(SERVICE))
+        .middleware(require_branch)
+        .group(|route| {
+            route.get("/branches/{branch}/order-batches/pending", service_batches::pending);
+            route.post(
+                "/branches/{branch}/order-batches/{id}/confirm",
+                service_batches::confirm,
+            );
         });
 
     // Quản lý nhân viên (A-07): Owner + Manager; phạm vi chi nhánh kiểm trong handler.

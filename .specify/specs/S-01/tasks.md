@@ -1,0 +1,4 @@
+- [x] T001 Handler `app/be/src/http/handlers/service_batches.rs`
+- [x] T002 Route `app/be/src/routes/web.rs`
+- [x] T003 Test `app/be/tests/service_batches.rs`
+- [ ] T004 Chạy test trên CI (không có MySQL cục bộ; bằng chứng: kết quả CI)

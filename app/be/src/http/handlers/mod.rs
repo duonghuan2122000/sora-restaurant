@@ -19,6 +19,7 @@ pub mod option_groups;
 pub mod orders;
 pub mod pricing;
 pub mod reports;
+pub mod service_batches;
 pub mod service_requests;
 pub mod tables;
 pub mod uploads;
