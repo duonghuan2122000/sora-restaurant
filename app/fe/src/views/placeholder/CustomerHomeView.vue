@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { Button } from '@/components/ui/button'
 import CategoryBar from '@/components/customer/CategoryBar.vue'
 import CustomerFooter from '@/components/customer/CustomerFooter.vue'
+import CallStaffSheet from '@/components/customer/CallStaffSheet.vue'
 import ItemDetailSheet from '@/components/customer/ItemDetailSheet.vue'
 import { useCartStore } from '@/stores/cart'
 import type { LineSelection } from '@/lib/cartLine'
@@ -21,6 +22,7 @@ import { useCustomerSessionStore } from '@/stores/customerSession'
 const session = useCustomerSessionStore()
 const cart = useCartStore()
 const picked = ref<MenuItem | null>(null)
+const calling = ref(false)
 function onAdd(sel: LineSelection, qty: number) {
   cart.add(sel, qty)
   picked.value = null
@@ -97,8 +99,13 @@ onBeforeUnmount(() => observer?.disconnect())
       @close="picked = null"
       @add="onAdd"
     />
+    <CallStaffSheet
+      v-if="calling && session.current"
+      :token="session.current.session.token"
+      @close="calling = false"
+    />
     <CustomerFooter>
-      <Button class="flex-1" variant="outline">Gọi nhân viên</Button>
+      <Button class="flex-1" variant="outline" :disabled="!session.current" @click="calling = true">Gọi nhân viên</Button>
       <Button class="flex-1">Xem giỏ</Button>
     </CustomerFooter>
   </section>
