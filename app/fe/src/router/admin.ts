@@ -49,6 +49,11 @@ export const adminRoutes: RouteRecordRaw[] = [
         component: () => import('../views/admin/BranchMenuView.vue'),
       },
       {
+        path: 'table-sessions',
+        name: 'admin-table-sessions',
+        component: () => import('../views/admin/TableSessionsView.vue'),
+      },
+      {
         path: 'sold-out',
         name: 'admin-sold-out',
         component: () => import('../views/admin/SoldOutView.vue'),
