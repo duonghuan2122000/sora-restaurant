@@ -130,3 +130,18 @@ async fn tu_choi_gia_tri_sai_va_tuy_chon_khong_ton_tai(app: Application) -> lara
         .assert_status(404);
     Ok(())
 }
+
+#[laravel::test]
+async fn staff_doc_duoc_danh_sach_nhom_tuy_chon(app: Application) -> laravel::Result<()> {
+    let q1 = branch("oso-q1").await;
+    option("Trân châu").await;
+    let staff = login_as(&app, "staff", &[q1]).await;
+    let res = app
+        .get(format!("/branches/{q1}/option-groups"))
+        .with_cookies_from(&staff)
+        .header("Accept", "application/json")
+        .await;
+    res.assert_ok();
+    assert_eq!(res.json().as_array().unwrap().len(), 1);
+    Ok(())
+}

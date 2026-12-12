@@ -4,6 +4,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import SoldOutView from '@/views/admin/SoldOutView.vue'
 import { ApiError } from '@/lib/api'
 import * as so from '@/lib/soldOut'
+import * as oso from '@/lib/optionSoldOut'
 import * as items from '@/lib/menuItems'
 import { useAuthStore } from '@/stores/auth'
 
@@ -14,6 +15,16 @@ vi.mock('@/lib/soldOut', async (orig) => {
 vi.mock('@/lib/menuItems', async (orig) => {
   const a = await orig<typeof import('@/lib/menuItems')>()
   return { ...a, fetchMenuItems: vi.fn<typeof a.fetchMenuItems>() }
+})
+
+vi.mock('@/lib/optionSoldOut', async (orig) => {
+  const a = await orig<typeof import('@/lib/optionSoldOut')>()
+  return {
+    ...a,
+    fetchOptionSoldOut: vi.fn<typeof a.fetchOptionSoldOut>(),
+    fetchBranchOptionGroups: vi.fn<typeof a.fetchBranchOptionGroups>(),
+    setOptionBranchSoldOut: vi.fn<typeof a.setOptionBranchSoldOut>(),
+  }
 })
 
 const item = (id: number, name: string) => ({ id, name, category_id: 1, price: 55000, status: 'on_sale' }) as items.MenuItem
@@ -29,6 +40,19 @@ beforeEach(() => {
   vi.clearAllMocks()
   vi.mocked(items.fetchMenuItems).mockResolvedValue([item(1, 'Phở bò'), item(2, 'Trà đào')])
   vi.mocked(so.fetchSoldOut).mockResolvedValue([{ branch_id: 1, item_id: 2, sold_out: true }])
+  vi.mocked(oso.fetchBranchOptionGroups).mockResolvedValue([
+    {
+      id: 1,
+      name: 'Topping',
+      min_select: 0,
+      max_select: 2,
+      options: [
+        { id: 10, name: 'Trân châu', price_delta: 5000, sold_out: false, sort: 1 },
+        { id: 11, name: 'Pudding', price_delta: 5000, sold_out: false, sort: 2 },
+      ],
+    },
+  ])
+  vi.mocked(oso.fetchOptionSoldOut).mockResolvedValue([{ branch_id: 1, option_id: 11, sold_out: true }])
 })
 
 describe('SoldOutView', () => {
@@ -83,5 +107,40 @@ describe('SoldOutView', () => {
     await flushPromises()
     expect(w.find('[data-testid=no-branch]').exists()).toBe(true)
     expect(so.fetchSoldOut).not.toHaveBeenCalled()
+  })
+
+  it('hiển thị tùy chọn và trạng thái hết theo chi nhánh', async () => {
+    const w = mountView()
+    await flushPromises()
+    const sw = w.findAll('[data-testid=option-toggle]')
+    expect(sw[0]!.attributes('aria-checked')).toBe('false')
+    expect(sw[1]!.attributes('aria-checked')).toBe('true')
+  })
+
+  it('bấm công tắc tùy chọn gọi API E-07 và cập nhật', async () => {
+    vi.mocked(oso.setOptionBranchSoldOut).mockResolvedValue({ branch_id: 1, option_id: 10, sold_out: true })
+    const w = mountView()
+    await flushPromises()
+    await w.findAll('[data-testid=option-toggle]')[0]!.trigger('click')
+    await flushPromises()
+    expect(oso.setOptionBranchSoldOut).toHaveBeenCalledWith(1, 10, true)
+    expect(w.findAll('[data-testid=option-toggle]')[0]!.attributes('aria-checked')).toBe('true')
+  })
+
+  it('lỗi API tùy chọn giữ trạng thái cũ và báo lỗi', async () => {
+    vi.mocked(oso.setOptionBranchSoldOut).mockRejectedValue(new ApiError(403, 'Không có quyền.', { code: 'forbidden' }))
+    const w = mountView()
+    await flushPromises()
+    await w.findAll('[data-testid=option-toggle]')[0]!.trigger('click')
+    await flushPromises()
+    expect(w.findAll('[data-testid=option-toggle]')[0]!.attributes('aria-checked')).toBe('false')
+    expect(w.get('[data-testid=problem]').text()).toBe('Không có quyền.')
+  })
+
+  it('tìm bỏ dấu lọc cả tùy chọn', async () => {
+    const w = mountView()
+    await flushPromises()
+    await w.get('[data-testid=search]').setValue('tran chau')
+    expect(w.findAll('[data-testid=option-row]')).toHaveLength(1)
   })
 })
