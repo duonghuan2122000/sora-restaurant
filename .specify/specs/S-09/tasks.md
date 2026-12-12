@@ -1,0 +1,4 @@
+- [x] T001 Thêm lib app/fe/src/lib/tableSessions.ts
+- [x] T002 Thêm view TableSessionsView.vue + route + nav
+- [x] T003 Test app/fe/src/__tests__/table-sessions.spec.ts
+- [x] T004 Chạy test/lint/build, log ở evidence/test-log.txt

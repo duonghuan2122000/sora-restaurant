@@ -1,0 +1,22 @@
+ RUN  v4.1.12 /home/user/sora-restaurant/.claude/worktrees/agent-a363270d65c7e2802/app/fe
+
+
+ Test Files  61 passed (61)
+      Tests  378 passed (378)
+   Start at  03:59:52
+   Duration  41.16s (transform 6.31s, setup 0ms, import 40.54s, tests 7.65s, environment 59.08s)
+
+
+> sora-restaurant-fe@0.0.0 lint:oxlint
+> oxlint . --fix
+
+
+> sora-restaurant-fe@0.0.0 lint:eslint
+> eslint . --fix --cache
+
+dist/assets/BranchListView-BuR_6UKa.js              18.07 kB │ gzip:  5.74 kB
+dist/assets/TableListView-Co7LFdYV.js               32.15 kB │ gzip: 12.30 kB
+dist/assets/echo-BNBXnMK9.js                        92.85 kB │ gzip: 25.91 kB
+dist/assets/index-CrPmGdrW.js                      156.08 kB │ gzip: 58.24 kB
+
+✓ built in 2.21s
