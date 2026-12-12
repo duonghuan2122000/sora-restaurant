@@ -183,7 +183,7 @@ Phần lớn độc lập với nhau, làn nào cũng bắt đầu được ngay
 | ✅ E-05 | API trạng thái Tạm hết theo chi nhánh | BE | 2 | E-01 | Staff, kitchen được gọi |
 | ✅ E-06 | Màn báo hết món nhanh (công tắc Đang bán / Tạm hết) | FE | 3 | E-05 (hđ) | Dùng nhanh trên điện thoại |
 | ✅ E-07 | Migration `branch_option_overrides` + API hết tùy chọn | BE | 2 | C-09, E-01 | |
-| E-08 | Hết tùy chọn trong màn báo hết món | FE | 2 | E-06, E-07 (hđ) | |
+| ✅ E-08 | Hết tùy chọn trong màn báo hết món | FE | 2 | E-06, E-07 (hđ) | |
 | E-09 | Khung giờ bán riêng chi nhánh: API + UI | BE+FE | 3 | E-02 | |
 | ✅ E-10 | Truy vấn menu hiệu lực của chi nhánh | BE | 3 | E-03, E-05, C-11 | Giá = `COALESCE(override.price, price)`; bỏ món tắt/ẩn; test nhiều trường hợp |
 | ✅ E-11 | Endpoint menu khách + cache theo chi nhánh + xóa cache khi đổi | BE | 3 | E-10 | Hợp đồng type `menu.ts` chốt ở đây |
@@ -231,7 +231,7 @@ F-04…F-12 làm được bằng dữ liệu giả ngay khi hợp đồng của 
 
 | Mã | Hạng mục | Phạm vi | Giờ | Phụ thuộc | Tiêu chí xong |
 | --- | --- | --- | --- | --- | --- |
-| S-01 | API lượt gọi chờ xác nhận + xác nhận | BE | 3 | H-03, A-05 | Món sang Đang làm, ghi `confirmed_by` |
+| ✅ S-01 | API lượt gọi chờ xác nhận + xác nhận | BE | 3 | H-03, A-05 | Món sang Đang làm, ghi `confirmed_by` |
 | S-02 | Màn lượt gọi chờ xác nhận | FE | 3 | S-01 (hđ), N-17 | |
 | S-03 | API sửa lượt gọi trước khi xác nhận (bớt món, sửa ghi chú) | BE | 2 | S-01 | |
 | S-04 | UI sửa lượt gọi | FE | 2 | S-02, S-03 (hđ) | |
@@ -268,7 +268,7 @@ F-04…F-12 làm được bằng dữ liệu giả ngay khi hợp đồng của 
 | Mã | Hạng mục | Phạm vi | Giờ | Phụ thuộc | Tiêu chí xong |
 | --- | --- | --- | --- | --- | --- |
 | ✅ G-01 | Migration + API khách gọi nhân viên | BE | 3 | F-02 | Mỗi loại 1 yêu cầu mở/bàn; chống spam 30 giây; rate limit |
-| G-02 | Nút gọi nhân viên trên trang khách | FE | 2 | G-01 (hđ), F-05 | |
+| ✅ G-02 | Nút gọi nhân viên trên trang khách | FE | 2 | G-01 (hđ), F-05 | |
 | G-03 | API + UI nhân viên xử lý yêu cầu | BE+FE | 3 | G-01, S-13 | Ghi `handled_by`; bàn nhấp nháy trên sơ đồ |
 
 ### Làn RT — Thời gian thực
@@ -463,7 +463,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [x] `E-05` — API trạng thái Tạm hết theo chi nhánh
 - [x] `E-06` — Màn báo hết món nhanh (công tắc Đang bán / Tạm hết)
 - [x] `E-07` — Migration `branch_option_overrides` + API hết tùy chọn
-- [ ] `E-08` — Hết tùy chọn trong màn báo hết món
+- [x] `E-08` — Hết tùy chọn trong màn báo hết món
 - [ ] `E-09` — Khung giờ bán riêng chi nhánh: API + UI
 - [x] `E-10` — Truy vấn menu hiệu lực của chi nhánh
 - [x] `E-11` — Endpoint menu khách + cache theo chi nhánh + xóa cache khi đổi
@@ -501,7 +501,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 
 ### Làn S — Nhân viên phục vụ
 
-- [ ] `S-01` — API lượt gọi chờ xác nhận + xác nhận
+- [x] `S-01` — API lượt gọi chờ xác nhận + xác nhận
 - [ ] `S-02` — Màn lượt gọi chờ xác nhận
 - [ ] `S-03` — API sửa lượt gọi trước khi xác nhận (bớt món, sửa ghi chú)
 - [ ] `S-04` — UI sửa lượt gọi
@@ -534,7 +534,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 ### Làn G — Gọi nhân viên
 
 - [x] `G-01` — Migration + API khách gọi nhân viên
-- [ ] `G-02` — Nút gọi nhân viên trên trang khách
+- [x] `G-02` — Nút gọi nhân viên trên trang khách
 - [ ] `G-03` — API + UI nhân viên xử lý yêu cầu
 
 ### Làn RT — Thời gian thực
