@@ -182,7 +182,7 @@ Phần lớn độc lập với nhau, làn nào cũng bắt đầu được ngay
 | ✅ E-04 | UI giá riêng + đánh dấu chi nhánh đang dùng giá riêng | FE | 3 | E-02, E-03 (hđ) | |
 | ✅ E-05 | API trạng thái Tạm hết theo chi nhánh | BE | 2 | E-01 | Staff, kitchen được gọi |
 | ✅ E-06 | Màn báo hết món nhanh (công tắc Đang bán / Tạm hết) | FE | 3 | E-05 (hđ) | Dùng nhanh trên điện thoại |
-| E-07 | Migration `branch_option_overrides` + API hết tùy chọn | BE | 2 | C-09, E-01 | |
+| ✅ E-07 | Migration `branch_option_overrides` + API hết tùy chọn | BE | 2 | C-09, E-01 | |
 | E-08 | Hết tùy chọn trong màn báo hết món | FE | 2 | E-06, E-07 (hđ) | |
 | E-09 | Khung giờ bán riêng chi nhánh: API + UI | BE+FE | 3 | E-02 | |
 | ✅ E-10 | Truy vấn menu hiệu lực của chi nhánh | BE | 3 | E-03, E-05, C-11 | Giá = `COALESCE(override.price, price)`; bỏ món tắt/ẩn; test nhiều trường hợp |
@@ -462,7 +462,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [x] `E-04` — UI giá riêng + đánh dấu chi nhánh đang dùng giá riêng
 - [x] `E-05` — API trạng thái Tạm hết theo chi nhánh
 - [x] `E-06` — Màn báo hết món nhanh (công tắc Đang bán / Tạm hết)
-- [ ] `E-07` — Migration `branch_option_overrides` + API hết tùy chọn
+- [x] `E-07` — Migration `branch_option_overrides` + API hết tùy chọn
 - [ ] `E-08` — Hết tùy chọn trong màn báo hết món
 - [ ] `E-09` — Khung giờ bán riêng chi nhánh: API + UI
 - [x] `E-10` — Truy vấn menu hiệu lực của chi nhánh
