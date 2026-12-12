@@ -1,0 +1,25 @@
+
+> sora-restaurant-fe@0.0.0 lint
+> run-s "lint:*"
+
+
+> sora-restaurant-fe@0.0.0 lint:oxlint
+> oxlint . --fix
+
+
+> sora-restaurant-fe@0.0.0 lint:eslint
+> eslint . --fix --cache
+
+
+> sora-restaurant-fe@0.0.0 type-check
+> vue-tsc --build
+
+
+ RUN  v4.1.12 /home/user/sora-restaurant/.claude/worktrees/agent-a710beab735624aa7/app/fe
+
+
+ Test Files  62 passed (62)
+      Tests  387 passed (387)
+   Start at  04:15:54
+   Duration  42.53s (transform 6.90s, setup 0ms, import 37.52s, tests 8.97s, environment 64.32s)
+

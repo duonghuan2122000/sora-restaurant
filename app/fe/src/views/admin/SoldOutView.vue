@@ -3,6 +3,8 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { ApiError } from '@/lib/api'
 import { fetchMenuItems, type MenuItem } from '@/lib/menuItems'
 import { matchesQuery } from '@/lib/searchText'
+import { fetchOptionGroups, type OptionGroup } from '@/lib/optionGroups'
+import { fetchOptionSoldOut, setOptionBranchSoldOut } from '@/lib/optionSoldOut'
 import { fetchSoldOut, setSoldOut, soldOutSet } from '@/lib/soldOut'
 import { Button } from '@/components/ui/button'
 import { useAuthStore } from '@/stores/auth'
@@ -12,6 +14,9 @@ const branchId = computed(() => auth.currentBranch?.id ?? null)
 
 const items = ref<MenuItem[]>([])
 const soldOut = ref<Set<number>>(new Set())
+const groups = ref<OptionGroup[]>([])
+const optOut = ref<Set<number>>(new Set())
+const busyOpt = ref<number | null>(null)
 const query = ref('')
 const reopenNextDay = ref(false)
 const loading = ref(true)
@@ -24,6 +29,15 @@ const generic = (e: unknown) =>
 
 const shown = computed(() => items.value.filter((i) => matchesQuery(i.name, query.value)))
 
+const shownGroups = computed(() =>
+  groups.value
+    .map((g) => ({
+      ...g,
+      options: g.options.filter((o) => matchesQuery(o.name, query.value) || matchesQuery(g.name, query.value)),
+    }))
+    .filter((g) => g.options.length > 0),
+)
+
 async function load() {
   if (branchId.value === null) {
     loading.value = false
@@ -32,9 +46,16 @@ async function load() {
   loading.value = true
   error.value = ''
   try {
-    const [list, out] = await Promise.all([fetchMenuItems(), fetchSoldOut(branchId.value)])
+    const [list, out, gs, optOutList] = await Promise.all([
+      fetchMenuItems(),
+      fetchSoldOut(branchId.value),
+      fetchOptionGroups(),
+      fetchOptionSoldOut(branchId.value),
+    ])
     items.value = list
     soldOut.value = soldOutSet(out)
+    groups.value = gs
+    optOut.value = new Set(optOutList.filter((o) => o.sold_out).map((o) => o.option_id))
   } catch (e) {
     error.value = generic(e)
   } finally {
@@ -56,6 +77,23 @@ async function toggle(item: MenuItem) {
     problem.value = generic(e) // giữ nguyên trạng thái cũ
   } finally {
     busyId.value = null
+  }
+}
+
+async function toggleOption(id: number) {
+  if (branchId.value === null || busyOpt.value !== null) return
+  busyOpt.value = id
+  problem.value = ''
+  try {
+    const r = await setOptionBranchSoldOut(branchId.value, id, !optOut.value.has(id))
+    const next = new Set(optOut.value)
+    if (r.sold_out) next.add(id)
+    else next.delete(id)
+    optOut.value = next
+  } catch (e) {
+    problem.value = generic(e) // giữ nguyên trạng thái cũ
+  } finally {
+    busyOpt.value = null
   }
 }
 
@@ -115,6 +153,36 @@ onMounted(load)
           </button>
         </li>
       </ul>
+      <section v-if="!loading && !error && shownGroups.length > 0" data-testid="options">
+        <h2 class="sora-sold-out__title">Tùy chọn</h2>
+        <div v-for="g in shownGroups" :key="g.id">
+          <h3 class="sora-sold-out__group">{{ g.name }}</h3>
+          <ul class="sora-sold-out__list">
+            <li
+              v-for="o in g.options"
+              :key="o.id"
+              class="sora-sold-out__item"
+              :class="{ 'sora-sold-out__item--out': optOut.has(o.id) }"
+              data-testid="option-row"
+            >
+              <span class="sora-sold-out__name">{{ o.name }}</span>
+              <button
+                type="button"
+                role="switch"
+                class="sora-sold-out__switch"
+                :class="{ 'sora-sold-out__switch--out': optOut.has(o.id) }"
+                :aria-checked="optOut.has(o.id)"
+                :aria-label="`Tạm hết tùy chọn ${o.name}`"
+                :disabled="busyOpt === o.id"
+                data-testid="option-toggle"
+                @click="toggleOption(o.id)"
+              >
+                {{ optOut.has(o.id) ? 'Tạm hết' : 'Đang bán' }}
+              </button>
+            </li>
+          </ul>
+        </div>
+      </section>
     </template>
   </div>
 </template>
@@ -132,6 +200,12 @@ onMounted(load)
     border-radius: 0.375rem;
     background: transparent;
     color: inherit;
+  }
+
+  &__title,
+  &__group {
+    font-weight: 700;
+    margin: 0.5rem 0;
   }
 
   &__list {
