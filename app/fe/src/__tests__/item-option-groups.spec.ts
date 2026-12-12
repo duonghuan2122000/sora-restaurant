@@ -9,11 +9,11 @@ vi.mock('@/lib/optionGroups', async (orig) => {
   const a = await orig<typeof import('@/lib/optionGroups')>()
   return {
     ...a,
-    fetchOptionGroups: vi.fn(),
-    fetchItemGroups: vi.fn(),
-    attachGroup: vi.fn(),
-    detachGroup: vi.fn(),
-    reorderItemGroups: vi.fn(),
+    fetchOptionGroups: vi.fn<typeof a.fetchOptionGroups>(),
+    fetchItemGroups: vi.fn<typeof a.fetchItemGroups>(),
+    attachGroup: vi.fn<typeof a.attachGroup>(),
+    detachGroup: vi.fn<typeof a.detachGroup>(),
+    reorderItemGroups: vi.fn<typeof a.reorderItemGroups>(),
   }
 })
 const g = (id: number, name: string) => ({ id, name, min_select: 1, max_select: 1, options: [] })
