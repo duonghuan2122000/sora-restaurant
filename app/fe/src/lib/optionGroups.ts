@@ -99,3 +99,12 @@ export const deleteOption = (g: number, id: number) =>
   send<void>(`${base}/${g}/options/${id}`, 'DELETE')
 export const reorderOptions = (g: number, ids: number[]) =>
   send<Option[]>(`${base}/${g}/options/reorder`, 'POST', { ids })
+
+const itemBase = (item: number) => `/menu/items/${item}/option-groups`
+export const fetchItemGroups = (item: number) => send<OptionGroup[]>(itemBase(item), 'GET')
+export const attachGroup = (item: number, group_id: number) =>
+  send<OptionGroup[]>(itemBase(item), 'POST', { group_id })
+export const detachGroup = (item: number, group: number) =>
+  send<void>(`${itemBase(item)}/${group}`, 'DELETE')
+export const reorderItemGroups = (item: number, ids: number[]) =>
+  send<OptionGroup[]>(`${itemBase(item)}/reorder`, 'POST', { ids })

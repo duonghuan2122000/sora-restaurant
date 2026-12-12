@@ -2,6 +2,7 @@
 import { computed, reactive, ref } from 'vue'
 import { Button } from '@/components/ui/button'
 import FieldError from '@/components/FieldError.vue'
+import ItemOptionGroupsSection from '@/components/admin/ItemOptionGroupsSection.vue'
 import { formatVnd } from '@/lib/format'
 import { useFormErrors, orphans } from '@/lib/formErrors'
 import type { Category } from '@/lib/categories'
@@ -200,6 +201,9 @@ async function confirmPrice() {
         </label>
       </div>
       <small class="sora-item-form__hint">Để trống cả hai ô là theo khung giờ của danh mục / cả ngày.</small>
+
+      <ItemOptionGroupsSection v-if="item" :item-id="item.id" />
+      <small v-else class="sora-item-form__hint">Lưu món trước, sau đó sửa món để gắn nhóm tùy chọn.</small>
 
       <FieldError :errors="extra" />
       <p
