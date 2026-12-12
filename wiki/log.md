@@ -259,3 +259,8 @@ Cập nhật: `trang-thai-code.md`, `index.md`, `docs/lo-trinh.md`.
 - **B-11**: PR #164, chưa ✅ (chưa chạy thử docker). **Q-02**: PR #165, chưa ✅ (thiếu endpoint BE).
 
 Cập nhật: `trang-thai-code.md`, `index.md`, `docs/lo-trinh.md`.
+
+## 2026-12-12 — Batch C-12, S-09 (+ E-07 chưa ✅)
+- **C-12**: nhóm tùy chọn trong form món (FE), PR #170.
+- **S-09**: UI đóng/mở lại bàn (FE), PR #169, giả định hợp đồng S-07/S-08.
+- **E-07**: PR #168, chưa ✅ vì test BE chưa chạy.

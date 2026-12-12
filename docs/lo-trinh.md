@@ -150,7 +150,7 @@ Phần lớn độc lập với nhau, làn nào cũng bắt đầu được ngay
 | ✅ C-09 | Migration `option_groups`, `options` + API | BE | 3 | A-05 | min/max chọn, giá cộng thêm, hết lựa chọn |
 | ✅ C-10 | Màn nhóm tùy chọn và lựa chọn | FE | 3 | C-09 (hđ) | |
 | ✅ C-11 | Migration `item_option_groups` + API gắn/bỏ/sắp nhóm vào món | BE | 2 | C-03, C-09 | |
-| C-12 | Phần gắn nhóm tùy chọn trong form món | FE | 2 | C-07, C-11 (hđ) | |
+| ✅ C-12 | Phần gắn nhóm tùy chọn trong form món | FE | 2 | C-07, C-11 (hđ) | |
 | ✅ C-13 | API sắp thứ tự danh mục và món | BE | 1 | C-03 | |
 | C-14 | Kéo thả sắp thứ tự (dùng được bằng cảm ứng) | FE | 3 | C-02, C-06, C-13 (hđ) | |
 | ✅ C-15 | Nhân bản món (cả nhóm tùy chọn) | BE+FE | 2 | C-11 | Tên thêm "(bản sao)" |
@@ -239,7 +239,7 @@ F-04…F-12 làm được bằng dữ liệu giả ngay khi hợp đồng của 
 | S-06 | UI hủy món + chọn lý do | FE | 2 | S-02, S-05 (hđ) | |
 | S-07 | API đóng bàn | BE | 2 | S-01 | Cảnh báo khi còn món Chờ xác nhận/Đang làm; ghi nhật ký |
 | S-08 | API mở lại phiên trong 10 phút | BE | 2 | S-07 | Chỉ Manager/Owner; ghi nhật ký |
-| S-09 | UI đóng bàn / mở lại | FE | 2 | S-07 (hđ), S-08 (hđ) | |
+| ✅ S-09 | UI đóng bàn / mở lại | FE | 2 | S-07 (hđ), S-08 (hđ) | |
 | S-10 | API "Chờ bưng" + đánh dấu Đã phục vụ | BE | 2 | K-03 | |
 | S-11 | Màn "Chờ bưng" | FE | 2 | S-10 (hđ) | |
 | S-12 | API sơ đồ bàn (trạng thái, thời gian ngồi, tổng món) | BE | 2 | S-01, D-03 | |
@@ -436,7 +436,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [x] `C-09` — Migration `option_groups`, `options` + API
 - [x] `C-10` — Màn nhóm tùy chọn và lựa chọn
 - [x] `C-11` — Migration `item_option_groups` + API gắn/bỏ/sắp nhóm vào món
-- [ ] `C-12` — Phần gắn nhóm tùy chọn trong form món
+- [x] `C-12` — Phần gắn nhóm tùy chọn trong form món
 - [x] `C-13` — API sắp thứ tự danh mục và món
 - [ ] `C-14` — Kéo thả sắp thứ tự (dùng được bằng cảm ứng)
 - [x] `C-15` — Nhân bản món (cả nhóm tùy chọn)
@@ -509,7 +509,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [ ] `S-06` — UI hủy món + chọn lý do
 - [ ] `S-07` — API đóng bàn
 - [ ] `S-08` — API mở lại phiên trong 10 phút
-- [ ] `S-09` — UI đóng bàn / mở lại
+- [x] `S-09` — UI đóng bàn / mở lại
 - [ ] `S-10` — API "Chờ bưng" + đánh dấu Đã phục vụ
 - [ ] `S-11` — Màn "Chờ bưng"
 - [ ] `S-12` — API sơ đồ bàn (trạng thái, thời gian ngồi, tổng món)

@@ -113,6 +113,8 @@ Catalog toàn bộ page trong wiki. Đọc page này trước khi trả lời c�
 | `.specify/specs/Q-05/` | 2026-12-10 | API sửa giá hàng loạt + xem trước (wiki-note, evidence) |
 | `.specify/specs/H-04/` | 2026-12-10 | Màn xác nhận gửi đơn (wiki-note, evidence) |
 | `.specify/specs/H-05/` | 2026-12-11 | Xử lý lỗi hết món / đổi giá khi gửi (wiki-note, evidence) |
+| `.specify/specs/C-12/` | 2026-12-12 | Nhóm tùy chọn trong form món (wiki-note) |
+| `.specify/specs/S-09/` | 2026-12-12 | UI đóng bàn / mở lại (wiki-note) |
 | `.specify/specs/R-08/` | 2026-12-10 | Xuất CSV doanh thu (wiki-note, evidence) |
 | `.specify/specs/Q-06/` | 2026-12-10 | Màn sửa giá hàng loạt + xem trước (wiki-note) |
 | `.specify/specs/Q-03/` | 2026-12-10 | API đổi giá chung giữ/đè giá riêng (spec, plan, tasks, wiki-note, evidence) |
