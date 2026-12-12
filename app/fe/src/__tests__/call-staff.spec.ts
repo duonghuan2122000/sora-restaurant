@@ -40,7 +40,7 @@ describe('nút gọi nhân viên (G-02)', () => {
 
   it('đóng phát sự kiện close', async () => {
     const w = mount(CallStaffSheet, { props: { token: 'tok' } })
-    await w.findAll('button')[4]!.trigger('click')
+    await w.findAll('button')[3]!.trigger('click')
     expect(w.emitted('close')).toBeTruthy()
   })
 })
