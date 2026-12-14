@@ -167,7 +167,7 @@ Phần lớn độc lập với nhau, làn nào cũng bắt đầu được ngay
 | ✅ D-05 | Màn bàn + hộp thoại tạo hàng loạt | FE | 3 | D-03 (hđ), D-04 (hđ) | |
 | ✅ D-06 | API đổi QR (thu hồi token) | BE | 2 | D-03, N-10 | Token cũ hết hiệu lực ngay; ghi nhật ký |
 | ✅ D-07 | Tải QR PNG/SVG từng bàn + nút đổi QR | FE | 2 | D-05, D-06 (hđ) | URL `/m/<mã-chi-nhánh>/<token-bàn>` |
-| D-08 | PDF in hàng loạt mẫu standee A6 | BE hoặc FE | 3 | D-07, B-01 | Logo, tên chi nhánh, tên bàn, dòng hướng dẫn |
+| ✅ D-08 | PDF in hàng loạt mẫu standee A6 | BE hoặc FE | 3 | D-07, B-01 | Logo, tên chi nhánh, tên bàn, dòng hướng dẫn |
 | D-09 | QR chung chi nhánh (chỉ xem menu) | BE+FE | 2 | D-07, F-03 | Không có nút gọi món |
 
 ## 5. Đợt 2 — Menu theo chi nhánh & trang khách (MVP)
@@ -246,8 +246,8 @@ F-04…F-12 làm được bằng dữ liệu giả ngay khi hợp đồng của 
 | ✅ S-13 | Màn sơ đồ bàn theo khu vực | FE | 3 | S-12 (hđ) | Màu: Trống / Có khách / Chờ xác nhận / Gọi nhân viên |
 | S-14 | Mở bàn thủ công: API + nút | BE+FE | 2 | S-13 | |
 | S-15 | Thêm món hộ khách (dùng lại menu + giỏ của F) | BE+FE | 3 | S-14, F-12 | `source = staff` |
-| S-16 | API chuyển bàn | BE | 2 | S-12 | Chỉ sang bàn trống cùng chi nhánh |
-| S-17 | UI chuyển bàn | FE | 2 | S-13, S-16 (hđ) | |
+| ✅ S-16 | API chuyển bàn | BE | 2 | S-12 | Chỉ sang bàn trống cùng chi nhánh |
+| ✅ S-17 | UI chuyển bàn | FE | 2 | S-13, S-16 (hđ) | |
 | S-18 | API gộp bàn | BE | 3 | S-12 | QR các bàn vào cùng phiên; không gộp khác chi nhánh |
 | S-19 | UI gộp bàn | FE | 2 | S-13, S-18 (hđ) | |
 | S-20 | Job phiên mở quá lâu | BE | 2 | S-07 | 6 giờ không lượt gọi và chưa có món → tự đóng; có món → chỉ cảnh báo (BR-11) |
@@ -451,7 +451,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [x] `D-05` — Màn bàn + hộp thoại tạo hàng loạt
 - [x] `D-06` — API đổi QR (thu hồi token)
 - [x] `D-07` — Tải QR PNG/SVG từng bàn + nút đổi QR
-- [ ] `D-08` — PDF in hàng loạt mẫu standee A6
+- [x] `D-08` — PDF in hàng loạt mẫu standee A6
 - [ ] `D-09` — QR chung chi nhánh (chỉ xem menu)
 
 ### Làn E — Ghi đè theo chi nhánh
@@ -516,8 +516,8 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [x] `S-13` — Màn sơ đồ bàn theo khu vực
 - [ ] `S-14` — Mở bàn thủ công: API + nút
 - [ ] `S-15` — Thêm món hộ khách (dùng lại menu + giỏ của F)
-- [ ] `S-16` — API chuyển bàn
-- [ ] `S-17` — UI chuyển bàn
+- [x] `S-16` — API chuyển bàn
+- [x] `S-17` — UI chuyển bàn
 - [ ] `S-18` — API gộp bàn
 - [ ] `S-19` — UI gộp bàn
 - [ ] `S-20` — Job phiên mở quá lâu

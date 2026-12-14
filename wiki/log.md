@@ -284,3 +284,8 @@ Cập nhật: `trang-thai-code.md`, `index.md`, `docs/lo-trinh.md`.
 - **S-12**: API sơ đồ bàn (BE), PR #184.
 - **S-13**: màn sơ đồ bàn (FE), PR #186, đã khớp hợp đồng S-12.
 - **H-09**: trang Cảm ơn quý khách (FE), PR #185.
+
+## 2026-12-14 — Batch S-16, S-17, D-08
+- **S-16**: API chuyển bàn (BE), PR #189.
+- **S-17**: UI chuyển bàn (FE), PR #190, khớp hợp đồng S-16.
+- **D-08**: in hàng loạt standee A6 (FE), PR #188.
