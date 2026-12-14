@@ -274,3 +274,8 @@ Cập nhật: `trang-thai-code.md`, `index.md`, `docs/lo-trinh.md`.
 - **S-07**: API đóng bàn (BE), PR #178, có thêm `?force=true`.
 - **S-02**: màn lượt chờ xác nhận (FE), PR #177.
 - **F-13**: ngoài giờ mở cửa / khung giờ món (FE), PR #176.
+
+## 2026-12-14 — Batch S-08, H-07, S-11
+- **S-08**: API mở lại phiên (BE), PR #180.
+- **H-07**: trang Đơn của bàn (FE), PR #181.
+- **S-11**: màn Chờ bưng (FE), PR #182, giả định hợp đồng S-10.
