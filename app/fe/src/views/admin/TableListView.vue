@@ -4,7 +4,9 @@ import { Button } from '@/components/ui/button'
 import TableBulkDialog from '@/components/admin/TableBulkDialog.vue'
 import { ApiError } from '@/lib/api'
 import { fetchAreas, type Area } from '@/lib/areas'
+import { fetchBrand } from '@/lib/brand'
 import { downloadQr } from '@/lib/qr'
+import { printStandees } from '@/lib/standee'
 import { fetchTables, qrUrl, rotateTableQr, type Table } from '@/lib/tables'
 import { useAuthStore } from '@/stores/auth'
 
@@ -28,6 +30,26 @@ async function download(t: Table, format: 'png' | 'svg') {
     await downloadQr(tableQrUrl(t), t.name, format)
   } catch (e) {
     error.value = generic(e)
+  }
+}
+
+async function printAll() {
+  error.value = ''
+  const active = tables.value.filter((t) => t.active)
+  try {
+    const brand = await fetchBrand().catch(() => null)
+    await printStandees(
+      {
+        brandName: brand?.name ?? '',
+        logoUrl: brand?.logo_url ?? '',
+        branchName: auth.currentBranch?.name ?? '',
+      },
+      active.map((t) => ({ tableName: t.name, url: tableQrUrl(t) })),
+    )
+  } catch (e) {
+    error.value = e instanceof Error && e.message === 'popup-blocked'
+      ? 'Trình duyệt chặn cửa sổ in, hãy cho phép popup.'
+      : generic(e)
   }
 }
 
@@ -99,6 +121,14 @@ onMounted(load)
       <div class="sora-table-list__bar">
         <Button :disabled="areas.length === 0 || loading" @click="dialogOpen = true">
           Tạo hàng loạt
+        </Button>
+        <Button
+          variant="outline"
+          :disabled="tables.length === 0 || loading"
+          data-testid="print-standee"
+          @click="printAll"
+        >
+          In standee A6
         </Button>
         <p v-if="notice" class="sora-table-list__notice" role="status">{{ notice }}</p>
       </div>
