@@ -39,6 +39,14 @@ pub fn routes(route: &mut Router) {
             route.post("/branches/{branch}/sessions/{id}/close", table_sessions::close);
         });
 
+    // Mở lại phiên bàn trong 10 phút (S-08): chỉ Manager/Owner.
+    route
+        .middleware(require_roles(MANAGEMENT))
+        .middleware(require_branch)
+        .group(|route| {
+            route.post("/branches/{branch}/sessions/{id}/reopen", table_sessions::reopen);
+        });
+
     // Quản lý nhân viên (A-07): Owner + Manager; phạm vi chi nhánh kiểm trong handler.
     route.middleware(require_roles(MANAGEMENT)).group(|route| {
         route.get("/users", users::index);
