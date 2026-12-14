@@ -1,0 +1,66 @@
+import { describe, expect, it, vi } from 'vitest'
+import { flushPromises, mount } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
+import TableMapView from '@/views/admin/TableMapView.vue'
+import { ApiError } from '@/lib/api'
+import * as map from '@/lib/tableMap'
+import * as mv from '@/lib/tableMove'
+import { useAuthStore } from '@/stores/auth'
+
+vi.mock('@/lib/tableMap', async (orig) => {
+  const actual = await orig<typeof import('@/lib/tableMap')>()
+  return { ...actual, fetchTableMap: vi.fn<typeof actual.fetchTableMap>() }
+})
+vi.mock('@/lib/tableMove', async (orig) => {
+  const actual = await orig<typeof import('@/lib/tableMove')>()
+  return { ...actual, moveSession: vi.fn<typeof actual.moveSession>() }
+})
+
+const t = (id: number, status: map.TableStatus): map.MapTable => ({
+  id, name: `B0${id}`, seats: 4, status, session_id: status === 'empty' ? null : id * 10,
+  opened_at: null, seated_minutes: status === 'empty' ? null : 5, items_count: 1,
+})
+const areas: map.MapArea[] = [{ id: 1, name: 'T1', tables: [t(1, 'occupied'), t(2, 'empty'), t(3, 'calling'), t(4, 'empty')] }]
+
+async function mountView() {
+  setActivePinia(createPinia())
+  vi.mocked(map.fetchTableMap).mockResolvedValue(areas)
+  useAuthStore().user = {
+    id: 1, name: 'U', email: null, phone: null, role: 'staff',
+    branches: [{ id: 2, code: 'q1', name: 'Q1', station: null }],
+  }
+  const w = mount(TableMapView)
+  await flushPromises()
+  return w
+}
+
+describe('chuyển bàn', () => {
+  it('emptyTables chỉ lấy bàn trống', () => {
+    expect(mv.emptyTables(areas).map((x) => x.id)).toEqual([2, 4])
+  })
+
+  it('chỉ bàn có phiên có nút; chọn bàn trống rồi gọi API và tải lại', async () => {
+    vi.mocked(mv.moveSession).mockResolvedValue({})
+    const w = await mountView()
+    expect(w.findAll('[data-testid="move-btn"]')).toHaveLength(2)
+    await w.find('[data-testid="move-btn"]').trigger('click')
+    const opts = w.findAll('[data-testid="move-target"] option').map((o) => o.text())
+    expect(opts).toEqual(['Chọn bàn', 'B02', 'B04'])
+    await w.find('[data-testid="move-target"]').setValue(4)
+    await w.find('[data-testid="move-confirm"]').trigger('click')
+    await flushPromises()
+    expect(mv.moveSession).toHaveBeenCalledWith(2, 10, 4)
+    expect(map.fetchTableMap).toHaveBeenCalledTimes(2)
+    expect(w.find('[data-testid="move-panel"]').exists()).toBe(false)
+  })
+
+  it('lỗi 409 hiện thông báo và giữ hộp chọn', async () => {
+    vi.mocked(mv.moveSession).mockRejectedValue(new ApiError(409, 'Bàn đích không còn trống.'))
+    const w = await mountView()
+    await w.find('[data-testid="move-btn"]').trigger('click')
+    await w.find('[data-testid="move-target"]').setValue(2)
+    await w.find('[data-testid="move-confirm"]').trigger('click')
+    await flushPromises()
+    expect(w.find('[data-testid="move-panel"]').text()).toContain('Bàn đích không còn trống.')
+  })
+})

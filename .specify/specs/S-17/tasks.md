@@ -1,0 +1,4 @@
+- [x] T001 Tạo app/fe/src/lib/tableMove.ts (hợp đồng giả định, moveSession, emptyTables)
+- [x] T002 Sửa app/fe/src/views/admin/TableMapView.vue thêm nút + panel chuyển bàn
+- [x] T003 Viết test app/fe/src/__tests__/table-move.spec.ts
+- [x] T004 Chạy lint, vue-tsc, vitest; lưu log vào .specify/specs/S-17/evidence/
