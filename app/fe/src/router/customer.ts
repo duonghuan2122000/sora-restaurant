@@ -22,6 +22,11 @@ export const customerRoutes: RouteRecordRaw[] = [
         component: () => import('../views/customer/ConfirmView.vue'),
       },
       {
+        path: 'orders',
+        name: 'customer-orders',
+        component: () => import('../views/customer/OrdersView.vue'),
+      },
+      {
         path: '',
         name: 'customer-home',
         component: () => import('../views/placeholder/CustomerHomeView.vue'),

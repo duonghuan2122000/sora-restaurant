@@ -50,3 +50,40 @@ export function parseLineIssues(errors: Record<string, string[]>, lines: CartLin
   }
   return out
 }
+
+// Hợp đồng H-06: GET /customer/sessions/{token}/orders (BE đã có, khớp handlers/orders.rs).
+export interface OrderItem {
+  id: number
+  name: string
+  unit_price: number
+  qty: number
+  note: string | null
+  line_total: number
+  status: string
+  cancel_reason: string | null
+}
+export interface OrderBatch {
+  id: number
+  status: string
+  created_at: string
+  items: OrderItem[]
+}
+export interface SessionOrders {
+  session: { status: string }
+  batches: OrderBatch[]
+  total: number
+}
+
+export function fetchSessionOrders(token: string): Promise<SessionOrders> {
+  return api<SessionOrders>(`/customer/sessions/${encodeURIComponent(token)}/orders`)
+}
+
+const ITEM_STATUS: Record<string, string> = {
+  pending: 'Chờ xác nhận',
+  confirmed: 'Đã xác nhận',
+  cooking: 'Đang làm',
+  ready: 'Sẵn sàng',
+  served: 'Đã phục vụ',
+  cancelled: 'Đã hủy',
+}
+export const itemStatusLabel = (s: string) => ITEM_STATUS[s] ?? s
