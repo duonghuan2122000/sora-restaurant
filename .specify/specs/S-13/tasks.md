@@ -1,0 +1,4 @@
+- [x] T001 Lib app/fe/src/lib/tableMap.ts
+- [x] T002 View app/fe/src/views/admin/TableMapView.vue + route + nav
+- [x] T003 Test app/fe/src/__tests__/table-map.spec.ts
+- [x] T004 Chạy eslint, vue-tsc, vitest (410 test qua)
