@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
+import { useDragSort } from '@/lib/dragSort'
 import { Button } from '@/components/ui/button'
 import MenuItemFormDialog from '@/components/admin/MenuItemFormDialog.vue'
 import PriceHistoryDialog from '@/components/admin/PriceHistoryDialog.vue'
@@ -11,6 +12,7 @@ import {
   fetchMenuItems,
   formatItemStatus,
   formatStation,
+  reorderMenuItems,
   type MenuItem,
   type MenuItemStatus,
 } from '@/lib/menuItems'
@@ -81,6 +83,20 @@ function clearFilters() {
 
 const categoryName = (id: number) => categories.value.find((c) => c.id === id)?.name ?? '—'
 
+// Chỉ sắp xếp khi đang xem trọn một danh mục (API cần đủ danh sách món của danh mục).
+const canReorder = computed(() => categoryId.value !== null && status.value === null && search.value.trim() === '')
+
+async function commitOrder(next: MenuItem[], previous: MenuItem[]) {
+  error.value = ''
+  try {
+    rows.value = await reorderMenuItems(categoryId.value!, next.map((i) => i.id))
+  } catch (e) {
+    rows.value = previous
+    error.value = generic(e)
+  }
+}
+const drag = useDragSort(rows, commitOrder)
+
 watch([categoryId, status, search], () => void load())
 
 onMounted(async () => {
@@ -136,7 +152,18 @@ onMounted(async () => {
     </div>
 
     <ul v-else class="sora-menu-items__list">
-      <li v-for="item in rows" :key="item.id" class="sora-menu-items__item" data-testid="item-row">
+      <li v-for="item in rows" :key="item.id" class="sora-menu-items__item" :data-sort-id="item.id" data-testid="item-row">
+        <template v-if="canReorder"><button
+            type="button"
+            class="sora-menu-items__handle"
+            :aria-label="`Kéo để sắp xếp món ${item.name}`"
+            data-testid="drag-handle"
+            @pointerdown="drag.onDown($event, item.id)"
+            @pointermove="drag.onMove"
+            @pointerup="drag.onUp"
+            @pointercancel="drag.onUp"
+            @keydown="drag.onKey($event, item.id)"
+          >⠿</button></template>
         <div class="sora-menu-items__main">
           <span class="sora-menu-items__name">{{ item.name }}</span>
           <span class="sora-menu-items__meta">{{ categoryName(item.category_id) }} · {{ formatStation(item.station) }}</span>
@@ -236,6 +263,19 @@ onMounted(async () => {
     padding: 0.75rem;
     border: 1px solid currentColor;
     border-radius: 0.5rem;
+  }
+
+
+  &__handle {
+    flex: none;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    touch-action: none;
+    cursor: grab;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-size: 1.25rem;
   }
 
   &__main,
