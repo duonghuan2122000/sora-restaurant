@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
+import { ApiError } from '@/lib/api'
 import { formatVnd } from '@/lib/format'
 import { fetchSessionOrders, itemStatusLabel, type SessionOrders } from '@/lib/orders'
 import { useCustomerSessionStore } from '@/stores/customerSession'
@@ -7,6 +8,7 @@ import { useCustomerSessionStore } from '@/stores/customerSession'
 const session = useCustomerSessionStore()
 const data = ref<SessionOrders | null>(null)
 const error = ref<string | null>(null)
+const closed = ref(false)
 
 onMounted(async () => {
   const token = session.current?.session.token
@@ -16,7 +18,12 @@ onMounted(async () => {
   }
   try {
     data.value = await fetchSessionOrders(token)
-  } catch {
+    closed.value = data.value.session.status === 'closed'
+  } catch (e) {
+    if (e instanceof ApiError && e.code === 'session_closed') {
+      closed.value = true
+      return
+    }
     error.value = 'Không tải được đơn của bàn, vui lòng thử lại.'
   }
 })
@@ -24,7 +31,11 @@ onMounted(async () => {
 
 <template>
   <section class="sora-orders">
-    <p v-if="error" role="alert" data-test="error">{{ error }}</p>
+    <div v-if="closed" data-test="thanks">
+      <h2>Cảm ơn quý khách!</h2>
+      <p>Bàn đã được đóng. Hẹn gặp lại quý khách. Nếu muốn gọi thêm, vui lòng quét lại mã QR tại bàn.</p>
+    </div>
+    <p v-else-if="error" role="alert" data-test="error">{{ error }}</p>
     <p v-else-if="data && !data.batches.length" data-test="empty">Bàn chưa gọi món nào.</p>
     <template v-else-if="data">
       <article v-for="b in data.batches" :key="b.id" data-test="batch">
