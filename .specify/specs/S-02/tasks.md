@@ -1,0 +1,5 @@
+- [x] T001 Thêm lib `app/fe/src/lib/serviceBatches.ts`
+- [x] T002 Thêm view `app/fe/src/views/admin/PendingBatchesView.vue`
+- [x] T003 Thêm route `orders` trong `app/fe/src/router/admin.ts`
+- [x] T004 Test `app/fe/src/__tests__/pending-batches.spec.ts`
+- [x] T005 Chạy lint, vue-tsc, vitest; lưu kết quả vào `.specify/specs/S-02/evidence/test.log`
