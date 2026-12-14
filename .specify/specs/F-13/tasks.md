@@ -1,0 +1,5 @@
+- [x] T001 Thêm trường + isOrderable app/fe/src/lib/customerMenu.ts
+- [x] T002 Khóa chọn + nhãn app/fe/src/components/customer/MenuItemCard.vue, MenuItemList.vue
+- [x] T003 Nối vào app/fe/src/views/placeholder/CustomerHomeView.vue
+- [x] T004 Test app/fe/src/__tests__/menuOutOfHours.spec.ts
+- [x] T005 Bằng chứng evidence/test-summary.md

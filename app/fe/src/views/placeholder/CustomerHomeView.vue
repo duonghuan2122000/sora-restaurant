@@ -91,7 +91,7 @@ onBeforeUnmount(() => observer?.disconnect())
       class="sora-customer-home__cat"
     >
       <h2 class="sora-customer-home__title">{{ c.name }}</h2>
-      <MenuItemList :items="c.items" @select="picked = $event" />
+      <MenuItemList :items="c.items" :branch-open="header.open" @select="picked = $event" />
     </section>
     <ItemDetailSheet
       v-if="picked"
@@ -106,7 +106,7 @@ onBeforeUnmount(() => observer?.disconnect())
     />
     <CustomerFooter>
       <Button class="flex-1" variant="outline" :disabled="!session.current" @click="calling = true">Gọi nhân viên</Button>
-      <Button class="flex-1">Xem giỏ</Button>
+      <Button class="flex-1" :disabled="!header.open">Xem giỏ</Button>
     </CustomerFooter>
   </section>
 </template>
