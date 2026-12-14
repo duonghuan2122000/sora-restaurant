@@ -1,0 +1,4 @@
+- [x] T001 lib/readyItems.ts
+- [x] T002 views/admin/ReadyItemsView.vue + route + nav
+- [x] T003 __tests__/ready-items.spec.ts
+- [x] T004 lint, vue-tsc, vitest → evidence/test.log
