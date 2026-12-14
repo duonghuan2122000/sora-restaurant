@@ -201,6 +201,9 @@ N-01 (spike xác thực cookie session) đã xong. Code mới: BE có bảng `us
 - **S-08** xong (PR #180, BE): `POST /branches/{b}/sessions/{id}/reopen` (Manager/Owner, trong 10 phút; 409 `reopen_window_expired`/`session_not_closed`/`table_has_open_session`; ghi nhật ký). Món bị hủy do đóng `force` không được khôi phục.
 - **H-07** xong (PR #181, FE): trang `/m/orders` (`OrdersView.vue`) hiện từng lượt và trạng thái từng món, món hủy gạch ngang; bám API H-06 thật. Chưa có nút điều hướng tới trang, chưa realtime (RT-06).
 - **S-11** xong (PR #182, FE): màn `/admin/ready` "Chờ bưng", nút "Đã bưng". BE S-10 chưa có: FE bám hợp đồng giả định ở đầu `lib/readyItems.ts`.
+- **S-12** xong (PR #184, BE): `GET /branches/{branch}/table-map` (Owner/Manager/Staff) → khu vực kèm bàn `{id, name, seats, status empty|occupied|pending_confirm|calling, session_id, opened_at, seated_minutes, items_count}`; ưu tiên calling > pending_confirm > occupied.
+- **S-13** xong (PR #186, FE): màn `/admin/table-map` "Sơ đồ bàn" tô 4 màu theo khu vực, đã khớp hợp đồng thật S-12; chưa realtime.
+- **H-09** xong (PR #185, FE): `OrdersView.vue` hiện "Cảm ơn quý khách" khi phiên đã đóng (`status = closed` hoặc 409 `session_closed`), gợi ý quét lại QR (BR-06).
 - **B-11** (PR #164) và **Q-02** (PR #165) đã có PR nhưng chưa ✅: B-11 chưa chạy thử trên docker; Q-02 chờ endpoint BE `price-history`.
 - **R-08** xong (PR #158, BE): `GET /branches/{branch}/reports/revenue/export` ghi CSV vào đĩa `private` (`AWS_PRIVATE_BUCKET`) và trả URL tạm 5 phút. Chưa chạy thật với Garage; file không tự xóa (cần lifecycle bucket). Chưa có FE, chưa xuất top món.
 - **Q-06** xong (PR #156, FE): màn `/admin/menu/bulk-price` (Owner, `BulkPriceView.vue`, `lib/bulkPrice.ts`) dùng API Q-05: xem trước rồi áp dụng; sửa ô thì xóa bản xem trước; hiện chi nhánh giữ giá riêng (BR-13) và món bị bỏ qua.

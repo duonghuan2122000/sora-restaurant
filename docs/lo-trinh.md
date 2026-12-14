@@ -225,7 +225,7 @@ F-04…F-12 làm được bằng dữ liệu giả ngay khi hợp đồng của 
 | ✅ H-06 | API đơn của bàn (mọi lượt gọi trong phiên) | BE | 2 | H-01 | |
 | ✅ H-07 | Trang "Đơn của bàn" | FE | 3 | H-06 (hđ) | Trạng thái từng món; tổng tham khảo không tính món hủy |
 | H-08 | Khách tự hủy món Chờ xác nhận: API + nút | BE+FE | 2 | H-07 | Từ Đang làm trở đi bị chặn |
-| H-09 | Trang "Cảm ơn quý khách" khi phiên đã đóng | FE | 1 | H-07, S-09 | BR-06 |
+| ✅ H-09 | Trang "Cảm ơn quý khách" khi phiên đã đóng | FE | 1 | H-07, S-09 | BR-06 |
 
 ### Làn S — Nhân viên phục vụ · Bảng: `table_sessions` (đóng/chuyển/gộp)
 
@@ -242,8 +242,8 @@ F-04…F-12 làm được bằng dữ liệu giả ngay khi hợp đồng của 
 | ✅ S-09 | UI đóng bàn / mở lại | FE | 2 | S-07 (hđ), S-08 (hđ) | |
 | S-10 | API "Chờ bưng" + đánh dấu Đã phục vụ | BE | 2 | K-03 | |
 | ✅ S-11 | Màn "Chờ bưng" | FE | 2 | S-10 (hđ) | |
-| S-12 | API sơ đồ bàn (trạng thái, thời gian ngồi, tổng món) | BE | 2 | S-01, D-03 | |
-| S-13 | Màn sơ đồ bàn theo khu vực | FE | 3 | S-12 (hđ) | Màu: Trống / Có khách / Chờ xác nhận / Gọi nhân viên |
+| ✅ S-12 | API sơ đồ bàn (trạng thái, thời gian ngồi, tổng món) | BE | 2 | S-01, D-03 | |
+| ✅ S-13 | Màn sơ đồ bàn theo khu vực | FE | 3 | S-12 (hđ) | Màu: Trống / Có khách / Chờ xác nhận / Gọi nhân viên |
 | S-14 | Mở bàn thủ công: API + nút | BE+FE | 2 | S-13 | |
 | S-15 | Thêm món hộ khách (dùng lại menu + giỏ của F) | BE+FE | 3 | S-14, F-12 | `source = staff` |
 | S-16 | API chuyển bàn | BE | 2 | S-12 | Chỉ sang bàn trống cùng chi nhánh |
@@ -497,7 +497,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [x] `H-06` — API đơn của bàn (mọi lượt gọi trong phiên)
 - [x] `H-07` — Trang "Đơn của bàn"
 - [ ] `H-08` — Khách tự hủy món Chờ xác nhận: API + nút
-- [ ] `H-09` — Trang "Cảm ơn quý khách" khi phiên đã đóng
+- [x] `H-09` — Trang "Cảm ơn quý khách" khi phiên đã đóng
 
 ### Làn S — Nhân viên phục vụ
 
@@ -512,8 +512,8 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [x] `S-09` — UI đóng bàn / mở lại
 - [ ] `S-10` — API "Chờ bưng" + đánh dấu Đã phục vụ
 - [x] `S-11` — Màn "Chờ bưng"
-- [ ] `S-12` — API sơ đồ bàn (trạng thái, thời gian ngồi, tổng món)
-- [ ] `S-13` — Màn sơ đồ bàn theo khu vực
+- [x] `S-12` — API sơ đồ bàn (trạng thái, thời gian ngồi, tổng món)
+- [x] `S-13` — Màn sơ đồ bàn theo khu vực
 - [ ] `S-14` — Mở bàn thủ công: API + nút
 - [ ] `S-15` — Thêm món hộ khách (dùng lại menu + giỏ của F)
 - [ ] `S-16` — API chuyển bàn

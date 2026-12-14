@@ -279,3 +279,8 @@ Cập nhật: `trang-thai-code.md`, `index.md`, `docs/lo-trinh.md`.
 - **S-08**: API mở lại phiên (BE), PR #180.
 - **H-07**: trang Đơn của bàn (FE), PR #181.
 - **S-11**: màn Chờ bưng (FE), PR #182, giả định hợp đồng S-10.
+
+## 2026-12-14 — Batch S-12, S-13, H-09
+- **S-12**: API sơ đồ bàn (BE), PR #184.
+- **S-13**: màn sơ đồ bàn (FE), PR #186, đã khớp hợp đồng S-12.
+- **H-09**: trang Cảm ơn quý khách (FE), PR #185.
