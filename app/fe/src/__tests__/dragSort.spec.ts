@@ -24,7 +24,7 @@ describe('moveAt', () => {
 describe('useDragSort', () => {
   it('phím mũi tên xuống đổi chỗ và gọi commit', () => {
     const rows = ref([{ id: 1 }, { id: 2 }])
-    const commit = vi.fn()
+    const commit = vi.fn<(next: { id: number }[], previous: { id: number }[]) => void>()
     const { onKey } = useDragSort(rows, commit)
     onKey(new KeyboardEvent('keydown', { key: 'ArrowDown' }), 1)
     expect(rows.value.map((r) => r.id)).toEqual([2, 1])
@@ -32,7 +32,7 @@ describe('useDragSort', () => {
   })
   it('hàng cuối bấm xuống → không làm gì', () => {
     const rows = ref([{ id: 1 }, { id: 2 }])
-    const commit = vi.fn()
+    const commit = vi.fn<(next: { id: number }[], previous: { id: number }[]) => void>()
     useDragSort(rows, commit).onKey(new KeyboardEvent('keydown', { key: 'ArrowDown' }), 2)
     expect(commit).not.toHaveBeenCalled()
   })
