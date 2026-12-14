@@ -269,3 +269,8 @@ Cập nhật: `trang-thai-code.md`, `index.md`, `docs/lo-trinh.md`.
 - **S-01**: API lượt chờ xác nhận + xác nhận (BE), PR #173.
 - **G-02**: nút gọi nhân viên (FE), PR #174.
 - **E-08**: hết tùy chọn trong màn báo hết món, PR #172, CI xanh.
+
+## 2026-12-14 — Batch S-07, S-02, F-13
+- **S-07**: API đóng bàn (BE), PR #178, có thêm `?force=true`.
+- **S-02**: màn lượt chờ xác nhận (FE), PR #177.
+- **F-13**: ngoài giờ mở cửa / khung giờ món (FE), PR #176.

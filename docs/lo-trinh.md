@@ -209,7 +209,7 @@ F-04…F-12 làm được bằng dữ liệu giả ngay khi hợp đồng của 
 | ✅ F-10 | Hàm tính giá dòng và khóa gộp dòng | FE | 1 | F-04 | (biến thể + topping) × SL; test unit |
 | ✅ F-11 | Store giỏ: thêm, gộp dòng, sửa, xóa, lưu theo phiên | FE | 3 | F-10 | Tải lại không mất (BR-12); test unit |
 | ✅ F-12 | Màn giỏ hàng | FE | 3 | F-11 | |
-| F-13 | Ngoài giờ mở cửa / ngoài khung giờ món | FE | 3 | F-07, B-05 | Khóa gọi, hiện "Bán từ 6:00" / giờ mở tiếp theo (BR-07, BR-08) |
+| ✅ F-13 | Ngoài giờ mở cửa / ngoài khung giờ món | FE | 3 | F-07, B-05 | Khóa gọi, hiện "Bán từ 6:00" / giờ mở tiếp theo (BR-07, BR-08) |
 
 ## 6. Đợt 3 — Đơn, phục vụ, bếp (MVP)
 
@@ -232,12 +232,12 @@ F-04…F-12 làm được bằng dữ liệu giả ngay khi hợp đồng của 
 | Mã | Hạng mục | Phạm vi | Giờ | Phụ thuộc | Tiêu chí xong |
 | --- | --- | --- | --- | --- | --- |
 | ✅ S-01 | API lượt gọi chờ xác nhận + xác nhận | BE | 3 | H-03, A-05 | Món sang Đang làm, ghi `confirmed_by` |
-| S-02 | Màn lượt gọi chờ xác nhận | FE | 3 | S-01 (hđ), N-17 | |
+| ✅ S-02 | Màn lượt gọi chờ xác nhận | FE | 3 | S-01 (hđ), N-17 | |
 | S-03 | API sửa lượt gọi trước khi xác nhận (bớt món, sửa ghi chú) | BE | 2 | S-01 | |
 | S-04 | UI sửa lượt gọi | FE | 2 | S-02, S-03 (hđ) | |
 | S-05 | API hủy món | BE | 2 | S-01, N-10 | NV hủy món chờ; món đang làm chỉ Manager/Owner, bắt buộc lý do (BR-09); ghi nhật ký |
 | S-06 | UI hủy món + chọn lý do | FE | 2 | S-02, S-05 (hđ) | |
-| S-07 | API đóng bàn | BE | 2 | S-01 | Cảnh báo khi còn món Chờ xác nhận/Đang làm; ghi nhật ký |
+| ✅ S-07 | API đóng bàn | BE | 2 | S-01 | Cảnh báo khi còn món Chờ xác nhận/Đang làm; ghi nhật ký |
 | S-08 | API mở lại phiên trong 10 phút | BE | 2 | S-07 | Chỉ Manager/Owner; ghi nhật ký |
 | ✅ S-09 | UI đóng bàn / mở lại | FE | 2 | S-07 (hđ), S-08 (hđ) | |
 | S-10 | API "Chờ bưng" + đánh dấu Đã phục vụ | BE | 2 | K-03 | |
@@ -485,7 +485,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [x] `F-10` — Hàm tính giá dòng và khóa gộp dòng
 - [x] `F-11` — Store giỏ: thêm, gộp dòng, sửa, xóa, lưu theo phiên
 - [x] `F-12` — Màn giỏ hàng
-- [ ] `F-13` — Ngoài giờ mở cửa / ngoài khung giờ món
+- [x] `F-13` — Ngoài giờ mở cửa / ngoài khung giờ món
 
 ### Làn H — Gửi đơn & đơn của bàn
 
@@ -502,12 +502,12 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 ### Làn S — Nhân viên phục vụ
 
 - [x] `S-01` — API lượt gọi chờ xác nhận + xác nhận
-- [ ] `S-02` — Màn lượt gọi chờ xác nhận
+- [x] `S-02` — Màn lượt gọi chờ xác nhận
 - [ ] `S-03` — API sửa lượt gọi trước khi xác nhận (bớt món, sửa ghi chú)
 - [ ] `S-04` — UI sửa lượt gọi
 - [ ] `S-05` — API hủy món
 - [ ] `S-06` — UI hủy món + chọn lý do
-- [ ] `S-07` — API đóng bàn
+- [x] `S-07` — API đóng bàn
 - [ ] `S-08` — API mở lại phiên trong 10 phút
 - [x] `S-09` — UI đóng bàn / mở lại
 - [ ] `S-10` — API "Chờ bưng" + đánh dấu Đã phục vụ

@@ -195,6 +195,9 @@ N-01 (spike xác thực cookie session) đã xong. Code mới: BE có bảng `us
 - **S-01** xong (PR #173, BE): `GET /branches/{branch}/order-batches/pending` và `POST .../{id}/confirm` (ghi `confirmed_by/at`, món pending → cooking); CI xanh.
 - **G-02** xong (PR #174, FE): nút "Gọi nhân viên" + `CallStaffSheet.vue`, gọi API G-01.
 - **E-08** xong (PR #172, FE+BE): khu "Tùy chọn" ở `/admin/sold-out`; thêm `GET /branches/{branch}/option-groups` (mọi vai trò vận hành) vì `/menu/option-groups` chỉ Owner; CI xanh.
+- **F-13** xong (PR #176, FE): thẻ món khóa khi chi nhánh đóng cửa (BR-07) hoặc ngoài khung giờ món, nhãn "Bán từ 6:00" (BR-08). Menu vẫn dữ liệu giả; thêm `available_now`/`sale_from` vào `MenuItem` làm hợp đồng đề xuất cho E-11; chưa kiểm tra lại ở server khi gửi đơn.
+- **S-02** xong (PR #177, FE): màn `/admin/orders` liệt kê lượt chờ xác nhận, nút Xác nhận gọi API S-01; chưa realtime (RT-*).
+- **S-07** xong (PR #178, BE): `GET /branches/{b}/sessions`, `POST .../{id}/close` (409 `session_has_pending_items`/`session_closed`, ghi `closed_by/at`, `items_total`, nhật ký). Có thêm `?force=true` (đóng dù còn món chưa xong, các món đó chuyển `cancelled`) — ngoài lộ trình, FE chưa dùng.
 - **B-11** (PR #164) và **Q-02** (PR #165) đã có PR nhưng chưa ✅: B-11 chưa chạy thử trên docker; Q-02 chờ endpoint BE `price-history`.
 - **R-08** xong (PR #158, BE): `GET /branches/{branch}/reports/revenue/export` ghi CSV vào đĩa `private` (`AWS_PRIVATE_BUCKET`) và trả URL tạm 5 phút. Chưa chạy thật với Garage; file không tự xóa (cần lifecycle bucket). Chưa có FE, chưa xuất top món.
 - **Q-06** xong (PR #156, FE): màn `/admin/menu/bulk-price` (Owner, `BulkPriceView.vue`, `lib/bulkPrice.ts`) dùng API Q-05: xem trước rồi áp dụng; sửa ô thì xóa bản xem trước; hiện chi nhánh giữ giá riêng (BR-13) và món bị bỏ qua.
