@@ -1,19 +1,17 @@
 import { web } from '@/lib/api'
 
-/**
- * Giả định hợp đồng S-12 (BE chưa có khi làm S-13):
- * - GET /branches/{b}/table-map → [{ id, name, tables: [{ id, name, status, opened_at, items_total,
- *   has_call, has_pending }] }]; `status` là 'free' | 'occupied'; `opened_at` null khi bàn trống;
- *   `has_call` = có yêu cầu gọi nhân viên chưa xử lý; `has_pending` = có đợt món chờ xác nhận.
- */
+/** Hợp đồng S-12: GET /branches/{b}/table-map; `seated_minutes` do server tính, `items_count` = số lượng món chưa hủy. */
+export type TableStatus = 'empty' | 'occupied' | 'pending_confirm' | 'calling'
+
 export interface MapTable {
   id: number
   name: string
-  status: 'free' | 'occupied'
+  seats: number
+  status: TableStatus
+  session_id: number | null
   opened_at: string | null
-  items_total: number
-  has_call: boolean
-  has_pending: boolean
+  seated_minutes: number | null
+  items_count: number
 }
 
 export interface MapArea {
@@ -33,17 +31,17 @@ export const STATE_LABEL: Record<TableState, string> = {
 
 export const fetchTableMap = (branchId: number) => web<MapArea[]>(`/branches/${branchId}/table-map`)
 
-/** Ưu tiên hiển thị: gọi nhân viên > chờ xác nhận > có khách > trống. */
-export function tableState(t: MapTable): TableState {
-  if (t.status === 'free') return 'free'
-  if (t.has_call) return 'call'
-  if (t.has_pending) return 'pending'
-  return 'occupied'
+/** Server đã xếp ưu tiên (gọi nhân viên > chờ xác nhận > có khách > trống). */
+const STATE_OF: Record<TableStatus, TableState> = {
+  empty: 'free',
+  occupied: 'occupied',
+  pending_confirm: 'pending',
+  calling: 'call',
 }
+export const tableState = (t: MapTable): TableState => STATE_OF[t.status]
 
 /** Thời gian ngồi dạng "1 giờ 05 phút" / "12 phút". */
-export function sittingText(openedAt: string | null, now = Date.now()): string {
-  if (!openedAt) return ''
-  const m = Math.max(0, Math.floor((now - new Date(openedAt).getTime()) / 60000))
-  return m < 60 ? `${m} phút` : `${Math.floor(m / 60)} giờ ${String(m % 60).padStart(2, '0')} phút`
+export function sittingText(minutes: number | null): string {
+  if (minutes === null) return ''
+  return minutes < 60 ? `${minutes} phút` : `${Math.floor(minutes / 60)} giờ ${String(minutes % 60).padStart(2, '0')} phút`
 }

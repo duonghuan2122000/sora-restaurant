@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { ApiError } from '@/lib/api'
-import { formatVnd } from '@/lib/format'
 import { fetchTableMap, sittingText, STATE_LABEL, tableState, type MapArea } from '@/lib/tableMap'
 import { Button } from '@/components/ui/button'
 import { useAuthStore } from '@/stores/auth'
@@ -58,9 +57,9 @@ onMounted(load)
           >
             <strong>{{ t.name }}</strong>
             <span>{{ STATE_LABEL[tableState(t)] }}</span>
-            <template v-if="t.status === 'occupied'">
-              <span>{{ sittingText(t.opened_at) }}</span>
-              <span>{{ formatVnd(t.items_total) }}</span>
+            <template v-if="t.status !== 'empty'">
+              <span>{{ sittingText(t.seated_minutes) }}</span>
+              <span>{{ `${t.items_count} món` }}</span>
             </template>
           </li>
         </ul>

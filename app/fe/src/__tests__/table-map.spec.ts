@@ -12,8 +12,8 @@ vi.mock('@/lib/tableMap', async (orig) => {
 })
 
 const t = (id: number, over: Partial<lib.MapTable> = {}): lib.MapTable => ({
-  id, name: `B0${id}`, status: 'occupied', opened_at: new Date().toISOString(), items_total: 50000,
-  has_call: false, has_pending: false, ...over,
+  id, name: `B0${id}`, seats: 4, status: 'occupied', session_id: id, opened_at: '2026-12-12T10:00:00Z',
+  seated_minutes: 65, items_count: 3, ...over,
 })
 
 async function mountView(areas: lib.MapArea[] | Error) {
@@ -30,25 +30,24 @@ async function mountView(areas: lib.MapArea[] | Error) {
 }
 
 describe('tableState', () => {
-  it('ưu tiên gọi > chờ xác nhận > có khách > trống', () => {
-    expect(lib.tableState(t(1, { has_call: true, has_pending: true }))).toBe('call')
-    expect(lib.tableState(t(1, { has_pending: true }))).toBe('pending')
+  it('ánh xạ trạng thái server sang nhãn', () => {
+    expect(lib.tableState(t(1, { status: 'calling' }))).toBe('call')
+    expect(lib.tableState(t(1, { status: 'pending_confirm' }))).toBe('pending')
     expect(lib.tableState(t(1))).toBe('occupied')
-    expect(lib.tableState(t(1, { status: 'free', has_call: true }))).toBe('free')
+    expect(lib.tableState(t(1, { status: 'empty' }))).toBe('free')
   })
   it('sittingText', () => {
-    const now = Date.parse('2026-12-12T11:05:00Z')
-    expect(lib.sittingText('2026-12-12T10:00:00Z', now)).toBe('1 giờ 05 phút')
-    expect(lib.sittingText('2026-12-12T11:00:00Z', now)).toBe('5 phút')
-    expect(lib.sittingText(null, now)).toBe('')
+    expect(lib.sittingText(65)).toBe('1 giờ 05 phút')
+    expect(lib.sittingText(5)).toBe('5 phút')
+    expect(lib.sittingText(null)).toBe('')
   })
 })
 
 describe('TableMapView', () => {
   it('nhóm theo khu vực và tô màu theo trạng thái', async () => {
     const w = await mountView([
-      { id: 1, name: 'Tầng 1', tables: [t(1, { status: 'free', opened_at: null, items_total: 0 }), t(2, { has_call: true })] },
-      { id: 2, name: 'Sân vườn', tables: [t(3, { has_pending: true }), t(4)] },
+      { id: 1, name: 'Tầng 1', tables: [t(1, { status: 'empty', session_id: null, opened_at: null, seated_minutes: null, items_count: 0 }), t(2, { status: 'calling' })] },
+      { id: 2, name: 'Sân vườn', tables: [t(3, { status: 'pending_confirm' }), t(4)] },
     ])
     expect(w.findAll('[data-testid="area"]')).toHaveLength(2)
     expect(w.findAll('[data-testid="table"]').map((x) => x.attributes('data-state'))).toEqual([
