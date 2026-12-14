@@ -5,6 +5,7 @@ import {
   Building2,
   ClipboardList,
   DoorClosed,
+  HandPlatter,
   LayoutDashboard,
   ListTree,
   MapPin,
@@ -44,6 +45,7 @@ export const adminNav: AdminNavItem[] = [
   { label: 'Đóng / mở lại bàn', to: '/admin/table-sessions', icon: DoorClosed },
   { label: 'Nhân viên', to: '/admin/staff', icon: Users, managementOnly: true },
   { label: 'Đơn chờ xác nhận', to: '/admin/orders', icon: ClipboardList },
+  { label: 'Chờ bưng', to: '/admin/ready', icon: HandPlatter },
   { label: 'Báo cáo', to: '/admin/reports', icon: BarChart3 },
   { label: 'Top món', to: '/admin/reports/top-items', icon: Trophy, managementOnly: true },
 ]
