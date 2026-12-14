@@ -1,0 +1,3 @@
+- [x] T001 Handler `move_table` trong app/be/src/http/handlers/table_sessions.rs
+- [x] T002 Route trong app/be/src/routes/web.rs
+- [x] T003 Test app/be/tests/move_session.rs (4 test qua)
