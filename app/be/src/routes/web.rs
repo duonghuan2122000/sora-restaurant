@@ -3,7 +3,7 @@ use laravel::prelude::*;
 use crate::http::handlers::{
     areas, auth, branch_hours, branch_item_overrides, branch_item_prices, branch_item_sold_out, branch_option_sold_out,
     branch_settings, branches, brand, categories, item_option_groups, menu_item_status, menu_items, option_groups,
-    pricing, reports, service_batches, table_sessions, tables, uploads, users,
+    pricing, reports, service_batches, table_map, table_sessions, tables, uploads, users,
 };
 use crate::http::middleware::branches::require_branch;
 use crate::http::middleware::menu_cache::bump_menu_cache;
@@ -35,6 +35,7 @@ pub fn routes(route: &mut Router) {
                 service_batches::confirm,
             );
             // Phiên bàn + đóng bàn (S-07).
+            route.get("/branches/{branch}/table-map", table_map::index);
             route.get("/branches/{branch}/sessions", table_sessions::index);
             route.post("/branches/{branch}/sessions/{id}/close", table_sessions::close);
         });

@@ -21,6 +21,7 @@ pub mod pricing;
 pub mod reports;
 pub mod service_batches;
 pub mod service_requests;
+pub mod table_map;
 pub mod table_sessions;
 pub mod tables;
 pub mod uploads;
