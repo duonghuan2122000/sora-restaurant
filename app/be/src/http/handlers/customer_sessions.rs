@@ -90,9 +90,12 @@ async fn find_branch(id: i64) -> laravel::Result<Branch> {
 /// Phiên `open` hiện có của bàn, khóa dòng trong transaction để tránh tạo trùng khi nhiều yêu cầu
 /// đến gần như đồng thời (kịch bản chấp nhận 3 của spec.md).
 async fn open_session_for_update(table_id: i64) -> laravel::Result<Option<String>> {
-    let row = db::query!("SELECT token FROM table_sessions WHERE table_id = {table_id} AND status = 'open' FOR UPDATE")
-        .select_one()
-        .await?;
+    let row = db::query!(
+        "SELECT token FROM table_sessions WHERE status = 'open' AND (table_id = {table_id} \
+         OR id IN (SELECT session_id FROM session_tables WHERE table_id = {table_id})) FOR UPDATE"
+    )
+    .select_one()
+    .await?;
     match row {
         Some(row) => Ok(Some(row.try_get("token")?)),
         None => Ok(None),

@@ -271,3 +271,84 @@ pub async fn move_table(
     .await?;
     Ok(Json(row(&r.expect("vừa cập nhật"))?))
 }
+
+/// POST /branches/{branch}/sessions/{id}/merge — gộp phiên nguồn vào phiên `{id}` (S-18). Body `{"source_session_id": N}`.
+/// 422 `source_session_id` (thiếu/trùng đích/không thuộc chi nhánh) | 409 `session_closed` (một trong hai phiên đã đóng).
+pub async fn merge(
+    Authenticated(user): Authenticated<User>,
+    Params(BranchParam { branch }): Params<BranchParam>,
+    Params(SessionParam { id }): Params<SessionParam>,
+    Json(body): Json<serde_json::Value>,
+) -> laravel::Result<Json<SessionRow>> {
+    let invalid = |m: &str| laravel::Error::new(422, InvalidInput::new().with("source_session_id", m));
+    let source = body
+        .get("source_session_id")
+        .and_then(|v| v.as_i64())
+        .ok_or_else(|| invalid("Phiên nguồn là bắt buộc."))?;
+    if source == id {
+        return Err(invalid("Không thể gộp một phiên vào chính nó."));
+    }
+    db::transaction(async |_tx| {
+        // Khóa theo thứ tự id tăng để hai lần gộp chéo nhau không deadlock.
+        let (lo, hi) = (id.min(source), id.max(source));
+        let rows = db::query!(
+            "SELECT id, table_id, status FROM table_sessions WHERE id IN ({lo}, {hi}) AND branch_id = {branch} \
+             ORDER BY id FOR UPDATE"
+        )
+        .select()
+        .await?;
+        let find = |sid: i64| rows.iter().find(|r| r.try_get::<i64>("id").is_ok_and(|v| v == sid));
+        let Some(target_row) = find(id) else {
+            return laravel::Result::Err(ApiError::not_found("Không tìm thấy phiên bàn."));
+        };
+        let Some(source_row) = find(source) else {
+            return Err(invalid("Phiên nguồn không thuộc chi nhánh này."));
+        };
+        if target_row.try_get::<String>("status")? != "open" || source_row.try_get::<String>("status")? != "open" {
+            return Err(ApiError::abort(409, "session_closed", "Phiên bàn đã đóng."));
+        }
+        let source_table: i64 = source_row.try_get("table_id")?;
+        db::query!("UPDATE order_batches SET session_id = {id}, updated_at = NOW() WHERE session_id = {source}")
+            .update()
+            .await?;
+        db::query!("UPDATE service_requests SET session_id = {id}, updated_at = NOW() WHERE session_id = {source}")
+            .update()
+            .await?;
+        db::query!("UPDATE session_tables SET session_id = {id}, updated_at = NOW() WHERE session_id = {source}")
+            .update()
+            .await?;
+        db::query!(
+            "INSERT INTO session_tables (session_id, table_id, created_at, updated_at) \
+             VALUES ({id}, {source_table}, NOW(), NOW())"
+        )
+        .insert()
+        .await?;
+        // Món đã sang phiên đích nên phiên nguồn có items_total = 0, không tính doanh thu hai lần.
+        db::query!(
+            "UPDATE table_sessions SET status = 'closed', closed_at = NOW(), closed_by = {user.id}, items_total = 0, \
+             updated_at = NOW() WHERE id = {source}"
+        )
+        .update()
+        .await?;
+        audit::record(
+            AuditEntry::new("session.merge", "table_session")
+                .user(user.id)
+                .branch(branch)
+                .entity_id(id)
+                .before(json!({"source_session_id": source}))
+                .after(json!({"merged_table_id": source_table})),
+        )
+        .await?;
+        laravel::Result::Ok(())
+    })
+    .await?;
+
+    let r = db::query!(
+        "SELECT s.id, s.status, t.name AS table_name, s.items_total, \
+         CAST(s.opened_at AS CHAR) AS opened_at, CAST(s.closed_at AS CHAR) AS closed_at \
+         FROM table_sessions s JOIN tables t ON t.id = s.table_id WHERE s.id = {id}"
+    )
+    .select_one()
+    .await?;
+    Ok(Json(row(&r.expect("vừa cập nhật"))?))
+}

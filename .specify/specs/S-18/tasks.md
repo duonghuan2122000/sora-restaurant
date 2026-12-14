@@ -1,0 +1,4 @@
+- [x] T001 Migration app/be/database/migrations/2026_12_14_000001_create_session_tables_table.rs
+- [x] T002 Handler `merge` trong app/be/src/http/handlers/table_sessions.rs + route app/be/src/routes/web.rs
+- [x] T003 Quét QR + sơ đồ bàn nhận bàn phụ: customer_sessions.rs, table_map.rs
+- [x] T004 Test app/be/tests/merge_sessions.rs, chạy fmt/clippy/test
