@@ -152,7 +152,7 @@ Phần lớn độc lập với nhau, làn nào cũng bắt đầu được ngay
 | ✅ C-11 | Migration `item_option_groups` + API gắn/bỏ/sắp nhóm vào món | BE | 2 | C-03, C-09 | |
 | ✅ C-12 | Phần gắn nhóm tùy chọn trong form món | FE | 2 | C-07, C-11 (hđ) | |
 | ✅ C-13 | API sắp thứ tự danh mục và món | BE | 1 | C-03 | |
-| C-14 | Kéo thả sắp thứ tự (dùng được bằng cảm ứng) | FE | 3 | C-02, C-06, C-13 (hđ) | |
+| ✅ C-14 | Kéo thả sắp thứ tự (dùng được bằng cảm ứng) | FE | 3 | C-02, C-06, C-13 (hđ) | |
 | ✅ C-15 | Nhân bản món (cả nhóm tùy chọn) | BE+FE | 2 | C-11 | Tên thêm "(bản sao)" |
 | C-16 | Áp dụng món mới cho tất cả hoặc một số chi nhánh | BE+FE | 3 | C-04, E-01 | Mặc định tất cả |
 
@@ -248,7 +248,7 @@ F-04…F-12 làm được bằng dữ liệu giả ngay khi hợp đồng của 
 | S-15 | Thêm món hộ khách (dùng lại menu + giỏ của F) | BE+FE | 3 | S-14, F-12 | `source = staff` |
 | ✅ S-16 | API chuyển bàn | BE | 2 | S-12 | Chỉ sang bàn trống cùng chi nhánh |
 | ✅ S-17 | UI chuyển bàn | FE | 2 | S-13, S-16 (hđ) | |
-| S-18 | API gộp bàn | BE | 3 | S-12 | QR các bàn vào cùng phiên; không gộp khác chi nhánh |
+| ✅ S-18 | API gộp bàn | BE | 3 | S-12 | QR các bàn vào cùng phiên; không gộp khác chi nhánh |
 | S-19 | UI gộp bàn | FE | 2 | S-13, S-18 (hđ) | |
 | S-20 | Job phiên mở quá lâu | BE | 2 | S-07 | 6 giờ không lượt gọi và chưa có món → tự đóng; có món → chỉ cảnh báo (BR-11) |
 
@@ -288,7 +288,7 @@ Có thể bắt đầu sau N-05; mỗi hạng mục chỉ thêm một nhóm sự
 | RT-09 | Âm thanh khi có lượt gọi mới / thẻ KDS mới | FE | 2 | RT-04, RT-05 | Nút bật âm thanh (trình duyệt chặn tự phát) |
 | RT-10 | Nhắc lượt gọi chờ quá 3 phút | FE | 2 | RT-09 | Tô đỏ, nhắc lại âm thanh |
 | RT-11 | Sự kiện gọi nhân viên + món sẵn sàng | BE+FE | 2 | RT-04, G-03, S-11 | |
-| RT-12 | Đồng bộ lại dữ liệu sau khi nối lại | FE | 3 | RT-03 | Tải lại danh sách của màn đang mở |
+| ✅ RT-12 | Đồng bộ lại dữ liệu sau khi nối lại | FE | 3 | RT-03 | Tải lại danh sách của màn đang mở |
 
 ## 7. Đợt 4 — Báo cáo, giá, món riêng
 
@@ -438,7 +438,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [x] `C-11` — Migration `item_option_groups` + API gắn/bỏ/sắp nhóm vào món
 - [x] `C-12` — Phần gắn nhóm tùy chọn trong form món
 - [x] `C-13` — API sắp thứ tự danh mục và món
-- [ ] `C-14` — Kéo thả sắp thứ tự (dùng được bằng cảm ứng)
+- [x] `C-14` — Kéo thả sắp thứ tự (dùng được bằng cảm ứng)
 - [x] `C-15` — Nhân bản món (cả nhóm tùy chọn)
 - [ ] `C-16` — Áp dụng món mới cho tất cả hoặc một số chi nhánh
 
@@ -518,7 +518,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [ ] `S-15` — Thêm món hộ khách (dùng lại menu + giỏ của F)
 - [x] `S-16` — API chuyển bàn
 - [x] `S-17` — UI chuyển bàn
-- [ ] `S-18` — API gộp bàn
+- [x] `S-18` — API gộp bàn
 - [ ] `S-19` — UI gộp bàn
 - [ ] `S-20` — Job phiên mở quá lâu
 
@@ -550,7 +550,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [ ] `RT-09` — Âm thanh khi có lượt gọi mới / thẻ KDS mới
 - [ ] `RT-10` — Nhắc lượt gọi chờ quá 3 phút
 - [ ] `RT-11` — Sự kiện gọi nhân viên + món sẵn sàng
-- [ ] `RT-12` — Đồng bộ lại dữ liệu sau khi nối lại
+- [x] `RT-12` — Đồng bộ lại dữ liệu sau khi nối lại
 
 ### Làn R — Báo cáo
 

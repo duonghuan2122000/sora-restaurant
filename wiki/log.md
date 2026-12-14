@@ -289,3 +289,8 @@ Cập nhật: `trang-thai-code.md`, `index.md`, `docs/lo-trinh.md`.
 - **S-16**: API chuyển bàn (BE), PR #189.
 - **S-17**: UI chuyển bàn (FE), PR #190, khớp hợp đồng S-16.
 - **D-08**: in hàng loạt standee A6 (FE), PR #188.
+
+## 2026-12-14 — Batch C-14, S-18, RT-12
+- **C-14**: kéo thả sắp thứ tự (FE), PR #192.
+- **S-18**: API gộp bàn (BE), PR #194.
+- **RT-12**: đồng bộ lại dữ liệu sau khi nối lại (FE), PR #193.
