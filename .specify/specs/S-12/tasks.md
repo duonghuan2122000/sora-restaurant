@@ -1,0 +1,3 @@
+- [x] T001 Handler `app/be/src/http/handlers/table_map.rs` + route `app/be/src/routes/web.rs`
+- [x] T002 Test `app/be/tests/table_map.rs`
+- [x] T003 Chạy fmt/clippy/test (2 test pass)
