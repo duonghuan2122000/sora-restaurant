@@ -2,6 +2,7 @@
 use laravel::auth::Authenticated;
 use laravel::db;
 use laravel::prelude::*;
+use laravel::validation::InvalidInput;
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 
@@ -182,6 +183,79 @@ pub async fn reopen(
                 .entity_id(id)
                 .before(json!({"status": "closed"}))
                 .after(json!({"status": "open"})),
+        )
+        .await?;
+        laravel::Result::Ok(())
+    })
+    .await?;
+
+    let r = db::query!(
+        "SELECT s.id, s.status, t.name AS table_name, s.items_total, \
+         CAST(s.opened_at AS CHAR) AS opened_at, CAST(s.closed_at AS CHAR) AS closed_at \
+         FROM table_sessions s JOIN tables t ON t.id = s.table_id WHERE s.id = {id}"
+    )
+    .select_one()
+    .await?;
+    Ok(Json(row(&r.expect("vừa cập nhật"))?))
+}
+
+/// POST /branches/{branch}/sessions/{id}/move — chuyển phiên sang bàn trống cùng chi nhánh (S-16). Body `{"table_id": N}`.
+/// 422 `table_id` (thiếu/không thuộc chi nhánh/bàn tắt) | 409 `session_closed` | `table_has_open_session` (bàn đích có khách).
+pub async fn move_table(
+    Authenticated(user): Authenticated<User>,
+    Params(BranchParam { branch }): Params<BranchParam>,
+    Params(SessionParam { id }): Params<SessionParam>,
+    Json(body): Json<serde_json::Value>,
+) -> laravel::Result<Json<SessionRow>> {
+    let invalid = |m: &str| laravel::Error::new(422, InvalidInput::new().with("table_id", m));
+    let target = body
+        .get("table_id")
+        .and_then(|v| v.as_i64())
+        .ok_or_else(|| invalid("Bàn đích là bắt buộc."))?;
+    db::transaction(async |_tx| {
+        let Some(s) = db::query!(
+            "SELECT table_id, status FROM table_sessions WHERE id = {id} AND branch_id = {branch} FOR UPDATE"
+        )
+        .select_one()
+        .await?
+        else {
+            return laravel::Result::Err(ApiError::not_found("Không tìm thấy phiên bàn."));
+        };
+        if s.try_get::<String>("status")? != "open" {
+            return Err(ApiError::abort(409, "session_closed", "Phiên bàn đã đóng."));
+        }
+        let from: i64 = s.try_get("table_id")?;
+        // Khóa bàn đích để hai lần chuyển cùng lúc vào một bàn chỉ một lần thắng.
+        let Some(t) = db::query!("SELECT active FROM tables WHERE id = {target} AND branch_id = {branch} FOR UPDATE")
+            .select_one()
+            .await?
+        else {
+            return Err(invalid("Bàn đích không thuộc chi nhánh này."));
+        };
+        if t.try_get::<i64>("active")? == 0 {
+            return Err(invalid("Bàn đích đang tắt."));
+        }
+        let open = db::query!("SELECT COUNT(*) FROM table_sessions WHERE table_id = {target} AND status = 'open'")
+            .scalar::<i64>()
+            .await?
+            .unwrap_or(0);
+        if open > 0 {
+            return Err(ApiError::abort(
+                409,
+                "table_has_open_session",
+                "Bàn đích đang có khách.",
+            ));
+        }
+        db::query!("UPDATE table_sessions SET table_id = {target}, updated_at = NOW() WHERE id = {id}")
+            .update()
+            .await?;
+        audit::record(
+            AuditEntry::new("session.move", "table_session")
+                .user(user.id)
+                .branch(branch)
+                .entity_id(id)
+                .before(json!({"table_id": from}))
+                .after(json!({"table_id": target})),
         )
         .await?;
         laravel::Result::Ok(())
