@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { ApiError } from '@/lib/api'
-import { fetchTableMap, sittingText, STATE_LABEL, tableState, type MapArea } from '@/lib/tableMap'
+import { fetchTableMap, sittingText, STATE_LABEL, tableState, type MapArea, type MapTable } from '@/lib/tableMap'
+import { emptyTables, moveSession } from '@/lib/tableMove'
 import { Button } from '@/components/ui/button'
 import { useAuthStore } from '@/stores/auth'
 
@@ -24,6 +25,29 @@ async function load() {
     error.value = e instanceof ApiError ? e.message : 'Đã có lỗi xảy ra, vui lòng thử lại.'
   } finally {
     loading.value = false
+  }
+}
+
+const moving = ref<MapTable | null>(null)
+const targetId = ref<number | null>(null)
+const moveError = ref('')
+const targets = computed(() => emptyTables(areas.value))
+
+function startMove(t: MapTable) {
+  moving.value = t
+  targetId.value = null
+  moveError.value = ''
+}
+
+async function confirmMove() {
+  const t = moving.value
+  if (!t || t.session_id === null || targetId.value === null || branchId.value === null) return
+  try {
+    await moveSession(branchId.value, t.session_id, targetId.value)
+    moving.value = null
+    await load()
+  } catch (e) {
+    moveError.value = e instanceof ApiError ? e.message : 'Đã có lỗi xảy ra, vui lòng thử lại.'
   }
 }
 
@@ -60,10 +84,22 @@ onMounted(load)
             <template v-if="t.status !== 'empty'">
               <span>{{ sittingText(t.seated_minutes) }}</span>
               <span>{{ `${t.items_count} món` }}</span>
+              <Button size="sm" variant="outline" data-testid="move-btn" @click="startMove(t)">Chuyển bàn</Button>
             </template>
           </li>
         </ul>
       </section>
+      <div v-if="moving" role="dialog" aria-label="Chuyển bàn" data-testid="move-panel" class="sora-map__move">
+        <p>{{ `Chuyển ${moving.name} sang bàn trống:` }}</p>
+        <p v-if="targets.length === 0">Không còn bàn trống.</p>
+        <select v-else v-model="targetId" aria-label="Bàn đích" data-testid="move-target">
+          <option :value="null" disabled>Chọn bàn</option>
+          <option v-for="x in targets" :key="x.id" :value="x.id">{{ x.name }}</option>
+        </select>
+        <p v-if="moveError" role="alert">{{ moveError }}</p>
+        <Button :disabled="targetId === null" data-testid="move-confirm" @click="confirmMove">Xác nhận</Button>
+        <Button variant="outline" @click="moving = null">Hủy</Button>
+      </div>
     </template>
   </div>
 </template>
@@ -104,6 +140,13 @@ onMounted(load)
       background: #fecaca;
       color: #7f1d1d;
     }
+  }
+
+  &__move {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
   }
 
   &__tag {
