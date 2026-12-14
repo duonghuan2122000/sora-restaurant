@@ -1,24 +1,32 @@
 <script setup lang="ts">
 import { formatVnd } from '@/lib/format'
-import type { MenuItem } from '@/lib/customerMenu'
+import { isOrderable, type MenuItem } from '@/lib/customerMenu'
 
-defineProps<{ item: MenuItem }>()
+withDefaults(defineProps<{ item: MenuItem; branchOpen?: boolean }>(), { branchOpen: true })
 defineEmits<{ select: [item: MenuItem] }>()
 </script>
 
 <template>
   <article
     class="sora-menu-card"
-    :class="{ 'sora-menu-card--sold-out': item.sold_out }"
-    @click="!item.sold_out && $emit('select', item)"
+    :class="{ 'sora-menu-card--sold-out': item.sold_out || item.available_now === false }"
+    :aria-disabled="!isOrderable(item, branchOpen)"
+    @click="isOrderable(item, branchOpen) && $emit('select', item)"
   >
     <div class="sora-menu-card__body">
       <h3 class="sora-menu-card__title">{{ item.name }}</h3>
       <p v-if="item.description" class="sora-menu-card__desc">{{ item.description }}</p>
-      <div v-if="item.labels?.length || item.sold_out" class="sora-menu-card__labels">
+      <div v-if="item.labels?.length || item.sold_out || item.available_now === false" class="sora-menu-card__labels">
         <span v-for="l in item.labels" :key="l" class="sora-menu-card__label">{{ l }}</span>
         <span v-if="item.sold_out" class="sora-menu-card__label sora-menu-card__label--out">
           Tạm hết
+        </span>
+        <span
+          v-else-if="item.available_now === false"
+          class="sora-menu-card__label sora-menu-card__label--out"
+          data-test="sale-from"
+        >
+          {{ item.sale_from ? `Bán từ ${item.sale_from}` : 'Ngoài khung giờ bán' }}
         </span>
       </div>
       <p class="sora-menu-card__price">

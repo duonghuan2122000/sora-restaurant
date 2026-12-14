@@ -7,6 +7,10 @@ export interface MenuItem {
   compare_price: number | null
   station: string
   sold_out: boolean
+  /** BR-08: `false` = ngoài khung giờ bán (mặc định true). */
+  available_now?: boolean
+  /** Giờ bắt đầu bán, ví dụ "6:00"; hiện khi `available_now=false`. */
+  sale_from?: string | null
   description?: string | null
   image_url?: string | null
   /** Nhãn hiển thị: Món mới, Bán chạy, Cay, Chay. */
@@ -18,6 +22,10 @@ export interface MenuItem {
   topping_min?: number
   topping_max?: number
 }
+
+/** Món gọi được = còn hàng, trong khung giờ bán, và chi nhánh đang mở (BR-07, BR-08). */
+export const isOrderable = (i: MenuItem, branchOpen = true) =>
+  branchOpen && !i.sold_out && i.available_now !== false
 
 export interface MenuCategory {
   id: number

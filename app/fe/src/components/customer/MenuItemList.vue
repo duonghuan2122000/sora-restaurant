@@ -2,14 +2,14 @@
 import MenuItemCard from '@/components/customer/MenuItemCard.vue'
 import type { MenuItem } from '@/lib/customerMenu'
 
-defineProps<{ items: MenuItem[] }>()
+withDefaults(defineProps<{ items: MenuItem[]; branchOpen?: boolean }>(), { branchOpen: true })
 defineEmits<{ select: [item: MenuItem] }>()
 </script>
 
 <template>
   <ul class="sora-menu-list">
     <li v-for="i in items" :key="i.id" class="sora-menu-list__row">
-      <MenuItemCard :item="i" @select="$emit('select', $event)" />
+      <MenuItemCard :item="i" :branch-open="branchOpen" @select="$emit('select', $event)" />
     </li>
   </ul>
 </template>
