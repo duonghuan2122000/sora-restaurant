@@ -39,6 +39,7 @@ pub fn routes(route: &mut Router) {
             route.get("/branches/{branch}/sessions", table_sessions::index);
             route.post("/branches/{branch}/sessions/{id}/close", table_sessions::close);
             route.post("/branches/{branch}/sessions/{id}/move", table_sessions::move_table);
+            route.post("/branches/{branch}/sessions/{id}/merge", table_sessions::merge);
         });
 
     // Mở lại phiên bàn trong 10 phút (S-08): chỉ Manager/Owner.

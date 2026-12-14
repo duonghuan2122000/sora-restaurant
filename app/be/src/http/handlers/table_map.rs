@@ -37,7 +37,8 @@ pub async fn index(Params(BranchParam { branch }): Params<BranchParam>) -> larav
          (SELECT COUNT(*) FROM order_batches b WHERE b.session_id = s.id AND b.status = 'pending') AS pending_batches, \
          (SELECT COUNT(*) FROM service_requests r WHERE r.session_id = s.id AND r.status = 'pending') AS calls \
          FROM areas a LEFT JOIN tables t ON t.area_id = a.id AND t.active = 1 \
-         LEFT JOIN table_sessions s ON s.table_id = t.id AND s.status = 'open' \
+         LEFT JOIN table_sessions s ON s.status = 'open' AND (s.table_id = t.id \
+           OR EXISTS (SELECT 1 FROM session_tables st WHERE st.session_id = s.id AND st.table_id = t.id)) \
          WHERE a.branch_id = {branch} ORDER BY a.sort, a.id, t.name_key, t.id"
     )
     .select()
