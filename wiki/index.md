@@ -120,6 +120,9 @@ Catalog toàn bộ page trong wiki. Đọc page này trước khi trả lời c�
 | `.specify/specs/F-13/` | 2026-12-14 | Ngoài giờ mở cửa / ngoài khung giờ món (wiki-note) |
 | `.specify/specs/S-02/` | 2026-12-14 | Màn lượt chờ xác nhận (wiki-note) |
 | `.specify/specs/S-07/` | 2026-12-14 | API đóng bàn (wiki-note) |
+| `.specify/specs/S-08/` | 2026-12-14 | API mở lại phiên (wiki-note) |
+| `.specify/specs/H-07/` | 2026-12-14 | Trang Đơn của bàn (wiki-note) |
+| `.specify/specs/S-11/` | 2026-12-14 | Màn Chờ bưng (wiki-note) |
 | `.specify/specs/R-08/` | 2026-12-10 | Xuất CSV doanh thu (wiki-note, evidence) |
 | `.specify/specs/Q-06/` | 2026-12-10 | Màn sửa giá hàng loạt + xem trước (wiki-note) |
 | `.specify/specs/Q-03/` | 2026-12-10 | API đổi giá chung giữ/đè giá riêng (spec, plan, tasks, wiki-note, evidence) |

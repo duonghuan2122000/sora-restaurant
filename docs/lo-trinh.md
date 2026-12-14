@@ -223,7 +223,7 @@ F-04…F-12 làm được bằng dữ liệu giả ngay khi hợp đồng của 
 | ✅ H-04 | Màn xác nhận gửi đơn | FE | 2 | F-12, H-03 (hđ) | Chống bấm 2 lần; giỏ xóa khi thành công |
 | ✅ H-05 | Xử lý lỗi hết món / đổi giá khi gửi | FE | 3 | H-04 | Bỏ món hết, đồng ý giá mới rồi gửi lại |
 | ✅ H-06 | API đơn của bàn (mọi lượt gọi trong phiên) | BE | 2 | H-01 | |
-| H-07 | Trang "Đơn của bàn" | FE | 3 | H-06 (hđ) | Trạng thái từng món; tổng tham khảo không tính món hủy |
+| ✅ H-07 | Trang "Đơn của bàn" | FE | 3 | H-06 (hđ) | Trạng thái từng món; tổng tham khảo không tính món hủy |
 | H-08 | Khách tự hủy món Chờ xác nhận: API + nút | BE+FE | 2 | H-07 | Từ Đang làm trở đi bị chặn |
 | H-09 | Trang "Cảm ơn quý khách" khi phiên đã đóng | FE | 1 | H-07, S-09 | BR-06 |
 
@@ -238,10 +238,10 @@ F-04…F-12 làm được bằng dữ liệu giả ngay khi hợp đồng của 
 | S-05 | API hủy món | BE | 2 | S-01, N-10 | NV hủy món chờ; món đang làm chỉ Manager/Owner, bắt buộc lý do (BR-09); ghi nhật ký |
 | S-06 | UI hủy món + chọn lý do | FE | 2 | S-02, S-05 (hđ) | |
 | ✅ S-07 | API đóng bàn | BE | 2 | S-01 | Cảnh báo khi còn món Chờ xác nhận/Đang làm; ghi nhật ký |
-| S-08 | API mở lại phiên trong 10 phút | BE | 2 | S-07 | Chỉ Manager/Owner; ghi nhật ký |
+| ✅ S-08 | API mở lại phiên trong 10 phút | BE | 2 | S-07 | Chỉ Manager/Owner; ghi nhật ký |
 | ✅ S-09 | UI đóng bàn / mở lại | FE | 2 | S-07 (hđ), S-08 (hđ) | |
 | S-10 | API "Chờ bưng" + đánh dấu Đã phục vụ | BE | 2 | K-03 | |
-| S-11 | Màn "Chờ bưng" | FE | 2 | S-10 (hđ) | |
+| ✅ S-11 | Màn "Chờ bưng" | FE | 2 | S-10 (hđ) | |
 | S-12 | API sơ đồ bàn (trạng thái, thời gian ngồi, tổng món) | BE | 2 | S-01, D-03 | |
 | S-13 | Màn sơ đồ bàn theo khu vực | FE | 3 | S-12 (hđ) | Màu: Trống / Có khách / Chờ xác nhận / Gọi nhân viên |
 | S-14 | Mở bàn thủ công: API + nút | BE+FE | 2 | S-13 | |
@@ -495,7 +495,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [x] `H-04` — Màn xác nhận gửi đơn
 - [x] `H-05` — Xử lý lỗi hết món / đổi giá khi gửi
 - [x] `H-06` — API đơn của bàn (mọi lượt gọi trong phiên)
-- [ ] `H-07` — Trang "Đơn của bàn"
+- [x] `H-07` — Trang "Đơn của bàn"
 - [ ] `H-08` — Khách tự hủy món Chờ xác nhận: API + nút
 - [ ] `H-09` — Trang "Cảm ơn quý khách" khi phiên đã đóng
 
@@ -508,10 +508,10 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [ ] `S-05` — API hủy món
 - [ ] `S-06` — UI hủy món + chọn lý do
 - [x] `S-07` — API đóng bàn
-- [ ] `S-08` — API mở lại phiên trong 10 phút
+- [x] `S-08` — API mở lại phiên trong 10 phút
 - [x] `S-09` — UI đóng bàn / mở lại
 - [ ] `S-10` — API "Chờ bưng" + đánh dấu Đã phục vụ
-- [ ] `S-11` — Màn "Chờ bưng"
+- [x] `S-11` — Màn "Chờ bưng"
 - [ ] `S-12` — API sơ đồ bàn (trạng thái, thời gian ngồi, tổng món)
 - [ ] `S-13` — Màn sơ đồ bàn theo khu vực
 - [ ] `S-14` — Mở bàn thủ công: API + nút
