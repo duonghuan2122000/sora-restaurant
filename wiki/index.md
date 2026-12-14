@@ -117,6 +117,9 @@ Catalog toàn bộ page trong wiki. Đọc page này trước khi trả lời c�
 | `.specify/specs/S-09/` | 2026-12-12 | UI đóng bàn / mở lại (wiki-note) |
 | `.specify/specs/S-01/` | 2026-12-12 | API lượt gọi chờ xác nhận (wiki-note) |
 | `.specify/specs/G-02/` | 2026-12-12 | Nút gọi nhân viên (wiki-note) |
+| `.specify/specs/F-13/` | 2026-12-14 | Ngoài giờ mở cửa / ngoài khung giờ món (wiki-note) |
+| `.specify/specs/S-02/` | 2026-12-14 | Màn lượt chờ xác nhận (wiki-note) |
+| `.specify/specs/S-07/` | 2026-12-14 | API đóng bàn (wiki-note) |
 | `.specify/specs/R-08/` | 2026-12-10 | Xuất CSV doanh thu (wiki-note, evidence) |
 | `.specify/specs/Q-06/` | 2026-12-10 | Màn sửa giá hàng loạt + xem trước (wiki-note) |
 | `.specify/specs/Q-03/` | 2026-12-10 | API đổi giá chung giữ/đè giá riêng (spec, plan, tasks, wiki-note, evidence) |
