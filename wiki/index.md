@@ -126,6 +126,9 @@ Catalog toàn bộ page trong wiki. Đọc page này trước khi trả lời c�
 | `.specify/specs/S-12/` | 2026-12-14 | API sơ đồ bàn (wiki-note) |
 | `.specify/specs/S-13/` | 2026-12-14 | Màn sơ đồ bàn (wiki-note) |
 | `.specify/specs/H-09/` | 2026-12-14 | Trang Cảm ơn quý khách (wiki-note) |
+| `.specify/specs/S-16/` | 2026-12-14 | API chuyển bàn (wiki-note) |
+| `.specify/specs/S-17/` | 2026-12-14 | UI chuyển bàn (wiki-note) |
+| `.specify/specs/D-08/` | 2026-12-14 | In hàng loạt standee A6 (wiki-note) |
 | `.specify/specs/R-08/` | 2026-12-10 | Xuất CSV doanh thu (wiki-note, evidence) |
 | `.specify/specs/Q-06/` | 2026-12-10 | Màn sửa giá hàng loạt + xem trước (wiki-note) |
 | `.specify/specs/Q-03/` | 2026-12-10 | API đổi giá chung giữ/đè giá riêng (spec, plan, tasks, wiki-note, evidence) |

@@ -204,6 +204,9 @@ N-01 (spike xác thực cookie session) đã xong. Code mới: BE có bảng `us
 - **S-12** xong (PR #184, BE): `GET /branches/{branch}/table-map` (Owner/Manager/Staff) → khu vực kèm bàn `{id, name, seats, status empty|occupied|pending_confirm|calling, session_id, opened_at, seated_minutes, items_count}`; ưu tiên calling > pending_confirm > occupied.
 - **S-13** xong (PR #186, FE): màn `/admin/table-map` "Sơ đồ bàn" tô 4 màu theo khu vực, đã khớp hợp đồng thật S-12; chưa realtime.
 - **H-09** xong (PR #185, FE): `OrdersView.vue` hiện "Cảm ơn quý khách" khi phiên đã đóng (`status = closed` hoặc 409 `session_closed`), gợi ý quét lại QR (BR-06).
+- **S-16** xong (PR #189, BE): `POST /branches/{branch}/sessions/{id}/move` body `{table_id}` (Owner/Manager/Staff); 409 `session_closed`/`table_has_open_session`, 422 `errors.table_id` (bàn tắt/khác chi nhánh); khóa `FOR UPDATE`, nhật ký `session.move`. Realtime báo khách (RT-07) chưa làm.
+- **S-17** xong (PR #190, FE): nút "Chuyển bàn" trên `/admin/table-map`, chọn bàn đích `status === empty`, route/body khớp S-16; chưa chạy với BE thật.
+- **D-08** xong (PR #188, FE): nút "In standee A6" ở `TableListView.vue` (`lib/standee.ts`, CSS `@page`, `window.print()`), chỉ in bàn đang bật; chưa xem thử bản in thật, chưa kiểm tra quyền `/brand` với Manager.
 - **B-11** (PR #164) và **Q-02** (PR #165) đã có PR nhưng chưa ✅: B-11 chưa chạy thử trên docker; Q-02 chờ endpoint BE `price-history`.
 - **R-08** xong (PR #158, BE): `GET /branches/{branch}/reports/revenue/export` ghi CSV vào đĩa `private` (`AWS_PRIVATE_BUCKET`) và trả URL tạm 5 phút. Chưa chạy thật với Garage; file không tự xóa (cần lifecycle bucket). Chưa có FE, chưa xuất top món.
 - **Q-06** xong (PR #156, FE): màn `/admin/menu/bulk-price` (Owner, `BulkPriceView.vue`, `lib/bulkPrice.ts`) dùng API Q-05: xem trước rồi áp dụng; sửa ô thì xóa bản xem trước; hiện chi nhánh giữ giá riêng (BR-13) và món bị bỏ qua.
