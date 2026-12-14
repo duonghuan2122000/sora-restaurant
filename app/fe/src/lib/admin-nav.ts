@@ -42,6 +42,7 @@ export const adminNav: AdminNavItem[] = [
   { label: 'Chi nhánh', to: '/admin/branches', icon: Building2, managementOnly: true },
   { label: 'Khu vực', to: '/admin/areas', icon: MapPin, managementOnly: true },
   { label: 'Bàn', to: '/admin/tables', icon: QrCode },
+  { label: 'Sơ đồ bàn', to: '/admin/table-map', icon: QrCode },
   { label: 'Đóng / mở lại bàn', to: '/admin/table-sessions', icon: DoorClosed },
   { label: 'Nhân viên', to: '/admin/staff', icon: Users, managementOnly: true },
   { label: 'Đơn chờ xác nhận', to: '/admin/orders', icon: ClipboardList },
