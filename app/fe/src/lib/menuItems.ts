@@ -190,3 +190,11 @@ export function updateBasePrice(id: number, price: number, override: boolean): P
     body: JSON.stringify({ price, override_branches: override }),
   })
 }
+
+/** Sắp lại toàn bộ thứ tự món trong một danh mục (C-13). */
+export function reorderMenuItems(categoryId: number, ids: number[]): Promise<MenuItem[]> {
+  return web<MenuItem[]>('/menu/items/reorder', {
+    method: 'POST',
+    body: JSON.stringify({ category_id: categoryId, ids }),
+  })
+}

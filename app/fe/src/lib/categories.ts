@@ -100,3 +100,11 @@ export function setCategoryVisible(id: number, visible: boolean): Promise<Catego
 export function deleteCategory(id: number): Promise<void> {
   return web<void>(`/menu/categories/${id}`, { method: 'DELETE' })
 }
+
+/** Sắp lại toàn bộ thứ tự danh mục (C-13). */
+export function reorderCategories(ids: number[]): Promise<Category[]> {
+  return web<Category[]>('/menu/categories/reorder', {
+    method: 'POST',
+    body: JSON.stringify({ ids }),
+  })
+}

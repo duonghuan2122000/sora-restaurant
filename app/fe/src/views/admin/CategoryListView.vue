@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
+import { useDragSort } from '@/lib/dragSort'
 import { Button } from '@/components/ui/button'
 import CategoryFormDialog from '@/components/admin/CategoryFormDialog.vue'
 import { ApiError } from '@/lib/api'
@@ -7,6 +8,7 @@ import {
   deleteCategory,
   fetchCategories,
   formatTimeRange,
+  reorderCategories,
   setCategoryVisible,
   type Category,
 } from '@/lib/categories'
@@ -91,6 +93,17 @@ async function confirmDelete() {
   }
 }
 
+async function commitOrder(next: Category[], previous: Category[]) {
+  problem.value = ''
+  try {
+    rows.value = await reorderCategories(next.map((c) => c.id))
+  } catch (e) {
+    rows.value = previous
+    problem.value = generic(e)
+  }
+}
+const drag = useDragSort(rows, commitOrder)
+
 onMounted(load)
 </script>
 
@@ -117,8 +130,20 @@ onMounted(load)
         :key="c.id"
         class="sora-category-list__item"
         :class="{ 'sora-category-list__item--hidden': !c.visible }"
+        :data-sort-id="c.id"
         data-testid="category-row"
       >
+        <button
+            type="button"
+            class="sora-category-list__handle"
+            :aria-label="`Kéo để sắp xếp danh mục ${c.name}`"
+            data-testid="drag-handle"
+            @pointerdown="drag.onDown($event, c.id)"
+            @pointermove="drag.onMove"
+            @pointerup="drag.onUp"
+            @pointercancel="drag.onUp"
+            @keydown="drag.onKey($event, c.id)"
+          >⠿</button>
         <div class="sora-category-list__main">
           <strong class="sora-category-list__name">{{ c.name }}</strong>
           <span v-if="!c.visible" class="sora-category-list__badge">Đang ẩn</span>
@@ -216,6 +241,19 @@ onMounted(load)
     &--hidden {
       opacity: 0.75;
     }
+  }
+
+
+  &__handle {
+    flex: none;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    touch-action: none;
+    cursor: grab;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-size: 1.25rem;
   }
 
   &__main {
