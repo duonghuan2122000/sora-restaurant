@@ -129,3 +129,71 @@ pub async fn close(
     .await?;
     Ok(Json(row(&r.expect("vừa cập nhật"))?))
 }
+
+/// POST /branches/{branch}/sessions/{id}/reopen — mở lại phiên đã đóng trong 10 phút (S-08, Manager/Owner).
+/// 409 `session_not_closed` | `reopen_window_expired` | `table_has_open_session` (BR-15: một bàn một phiên mở).
+pub async fn reopen(
+    Authenticated(user): Authenticated<User>,
+    Params(BranchParam { branch }): Params<BranchParam>,
+    Params(SessionParam { id }): Params<SessionParam>,
+) -> laravel::Result<Json<SessionRow>> {
+    db::transaction(async |_tx| {
+        let Some(s) = db::query!(
+            "SELECT table_id, status, (closed_at >= NOW() - INTERVAL 10 MINUTE) AS in_window \
+             FROM table_sessions WHERE id = {id} AND branch_id = {branch} FOR UPDATE"
+        )
+        .select_one()
+        .await?
+        else {
+            return laravel::Result::Err(ApiError::not_found("Không tìm thấy phiên bàn."));
+        };
+        if s.try_get::<String>("status")? != "closed" {
+            return Err(ApiError::abort(409, "session_not_closed", "Phiên bàn chưa đóng."));
+        }
+        if s.try_get::<Option<i64>>("in_window")?.unwrap_or(0) == 0 {
+            return Err(ApiError::abort(
+                409,
+                "reopen_window_expired",
+                "Đã quá 10 phút kể từ khi đóng bàn.",
+            ));
+        }
+        let table_id: i64 = s.try_get("table_id")?;
+        let open = db::query!("SELECT COUNT(*) FROM table_sessions WHERE table_id = {table_id} AND status = 'open'")
+            .scalar::<i64>()
+            .await?
+            .unwrap_or(0);
+        if open > 0 {
+            return Err(ApiError::abort(
+                409,
+                "table_has_open_session",
+                "Bàn đang có phiên mở khác.",
+            ));
+        }
+        db::query!(
+            "UPDATE table_sessions SET status = 'open', closed_at = NULL, closed_by = NULL, items_total = 0, \
+             updated_at = NOW() WHERE id = {id}"
+        )
+        .update()
+        .await?;
+        audit::record(
+            AuditEntry::new("session.reopen", "table_session")
+                .user(user.id)
+                .branch(branch)
+                .entity_id(id)
+                .before(json!({"status": "closed"}))
+                .after(json!({"status": "open"})),
+        )
+        .await?;
+        laravel::Result::Ok(())
+    })
+    .await?;
+
+    let r = db::query!(
+        "SELECT s.id, s.status, t.name AS table_name, s.items_total, \
+         CAST(s.opened_at AS CHAR) AS opened_at, CAST(s.closed_at AS CHAR) AS closed_at \
+         FROM table_sessions s JOIN tables t ON t.id = s.table_id WHERE s.id = {id}"
+    )
+    .select_one()
+    .await?;
+    Ok(Json(row(&r.expect("vừa cập nhật"))?))
+}

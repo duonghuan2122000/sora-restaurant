@@ -1,0 +1,4 @@
+- [x] T001 Handler `reopen` trong app/be/src/http/handlers/table_sessions.rs
+- [x] T002 Route `POST /branches/{branch}/sessions/{id}/reopen` (MANAGEMENT) trong app/be/src/routes/web.rs
+- [x] T003 Test app/be/tests/reopen_session.rs (3 test, pass cùng close_session)
+- [x] T004 fmt + clippy -D warnings sạch
