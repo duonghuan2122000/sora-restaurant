@@ -294,3 +294,8 @@ Cập nhật: `trang-thai-code.md`, `index.md`, `docs/lo-trinh.md`.
 - **C-14**: kéo thả sắp thứ tự (FE), PR #192.
 - **S-18**: API gộp bàn (BE), PR #194.
 - **RT-12**: đồng bộ lại dữ liệu sau khi nối lại (FE), PR #193.
+
+## 2026-12-15 — Batch S-19, S-20, K-01
+- **S-19**: UI gộp bàn (FE), PR #196, khớp hợp đồng S-18.
+- **S-20**: job phiên mở quá lâu (BE), PR #197.
+- **K-01**: API món cần làm theo trạm (BE), PR #198.
