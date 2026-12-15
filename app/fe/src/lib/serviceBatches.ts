@@ -26,3 +26,15 @@ export const confirmBatch = (branchId: number, id: number) =>
     `/branches/${branchId}/order-batches/${id}/confirm`,
     { method: 'POST' },
   )
+
+/** Hợp đồng S-03: PATCH .../{id} — qty chỉ giảm (0 = bỏ món), không bỏ hết món. */
+export interface BatchPatch {
+  note?: string | null
+  items?: { id: number; qty?: number; note?: string | null }[]
+}
+
+export const updateBatch = (branchId: number, id: number, body: BatchPatch) =>
+  web<{ id: number; note: string | null; items: { id: number; qty: number; note: string | null; line_total: number }[] }>(
+    `/branches/${branchId}/order-batches/${id}`,
+    { method: 'PATCH', body: JSON.stringify(body) },
+  )

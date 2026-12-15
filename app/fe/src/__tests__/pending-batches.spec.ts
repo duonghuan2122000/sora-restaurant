@@ -9,6 +9,7 @@ import { useAuthStore } from '@/stores/auth'
 vi.mock('@/lib/serviceBatches', () => ({
   fetchPendingBatches: vi.fn<typeof lib.fetchPendingBatches>(),
   confirmBatch: vi.fn<typeof lib.confirmBatch>(),
+  updateBatch: vi.fn<typeof lib.updateBatch>(),
 }))
 
 const batch = (id: number, table: string): lib.PendingBatch => ({
@@ -63,5 +64,57 @@ describe('PendingBatchesView', () => {
     expect(w.find('[data-testid="problem"]').text()).toContain('đã được xác nhận')
     expect(lib.fetchPendingBatches).toHaveBeenCalledTimes(2)
     expect(w.find('[data-testid="empty"]').exists()).toBe(true)
+  })
+
+  it('sửa: bớt số lượng + ghi chú, chỉ gửi phần đổi', async () => {
+    const w = await mountView([batch(1, 'B01')])
+    vi.mocked(lib.updateBatch).mockResolvedValue({
+      id: 1, note: 'gấp', items: [{ id: 10, qty: 1, note: 'ít hành', line_total: 50000 }],
+    })
+    await w.find('[data-testid="edit"]').trigger('click')
+    await w.find('[data-testid="edit-qty"]').setValue(1)
+    await w.find('[data-testid="edit-batch-note"]').setValue('gấp')
+    await w.find('[data-testid="save"]').trigger('click')
+    await flushPromises()
+    expect(lib.updateBatch).toHaveBeenCalledWith(2, 1, { note: 'gấp', items: [{ id: 10, qty: 1 }] })
+    expect(w.text()).toContain('1 × Phở bò')
+    expect(w.text()).toContain('gấp')
+    expect(w.find('[data-testid="save"]').exists()).toBe(false)
+  })
+
+  it('sửa: không cho bỏ hết món và không gọi API', async () => {
+    const w = await mountView([batch(1, 'B01')])
+    await w.find('[data-testid="edit"]').trigger('click')
+    await w.find('[data-testid="edit-qty"]').setValue(0)
+    await w.find('[data-testid="save"]').trigger('click')
+    await flushPromises()
+    expect(lib.updateBatch).not.toHaveBeenCalled()
+    expect(w.find('[data-testid="edit-error"]').text()).toContain('bỏ hết món')
+  })
+
+  it('sửa: 409 → báo lỗi và tải lại', async () => {
+    const w = await mountView([batch(1, 'B01')])
+    vi.mocked(lib.updateBatch).mockRejectedValue(
+      new ApiError(409, 'Lượt gọi đã được xác nhận.', { code: 'batch_not_pending' }),
+    )
+    vi.mocked(lib.fetchPendingBatches).mockResolvedValue([])
+    await w.find('[data-testid="edit"]').trigger('click')
+    await w.find('[data-testid="edit-qty"]').setValue(1)
+    await w.find('[data-testid="save"]').trigger('click')
+    await flushPromises()
+    expect(w.find('[data-testid="problem"]').text()).toContain('đã được xác nhận')
+    expect(w.find('[data-testid="empty"]').exists()).toBe(true)
+  })
+
+  it('sửa: 422 hiện lỗi server', async () => {
+    const w = await mountView([batch(1, 'B01')])
+    vi.mocked(lib.updateBatch).mockRejectedValue(
+      new ApiError(422, 'Dữ liệu không hợp lệ.', { errors: { 'items.0': ['Số lượng chỉ được giảm.'] } }),
+    )
+    await w.find('[data-testid="edit"]').trigger('click')
+    await w.find('[data-testid="edit-qty"]').setValue(1)
+    await w.find('[data-testid="save"]').trigger('click')
+    await flushPromises()
+    expect(w.find('[data-testid="edit-error"]').text()).toContain('chỉ được giảm')
   })
 })
