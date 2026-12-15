@@ -98,3 +98,7 @@ CI: `.github/workflows/fe.yml` chạy oxlint, eslint (không `--fix`), `npm run 
 - Route `/admin/menu/option-groups` (`views/admin/OptionGroupListView.vue`, `meta.ownerOnly`); mục "Tùy chọn" trong `adminNav`. Hộp thoại `components/admin/OptionFormDialog.vue` dùng chung cho nhóm (`mode="group"`) và lựa chọn (`mode="option"`).
 - Hết hàng/còn hàng nhanh, xóa có xác nhận, đổi thứ tự bằng nút lên/xuống gọi `reorder` (C-09); mỗi thao tác ghi xong tải lại danh sách.
 - Logic `lib/optionGroups.ts`: `fetchOptionGroups`, `create/update/deleteGroup`, `create/update/deleteOption`, `setOptionSoldOut`, `reorderOptions`, `validateGroup`, `validateOption`, `describeSelect`.
+
+## Màn KDS (K-02)
+
+- `/kds` = `views/kds/KdsBoardView.vue`; logic ở `lib/kdsCards.ts` (`fetchKitchenItems` theo hợp đồng K-01, `groupByBatch` gom thẻ theo `batch_id`, `waitMinutes`). Bếp không gửi `?station`; owner/manager chọn trạm. Thăm dò 30 giây (realtime ở RT-05).
