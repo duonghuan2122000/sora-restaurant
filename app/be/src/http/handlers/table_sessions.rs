@@ -352,3 +352,63 @@ pub async fn merge(
     .await?;
     Ok(Json(row(&r.expect("vừa cập nhật"))?))
 }
+
+#[derive(Deserialize)]
+pub struct TableParam {
+    table: i64,
+}
+
+/// POST /branches/{branch}/tables/{table}/open-session — mở phiên thủ công cho bàn trống (S-14), không body → 201 `SessionRow`.
+/// 404 bàn không thuộc chi nhánh | 409 `table_inactive` | `table_has_open_session` (BR-15, gồm bàn đã gộp vào phiên khác).
+pub async fn open(
+    Authenticated(user): Authenticated<User>,
+    Params(BranchParam { branch }): Params<BranchParam>,
+    Params(TableParam { table }): Params<TableParam>,
+) -> laravel::Result<(StatusCode, Json<SessionRow>)> {
+    let id = db::transaction(async |_tx| {
+        // Khóa bàn để hai nhân viên mở cùng lúc chỉ một người thắng.
+        let Some(t) = db::query!("SELECT active FROM tables WHERE id = {table} AND branch_id = {branch} FOR UPDATE")
+            .select_one()
+            .await?
+        else {
+            return laravel::Result::Err(ApiError::not_found("Không tìm thấy bàn."));
+        };
+        if t.try_get::<i64>("active")? == 0 {
+            return Err(ApiError::abort(409, "table_inactive", "Bàn đang tạm ngưng sử dụng."));
+        }
+        let open = db::query!(
+            "SELECT COUNT(*) FROM table_sessions WHERE status = 'open' AND (table_id = {table} \
+             OR id IN (SELECT session_id FROM session_tables WHERE table_id = {table}))"
+        )
+        .scalar::<i64>()
+        .await?
+        .unwrap_or(0);
+        if open > 0 {
+            return Err(ApiError::abort(409, "table_has_open_session", "Bàn đang có khách."));
+        }
+        let token = super::customer_sessions::create_session(branch, table).await?;
+        let id = db::query!("SELECT id FROM table_sessions WHERE token = {token}")
+            .scalar::<i64>()
+            .await?
+            .expect("vừa tạo");
+        audit::record(
+            AuditEntry::new("session.open", "table_session")
+                .user(user.id)
+                .branch(branch)
+                .entity_id(id)
+                .after(json!({"table_id": table, "source": "staff"})),
+        )
+        .await?;
+        laravel::Result::Ok(id)
+    })
+    .await?;
+
+    let r = db::query!(
+        "SELECT s.id, s.status, t.name AS table_name, s.items_total, \
+         CAST(s.opened_at AS CHAR) AS opened_at, CAST(s.closed_at AS CHAR) AS closed_at \
+         FROM table_sessions s JOIN tables t ON t.id = s.table_id WHERE s.id = {id}"
+    )
+    .select_one()
+    .await?;
+    Ok((StatusCode::CREATED, Json(row(&r.expect("vừa tạo"))?)))
+}

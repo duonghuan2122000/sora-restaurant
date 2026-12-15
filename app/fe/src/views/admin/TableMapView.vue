@@ -2,7 +2,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { ApiError } from '@/lib/api'
 import { fetchTableMap, sittingText, STATE_LABEL, tableState, type MapArea, type MapTable } from '@/lib/tableMap'
-import { emptyTables, mergeSession, mergeSources, moveSession } from '@/lib/tableMove'
+import { emptyTables, mergeSession, mergeSources, moveSession, openSession } from '@/lib/tableMove'
 import { Button } from '@/components/ui/button'
 import { useAuthStore } from '@/stores/auth'
 
@@ -49,6 +49,19 @@ async function confirmMove() {
   } catch (e) {
     moveError.value = e instanceof ApiError ? e.message : 'Đã có lỗi xảy ra, vui lòng thử lại.'
   }
+}
+
+const openError = ref('')
+
+async function openTable(t: MapTable) {
+  if (branchId.value === null) return
+  openError.value = ''
+  try {
+    await openSession(branchId.value, t.id)
+  } catch (e) {
+    openError.value = e instanceof ApiError ? e.message : 'Đã có lỗi xảy ra, vui lòng thử lại.'
+  }
+  await load()
 }
 
 const merging = ref<MapTable | null>(null)
@@ -105,7 +118,10 @@ onMounted(load)
           >
             <strong>{{ t.name }}</strong>
             <span>{{ STATE_LABEL[tableState(t)] }}</span>
-            <template v-if="t.status !== 'empty'">
+            <Button v-if="t.status === 'empty'" size="sm" variant="outline" data-testid="open-btn" @click="openTable(t)">
+              Mở bàn
+            </Button>
+            <template v-else>
               <span>{{ sittingText(t.seated_minutes) }}</span>
               <span>{{ `${t.items_count} món` }}</span>
               <Button size="sm" variant="outline" data-testid="move-btn" @click="startMove(t)">Chuyển bàn</Button>
@@ -114,6 +130,7 @@ onMounted(load)
           </li>
         </ul>
       </section>
+      <p v-if="openError" role="alert" data-testid="open-error">{{ openError }}</p>
       <div v-if="moving" role="dialog" aria-label="Chuyển bàn" data-testid="move-panel" class="sora-map__move">
         <p>{{ `Chuyển ${moving.name} sang bàn trống:` }}</p>
         <p v-if="targets.length === 0">Không còn bàn trống.</p>
