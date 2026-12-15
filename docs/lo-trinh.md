@@ -233,7 +233,7 @@ F-04…F-12 làm được bằng dữ liệu giả ngay khi hợp đồng của 
 | --- | --- | --- | --- | --- | --- |
 | ✅ S-01 | API lượt gọi chờ xác nhận + xác nhận | BE | 3 | H-03, A-05 | Món sang Đang làm, ghi `confirmed_by` |
 | ✅ S-02 | Màn lượt gọi chờ xác nhận | FE | 3 | S-01 (hđ), N-17 | |
-| S-03 | API sửa lượt gọi trước khi xác nhận (bớt món, sửa ghi chú) | BE | 2 | S-01 | |
+| ✅ S-03 | API sửa lượt gọi trước khi xác nhận (bớt món, sửa ghi chú) | BE | 2 | S-01 | |
 | S-04 | UI sửa lượt gọi | FE | 2 | S-02, S-03 (hđ) | |
 | S-05 | API hủy món | BE | 2 | S-01, N-10 | NV hủy món chờ; món đang làm chỉ Manager/Owner, bắt buộc lý do (BR-09); ghi nhật ký |
 | S-06 | UI hủy món + chọn lý do | FE | 2 | S-02, S-05 (hđ) | |
@@ -244,7 +244,7 @@ F-04…F-12 làm được bằng dữ liệu giả ngay khi hợp đồng của 
 | ✅ S-11 | Màn "Chờ bưng" | FE | 2 | S-10 (hđ) | |
 | ✅ S-12 | API sơ đồ bàn (trạng thái, thời gian ngồi, tổng món) | BE | 2 | S-01, D-03 | |
 | ✅ S-13 | Màn sơ đồ bàn theo khu vực | FE | 3 | S-12 (hđ) | Màu: Trống / Có khách / Chờ xác nhận / Gọi nhân viên |
-| S-14 | Mở bàn thủ công: API + nút | BE+FE | 2 | S-13 | |
+| ✅ S-14 | Mở bàn thủ công: API + nút | BE+FE | 2 | S-13 | |
 | S-15 | Thêm món hộ khách (dùng lại menu + giỏ của F) | BE+FE | 3 | S-14, F-12 | `source = staff` |
 | ✅ S-16 | API chuyển bàn | BE | 2 | S-12 | Chỉ sang bàn trống cùng chi nhánh |
 | ✅ S-17 | UI chuyển bàn | FE | 2 | S-13, S-16 (hđ) | |
@@ -257,7 +257,7 @@ F-04…F-12 làm được bằng dữ liệu giả ngay khi hợp đồng của 
 | Mã | Hạng mục | Phạm vi | Giờ | Phụ thuộc | Tiêu chí xong |
 | --- | --- | --- | --- | --- | --- |
 | ✅ K-01 | API món cần làm theo trạm | BE | 2 | S-01, A-08 | Chỉ món của trạm, chi nhánh mình; cũ nhất lên đầu |
-| K-02 | Màn KDS: thẻ theo lượt gọi | FE | 3 | K-01 (hđ), N-18 | Bàn, giờ gọi, thời gian chờ, ghi chú tô nổi |
+| ✅ K-02 | Màn KDS: thẻ theo lượt gọi | FE | 3 | K-01 (hđ), N-18 | Bàn, giờ gọi, thời gian chờ, ghi chú tô nổi |
 | K-03 | API chuyển món / cả thẻ Đang làm → Sẵn sàng, hoàn tác | BE | 2 | K-01 | |
 | K-04 | Bấm chuyển trạng thái + nút Hoàn tác 10 giây | FE | 3 | K-02, K-03 (hđ) | |
 | K-05 | Thẻ quá ngưỡng đổi màu | FE | 1 | K-02, B-07 | |
@@ -503,7 +503,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 
 - [x] `S-01` — API lượt gọi chờ xác nhận + xác nhận
 - [x] `S-02` — Màn lượt gọi chờ xác nhận
-- [ ] `S-03` — API sửa lượt gọi trước khi xác nhận (bớt món, sửa ghi chú)
+- [x] `S-03` — API sửa lượt gọi trước khi xác nhận (bớt món, sửa ghi chú)
 - [ ] `S-04` — UI sửa lượt gọi
 - [ ] `S-05` — API hủy món
 - [ ] `S-06` — UI hủy món + chọn lý do
@@ -514,7 +514,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [x] `S-11` — Màn "Chờ bưng"
 - [x] `S-12` — API sơ đồ bàn (trạng thái, thời gian ngồi, tổng món)
 - [x] `S-13` — Màn sơ đồ bàn theo khu vực
-- [ ] `S-14` — Mở bàn thủ công: API + nút
+- [x] `S-14` — Mở bàn thủ công: API + nút
 - [ ] `S-15` — Thêm món hộ khách (dùng lại menu + giỏ của F)
 - [x] `S-16` — API chuyển bàn
 - [x] `S-17` — UI chuyển bàn
@@ -525,7 +525,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 ### Làn K — Màn hình bếp (KDS)
 
 - [x] `K-01` — API món cần làm theo trạm
-- [ ] `K-02` — Màn KDS: thẻ theo lượt gọi
+- [x] `K-02` — Màn KDS: thẻ theo lượt gọi
 - [ ] `K-03` — API chuyển món / cả thẻ Đang làm → Sẵn sàng, hoàn tác
 - [ ] `K-04` — Bấm chuyển trạng thái + nút Hoàn tác 10 giây
 - [ ] `K-05` — Thẻ quá ngưỡng đổi màu

@@ -135,6 +135,9 @@ Catalog toàn bộ page trong wiki. Đọc page này trước khi trả lời c�
 | `.specify/specs/S-19/` | 2026-12-15 | UI gộp bàn (wiki-note) |
 | `.specify/specs/S-20/` | 2026-12-15 | Job phiên mở quá lâu (wiki-note) |
 | `.specify/specs/K-01/` | 2026-12-15 | API món cần làm theo trạm (wiki-note) |
+| `.specify/specs/K-02/` | 2026-12-15 | Màn KDS thẻ theo lượt gọi (wiki-note) |
+| `.specify/specs/S-03/` | 2026-12-15 | API sửa lượt gọi trước khi xác nhận (wiki-note) |
+| `.specify/specs/S-14/` | 2026-12-15 | Mở bàn thủ công (wiki-note) |
 | `.specify/specs/R-08/` | 2026-12-10 | Xuất CSV doanh thu (wiki-note, evidence) |
 | `.specify/specs/Q-06/` | 2026-12-10 | Màn sửa giá hàng loạt + xem trước (wiki-note) |
 | `.specify/specs/Q-03/` | 2026-12-10 | API đổi giá chung giữ/đè giá riêng (spec, plan, tasks, wiki-note, evidence) |
