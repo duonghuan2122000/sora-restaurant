@@ -249,14 +249,14 @@ F-04…F-12 làm được bằng dữ liệu giả ngay khi hợp đồng của 
 | ✅ S-16 | API chuyển bàn | BE | 2 | S-12 | Chỉ sang bàn trống cùng chi nhánh |
 | ✅ S-17 | UI chuyển bàn | FE | 2 | S-13, S-16 (hđ) | |
 | ✅ S-18 | API gộp bàn | BE | 3 | S-12 | QR các bàn vào cùng phiên; không gộp khác chi nhánh |
-| S-19 | UI gộp bàn | FE | 2 | S-13, S-18 (hđ) | |
-| S-20 | Job phiên mở quá lâu | BE | 2 | S-07 | 6 giờ không lượt gọi và chưa có món → tự đóng; có món → chỉ cảnh báo (BR-11) |
+| ✅ S-19 | UI gộp bàn | FE | 2 | S-13, S-18 (hđ) | |
+| ✅ S-20 | Job phiên mở quá lâu | BE | 2 | S-07 | 6 giờ không lượt gọi và chưa có món → tự đóng; có món → chỉ cảnh báo (BR-11) |
 
 ### Làn K — Màn hình bếp (KDS)
 
 | Mã | Hạng mục | Phạm vi | Giờ | Phụ thuộc | Tiêu chí xong |
 | --- | --- | --- | --- | --- | --- |
-| K-01 | API món cần làm theo trạm | BE | 2 | S-01, A-08 | Chỉ món của trạm, chi nhánh mình; cũ nhất lên đầu |
+| ✅ K-01 | API món cần làm theo trạm | BE | 2 | S-01, A-08 | Chỉ món của trạm, chi nhánh mình; cũ nhất lên đầu |
 | K-02 | Màn KDS: thẻ theo lượt gọi | FE | 3 | K-01 (hđ), N-18 | Bàn, giờ gọi, thời gian chờ, ghi chú tô nổi |
 | K-03 | API chuyển món / cả thẻ Đang làm → Sẵn sàng, hoàn tác | BE | 2 | K-01 | |
 | K-04 | Bấm chuyển trạng thái + nút Hoàn tác 10 giây | FE | 3 | K-02, K-03 (hđ) | |
@@ -519,12 +519,12 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [x] `S-16` — API chuyển bàn
 - [x] `S-17` — UI chuyển bàn
 - [x] `S-18` — API gộp bàn
-- [ ] `S-19` — UI gộp bàn
-- [ ] `S-20` — Job phiên mở quá lâu
+- [x] `S-19` — UI gộp bàn
+- [x] `S-20` — Job phiên mở quá lâu
 
 ### Làn K — Màn hình bếp (KDS)
 
-- [ ] `K-01` — API món cần làm theo trạm
+- [x] `K-01` — API món cần làm theo trạm
 - [ ] `K-02` — Màn KDS: thẻ theo lượt gọi
 - [ ] `K-03` — API chuyển món / cả thẻ Đang làm → Sẵn sàng, hoàn tác
 - [ ] `K-04` — Bấm chuyển trạng thái + nút Hoàn tác 10 giây
