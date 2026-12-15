@@ -50,6 +50,13 @@ pub fn routes(route: &mut Router) {
         .middleware(require_branch)
         .group(|route| {
             route.get("/branches/{branch}/kitchen/items", kitchen_items::index);
+            // K-03: Đang làm ↔ Sẵn sàng.
+            route.post("/branches/{branch}/kitchen/items/{id}/ready", kitchen_items::ready);
+            route.post(
+                "/branches/{branch}/kitchen/batches/{id}/ready",
+                kitchen_items::batch_ready,
+            );
+            route.post("/branches/{branch}/kitchen/items/undo", kitchen_items::undo);
         });
 
     // Mở lại phiên bàn trong 10 phút (S-08): chỉ Manager/Owner.

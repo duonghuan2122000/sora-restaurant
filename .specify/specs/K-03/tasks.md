@@ -1,0 +1,3 @@
+- [x] T001 Tách resolve_station trong app/be/src/http/handlers/kitchen_items.rs
+- [x] T002 Thêm ready, batch_ready, undo + route app/be/src/routes/web.rs
+- [x] T003 Test app/be/tests/kitchen_items.rs (6 test qua với MySQL local)
