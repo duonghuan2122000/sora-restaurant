@@ -102,7 +102,7 @@ async fn open_session_for_update(table_id: i64) -> laravel::Result<Option<String
     }
 }
 
-async fn create_session(branch_id: i64, table_id: i64) -> laravel::Result<String> {
+pub(crate) async fn create_session(branch_id: i64, table_id: i64) -> laravel::Result<String> {
     for _ in 0..3 {
         let token = new_token();
         let result = db::query!(

@@ -40,6 +40,7 @@ pub fn routes(route: &mut Router) {
             route.post("/branches/{branch}/sessions/{id}/close", table_sessions::close);
             route.post("/branches/{branch}/sessions/{id}/move", table_sessions::move_table);
             route.post("/branches/{branch}/sessions/{id}/merge", table_sessions::merge);
+            route.post("/branches/{branch}/tables/{table}/open-session", table_sessions::open);
         });
 
     // Món cần làm theo trạm (K-01): Owner/Manager/Kitchen, đúng chi nhánh được giao.

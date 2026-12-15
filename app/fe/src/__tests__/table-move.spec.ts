@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import TableMapView from '@/views/admin/TableMapView.vue'
@@ -13,7 +13,9 @@ vi.mock('@/lib/tableMap', async (orig) => {
 })
 vi.mock('@/lib/tableMove', async (orig) => {
   const actual = await orig<typeof import('@/lib/tableMove')>()
-  return { ...actual, moveSession: vi.fn<typeof actual.moveSession>(), mergeSession: vi.fn<typeof actual.mergeSession>() }
+  return { ...actual, moveSession: vi.fn<typeof actual.moveSession>(), mergeSession: vi.fn<typeof actual.mergeSession>(),
+    openSession: vi.fn<typeof actual.openSession>(),
+  }
 })
 
 const t = (id: number, status: map.TableStatus): map.MapTable => ({
@@ -86,5 +88,28 @@ describe('gộp bàn', () => {
     await w.find('[data-testid="merge-confirm"]').trigger('click')
     await flushPromises()
     expect(w.find('[data-testid="merge-panel"]').text()).toContain('Phiên đã đóng.')
+  })
+})
+
+describe('mở bàn', () => {
+  beforeEach(() => vi.mocked(map.fetchTableMap).mockClear())
+
+  it('chỉ bàn trống có nút; bấm gọi API rồi tải lại', async () => {
+    vi.mocked(mv.openSession).mockResolvedValue({})
+    const w = await mountView()
+    expect(w.findAll('[data-testid="open-btn"]')).toHaveLength(2)
+    await w.find('[data-testid="open-btn"]').trigger('click')
+    await flushPromises()
+    expect(mv.openSession).toHaveBeenCalledWith(2, 2)
+    expect(map.fetchTableMap).toHaveBeenCalledTimes(2)
+  })
+
+  it('lỗi 409 hiện thông báo và vẫn tải lại sơ đồ', async () => {
+    vi.mocked(mv.openSession).mockRejectedValue(new ApiError(409, 'Bàn đang có khách.'))
+    const w = await mountView()
+    await w.find('[data-testid="open-btn"]').trigger('click')
+    await flushPromises()
+    expect(w.find('[data-testid="open-error"]').text()).toContain('Bàn đang có khách.')
+    expect(map.fetchTableMap).toHaveBeenCalledTimes(2)
   })
 })

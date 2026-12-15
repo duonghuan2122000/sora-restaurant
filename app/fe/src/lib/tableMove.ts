@@ -23,3 +23,7 @@ export const mergeSession = (branchId: number, targetSessionId: number, sourceSe
 /** Bàn nguồn hợp lệ: bàn đang có phiên, khác bàn đích. */
 export const mergeSources = (areas: MapArea[], target: MapTable): MapTable[] =>
   areas.flatMap((a) => a.tables.filter((t) => t.session_id !== null && t.id !== target.id))
+
+/** Mở bàn thủ công (S-14): 201 phiên mới; 409 `table_has_open_session` | `table_inactive`, 404 bàn không thuộc chi nhánh. */
+export const openSession = (branchId: number, tableId: number) =>
+  web<unknown>(`/branches/${branchId}/tables/${tableId}/open-session`, { method: 'POST' })
