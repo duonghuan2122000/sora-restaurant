@@ -1,0 +1,4 @@
+- [x] T001 Handler `app/be/src/http/handlers/kitchen_items.rs`
+- [x] T002 Route `app/be/src/routes/web.rs`
+- [x] T003 Test `app/be/tests/kitchen_items.rs`
+- [x] T004 cargo fmt/clippy/test với MySQL cục bộ (qua)
