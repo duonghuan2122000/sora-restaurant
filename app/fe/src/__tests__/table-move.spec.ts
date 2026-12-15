@@ -13,7 +13,7 @@ vi.mock('@/lib/tableMap', async (orig) => {
 })
 vi.mock('@/lib/tableMove', async (orig) => {
   const actual = await orig<typeof import('@/lib/tableMove')>()
-  return { ...actual, moveSession: vi.fn<typeof actual.moveSession>() }
+  return { ...actual, moveSession: vi.fn<typeof actual.moveSession>(), mergeSession: vi.fn<typeof actual.mergeSession>() }
 })
 
 const t = (id: number, status: map.TableStatus): map.MapTable => ({
@@ -62,5 +62,29 @@ describe('chuyển bàn', () => {
     await w.find('[data-testid="move-confirm"]').trigger('click')
     await flushPromises()
     expect(w.find('[data-testid="move-panel"]').text()).toContain('Bàn đích không còn trống.')
+  })
+})
+
+describe('gộp bàn', () => {
+  it('nguồn là bàn có phiên khác bàn đích; gọi API với id phiên đích rồi tải lại', async () => {
+    vi.mocked(mv.mergeSession).mockResolvedValue({})
+    const w = await mountView()
+    await w.find('[data-testid="merge-btn"]').trigger('click')
+    expect(w.findAll('[data-testid="merge-source"] option').map((o) => o.text())).toEqual(['Chọn bàn', 'B03'])
+    await w.find('[data-testid="merge-source"]').setValue(3)
+    await w.find('[data-testid="merge-confirm"]').trigger('click')
+    await flushPromises()
+    expect(mv.mergeSession).toHaveBeenCalledWith(2, 10, 30)
+    expect(w.find('[data-testid="merge-panel"]').exists()).toBe(false)
+  })
+
+  it('lỗi 409 hiện thông báo và giữ hộp chọn', async () => {
+    vi.mocked(mv.mergeSession).mockRejectedValue(new ApiError(409, 'Phiên đã đóng.'))
+    const w = await mountView()
+    await w.find('[data-testid="merge-btn"]').trigger('click')
+    await w.find('[data-testid="merge-source"]').setValue(3)
+    await w.find('[data-testid="merge-confirm"]').trigger('click')
+    await flushPromises()
+    expect(w.find('[data-testid="merge-panel"]').text()).toContain('Phiên đã đóng.')
   })
 })
