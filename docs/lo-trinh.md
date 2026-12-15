@@ -234,7 +234,7 @@ F-04…F-12 làm được bằng dữ liệu giả ngay khi hợp đồng của 
 | ✅ S-01 | API lượt gọi chờ xác nhận + xác nhận | BE | 3 | H-03, A-05 | Món sang Đang làm, ghi `confirmed_by` |
 | ✅ S-02 | Màn lượt gọi chờ xác nhận | FE | 3 | S-01 (hđ), N-17 | |
 | ✅ S-03 | API sửa lượt gọi trước khi xác nhận (bớt món, sửa ghi chú) | BE | 2 | S-01 | |
-| S-04 | UI sửa lượt gọi | FE | 2 | S-02, S-03 (hđ) | |
+| ✅ S-04 | UI sửa lượt gọi | FE | 2 | S-02, S-03 (hđ) | |
 | S-05 | API hủy món | BE | 2 | S-01, N-10 | NV hủy món chờ; món đang làm chỉ Manager/Owner, bắt buộc lý do (BR-09); ghi nhật ký |
 | S-06 | UI hủy món + chọn lý do | FE | 2 | S-02, S-05 (hđ) | |
 | ✅ S-07 | API đóng bàn | BE | 2 | S-01 | Cảnh báo khi còn món Chờ xác nhận/Đang làm; ghi nhật ký |
@@ -258,10 +258,10 @@ F-04…F-12 làm được bằng dữ liệu giả ngay khi hợp đồng của 
 | --- | --- | --- | --- | --- | --- |
 | ✅ K-01 | API món cần làm theo trạm | BE | 2 | S-01, A-08 | Chỉ món của trạm, chi nhánh mình; cũ nhất lên đầu |
 | ✅ K-02 | Màn KDS: thẻ theo lượt gọi | FE | 3 | K-01 (hđ), N-18 | Bàn, giờ gọi, thời gian chờ, ghi chú tô nổi |
-| K-03 | API chuyển món / cả thẻ Đang làm → Sẵn sàng, hoàn tác | BE | 2 | K-01 | |
+| ✅ K-03 | API chuyển món / cả thẻ Đang làm → Sẵn sàng, hoàn tác | BE | 2 | K-01 | |
 | K-04 | Bấm chuyển trạng thái + nút Hoàn tác 10 giây | FE | 3 | K-02, K-03 (hđ) | |
 | K-05 | Thẻ quá ngưỡng đổi màu | FE | 1 | K-02, B-07 | |
-| K-06 | Chế độ gộp món ("Phở bò × 7") | FE | 2 | K-02 | Test unit hàm gộp |
+| ✅ K-06 | Chế độ gộp món ("Phở bò × 7") | FE | 2 | K-02 | Test unit hàm gộp |
 
 ### Làn G — Gọi nhân viên · Bảng: `service_requests`
 
@@ -504,7 +504,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [x] `S-01` — API lượt gọi chờ xác nhận + xác nhận
 - [x] `S-02` — Màn lượt gọi chờ xác nhận
 - [x] `S-03` — API sửa lượt gọi trước khi xác nhận (bớt món, sửa ghi chú)
-- [ ] `S-04` — UI sửa lượt gọi
+- [x] `S-04` — UI sửa lượt gọi
 - [ ] `S-05` — API hủy món
 - [ ] `S-06` — UI hủy món + chọn lý do
 - [x] `S-07` — API đóng bàn
@@ -526,10 +526,10 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 
 - [x] `K-01` — API món cần làm theo trạm
 - [x] `K-02` — Màn KDS: thẻ theo lượt gọi
-- [ ] `K-03` — API chuyển món / cả thẻ Đang làm → Sẵn sàng, hoàn tác
+- [x] `K-03` — API chuyển món / cả thẻ Đang làm → Sẵn sàng, hoàn tác
 - [ ] `K-04` — Bấm chuyển trạng thái + nút Hoàn tác 10 giây
 - [ ] `K-05` — Thẻ quá ngưỡng đổi màu
-- [ ] `K-06` — Chế độ gộp món ("Phở bò × 7")
+- [x] `K-06` — Chế độ gộp món ("Phở bò × 7")
 
 ### Làn G — Gọi nhân viên
 

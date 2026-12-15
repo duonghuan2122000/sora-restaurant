@@ -138,6 +138,9 @@ Catalog toàn bộ page trong wiki. Đọc page này trước khi trả lời c�
 | `.specify/specs/K-02/` | 2026-12-15 | Màn KDS thẻ theo lượt gọi (wiki-note) |
 | `.specify/specs/S-03/` | 2026-12-15 | API sửa lượt gọi trước khi xác nhận (wiki-note) |
 | `.specify/specs/S-14/` | 2026-12-15 | Mở bàn thủ công (wiki-note) |
+| `.specify/specs/S-04/` | 2026-12-15 | UI sửa lượt gọi (wiki-note) |
+| `.specify/specs/K-03/` | 2026-12-15 | API chuyển món sang Sẵn sàng và hoàn tác (wiki-note) |
+| `.specify/specs/K-06/` | 2026-12-15 | Chế độ gộp món trên KDS (wiki-note) |
 | `.specify/specs/R-08/` | 2026-12-10 | Xuất CSV doanh thu (wiki-note, evidence) |
 | `.specify/specs/Q-06/` | 2026-12-10 | Màn sửa giá hàng loạt + xem trước (wiki-note) |
 | `.specify/specs/Q-03/` | 2026-12-10 | API đổi giá chung giữ/đè giá riêng (spec, plan, tasks, wiki-note, evidence) |
