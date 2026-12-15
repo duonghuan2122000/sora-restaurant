@@ -2,12 +2,12 @@ use laravel::prelude::*;
 
 use crate::http::handlers::{
     areas, auth, branch_hours, branch_item_overrides, branch_item_prices, branch_item_sold_out, branch_option_sold_out,
-    branch_settings, branches, brand, categories, item_option_groups, menu_item_status, menu_items, option_groups,
-    pricing, reports, service_batches, table_map, table_sessions, tables, uploads, users,
+    branch_settings, branches, brand, categories, item_option_groups, kitchen_items, menu_item_status, menu_items,
+    option_groups, pricing, reports, service_batches, table_map, table_sessions, tables, uploads, users,
 };
 use crate::http::middleware::branches::require_branch;
 use crate::http::middleware::menu_cache::bump_menu_cache;
-use crate::http::middleware::roles::{MANAGEMENT, OWNER, SERVICE, STAFF_ANY, require_roles};
+use crate::http::middleware::roles::{KITCHEN, MANAGEMENT, OWNER, SERVICE, STAFF_ANY, require_roles};
 
 /// Route nhóm `web` (có session + CSRF): đăng nhập bằng cookie session cho frontend tách riêng.
 pub fn routes(route: &mut Router) {
@@ -40,6 +40,14 @@ pub fn routes(route: &mut Router) {
             route.post("/branches/{branch}/sessions/{id}/close", table_sessions::close);
             route.post("/branches/{branch}/sessions/{id}/move", table_sessions::move_table);
             route.post("/branches/{branch}/sessions/{id}/merge", table_sessions::merge);
+        });
+
+    // Món cần làm theo trạm (K-01): Owner/Manager/Kitchen, đúng chi nhánh được giao.
+    route
+        .middleware(require_roles(KITCHEN))
+        .middleware(require_branch)
+        .group(|route| {
+            route.get("/branches/{branch}/kitchen/items", kitchen_items::index);
         });
 
     // Mở lại phiên bàn trong 10 phút (S-08): chỉ Manager/Owner.

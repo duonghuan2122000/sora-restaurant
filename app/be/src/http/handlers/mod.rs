@@ -13,6 +13,7 @@ pub mod customer_menu;
 pub mod customer_sessions;
 pub mod health;
 pub mod item_option_groups;
+pub mod kitchen_items;
 pub mod menu_item_status;
 pub mod menu_items;
 pub mod option_groups;
