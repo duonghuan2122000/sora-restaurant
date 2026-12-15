@@ -1,0 +1,176 @@
+<script setup lang="ts">
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { ApiError } from '@/lib/api'
+import {
+  fetchKitchenItems,
+  groupByBatch,
+  optionLabels,
+  STATION_LABELS,
+  waitMinutes,
+  type KdsCard,
+  type Station,
+} from '@/lib/kdsCards'
+import { Button } from '@/components/ui/button'
+import { useAuthStore } from '@/stores/auth'
+
+const auth = useAuthStore()
+const branchId = computed(() => auth.currentBranch?.id ?? null)
+// Bếp lấy trạm từ tài khoản (BE bỏ qua ?station); owner/manager bắt buộc chọn trạm.
+const isKitchen = computed(() => auth.user?.role === 'kitchen')
+const station = ref<Station>('kitchen')
+
+const cards = ref<KdsCard[]>([])
+const loading = ref(true)
+const error = ref('')
+const now = ref(Date.now())
+let timer: ReturnType<typeof setInterval> | undefined
+
+async function load(silent = false) {
+  if (branchId.value === null) {
+    loading.value = false
+    return
+  }
+  if (!silent) loading.value = true
+  error.value = ''
+  try {
+    cards.value = groupByBatch(
+      await fetchKitchenItems(branchId.value, isKitchen.value ? undefined : station.value),
+    )
+  } catch (e) {
+    error.value = e instanceof ApiError ? e.message : 'Đã có lỗi xảy ra, vui lòng thử lại.'
+  } finally {
+    loading.value = false
+  }
+}
+
+const time = (iso: string) =>
+  new Date(iso).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
+
+watch([branchId, station], () => void load())
+onMounted(() => {
+  void load()
+  // shortcut: thăm dò 30 giây một lần, đổi sang realtime khi làm RT-05.
+  timer = setInterval(() => {
+    now.value = Date.now()
+    void load(true)
+  }, 30000)
+})
+onBeforeUnmount(() => clearInterval(timer))
+</script>
+
+<template>
+  <div class="sora-kds-board">
+    <p v-if="branchId === null" data-testid="no-branch">Hãy chọn chi nhánh ở thanh trên.</p>
+    <template v-else>
+      <label v-if="!isKitchen" class="sora-kds-board__station">
+        Trạm
+        <select v-model="station" data-testid="station-select">
+          <option v-for="(label, key) in STATION_LABELS" :key="key" :value="key">{{ label }}</option>
+        </select>
+      </label>
+      <p v-if="loading" role="status">Đang tải…</p>
+      <div v-else-if="error" role="alert">
+        <p>{{ error }}</p>
+        <Button variant="outline" @click="load()">Thử lại</Button>
+      </div>
+      <p v-else-if="cards.length === 0" data-testid="empty">Không có món nào cần làm.</p>
+      <ul v-else class="sora-kds-board__grid">
+        <li v-for="c in cards" :key="c.batch_id" class="sora-kds-card" data-testid="kds-card">
+          <div class="sora-kds-card__head">
+            <strong class="sora-kds-card__table">{{ c.table_name }}</strong>
+            <span data-testid="card-time">{{ time(c.since) }}</span>
+            <span class="sora-kds-card__wait" data-testid="card-wait"
+              >{{ waitMinutes(c.since, now) }} phút</span
+            >
+          </div>
+          <p v-if="c.batch_note" class="sora-kds-card__note" data-testid="batch-note">
+            {{ c.batch_note }}
+          </p>
+          <ul class="sora-kds-card__items">
+            <li v-for="it in c.items" :key="it.id" data-testid="kds-item">
+              <span class="sora-kds-card__qty">{{ it.qty }} ×</span> {{ it.name }}
+              <span v-if="optionLabels(it.options).length" class="sora-kds-card__opts">
+                ({{ optionLabels(it.options).join(', ') }})
+              </span>
+              <p v-if="it.note" class="sora-kds-card__note" data-testid="item-note">{{ it.note }}</p>
+            </li>
+          </ul>
+        </li>
+      </ul>
+    </template>
+  </div>
+</template>
+
+<style scoped lang="scss">
+.sora-kds-board {
+  &__station {
+    display: inline-flex;
+    gap: 0.5rem;
+    align-items: center;
+    margin-bottom: 1rem;
+
+    select {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 0.375rem;
+      padding: 0.25rem 0.5rem;
+    }
+  }
+
+  &__grid {
+    display: grid;
+    gap: 1rem;
+    padding: 0;
+    list-style: none;
+    grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  }
+}
+
+.sora-kds-card {
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--card);
+
+  &__head {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    margin-bottom: 0.5rem;
+  }
+
+  &__table {
+    font-size: 1.75rem;
+  }
+
+  &__wait {
+    margin-left: auto;
+    font-weight: 700;
+  }
+
+  &__items {
+    display: grid;
+    gap: 0.5rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__qty {
+    font-weight: 700;
+  }
+
+  &__opts {
+    opacity: 0.8;
+  }
+
+  // Ghi chú tô nổi để bếp không bỏ sót.
+  &__note {
+    margin: 0.25rem 0;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.25rem;
+    background: #facc15;
+    color: #1c1917;
+    font-weight: 700;
+  }
+}
+</style>

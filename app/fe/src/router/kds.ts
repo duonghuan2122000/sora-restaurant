@@ -10,7 +10,7 @@ export const kdsRoutes: RouteRecordRaw[] = [
       {
         path: '',
         name: 'kds-home',
-        component: () => import('../views/placeholder/KdsHomeView.vue'),
+        component: () => import('../views/kds/KdsBoardView.vue'),
       },
     ],
   },
