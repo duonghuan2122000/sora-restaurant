@@ -2,7 +2,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { ApiError } from '@/lib/api'
 import { fetchTableMap, sittingText, STATE_LABEL, tableState, type MapArea, type MapTable } from '@/lib/tableMap'
-import { emptyTables, moveSession } from '@/lib/tableMove'
+import { emptyTables, mergeSession, mergeSources, moveSession } from '@/lib/tableMove'
 import { Button } from '@/components/ui/button'
 import { useAuthStore } from '@/stores/auth'
 
@@ -51,6 +51,30 @@ async function confirmMove() {
   }
 }
 
+const merging = ref<MapTable | null>(null)
+const sourceId = ref<number | null>(null)
+const mergeError = ref('')
+const sources = computed(() => (merging.value ? mergeSources(areas.value, merging.value) : []))
+
+function startMerge(t: MapTable) {
+  merging.value = t
+  sourceId.value = null
+  mergeError.value = ''
+}
+
+async function confirmMerge() {
+  const t = merging.value
+  const src = sources.value.find((x) => x.id === sourceId.value)
+  if (!t || t.session_id === null || !src || src.session_id === null || branchId.value === null) return
+  try {
+    await mergeSession(branchId.value, t.session_id, src.session_id)
+    merging.value = null
+    await load()
+  } catch (e) {
+    mergeError.value = e instanceof ApiError ? e.message : 'Đã có lỗi xảy ra, vui lòng thử lại.'
+  }
+}
+
 watch(branchId, () => void load())
 onMounted(load)
 </script>
@@ -85,6 +109,7 @@ onMounted(load)
               <span>{{ sittingText(t.seated_minutes) }}</span>
               <span>{{ `${t.items_count} món` }}</span>
               <Button size="sm" variant="outline" data-testid="move-btn" @click="startMove(t)">Chuyển bàn</Button>
+              <Button size="sm" variant="outline" data-testid="merge-btn" @click="startMerge(t)">Gộp bàn</Button>
             </template>
           </li>
         </ul>
@@ -99,6 +124,17 @@ onMounted(load)
         <p v-if="moveError" role="alert">{{ moveError }}</p>
         <Button :disabled="targetId === null" data-testid="move-confirm" @click="confirmMove">Xác nhận</Button>
         <Button variant="outline" @click="moving = null">Hủy</Button>
+      </div>
+      <div v-if="merging" role="dialog" aria-label="Gộp bàn" data-testid="merge-panel" class="sora-map__move">
+        <p>{{ `Gộp bàn khác vào ${merging.name} (bàn nguồn sẽ trống):` }}</p>
+        <p v-if="sources.length === 0">Không có bàn nào khác đang có khách.</p>
+        <select v-else v-model="sourceId" aria-label="Bàn nguồn" data-testid="merge-source">
+          <option :value="null" disabled>Chọn bàn</option>
+          <option v-for="x in sources" :key="x.id" :value="x.id">{{ x.name }}</option>
+        </select>
+        <p v-if="mergeError" role="alert">{{ mergeError }}</p>
+        <Button :disabled="sourceId === null" data-testid="merge-confirm" @click="confirmMerge">Xác nhận</Button>
+        <Button variant="outline" @click="merging = null">Hủy</Button>
       </div>
     </template>
   </div>

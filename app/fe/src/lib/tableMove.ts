@@ -12,3 +12,14 @@ export const moveSession = (branchId: number, sessionId: number, tableId: number
 /** Bàn đích hợp lệ: chỉ bàn trống (server vẫn kiểm tra lại). */
 export const emptyTables = (areas: MapArea[]): MapTable[] =>
   areas.flatMap((a) => a.tables.filter((t) => t.status === 'empty'))
+
+/** Gộp phiên nguồn vào phiên ĐÍCH (S-18): 422 `source_session_id` khi trùng/khác chi nhánh, 409 `session_closed`. */
+export const mergeSession = (branchId: number, targetSessionId: number, sourceSessionId: number) =>
+  web<unknown>(`/branches/${branchId}/sessions/${targetSessionId}/merge`, {
+    method: 'POST',
+    body: JSON.stringify({ source_session_id: sourceSessionId }),
+  })
+
+/** Bàn nguồn hợp lệ: bàn đang có phiên, khác bàn đích. */
+export const mergeSources = (areas: MapArea[], target: MapTable): MapTable[] =>
+  areas.flatMap((a) => a.tables.filter((t) => t.session_id !== null && t.id !== target.id))
