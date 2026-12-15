@@ -45,6 +45,18 @@ describe('lib/kdsCards', () => {
   })
 })
 
+describe('mergeItems', () => {
+  it('gộp cùng tên + tùy chọn + ghi chú, tách khi khác', () => {
+    const m = lib.mergeItems([
+      item(1, 7, 'B1', { qty: 3 }),
+      item(2, 8, 'B2', { qty: 4 }),
+      item(3, 8, 'B2', { qty: 1, note: 'không hành' }),
+      item(4, 8, 'B2', { qty: 1, options: ['Chín'] }),
+    ])
+    expect(m.map((x) => [x.qty, x.tables])).toEqual([[7, ['B1', 'B2']], [1, ['B2']], [1, ['B2']]])
+  })
+})
+
 describe('KdsBoardView', () => {
   beforeEach(() => vi.clearAllMocks())
 
@@ -86,5 +98,11 @@ describe('KdsBoardView', () => {
     const w = mount(KdsBoardView)
     await flushPromises()
     expect(w.find('[role="alert"]').exists()).toBe(true)
+  })
+
+  it('bật Gộp món hiện "Phở bò × 7"', async () => {
+    const w = await mountView([item(1, 7, 'B1', { qty: 3 }), item(2, 8, 'B2', { qty: 4 })])
+    await w.find('[data-testid="merge-toggle"]').setValue(true)
+    expect(w.find('[data-testid="merged-item"]').text()).toContain('Phở bò × 7')
   })
 })

@@ -4,6 +4,7 @@ import { ApiError } from '@/lib/api'
 import {
   fetchKitchenItems,
   groupByBatch,
+  mergeItems,
   optionLabels,
   STATION_LABELS,
   waitMinutes,
@@ -20,6 +21,8 @@ const isKitchen = computed(() => auth.user?.role === 'kitchen')
 const station = ref<Station>('kitchen')
 
 const cards = ref<KdsCard[]>([])
+const merged = ref(false)
+const mergedItems = computed(() => mergeItems(cards.value.flatMap((c) => c.items)))
 const loading = ref(true)
 const error = ref('')
 const now = ref(Date.now())
@@ -68,12 +71,23 @@ onBeforeUnmount(() => clearInterval(timer))
           <option v-for="(label, key) in STATION_LABELS" :key="key" :value="key">{{ label }}</option>
         </select>
       </label>
+      <label class="sora-kds-board__station">
+        <input v-model="merged" type="checkbox" data-testid="merge-toggle" /> Gộp món
+      </label>
       <p v-if="loading" role="status">Đang tải…</p>
       <div v-else-if="error" role="alert">
         <p>{{ error }}</p>
         <Button variant="outline" @click="load()">Thử lại</Button>
       </div>
       <p v-else-if="cards.length === 0" data-testid="empty">Không có món nào cần làm.</p>
+      <ul v-else-if="merged" class="sora-kds-card__items" data-testid="merged-list">
+        <li v-for="(m, i) in mergedItems" :key="i" data-testid="merged-item">
+          <span class="sora-kds-card__qty">{{ m.name }} × {{ m.qty }}</span>
+          <span v-if="m.options.length" class="sora-kds-card__opts"> ({{ m.options.join(', ') }})</span>
+          <span class="sora-kds-card__opts"> — {{ m.tables.join(', ') }}</span>
+          <p v-if="m.note" class="sora-kds-card__note">{{ m.note }}</p>
+        </li>
+      </ul>
       <ul v-else class="sora-kds-board__grid">
         <li v-for="c in cards" :key="c.batch_id" class="sora-kds-card" data-testid="kds-card">
           <div class="sora-kds-card__head">
