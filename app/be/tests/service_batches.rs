@@ -153,3 +153,72 @@ async fn bep_khong_duoc_xac_nhan(app: Application) {
     let (s, _) = login(&app, "kitchen", &[branch]).await;
     assert_eq!(confirm(&app, &s, branch, batch).await.status().as_u16(), 403);
 }
+
+async fn patch(app: &Application, s: &TestResponse, branch: i64, batch: i64, body: serde_json::Value) -> TestResponse {
+    app.patch(format!("/branches/{branch}/order-batches/{batch}"))
+        .with_cookies_from(s)
+        .header("Accept", "application/json")
+        .json(body)
+        .await
+}
+
+#[laravel::test]
+async fn sua_luot_cho_xac_nhan_bot_mon_sua_ghi_chu(app: Application) {
+    let (branch, batch, _) = fixture("s03-a").await;
+    let (s, _) = login(&app, "staff", &[branch]).await;
+    let item = db::query!("SELECT id FROM order_items WHERE batch_id = {batch}")
+        .scalar::<i64>()
+        .await
+        .unwrap()
+        .unwrap();
+    // Tăng số lượng bị từ chối.
+    let r = patch(&app, &s, branch, batch, json!({"items": [{"id": item, "qty": 3}]})).await;
+    assert_eq!(r.status().as_u16(), 422);
+    // Bớt 2 → 1 và sửa ghi chú.
+    let r = patch(
+        &app,
+        &s,
+        branch,
+        batch,
+        json!({"note": " ít cay ", "items": [{"id": item, "qty": 1, "note": "không hành"}]}),
+    )
+    .await;
+    r.assert_ok();
+    assert_eq!(r.json()["items"][0]["qty"], 1);
+    assert_eq!(r.json()["items"][0]["line_total"], 1000);
+    assert_eq!(r.json()["note"], "ít cay");
+    // Bỏ hết món → 422 và không đổi gì.
+    let r = patch(&app, &s, branch, batch, json!({"items": [{"id": item, "qty": 0}]})).await;
+    assert_eq!(r.status().as_u16(), 422);
+    let q = db::query!("SELECT qty FROM order_items WHERE id = {item}")
+        .scalar::<i64>()
+        .await
+        .unwrap();
+    assert_eq!(q, Some(1));
+    // Đã xác nhận → 409.
+    confirm(&app, &s, branch, batch).await.assert_ok();
+    let r = patch(&app, &s, branch, batch, json!({"note": "x"})).await;
+    assert_eq!(r.status().as_u16(), 409);
+}
+
+#[laravel::test]
+async fn bep_va_chi_nhanh_khac_khong_sua_duoc_luot(app: Application) {
+    let (branch, batch, _) = fixture("s03-b").await;
+    let other = fixture("s03-c").await.0;
+    let (k, _) = login(&app, "kitchen", &[branch]).await;
+    assert_eq!(
+        patch(&app, &k, branch, batch, json!({"note": "x"}))
+            .await
+            .status()
+            .as_u16(),
+        403
+    );
+    let (s, _) = login(&app, "staff", &[other]).await;
+    assert_eq!(
+        patch(&app, &s, branch, batch, json!({"note": "x"}))
+            .await
+            .status()
+            .as_u16(),
+        403
+    );
+}

@@ -34,6 +34,7 @@ pub fn routes(route: &mut Router) {
                 "/branches/{branch}/order-batches/{id}/confirm",
                 service_batches::confirm,
             );
+            route.patch("/branches/{branch}/order-batches/{id}", service_batches::update);
             // Phiên bàn + đóng bàn (S-07).
             route.get("/branches/{branch}/table-map", table_map::index);
             route.get("/branches/{branch}/sessions", table_sessions::index);

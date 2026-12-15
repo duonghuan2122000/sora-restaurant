@@ -3,6 +3,7 @@
 use laravel::auth::Authenticated;
 use laravel::db;
 use laravel::prelude::*;
+use laravel::validation::InvalidInput;
 use serde::{Deserialize, Serialize};
 
 use crate::http::error::ApiError;
@@ -135,4 +136,131 @@ pub async fn confirm(
         confirmed_by: user.id,
         items_cooking,
     }))
+}
+
+#[derive(Serialize)]
+pub struct EditedItem {
+    id: i64,
+    qty: i64,
+    note: Option<String>,
+    line_total: i64,
+}
+
+#[derive(Serialize)]
+pub struct EditedBatch {
+    id: i64,
+    note: Option<String>,
+    items: Vec<EditedItem>,
+}
+
+/// Ghi chú rỗng/toàn khoảng trắng → NULL.
+fn clean_note(v: &serde_json::Value) -> Option<String> {
+    v.as_str().map(str::trim).filter(|s| !s.is_empty()).map(String::from)
+}
+
+/// PATCH /branches/{branch}/order-batches/{id} — sửa lượt chờ xác nhận (S-03).
+/// Body: `{"note"?: string|null, "items"?: [{"id": N, "qty"?: N, "note"?: string|null}]}`; `qty` chỉ được giảm (0 = bỏ món),
+/// không thể bỏ hết món. 404 | 409 `batch_not_pending` | `session_closed` | 422 `items.*`/`note`.
+pub async fn update(
+    Params(BranchParam { branch }): Params<BranchParam>,
+    Params(BatchParam { id }): Params<BatchParam>,
+    Json(body): Json<serde_json::Value>,
+) -> laravel::Result<Json<EditedBatch>> {
+    let invalid = |f: &str, m: &str| laravel::Error::new(422, InvalidInput::new().with(f, m));
+    let edits = match body.get("items") {
+        None | Some(serde_json::Value::Null) => &Vec::new(),
+        Some(v) => v
+            .as_array()
+            .ok_or_else(|| invalid("items", "Danh sách món không hợp lệ."))?,
+    };
+    if let Some(n) = body.get("note")
+        && !n.is_null()
+        && n.as_str().is_none_or(|s| s.chars().count() > 500)
+    {
+        return Err(invalid("note", "Ghi chú tối đa 500 ký tự."));
+    }
+
+    let out = db::transaction(async |_tx| {
+        let row = db::query!(
+            "SELECT b.status, s.status AS session_status FROM order_batches b \
+             JOIN table_sessions s ON s.id = b.session_id \
+             WHERE b.id = {id} AND s.branch_id = {branch} FOR UPDATE"
+        )
+        .select_one()
+        .await?;
+        let Some(row) = row else {
+            return laravel::Result::Err(ApiError::not_found("Không tìm thấy lượt gọi."));
+        };
+        if row.try_get::<String>("status")? != "pending" {
+            return Err(ApiError::abort(409, "batch_not_pending", "Lượt gọi đã được xác nhận."));
+        }
+        if row.try_get::<String>("session_status")? != "open" {
+            return Err(ApiError::abort(409, "session_closed", "Phiên bàn đã đóng."));
+        }
+        if let Some(n) = body.get("note") {
+            let note = clean_note(n);
+            db::query!("UPDATE order_batches SET note = {note}, updated_at = NOW() WHERE id = {id}")
+                .update()
+                .await?;
+        }
+        for (i, e) in edits.iter().enumerate() {
+            let f = format!("items.{i}");
+            let item_id = e
+                .get("id")
+                .and_then(|v| v.as_i64())
+                .ok_or_else(|| invalid(&f, "Thiếu mã món."))?;
+            let Some(cur) = db::query!(
+                "SELECT qty, unit_price_snapshot FROM order_items WHERE id = {item_id} AND batch_id = {id} AND status = 'pending'"
+            )
+            .select_one()
+            .await?
+            else {
+                return Err(invalid(&f, "Món không thuộc lượt gọi này."));
+            };
+            let (old, price): (i64, i64) = (cur.try_get("qty")?, cur.try_get("unit_price_snapshot")?);
+            if let Some(q) = e.get("qty") {
+                let q = q.as_i64().filter(|q| (0..=old).contains(q));
+                let Some(q) = q else {
+                    return Err(invalid(&f, "Số lượng chỉ được giảm (0 để bỏ món)."));
+                };
+                if q == 0 {
+                    db::query!("DELETE FROM order_items WHERE id = {item_id}").delete().await?;
+                    continue;
+                }
+                let total = q * price;
+                db::query!("UPDATE order_items SET qty = {q}, line_total = {total}, updated_at = NOW() WHERE id = {item_id}")
+                    .update()
+                    .await?;
+            }
+            if let Some(n) = e.get("note") {
+                let note = clean_note(n);
+                db::query!("UPDATE order_items SET note = {note}, updated_at = NOW() WHERE id = {item_id}")
+                    .update()
+                    .await?;
+            }
+        }
+        let rows = db::query!("SELECT id, qty, note, line_total FROM order_items WHERE batch_id = {id} ORDER BY id")
+            .select()
+            .await?;
+        if rows.is_empty() {
+            return Err(invalid("items", "Không thể bỏ hết món; hãy hủy món."));
+        }
+        let items = rows
+            .iter()
+            .map(|r| {
+                Ok(EditedItem {
+                    id: r.try_get("id")?,
+                    qty: r.try_get("qty")?,
+                    note: r.try_get("note")?,
+                    line_total: r.try_get("line_total")?,
+                })
+            })
+            .collect::<laravel::Result<Vec<_>>>()?;
+        let note = db::query!("SELECT note FROM order_batches WHERE id = {id}")
+            .scalar::<String>()
+            .await?;
+        laravel::Result::Ok(EditedBatch { id, note, items })
+    })
+    .await?;
+    Ok(Json(out))
 }
