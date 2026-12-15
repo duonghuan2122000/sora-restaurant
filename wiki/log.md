@@ -299,3 +299,8 @@ Cập nhật: `trang-thai-code.md`, `index.md`, `docs/lo-trinh.md`.
 - **S-19**: UI gộp bàn (FE), PR #196, khớp hợp đồng S-18.
 - **S-20**: job phiên mở quá lâu (BE), PR #197.
 - **K-01**: API món cần làm theo trạm (BE), PR #198.
+
+## 2026-12-15 — Batch K-02, S-03, S-14
+- **K-02**: màn KDS thẻ theo lượt gọi (FE), PR #200.
+- **S-03**: API sửa lượt gọi trước khi xác nhận (BE), PR #202.
+- **S-14**: mở bàn thủ công (BE+FE), PR #201.
