@@ -318,3 +318,8 @@ Cập nhật: `trang-thai-code.md`, `index.md`, `docs/lo-trinh.md`.
 - **B-11**: xác minh T007 thật với Docker Kiri + trình duyệt (logo lên Garage, hiển thị qua web endpoint 3902), PR #213.
 - **C-16**: áp dụng món mới cho tất cả/một số chi nhánh (BE `branch_ids` + FE), PR #215.
 - **D-09**: QR chung chi nhánh chỉ xem menu — API công khai, trang `/m/b/:branchCode`, nút tải QR chi nhánh, PR #214.
+
+## 2026-12-19 — Batch E-09, H-08, S-05
+- **E-09**: khung giờ bán riêng chi nhánh (BE API + FE), PR #219.
+- **H-08**: khách tự hủy món Chờ xác nhận (BE API + nút FE), PR #218.
+- **S-05**: API hủy món phía nhân viên (BE, BR-09), PR #217.

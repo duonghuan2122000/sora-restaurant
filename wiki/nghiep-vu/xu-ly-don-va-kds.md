@@ -18,6 +18,11 @@ Chờ xác nhận --[khách/NV hủy]--> Đã hủy
 Đang làm --[NV hủy, ghi lý do]--> Đã hủy
 ```
 
+### Hủy món (H-08, S-05)
+
+- **Khách tự hủy (H-08)**: `POST /api/customer/sessions/{token}/items/{id}/cancel` — chỉ khi phiên `open`, cả lượt gọi và món đều `pending`; ghi `cancel_reason = "Khách tự hủy"`, `cancelled_by = NULL`, audit `order_item.cancel`, khóa dòng `FOR UPDATE`. Lỗi 404 `invalid_session_token`/`item_not_found`, 409 `session_closed`/`item_not_cancellable`. FE: nút **Hủy** cho món Chờ xác nhận ở trang "Đơn của bàn" (`OrdersView.vue`, `cancelOrderItem`), bấm là hủy ngay.
+- **Nhân viên hủy (S-05)**: `POST /branches/{branch}/order-items/{id}/cancel` (nhóm `SERVICE` + `require_branch`; Kitchen 403), body tùy chọn `{"reason"?: string}` (trim, ≤ 500 ký tự). Món `pending`: Owner/Manager/Staff hủy được, lý do không bắt buộc. Món `cooking`: chỉ Owner/Manager, bắt buộc lý do (thiếu → 422 `errors.reason`, Staff → 403 `forbidden`) — BR-09. Món `ready`/`served`/`cancelled` → 409 `item_not_cancellable`; phiên đóng → 409 `session_closed`; khác chi nhánh/không tồn tại → 404 `not_found`. Ghi `status='cancelled'`, `cancel_reason`, `cancelled_by`, `cancelled_at`, audit `order_item.cancel`. Lý do là văn bản tự do (UI S-06 gợi ý lựa chọn BR-09); hủy theo từng dòng món, không có API hủy cả lượt.
+
 **Phiên bàn** (`table_sessions.status`):
 ```
 Đang mở --[NV đóng bàn khi khách về]--> Đã đóng

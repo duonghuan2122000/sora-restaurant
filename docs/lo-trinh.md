@@ -184,7 +184,7 @@ Phần lớn độc lập với nhau, làn nào cũng bắt đầu được ngay
 | ✅ E-06 | Màn báo hết món nhanh (công tắc Đang bán / Tạm hết) | FE | 3 | E-05 (hđ) | Dùng nhanh trên điện thoại |
 | ✅ E-07 | Migration `branch_option_overrides` + API hết tùy chọn | BE | 2 | C-09, E-01 | |
 | ✅ E-08 | Hết tùy chọn trong màn báo hết món | FE | 2 | E-06, E-07 (hđ) | |
-| E-09 | Khung giờ bán riêng chi nhánh: API + UI | BE+FE | 3 | E-02 | |
+| ✅ E-09 | Khung giờ bán riêng chi nhánh: API + UI | BE+FE | 3 | E-02 | |
 | ✅ E-10 | Truy vấn menu hiệu lực của chi nhánh | BE | 3 | E-03, E-05, C-11 | Giá = `COALESCE(override.price, price)`; bỏ món tắt/ẩn; test nhiều trường hợp |
 | ✅ E-11 | Endpoint menu khách + cache theo chi nhánh + xóa cache khi đổi | BE | 3 | E-10 | Hợp đồng type `menu.ts` chốt ở đây |
 | ✅ E-12 | "Tự mở bán lại đầu ngày mai": cờ + job | BE+FE | 3 | E-05 | Chạy theo giờ VN, có test |
@@ -224,7 +224,7 @@ F-04…F-12 làm được bằng dữ liệu giả ngay khi hợp đồng của 
 | ✅ H-05 | Xử lý lỗi hết món / đổi giá khi gửi | FE | 3 | H-04 | Bỏ món hết, đồng ý giá mới rồi gửi lại |
 | ✅ H-06 | API đơn của bàn (mọi lượt gọi trong phiên) | BE | 2 | H-01 | |
 | ✅ H-07 | Trang "Đơn của bàn" | FE | 3 | H-06 (hđ) | Trạng thái từng món; tổng tham khảo không tính món hủy |
-| H-08 | Khách tự hủy món Chờ xác nhận: API + nút | BE+FE | 2 | H-07 | Từ Đang làm trở đi bị chặn |
+| ✅ H-08 | Khách tự hủy món Chờ xác nhận: API + nút | BE+FE | 2 | H-07 | Từ Đang làm trở đi bị chặn |
 | ✅ H-09 | Trang "Cảm ơn quý khách" khi phiên đã đóng | FE | 1 | H-07, S-09 | BR-06 |
 
 ### Làn S — Nhân viên phục vụ · Bảng: `table_sessions` (đóng/chuyển/gộp)
@@ -235,7 +235,7 @@ F-04…F-12 làm được bằng dữ liệu giả ngay khi hợp đồng của 
 | ✅ S-02 | Màn lượt gọi chờ xác nhận | FE | 3 | S-01 (hđ), N-17 | |
 | ✅ S-03 | API sửa lượt gọi trước khi xác nhận (bớt món, sửa ghi chú) | BE | 2 | S-01 | |
 | ✅ S-04 | UI sửa lượt gọi | FE | 2 | S-02, S-03 (hđ) | |
-| S-05 | API hủy món | BE | 2 | S-01, N-10 | NV hủy món chờ; món đang làm chỉ Manager/Owner, bắt buộc lý do (BR-09); ghi nhật ký |
+| ✅ S-05 | API hủy món | BE | 2 | S-01, N-10 | NV hủy món chờ; món đang làm chỉ Manager/Owner, bắt buộc lý do (BR-09); ghi nhật ký |
 | S-06 | UI hủy món + chọn lý do | FE | 2 | S-02, S-05 (hđ) | |
 | ✅ S-07 | API đóng bàn | BE | 2 | S-01 | Cảnh báo khi còn món Chờ xác nhận/Đang làm; ghi nhật ký |
 | ✅ S-08 | API mở lại phiên trong 10 phút | BE | 2 | S-07 | Chỉ Manager/Owner; ghi nhật ký |
@@ -464,7 +464,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [x] `E-06` — Màn báo hết món nhanh (công tắc Đang bán / Tạm hết)
 - [x] `E-07` — Migration `branch_option_overrides` + API hết tùy chọn
 - [x] `E-08` — Hết tùy chọn trong màn báo hết món
-- [ ] `E-09` — Khung giờ bán riêng chi nhánh: API + UI
+- [x] `E-09` — Khung giờ bán riêng chi nhánh: API + UI
 - [x] `E-10` — Truy vấn menu hiệu lực của chi nhánh
 - [x] `E-11` — Endpoint menu khách + cache theo chi nhánh + xóa cache khi đổi
 - [x] `E-12` — "Tự mở bán lại đầu ngày mai": cờ + job
@@ -496,7 +496,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [x] `H-05` — Xử lý lỗi hết món / đổi giá khi gửi
 - [x] `H-06` — API đơn của bàn (mọi lượt gọi trong phiên)
 - [x] `H-07` — Trang "Đơn của bàn"
-- [ ] `H-08` — Khách tự hủy món Chờ xác nhận: API + nút
+- [x] `H-08` — Khách tự hủy món Chờ xác nhận: API + nút
 - [x] `H-09` — Trang "Cảm ơn quý khách" khi phiên đã đóng
 
 ### Làn S — Nhân viên phục vụ
@@ -505,7 +505,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [x] `S-02` — Màn lượt gọi chờ xác nhận
 - [x] `S-03` — API sửa lượt gọi trước khi xác nhận (bớt món, sửa ghi chú)
 - [x] `S-04` — UI sửa lượt gọi
-- [ ] `S-05` — API hủy món
+- [x] `S-05` — API hủy món
 - [ ] `S-06` — UI hủy món + chọn lý do
 - [x] `S-07` — API đóng bàn
 - [x] `S-08` — API mở lại phiên trong 10 phút

@@ -56,5 +56,7 @@ Tối đa **50 dòng và 99 phần/dòng** mỗi lượt gọi (BR-17); vượt 
 ## Xem đơn của bàn (H-06)
 `GET /api/customer/sessions/{token}/orders`: mọi lượt gọi trong phiên, món kèm snapshot và trạng thái; tổng tham khảo không tính món hủy. Chỉ định danh qua token phiên.
 
+**Tự hủy món Chờ xác nhận (H-08)**: `POST /api/customer/sessions/{token}/items/{id}/cancel` — chỉ khi phiên `open`, lượt gọi `pending` và món `pending`; ghi `cancel_reason = "Khách tự hủy"` + audit, không đổi trạng thái lượt gọi. Từ Đang làm trở đi bị chặn (409 `item_not_cancellable`; 404 `invalid_session_token`/`item_not_found`, 409 `session_closed`). FE: nút **Hủy** cho món Chờ xác nhận ở `/m/orders` (`OrdersView.vue`), tải lại danh sách/tổng sau khi hủy. Chi tiết: [[xu-ly-don-va-kds]].
+
 ## Liên quan
 [[xu-ly-don-va-kds]] (vòng đời trạng thái món sau khi gửi) · [[ban-va-qr]] (token QR, phiên bàn) · [[quet-qr-mo-phien]] (API quét QR, F-02) · [[goi-nhan-vien]] (API G-01) · [[quy-tac-nghiep-vu]] (BR-01…BR-08, BR-12, BR-17) · [[thoi-gian-thuc]] (kênh `session.{token}`, `branch.{id}.menu`)
