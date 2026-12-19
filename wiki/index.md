@@ -159,3 +159,6 @@ Catalog toàn bộ page trong wiki. Đọc page này trước khi trả lời c�
 | `.specify/specs/K-04/` | 2026-12-19 | Chuyển trạng thái món/thẻ + Hoàn tác 10 giây trên KDS (wiki-note, evidence) |
 | `.specify/specs/K-05/` | 2026-12-19 | Thẻ KDS quá ngưỡng đổi màu (wiki-note, evidence) |
 | `.specify/specs/G-03/` | 2026-12-19 | API + UI nhân viên xử lý yêu cầu gọi nhân viên (wiki-note, evidence) |
+| `.specify/specs/RT-04/` | 2026-12-19 | Sự kiện lượt gọi mới → màn nhân viên (wiki-note, evidence) |
+| `.specify/specs/RT-05/` | 2026-12-19 | Sự kiện đã xác nhận / hủy món → KDS (wiki-note, evidence) |
+| `.specify/specs/RT-06/` | 2026-12-19 | Kênh `session.{token}`: trạng thái món (wiki-note, evidence) |

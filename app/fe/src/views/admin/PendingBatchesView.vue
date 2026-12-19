@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { ApiError } from '@/lib/api'
 import {
   cancelItem,
@@ -12,10 +12,14 @@ import {
 } from '@/lib/serviceBatches'
 import { Button } from '@/components/ui/button'
 import CancelItemDialog from '@/components/admin/CancelItemDialog.vue'
+import ConnectionBanner from '@/components/ConnectionBanner.vue'
+import { useEcho } from '@/composables/useEcho'
+import { useResyncOnReconnect } from '@/composables/useResyncOnReconnect'
 import { useAuthStore } from '@/stores/auth'
 
 const auth = useAuthStore()
 const branchId = computed(() => auth.currentBranch?.id ?? null)
+const { echo } = useEcho()
 
 const batches = ref<PendingBatch[]>([])
 const loading = ref(true)
@@ -26,19 +30,19 @@ const busyId = ref<number | null>(null)
 const generic = (e: unknown) =>
   e instanceof ApiError ? e.message : 'Đã có lỗi xảy ra, vui lòng thử lại.'
 
-async function load() {
+async function load(silent = false) {
   if (branchId.value === null) {
     loading.value = false
     return
   }
-  loading.value = true
+  if (!silent) loading.value = true
   error.value = ''
   try {
     batches.value = (await fetchPendingBatches(branchId.value)).filter((b) => b.items.length > 0)
   } catch (e) {
     error.value = generic(e)
   } finally {
-    loading.value = false
+    if (!silent) loading.value = false
   }
 }
 
@@ -175,12 +179,39 @@ async function confirmCancel(reason: string | null) {
   }
 }
 
-watch(branchId, () => void load())
-onMounted(load)
+// RT-04: nghe lượt gọi mới của chi nhánh đang làm việc → tải lại danh sách chờ xác nhận.
+let channel: ReturnType<typeof echo.private> | null = null
+
+function unsubscribeBranch() {
+  if (!channel) return
+  echo.leaveChannel(channel.name)
+  channel = null
+}
+
+function subscribeBranch(id: number | null) {
+  unsubscribeBranch()
+  if (id === null) return
+  channel = echo.private(`branch.${id}.service`)
+  // Dấu "." đầu bắt buộc vì backend phát tên sự kiện có dấu chấm (`order.batch.created`), không có namespace.
+  channel.listen('.order.batch.created', () => void load(true))
+}
+
+// BR-12 (RT-12): nối lại sau khi mất kết nối thì tải lại danh sách.
+useResyncOnReconnect(() => void load(true))
+onBeforeUnmount(unsubscribeBranch)
+watch(
+  branchId,
+  (id) => {
+    subscribeBranch(id)
+    void load()
+  },
+  { immediate: true },
+)
 </script>
 
 <template>
   <div class="sora-batches">
+    <ConnectionBanner />
     <p v-if="branchId === null" data-testid="no-branch">Hãy chọn chi nhánh ở thanh trên.</p>
     <template v-else>
       <p v-if="problem" role="alert" data-testid="problem">{{ problem }}</p>

@@ -11,7 +11,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::json;
 
 use crate::audit::{self, AuditEntry};
-use crate::events::OrderItemStatusChanged;
+use crate::events::{OrderBatchCreated, OrderItemStatusChanged};
 use crate::http::error::ApiError;
 use crate::http::middleware::branches::BranchParam;
 use crate::services::cart::{CartLine, LineError, price_cart};
@@ -402,21 +402,54 @@ async fn create_batch(
     Ok(created.map(|id| (id, batch_status.to_owned())))
 }
 
+/// RT-04: phát sự kiện lượt gọi mới chờ xác nhận tới màn nhân viên của chi nhánh (`branch.{id}.service`).
+async fn broadcast_new_batch(batch_id: i64, session_id: i64, branch_id: i64) -> laravel::Result<()> {
+    let row = db::query!(
+        "SELECT b.source, t.name AS table_name FROM order_batches b \
+         JOIN table_sessions s ON s.id = b.session_id JOIN tables t ON t.id = s.table_id \
+         WHERE b.id = {batch_id}"
+    )
+    .select_one()
+    .await?;
+    let Some(row) = row else {
+        return Ok(());
+    };
+    OrderBatchCreated {
+        batch_id,
+        session_id,
+        table_name: row.try_get("table_name")?,
+        source: row.try_get("source")?,
+        branch_id,
+    }
+    .dispatch()
+    .await
+}
+
 /// Trả kết quả tạo lượt gọi; nếu insert lượt trùng khóa do gửi đồng thời thì tra lại và trả bản ghi đã có.
 async fn finish_create(
     session_id: i64,
+    branch_id: i64,
     key: &str,
     created: Option<(i64, String)>,
 ) -> laravel::Result<(StatusCode, Json<CreatedOrder>)> {
     match created {
-        Some((id, status)) => Ok((
-            StatusCode::CREATED,
-            Json(CreatedOrder {
-                id,
-                status,
-                replayed: false,
-            }),
-        )),
+        Some((id, status)) => {
+            // Chỉ lượt chờ xác nhận mới báo màn nhân viên; lượt tự động xác nhận không nằm ở danh sách chờ.
+            if status == "pending"
+                && let Err(error) = broadcast_new_batch(id, session_id, branch_id).await
+            {
+                // Lượt gọi đã tạo xong: lỗi Reverb chỉ ghi nhận, không làm khách gửi đơn thất bại.
+                laravel::report(error);
+            }
+            Ok((
+                StatusCode::CREATED,
+                Json(CreatedOrder {
+                    id,
+                    status,
+                    replayed: false,
+                }),
+            ))
+        }
         None => match find_by_key(key).await? {
             Some((id, owner)) if owner == session_id => replay(id).await,
             _ => Err(ApiError::conflict("Khóa gửi đã được dùng, hãy thử lại.")),
@@ -476,7 +509,7 @@ pub async fn create(
     }
 
     let created = create_batch(session_id, branch_id, "guest", auto_confirm, &form).await?;
-    finish_create(session_id, &key, created).await
+    finish_create(session_id, branch_id, &key, created).await
 }
 
 /// POST /branches/{branch}/sessions/{id}/orders — nhân viên thêm món hộ khách (S-15), `source = staff`.
@@ -516,5 +549,5 @@ pub async fn staff_create(
         .await?
         .unwrap_or(false);
     let created = create_batch(id, branch_id, "staff", auto_confirm, &form).await?;
-    finish_create(id, &key, created).await
+    finish_create(id, branch_id, &key, created).await
 }

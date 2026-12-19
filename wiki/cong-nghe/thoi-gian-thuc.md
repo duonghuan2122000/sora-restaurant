@@ -1,8 +1,8 @@
 ---
 title: Thời gian thực (Broadcasting + Reverb)
-date: 2026-12-06
-tags: [cong-nghe, realtime, reverb, broadcasting, rt-01]
-sources: [docs/yeu-cau-phi-chuc-nang.md#14-thời-gian-thực-bằng-broadcasting--reverb, app/be/src/routes/channels.rs, .specify/specs/N-03/, .specify/specs/N-04/, .specify/specs/N-05/, .specify/specs/RT-01/wiki-note.md]
+date: 2026-12-19
+tags: [cong-nghe, realtime, reverb, broadcasting, rt-01, rt-04, rt-05, rt-06]
+sources: [docs/yeu-cau-phi-chuc-nang.md#14-thời-gian-thực-bằng-broadcasting--reverb, app/be/src/routes/channels.rs, app/be/src/events.rs, .specify/specs/N-03/, .specify/specs/N-04/, .specify/specs/N-05/, .specify/specs/RT-01/wiki-note.md, .specify/specs/RT-04/wiki-note.md, .specify/specs/RT-05/wiki-note.md, .specify/specs/RT-06/wiki-note.md]
 ---
 
 # Thời gian thực (Broadcasting + Reverb)
@@ -15,10 +15,10 @@ Backend phát sự kiện qua queue tới Reverb; Reverb giữ kết nối WebSo
 
 | Kênh | Loại | Ai nghe | Sự kiện |
 | --- | --- | --- | --- |
-| `branch.{id}.service` | private | Staff, Manager của chi nhánh | Lượt gọi mới, gọi nhân viên, món sẵn sàng |
-| `branch.{id}.kitchen` | private | Kitchen của chi nhánh | Lượt gọi đã xác nhận, hủy món |
-| `branch.{id}.menu` | public | Khách đang xem menu chi nhánh | Món hết, đổi giá |
-| `session.{token}` | public, tên kênh chứa token phiên | Khách tại bàn | Trạng thái món, đóng bàn |
+| `branch.{id}.service` | private | Staff, Manager của chi nhánh | Lượt gọi mới (`order.batch.created`, RT-04); gọi nhân viên, món sẵn sàng (RT-11) |
+| `branch.{id}.kitchen` | private | Kitchen của chi nhánh | Lượt gọi đã xác nhận (`OrderBatchConfirmed`), hủy món (`OrderItemCancelled`) — RT-05 |
+| `branch.{id}.menu` | public | Khách đang xem menu chi nhánh | Món hết, đổi giá (RT-08) |
+| `session.{token}` | public, tên kênh chứa token phiên | Khách tại bàn | Trạng thái món (`OrderItemStatusChanged`, RT-06); đóng/chuyển bàn (RT-07) |
 | `user.{id}` | private | Từng người dùng | Thông báo cá nhân (duyệt món, giá chung thay đổi) |
 
 - Kênh private được ủy quyền trong `src/routes/channels.rs` theo vai trò và chi nhánh được giao; kênh không đăng ký thì không ai nghe được.
@@ -63,7 +63,14 @@ Backend phát sự kiện qua queue tới Reverb; Reverb giữ kết nối WebSo
 - Còn lại: gắn sự kiện thật vào 2 kênh này (RT-04/RT-05).
 
 ## Trạng thái code hiện tại
-`app/be/src/routes/channels.rs` có 2 kênh nghiệp vụ thật (RT-01: `branch.{id}.service`, `branch.{id}.kitchen`) cạnh 2 kênh thử N-05 (`spike.private`, `spike.denied`, chưa gỡ). Đường phát sự kiện đã thông (N-03) qua `src/events.rs` và `src/routes/api/realtime.rs`, nhưng vẫn chỉ dùng kênh thử `spike.reverb` cho sự kiện — chưa có sự kiện nghiệp vụ nào gắn vào `branch.{id}.service`/`.kitchen` (chờ RT-04/RT-05). Phía frontend, client Echo đã dựng xong và kiểm chứng được (N-04) qua `EchoSpikeView.vue`, nhưng chỉ với kênh public thử. `user.{id}` đã ủy quyền thật (RT-02, chỉ đúng chủ tài khoản). Việc còn lại: composable Echo dùng chung (RT-03).
+`app/be/src/routes/channels.rs` có các kênh nghiệp vụ thật: `branch.{id}.service`, `branch.{id}.kitchen` (RT-01), `user.{id}` (RT-02); kênh công khai `session.{token}` dùng từ RT-06. Kênh thử `spike.private`/`spike.denied`/`spike.reverb` (N-03/N-05) vẫn giữ vì test cũ còn dùng. Sự kiện nghiệp vụ đã gắn: `order.batch.created` trên `branch.{id}.service` (RT-04), `OrderBatchConfirmed`/`OrderItemCancelled` trên `branch.{id}.kitchen` (RT-05), `OrderItemStatusChanged` trên `session.{token}` (RT-06). Phía frontend đã dùng `useEcho` + `ConnectionBanner` + `useResyncOnReconnect` ở màn đơn chờ xác nhận (RT-04), KDS (RT-05), trang "Đơn của bàn" (RT-06). Còn lại: gọi nhân viên/món sẵn sàng (RT-11), đóng/chuyển bàn (RT-07), menu (RT-08).
+
+## Kết quả RT-04, RT-05, RT-06 (đã chốt)
+
+- **RT-04** — `OrderBatchCreated` (`order.batch.created`, private `branch.{id}.service`, `immediately`, payload `batch_id, session_id, table_name, source`) phát trong `handlers/orders.rs::finish_create` khi tạo mới lượt `pending` (khách H-03 hoặc nhân viên thêm hộ S-15); không phát khi replay idempotency hoặc `auto_confirm`. FE `PendingBatchesView.vue` nghe kênh chi nhánh đang làm việc rồi `load(true)` (event chỉ là tín hiệu tải lại API). Test `tests/order_broadcast.rs` 4 ca, `pending-batches-realtime.spec.ts` 5 ca.
+- **RT-05** — `OrderBatchConfirmed` / `OrderItemCancelled` (private `branch.{id}.kitchen`, `immediately`) phát khi xác nhận lượt gọi, tạo đơn `auto_confirm`, hủy món (S-05 và H-08); không phát khi thao tác lỗi/replay. FE `subscribeKitchen(echo, branchId, onChange)` trong `lib/kdsCards.ts`, `KdsBoardView.vue` tải lại khi có event, vẫn giữ thăm dò 30 giây làm lưới an toàn. Test `tests/kitchen_events.rs` 7 ca, `kds-realtime.spec.ts`.
+- **RT-06** — `OrderItemStatusChanged` (public `session.{token}`, `immediately`, payload `item_id, batch_id, status, cancel_reason`; token không nằm trong payload) phát sau commit ở mọi chỗ đổi `order_items.status` (xác nhận, bếp xong/hoàn tác, phục vụ, hủy nhân viên/khách). FE `OrdersView.vue` nghe `.OrderItemStatusChanged`, cập nhật tại chỗ bằng `applyItemStatus` (idempotent), rời kênh khi unmount, thêm `ConnectionBanner` + `useResyncOnReconnect`. Test `tests/session_realtime.rs` 6 ca, `orders-view.spec.ts`. Hủy hàng loạt khi đóng bàn thuộc RT-07; sửa số lượng/xóa món trước xác nhận (S-03) chưa phát sự kiện.
+- Quy ước: event cần đẩy ngay dùng `immediately`; lỗi phát sóng chỉ `laravel::report`, không làm hỏng thao tác đã lưu; tên event có dấu chấm thì FE nghe với dấu `.` đầu.
 
 ## Composable `useEcho` (RT-03)
 - `app/fe/src/composables/useEcho.ts`: một instance Echo dùng chung (đếm tham chiếu, đóng khi component cuối rời); `state` = `connecting|connected|offline` theo `state_change` của pusher-js, tự nối lại do pusher-js. `ConnectionBanner.vue` hiện "Mất kết nối" (BR-12), chưa gắn vào layout nào. Đồng bộ lại dữ liệu sau nối lại do từng màn RT-04…RT-08 / RT-12 làm.
