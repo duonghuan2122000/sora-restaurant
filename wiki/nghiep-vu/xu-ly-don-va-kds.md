@@ -1,8 +1,8 @@
 ---
 title: Xử lý đơn & màn hình bếp (KDS)
-date: 2026-12-05
+date: 2026-12-19
 tags: [nghiep-vu, don, kds, bep]
-sources: [docs/nghiep-vu.md#6-xử-lý-đơn]
+sources: [docs/nghiep-vu.md#6-xử-lý-đơn, .specify/specs/H-08/wiki-note.md, .specify/specs/S-05/wiki-note.md, .specify/specs/S-06/wiki-note.md, .specify/specs/S-10/wiki-note.md, .specify/specs/S-15/wiki-note.md, .specify/specs/K-04/wiki-note.md, .specify/specs/K-05/wiki-note.md, .specify/specs/G-03/wiki-note.md]
 ---
 
 # Xử lý đơn & màn hình bếp (KDS)
@@ -52,6 +52,14 @@ Món hủy không tính vào tổng nhưng vẫn lưu kèm người hủy và l�
 - Bấm từng món hoặc cả thẻ để chuyển Đang làm → Sẵn sàng; có nút Hoàn tác trong 10 giây.
 - **Chế độ gộp món**: "Phở bò × 7" tổng hợp từ nhiều bàn để bếp nấu theo mẻ.
 
+### Đổi màu thẻ quá ngưỡng (K-05)
+- BE: `GET /branches/{branch}/kitchen/settings` trả `{ kitchen_alert_minutes }` cho nhóm quyền KITCHEN (Owner/Manager/Kitchen đúng chi nhánh) — chỉ trả ngưỡng, không nới quyền cấu hình B-07 (`GET/PUT /branches/{id}/settings` vẫn chỉ Owner/Manager). Test `app/be/tests/kitchen_items.rs`.
+- FE: `KITCHEN_ALERT_DEFAULT = 15`, `fetchKitchenAlertMinutes`, `isOverdue` = `waitMinutes >= ngưỡng` trong `lib/kdsCards.ts`; `KdsBoardView.vue` tải ngưỡng không chặn thẻ (lỗi dùng mặc định 15), thẻ quá giờ gắn class `sora-kds-card--alert` (viền/nền đỏ, giờ chờ đổi đỏ); tải lại khi đổi chi nhánh/trạm và theo vòng thăm dò 30 giây. Không áp dụng ở chế độ gộp món (K-06).
+
+### Chuyển trạng thái + Hoàn tác 10 giây (K-04)
+- FE gọi API K-03 (`POST .../kitchen/items/{id}/ready`, `.../batches/{id}/ready`, `.../items/undo`) qua `markItemReady`, `markBatchReady`, `undoReady` trong `lib/kdsCards.ts`. Nút "Sẵn sàng" từng món, "Sẵn sàng cả thẻ"; chuyển thành công bỏ món khỏi bảng ngay, hiện thanh Hoàn tác đếm ngược 10 giây cho thao tác gần nhất (giới hạn 10 giây ở FE, BE không giới hạn); bấm Hoàn tác gọi `undoReady` rồi tải lại bảng; hết giờ tự đóng. 409/404 hiện lỗi, đóng Hoàn tác và tải lại bảng. Chế độ Gộp món không có nút chuyển trạng thái.
+- Test FE: `kds-board.spec.ts`, `kds-actions.spec.ts`; ghi chú `app/fe/CLAUDE.md`.
+
 ## Thông báo thời gian thực
 
 | Sự kiện | Ai nhận | Cách báo |
@@ -59,7 +67,7 @@ Món hủy không tính vào tổng nhưng vẫn lưu kèm người hủy và l�
 | Lượt gọi mới | Staff chi nhánh | Âm thanh + thẻ trên sơ đồ bàn |
 | Lượt gọi được xác nhận | Kitchen liên quan chi nhánh | Thẻ mới trên KDS + âm thanh |
 | Món sẵn sàng | Staff | Danh sách "Chờ bưng" |
-| Gọi nhân viên | Staff | Âm thanh + bàn nhấp nháy |
+| Gọi nhân viên | Staff | Âm thanh + bàn nhấp nháy (G-03: chưa realtime, hiện thăm dò 10 giây — xem [[goi-nhan-vien]]) |
 | Đổi trạng thái món, hủy món, đóng bàn | Khách tại bàn | Cập nhật trang "Đơn của bàn" |
 | Món vừa hết/đổi giá | Mọi khách xem menu chi nhánh đó | Món cập nhật ngay trên menu |
 

@@ -328,3 +328,9 @@ Cập nhật: `trang-thai-code.md`, `index.md`, `docs/lo-trinh.md`.
 - **S-06**: UI hủy món + chọn lý do (FE, `/admin/orders` + `/kds`), PR #223.
 - **S-10**: API Chờ bưng + đánh dấu Đã phục vụ (BE), PR #221.
 - **S-15**: thêm món hộ khách (`source = staff`, BE + FE), PR #222.
+
+## 2026-12-19 — Batch K-04, K-05, G-03
+- **K-04**: chuyển trạng thái món/thẻ + Hoàn tác 10 giây trên màn KDS (FE), PR #225.
+- **K-05**: thẻ KDS quá ngưỡng đổi màu — endpoint ngưỡng cho nhóm quyền KITCHEN + FE (BE + FE), PR #226.
+- **G-03**: API staff tiếp nhận/xử lý yêu cầu + màn `/admin/service-requests` + bàn nhấp nháy trên sơ đồ bàn (BE + FE), PR #227.
+- Cập nhật page: `xu-ly-don-va-kds.md`, `goi-nhan-vien.md`, `api-chi-nhanh.md`, `ban-va-qr.md`, `trang-thai-code.md`, `index.md`.
