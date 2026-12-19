@@ -62,6 +62,10 @@ export async function fetchTables(branchId: number): Promise<Table[]> {
 export const qrUrl = (origin: string, branchCode: string, token: string): string =>
   `${origin}/m/${branchCode}/${token}`
 
+/** D-09: URL trong mã QR chung của chi nhánh — chỉ xem menu. */
+export const branchQrUrl = (origin: string, branchCode: string): string =>
+  `${origin}/m/b/${branchCode}`
+
 /** D-06: sinh token mới, token cũ hết hiệu lực ngay; trả bàn đã cập nhật. */
 export function rotateTableQr(branchId: number, tableId: number): Promise<Table> {
   return web<Table>(`/branches/${branchId}/tables/${tableId}/rotate-qr`, { method: 'POST' })

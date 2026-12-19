@@ -5,12 +5,17 @@ import TableListView from '@/views/admin/TableListView.vue'
 import TableBulkDialog from '@/components/admin/TableBulkDialog.vue'
 import { ApiError } from '@/lib/api'
 import * as areasLib from '@/lib/areas'
+import * as qrLib from '@/lib/qr'
 import * as tablesLib from '@/lib/tables'
 import { useAuthStore, type AuthBranch } from '@/stores/auth'
 
 vi.mock('@/lib/areas', async (orig) => {
   const actual = await orig<typeof import('@/lib/areas')>()
   return { ...actual, fetchAreas: vi.fn<typeof actual.fetchAreas>() }
+})
+vi.mock('@/lib/qr', async (orig) => {
+  const actual = await orig<typeof import('@/lib/qr')>()
+  return { ...actual, downloadQr: vi.fn<typeof actual.downloadQr>() }
 })
 vi.mock('@/lib/tables', async (orig) => {
   const actual = await orig<typeof import('@/lib/tables')>()
@@ -26,6 +31,7 @@ const fetchAreasMock = vi.mocked(areasLib.fetchAreas)
 const fetchTablesMock = vi.mocked(tablesLib.fetchTables)
 const bulkMock = vi.mocked(tablesLib.bulkCreateTables)
 const rotateMock = vi.mocked(tablesLib.rotateTableQr)
+const downloadQrMock = vi.mocked(qrLib.downloadQr)
 
 const branch: AuthBranch = { id: 2, code: 'sora-q1', name: 'Sora Q1', station: null }
 const areas = [
@@ -59,6 +65,25 @@ describe('TableListView', () => {
     ])
     bulkMock.mockReset()
     rotateMock.mockReset()
+    downloadQrMock.mockReset().mockResolvedValue()
+  })
+
+  it('tải QR chung chi nhánh PNG/SVG đúng URL và tên file (D-09)', async () => {
+    const w = await mountWithBranch()
+    await w.find('[data-testid=download-branch-qr-png]').trigger('click')
+    await flushPromises()
+    expect(downloadQrMock).toHaveBeenCalledWith(
+      `${window.location.origin}/m/b/sora-q1`,
+      'chi-nhanh',
+      'png',
+    )
+    await w.find('[data-testid=download-branch-qr-svg]').trigger('click')
+    await flushPromises()
+    expect(downloadQrMock).toHaveBeenLastCalledWith(
+      `${window.location.origin}/m/b/sora-q1`,
+      'chi-nhanh',
+      'svg',
+    )
   })
 
   it('đổi QR: hủy xác nhận thì không gọi API', async () => {

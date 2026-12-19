@@ -7,7 +7,7 @@ import { fetchAreas, type Area } from '@/lib/areas'
 import { fetchBrand } from '@/lib/brand'
 import { downloadQr } from '@/lib/qr'
 import { printStandees } from '@/lib/standee'
-import { fetchTables, qrUrl, rotateTableQr, type Table } from '@/lib/tables'
+import { branchQrUrl, fetchTables, qrUrl, rotateTableQr, type Table } from '@/lib/tables'
 import { useAuthStore } from '@/stores/auth'
 
 const auth = useAuthStore()
@@ -28,6 +28,18 @@ async function download(t: Table, format: 'png' | 'svg') {
   error.value = ''
   try {
     await downloadQr(tableQrUrl(t), t.name, format)
+  } catch (e) {
+    error.value = generic(e)
+  }
+}
+
+/** D-09: tải QR chung của chi nhánh đang chọn (chỉ xem menu). */
+async function downloadBranchQr(format: 'png' | 'svg') {
+  error.value = ''
+  const branch = auth.currentBranch
+  if (!branch) return
+  try {
+    await downloadQr(branchQrUrl(window.location.origin, branch.code), 'chi-nhanh', format)
   } catch (e) {
     error.value = generic(e)
   }
@@ -130,6 +142,22 @@ onMounted(load)
         >
           In standee A6
         </Button>
+        <Button
+          variant="outline"
+          :disabled="loading"
+          data-testid="download-branch-qr-png"
+          @click="downloadBranchQr('png')"
+        >
+          Tải QR chi nhánh PNG
+        </Button>
+        <Button
+          variant="outline"
+          :disabled="loading"
+          data-testid="download-branch-qr-svg"
+          @click="downloadBranchQr('svg')"
+        >
+          Tải QR chi nhánh SVG
+        </Button>
         <p v-if="notice" class="sora-table-list__notice" role="status">{{ notice }}</p>
       </div>
 
@@ -200,6 +228,7 @@ onMounted(load)
 
   &__bar {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 0.75rem;
   }
