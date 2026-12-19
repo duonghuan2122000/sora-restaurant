@@ -39,12 +39,12 @@ Khách quét QR → vào thẳng menu đúng chi nhánh + đúng bàn → chọn
 - Chống gửi trùng bằng **khóa idempotency** (BR-03).
 
 ## 6. Theo dõi & gọi thêm
-- Trang "Đơn của bàn": mọi lượt gọi trong phiên, trạng thái từng món (Chờ xác nhận / Đang làm / Sẵn sàng / Đã phục vụ / Đã hủy), tổng tiền tham khảo; cập nhật real-time.
+- Trang "Đơn của bàn": mọi lượt gọi trong phiên, trạng thái từng món (Chờ xác nhận / Đang làm / Sẵn sàng / Đã phục vụ / Đã hủy), tổng tiền tham khảo; cập nhật real-time (RT-06: nghe `OrderItemStatusChanged` trên kênh `session.{token}`, cập nhật tại chỗ, xem [[thoi-gian-thuc]]).
 - Khách tự hủy món khi còn Chờ xác nhận; từ Đang làm trở đi phải nhờ nhân viên.
 - Gọi thêm không giới hạn số lượt tới khi bàn đóng.
 
 ## 7. Gọi nhân viên
-- Nút nhanh: "Gọi phục vụ", "Xin thêm đá/khăn/chén", "Khác" (ghi chú). Mỗi loại chỉ 1 yêu cầu đang mở/bàn, chống spam 30 giây. API đã làm (G-01): xem [[goi-nhan-vien]]. Chưa có nút FE (G-02) hay màn xử lý của nhân viên (G-03).
+- Nút nhanh: "Gọi phục vụ", "Xin thêm đá/khăn/chén", "Khác" (ghi chú). Mỗi loại chỉ 1 yêu cầu đang mở/bàn, chống spam 30 giây. API G-01, nút FE "Gọi nhân viên" G-02 và màn xử lý của nhân viên G-03 đã có: xem [[goi-nhan-vien]].
 
 ## 8. Kết thúc phiên
 - Nhân viên bấm "Đóng bàn" khi khách rời → phiên Đã đóng, không gọi thêm được.

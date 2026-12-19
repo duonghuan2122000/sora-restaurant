@@ -2,7 +2,7 @@
 title: Xử lý đơn & màn hình bếp (KDS)
 date: 2026-12-19
 tags: [nghiep-vu, don, kds, bep]
-sources: [docs/nghiep-vu.md#6-xử-lý-đơn, .specify/specs/H-08/wiki-note.md, .specify/specs/S-05/wiki-note.md, .specify/specs/S-06/wiki-note.md, .specify/specs/S-10/wiki-note.md, .specify/specs/S-15/wiki-note.md, .specify/specs/K-04/wiki-note.md, .specify/specs/K-05/wiki-note.md, .specify/specs/G-03/wiki-note.md]
+sources: [docs/nghiep-vu.md#6-xử-lý-đơn, .specify/specs/H-08/wiki-note.md, .specify/specs/S-05/wiki-note.md, .specify/specs/S-06/wiki-note.md, .specify/specs/S-10/wiki-note.md, .specify/specs/S-15/wiki-note.md, .specify/specs/K-04/wiki-note.md, .specify/specs/K-05/wiki-note.md, .specify/specs/G-03/wiki-note.md, .specify/specs/RT-04/wiki-note.md, .specify/specs/RT-05/wiki-note.md, .specify/specs/RT-06/wiki-note.md]
 ---
 
 # Xử lý đơn & màn hình bếp (KDS)
@@ -34,7 +34,7 @@ Món hủy không tính vào tổng nhưng vẫn lưu kèm người hủy và l�
 ## Chờ bưng → Đã phục vụ (S-10)
 
 - `GET /branches/{branch}/order-items/ready` (nhóm `SERVICE` + `require_branch`; Kitchen 403) — món `ready` của các phiên `open` thuộc chi nhánh, sắp `ready_at, id`, trả `[{id, session_id, table_name, name, qty, note, ready_at}]`; khớp hợp đồng giả định của FE S-11 (`lib/readyItems.ts`).
-- `POST /branches/{branch}/order-items/{id}/serve` — transaction + `FOR UPDATE`: 404 món không thuộc chi nhánh; 409 `item_not_ready` nếu không `ready`; 409 `session_closed` nếu phiên không `open`; thành công đặt `status='served'`, `served_at=NOW()`, trả `{id, status: "served", served_at}`. Không audit (giống K-03), không realtime (RT-05). Code `handlers/service_batches.rs`, test `tests/service_batches.rs`.
+- `POST /branches/{branch}/order-items/{id}/serve` — transaction + `FOR UPDATE`: 404 món không thuộc chi nhánh; 409 `item_not_ready` nếu không `ready`; 409 `session_closed` nếu phiên không `open`; thành công đặt `status='served'`, `served_at=NOW()`, trả `{id, status: "served", served_at}`. Không audit (giống K-03); phát `OrderItemStatusChanged` cho khách qua RT-06. Code `handlers/service_batches.rs`, test `tests/service_batches.rs`.
 
 ## Thêm món hộ khách (S-15)
 
@@ -64,11 +64,12 @@ Món hủy không tính vào tổng nhưng vẫn lưu kèm người hủy và l�
 
 | Sự kiện | Ai nhận | Cách báo |
 | --- | --- | --- |
-| Lượt gọi mới | Staff chi nhánh | Âm thanh + thẻ trên sơ đồ bàn |
-| Lượt gọi được xác nhận | Kitchen liên quan chi nhánh | Thẻ mới trên KDS + âm thanh |
-| Món sẵn sàng | Staff | Danh sách "Chờ bưng" |
-| Gọi nhân viên | Staff | Âm thanh + bàn nhấp nháy (G-03: chưa realtime, hiện thăm dò 10 giây — xem [[goi-nhan-vien]]) |
-| Đổi trạng thái món, hủy món, đóng bàn | Khách tại bàn | Cập nhật trang "Đơn của bàn" |
+| Lượt gọi mới | Staff chi nhánh | `order.batch.created` trên `branch.{id}.service` → màn "Đơn chờ xác nhận" tải lại (RT-04) |
+| Lượt gọi được xác nhận, hủy món | Kitchen liên quan chi nhánh | `OrderBatchConfirmed`/`OrderItemCancelled` trên `branch.{id}.kitchen` → KDS tải lại (RT-05) |
+| Món sẵn sàng | Staff | Danh sách "Chờ bưng" (RT-11 chưa làm, hiện thăm dò) |
+| Gọi nhân viên | Staff | Bàn nhấp nháy (G-03: chưa realtime, hiện thăm dò 10 giây — xem [[goi-nhan-vien]]) |
+| Đổi trạng thái món, hủy món | Khách tại bàn | `OrderItemStatusChanged` trên `session.{token}` → trang "Đơn của bàn" cập nhật tại chỗ (RT-06) |
+| Đóng bàn, chuyển bàn | Khách tại bàn | Cập nhật trang "Đơn của bàn" (RT-07 chưa làm) |
 | Món vừa hết/đổi giá | Mọi khách xem menu chi nhánh đó | Món cập nhật ngay trên menu |
 
 Xem [[thoi-gian-thuc]] cho tên kênh cụ thể.
