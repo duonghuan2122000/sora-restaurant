@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::json;
 
 use crate::audit::{self, AuditEntry};
+use crate::events::{notify_kitchen_batch_confirmed, notify_kitchen_item_cancelled};
 use crate::http::error::ApiError;
 use crate::http::middleware::branches::BranchParam;
 use crate::models::User;
@@ -131,6 +132,9 @@ pub async fn confirm(
         laravel::Result::Ok(n)
     })
     .await?;
+
+    // RT-05: sau khi transaction đã commit mới phát sự kiện cho KDS chi nhánh.
+    notify_kitchen_batch_confirmed(branch, id).await;
 
     Ok(Json(Confirmed {
         id,
@@ -352,15 +356,20 @@ pub async fn cancel(
                 .after(json!({"status": "cancelled", "cancel_reason": reason})),
         )
         .await?;
-        laravel::Result::Ok(Cancelled {
-            id,
-            status: "cancelled",
-            cancel_reason: reason,
-            cancelled_by: user.id,
-        })
+        laravel::Result::Ok((
+            Cancelled {
+                id,
+                status: "cancelled",
+                cancel_reason: reason,
+                cancelled_by: user.id,
+            },
+            row.try_get::<i64>("batch_id")?,
+        ))
     })
     .await?;
-    Ok(Json(out))
+    // RT-05: món đã hủy xong mới phát sự kiện cho KDS chi nhánh.
+    notify_kitchen_item_cancelled(branch, out.1, id).await;
+    Ok(Json(out.0))
 }
 
 #[derive(Serialize)]

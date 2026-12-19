@@ -11,6 +11,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::json;
 
 use crate::audit::{self, AuditEntry};
+use crate::events::{notify_kitchen_batch_confirmed, notify_kitchen_item_cancelled};
 use crate::http::error::ApiError;
 use crate::http::middleware::branches::BranchParam;
 use crate::services::cart::{CartLine, LineError, price_cart};
@@ -208,10 +209,10 @@ pub async fn cancel_item(
     }
 
     let reason = GUEST_CANCEL_REASON;
-    db::transaction(async |_tx| {
+    let batch_id = db::transaction(async |_tx| {
         // Khóa dòng để hủy và xác nhận lượt gọi chạy đồng thời chỉ một bên thắng.
         let row = db::query!(
-            "SELECT i.status AS item_status, b.status AS batch_status FROM order_items i \
+            "SELECT i.status AS item_status, i.batch_id, b.status AS batch_status FROM order_items i \
              JOIN order_batches b ON b.id = i.batch_id \
              WHERE i.id = {id} AND b.session_id = {session_id} FOR UPDATE"
         )
@@ -247,9 +248,11 @@ pub async fn cancel_item(
                 .after(json!({"status": "cancelled", "reason": reason, "by": "guest"})),
         )
         .await?;
-        laravel::Result::Ok(())
+        row.try_get::<i64>("batch_id")
     })
     .await?;
+    // RT-05: phát sự kiện hủy món cho KDS chi nhánh sau khi đã commit.
+    notify_kitchen_item_cancelled(branch_id, batch_id, id).await;
 
     Ok(Json(CancelledItem {
         id,
@@ -399,20 +402,27 @@ async fn create_batch(
 }
 
 /// Trả kết quả tạo lượt gọi; nếu insert lượt trùng khóa do gửi đồng thời thì tra lại và trả bản ghi đã có.
+/// RT-05: lượt mới tạo ở trạng thái `confirmed` (Tự động xác nhận) phát sự kiện cho KDS chi nhánh; replay không phát lại.
 async fn finish_create(
     session_id: i64,
     key: &str,
     created: Option<(i64, String)>,
+    branch_id: i64,
 ) -> laravel::Result<(StatusCode, Json<CreatedOrder>)> {
     match created {
-        Some((id, status)) => Ok((
-            StatusCode::CREATED,
-            Json(CreatedOrder {
-                id,
-                status,
-                replayed: false,
-            }),
-        )),
+        Some((id, status)) => {
+            if status == "confirmed" {
+                notify_kitchen_batch_confirmed(branch_id, id).await;
+            }
+            Ok((
+                StatusCode::CREATED,
+                Json(CreatedOrder {
+                    id,
+                    status,
+                    replayed: false,
+                }),
+            ))
+        }
         None => match find_by_key(key).await? {
             Some((id, owner)) if owner == session_id => replay(id).await,
             _ => Err(ApiError::conflict("Khóa gửi đã được dùng, hãy thử lại.")),
@@ -472,7 +482,7 @@ pub async fn create(
     }
 
     let created = create_batch(session_id, branch_id, "guest", auto_confirm, &form).await?;
-    finish_create(session_id, &key, created).await
+    finish_create(session_id, &key, created, branch_id).await
 }
 
 /// POST /branches/{branch}/sessions/{id}/orders — nhân viên thêm món hộ khách (S-15), `source = staff`.
@@ -512,5 +522,5 @@ pub async fn staff_create(
         .await?
         .unwrap_or(false);
     let created = create_batch(id, branch_id, "staff", auto_confirm, &form).await?;
-    finish_create(id, &key, created).await
+    finish_create(id, &key, created, branch_id).await
 }
