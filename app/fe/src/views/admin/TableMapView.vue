@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { ApiError } from '@/lib/api'
 import { fetchTableMap, sittingText, STATE_LABEL, tableState, type MapArea, type MapTable } from '@/lib/tableMap'
@@ -14,17 +14,22 @@ const areas = ref<MapArea[]>([])
 const loading = ref(true)
 const error = ref('')
 
-async function load() {
+let timer: ReturnType<typeof setInterval> | undefined
+
+async function load(silent = false) {
   if (branchId.value === null) {
     loading.value = false
     return
   }
-  loading.value = true
-  error.value = ''
+  if (!silent) {
+    loading.value = true
+    error.value = ''
+  }
   try {
     areas.value = await fetchTableMap(branchId.value)
+    if (silent) error.value = ''
   } catch (e) {
-    error.value = e instanceof ApiError ? e.message : 'Đã có lỗi xảy ra, vui lòng thử lại.'
+    if (!silent) error.value = e instanceof ApiError ? e.message : 'Đã có lỗi xảy ra, vui lòng thử lại.'
   } finally {
     loading.value = false
   }
@@ -96,7 +101,12 @@ async function confirmMerge() {
 }
 
 watch(branchId, () => void load())
-onMounted(load)
+onMounted(() => {
+  void load()
+  // ponytail: thăm dò 10 giây/lần để thấy bàn đang gọi nhân viên; realtime ở RT-11.
+  timer = setInterval(() => void load(true), 10000)
+})
+onBeforeUnmount(() => clearInterval(timer))
 </script>
 
 <template>
@@ -109,7 +119,7 @@ onMounted(load)
       <p v-if="loading" role="status">Đang tải…</p>
       <div v-else-if="error" role="alert">
         <p>{{ error }}</p>
-        <Button variant="outline" @click="load">Thử lại</Button>
+        <Button variant="outline" @click="load()">Thử lại</Button>
       </div>
       <p v-else-if="areas.length === 0" data-testid="empty">Chi nhánh chưa có khu vực nào.</p>
       <section v-for="a in areas" v-else :key="a.id" class="sora-map__area" data-testid="area">
@@ -203,6 +213,10 @@ onMounted(load)
     }
   }
 
+  &__table--call {
+    animation: sora-map-blink 1s steps(2, start) infinite;
+  }
+
   &__move {
     display: flex;
     flex-wrap: wrap;
@@ -230,6 +244,18 @@ onMounted(load)
     gap: 0.125rem;
     padding: 0.75rem;
     font-size: 0.875rem;
+  }
+}
+
+@keyframes sora-map-blink {
+  to {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sora-map__table--call {
+    animation: none;
   }
 }
 </style>

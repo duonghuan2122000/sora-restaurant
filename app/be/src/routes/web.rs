@@ -3,8 +3,8 @@ use laravel::prelude::*;
 use crate::http::handlers::{
     areas, auth, branch_hours, branch_item_hours, branch_item_overrides, branch_item_prices, branch_item_sold_out,
     branch_option_sold_out, branch_settings, branches, brand, categories, item_option_groups, kitchen_items,
-    menu_item_status, menu_items, option_groups, orders, pricing, reports, service_batches, table_map, table_sessions,
-    tables, uploads, users,
+    menu_item_status, menu_items, option_groups, orders, pricing, reports, service_batches, service_requests,
+    table_map, table_sessions, tables, uploads, users,
 };
 use crate::http::middleware::branches::require_branch;
 use crate::http::middleware::menu_cache::bump_menu_cache;
@@ -50,6 +50,16 @@ pub fn routes(route: &mut Router) {
             route.post("/branches/{branch}/tables/{table}/open-session", table_sessions::open);
             // Thêm món hộ khách (S-15): lượt gọi `source = staff` trong phiên đang mở.
             route.post("/branches/{branch}/sessions/{id}/orders", orders::staff_create);
+            // Xử lý yêu cầu gọi nhân viên (G-03): danh sách đang mở, tiếp nhận, xử lý xong.
+            route.get("/branches/{branch}/service-requests", service_requests::index);
+            route.post(
+                "/branches/{branch}/service-requests/{id}/acknowledge",
+                service_requests::acknowledge,
+            );
+            route.post(
+                "/branches/{branch}/service-requests/{id}/resolve",
+                service_requests::resolve,
+            );
         });
 
     // Món cần làm theo trạm (K-01): Owner/Manager/Kitchen, đúng chi nhánh được giao.
