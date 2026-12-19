@@ -234,6 +234,42 @@ async fn merge(body: &Value, current: Option<&Item>) -> laravel::Result<Draft> {
     })
 }
 
+struct BranchScope {
+    all: Vec<i64>,
+    selected: Vec<i64>,
+}
+
+/// `branch_ids` tùy chọn (C-16): vắng/`null` = tất cả chi nhánh; mảng id = chỉ các chi nhánh đó.
+async fn branch_scope(body: &Value) -> laravel::Result<Option<BranchScope>> {
+    let Some(raw) = body.get("branch_ids").filter(|v| !v.is_null()) else {
+        return Ok(None);
+    };
+    let Value::Array(list) = raw else {
+        return Err(invalid("branch_ids", "Danh sách chi nhánh phải là mảng số."));
+    };
+    let mut selected = list
+        .iter()
+        .map(|v| {
+            v.as_i64()
+                .ok_or_else(|| invalid("branch_ids", "Danh sách chi nhánh phải là mảng số."))
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    selected.sort_unstable();
+    selected.dedup();
+    if selected.is_empty() {
+        return Err(invalid("branch_ids", "Chọn ít nhất một chi nhánh."));
+    }
+    let rows = db::query!("SELECT id FROM branches ORDER BY id").select().await?;
+    let all = rows
+        .iter()
+        .map(|row| row.try_get::<i64>("id"))
+        .collect::<laravel::Result<Vec<_>>>()?;
+    if selected.iter().any(|id| !all.contains(id)) {
+        return Err(invalid("branch_ids", "Chi nhánh không tồn tại."));
+    }
+    Ok(Some(BranchScope { all, selected }))
+}
+
 /// GET /menu/items/{id}
 pub async fn show(Params(id): Params<i64>) -> laravel::Result<Json<Item>> {
     Ok(Json(find(id).await?))
@@ -245,6 +281,7 @@ pub async fn store(
     Json(body): Json<Value>,
 ) -> laravel::Result<(StatusCode, Json<Item>)> {
     let d = merge(&body, None).await?;
+    let scope = branch_scope(&body).await?;
     let key = d.name.to_lowercase();
     let labels = d.labels.join(",");
     let sort = rules::next_sort(d.category_id).await?;
@@ -264,6 +301,17 @@ pub async fn store(
     .scalar::<i64>()
     .await?
     .unwrap_or_default();
+    if let Some(scope) = &scope {
+        let enabled = false;
+        for branch in rules::excluded_branches(&scope.all, &scope.selected) {
+            db::query!(
+                "INSERT INTO branch_item_overrides (branch_id, item_id, enabled, created_at, updated_at) \
+                 VALUES ({branch}, {id}, {enabled}, NOW(), NOW())"
+            )
+            .insert()
+            .await?;
+        }
+    }
     let created = find(id).await?;
 
     audit::record(

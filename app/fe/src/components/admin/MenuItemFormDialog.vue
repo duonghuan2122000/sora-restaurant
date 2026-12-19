@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { Button } from '@/components/ui/button'
 import FieldError from '@/components/FieldError.vue'
 import ImageUploader from '@/components/ImageUploader.vue'
@@ -7,6 +7,7 @@ import ItemOptionGroupsSection from '@/components/admin/ItemOptionGroupsSection.
 import { formatVnd } from '@/lib/format'
 import { useFormErrors, orphans } from '@/lib/formErrors'
 import type { Category } from '@/lib/categories'
+import { fetchBranchList, type Branch } from '@/lib/branches'
 import {
   MENU_ITEM_LABELS,
   MENU_ITEM_STATIONS,
@@ -34,7 +35,7 @@ const emit = defineEmits<{ saved: [MenuItem]; close: [] }>()
 
 const FIELDS = [
   'category_id', 'name', 'price', 'compare_price', 'description', 'image_url',
-  'labels', 'station', 'status', 'time_from', 'time_to',
+  'labels', 'station', 'status', 'time_from', 'time_to', 'branch_ids',
 ]
 const form = reactive(props.item ? menuItemToInput(props.item) : emptyMenuItemInput())
 const errs = useFormErrors()
@@ -43,6 +44,19 @@ const confirming = ref(false)
 const kept = ref<BranchPrice[]>([])
 const overrideAll = ref(false)
 const extra = computed(() => orphans(errs.errors, FIELDS))
+const scope = ref<'all' | 'selected'>('all')
+const branches = ref<Branch[]>([])
+const branchIds = ref<number[]>([])
+const branchError = ref('')
+
+onMounted(async () => {
+  if (props.item) return
+  try {
+    branches.value = await fetchBranchList()
+  } catch {
+    branchError.value = 'Không tải được danh sách chi nhánh, bạn vẫn có thể lưu với Tất cả chi nhánh.'
+  }
+})
 
 function setImage(url: string | null) {
   form.image_url = url ?? ''
@@ -53,6 +67,9 @@ async function submit() {
   if (busy.value) return
   errs.clear()
   const local = validateMenuItem(form)
+  if (!props.item && scope.value === 'selected' && branchIds.value.length === 0) {
+    local.branch_ids = ['Chọn ít nhất một chi nhánh.']
+  }
   if (Object.keys(local).length > 0) {
     Object.assign(errs.errors, local)
     return
@@ -77,7 +94,9 @@ async function submit() {
 
 /** Lưu món; giá chung đi qua endpoint riêng để áp dụng lựa chọn BR-13. */
 async function save(override: boolean) {
-  if (!props.item) return emit('saved', await createMenuItem(form))
+  if (!props.item) {
+    return emit('saved', await createMenuItem(form, scope.value === 'all' ? null : branchIds.value))
+  }
   const newPrice = Number(form.price)
   const priceChanged = newPrice !== props.item.price
   const saved = await updateMenuItem(props.item.id, priceChanged ? { ...form, price: String(props.item.price) } : form)
@@ -218,6 +237,28 @@ async function confirmPrice() {
       </div>
       <small class="sora-item-form__hint">Để trống cả hai ô là theo khung giờ của danh mục / cả ngày.</small>
 
+      <fieldset v-if="!item" class="sora-item-form__branches" data-testid="branch-scope">
+        <legend>Áp dụng cho chi nhánh</legend>
+        <label class="sora-item-form__check">
+          <input v-model="scope" type="radio" name="branch_scope" value="all" />
+          <span>Tất cả chi nhánh</span>
+        </label>
+        <label class="sora-item-form__check">
+          <input v-model="scope" type="radio" name="branch_scope" value="selected" @change="errs.clearField('branch_ids')" />
+          <span>Chỉ một số chi nhánh</span>
+        </label>
+        <div v-if="scope === 'selected'" class="sora-item-form__branch-list">
+          <label v-for="b in branches" :key="b.id" class="sora-item-form__check">
+            <input v-model="branchIds" type="checkbox" name="branch_ids" :value="b.id" @change="errs.clearField('branch_ids')" />
+            <span>{{ b.name }}</span>
+          </label>
+          <small v-if="branches.length === 0 && !branchError" class="sora-item-form__hint">Chưa có chi nhánh nào.</small>
+        </div>
+        <small v-if="branchError" class="sora-item-form__hint">{{ branchError }}</small>
+        <small v-else class="sora-item-form__hint">Mặc định tất cả chi nhánh. Chi nhánh không chọn sẽ tắt bán món này.</small>
+        <FieldError :errors="errs.all('branch_ids')" />
+      </fieldset>
+
       <ItemOptionGroupsSection v-if="item" :item-id="item.id" />
       <small v-else class="sora-item-form__hint">Lưu món trước, sau đó sửa món để gắn nhóm tùy chọn.</small>
 
@@ -296,6 +337,21 @@ async function confirmPrice() {
     border: 0;
     padding: 0;
     font-size: 0.875rem;
+  }
+
+  &__branches {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    border: 0;
+    padding: 0;
+    font-size: 0.875rem;
+  }
+
+  &__branch-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
   }
 
   &__check {

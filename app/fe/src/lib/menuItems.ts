@@ -151,9 +151,10 @@ export function validateMenuItem(input: MenuItemInput): Record<string, string[]>
   return e
 }
 
-/** Nội dung gửi máy chủ: giá là số nguyên JSON, ô tùy chọn trống gửi `null`. */
-export function buildMenuItemPayload(input: MenuItemInput): Record<string, unknown> {
-  return {
+/** Nội dung gửi máy chủ: giá là số nguyên JSON, ô tùy chọn trống gửi `null`.
+ * `branchIds` (C-16): chỉ gửi khi giới hạn một số chi nhánh; bỏ trống/`null` = tất cả chi nhánh. */
+export function buildMenuItemPayload(input: MenuItemInput, branchIds?: number[] | null): Record<string, unknown> {
+  const payload: Record<string, unknown> = {
     category_id: input.category_id,
     name: input.name.trim(),
     price: Number(input.price.trim()),
@@ -166,10 +167,15 @@ export function buildMenuItemPayload(input: MenuItemInput): Record<string, unkno
     time_from: input.time_from.trim() || null,
     time_to: input.time_to.trim() || null,
   }
+  if (branchIds && branchIds.length > 0) payload.branch_ids = branchIds
+  return payload
 }
 
-export function createMenuItem(input: MenuItemInput): Promise<MenuItem> {
-  return web<MenuItem>('/menu/items', { method: 'POST', body: JSON.stringify(buildMenuItemPayload(input)) })
+export function createMenuItem(input: MenuItemInput, branchIds?: number[] | null): Promise<MenuItem> {
+  return web<MenuItem>('/menu/items', {
+    method: 'POST',
+    body: JSON.stringify(buildMenuItemPayload(input, branchIds)),
+  })
 }
 
 export function updateMenuItem(id: number, input: MenuItemInput): Promise<MenuItem> {

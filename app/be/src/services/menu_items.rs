@@ -182,6 +182,11 @@ pub fn duplicate_name(name: &str) -> Result<String, &'static str> {
     clean_name(&format!("{name} (bản sao)"))
 }
 
+/// Chi nhánh hiện có không được chọn khi tạo món (C-16): các chi nhánh này bị tắt bán món mới.
+pub fn excluded_branches(all: &[i64], selected: &[i64]) -> Vec<i64> {
+    all.iter().copied().filter(|id| !selected.contains(id)).collect()
+}
+
 /// Thứ tự mới phải gồm đúng các mã hiện có, mỗi mã một lần (dùng cho sắp xếp danh mục và món).
 pub fn check_order(ids: &[i64], existing: &[i64]) -> Result<(), &'static str> {
     let mut sent = ids.to_vec();
@@ -252,5 +257,12 @@ mod tests {
         assert!(clean_labels(&["spicy".into(), "veg".into()]).is_ok());
         assert!(clean_labels(&["spicy".into(), "spicy".into()]).is_err());
         assert!(clean_labels(&["hot".into()]).is_err());
+    }
+
+    #[test]
+    fn loai_chi_nhanh_khong_duoc_chon() {
+        assert_eq!(excluded_branches(&[1, 2, 3], &[2]), vec![1, 3]);
+        assert_eq!(excluded_branches(&[1, 2], &[1, 2]), Vec::<i64>::new());
+        assert_eq!(excluded_branches(&[], &[9]), Vec::<i64>::new());
     }
 }
