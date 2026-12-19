@@ -79,6 +79,7 @@ AWS_URL=https://media.sora.vn      # domain công khai/CDN phục vụ ảnh
 
 - Kênh private được ủy quyền trong `src/routes/channels.rs` theo vai trò và chi nhánh được giao; kênh không đăng ký thì không ai nghe được.
 - Frontend: `laravel-echo` + `pusher-js` với `broadcaster: 'reverb'`; theo dõi trạng thái kết nối để tự nối lại và đồng bộ.
+- Sự kiện nghiệp vụ đầu tiên (**RT-04**): `order.batch.created` trên kênh private `branch.{id}.service`, phát ngay (không qua queue) khi tạo mới lượt gọi ở trạng thái chờ xác nhận (không phát khi gửi lại trùng khóa hoặc chi nhánh bật tự động xác nhận); payload `{batch_id, session_id, table_name, source}`. Màn "Đơn chờ xác nhận" nghe `'.order.batch.created'` rồi tải lại `GET /branches/{id}/order-batches/pending`.
 - Biến môi trường: `BROADCAST_CONNECTION=reverb`, `REVERB_APP_ID`, `REVERB_APP_KEY`, `REVERB_APP_SECRET` (chỉ ở server), `REVERB_HOST`, `REVERB_PORT`, `REVERB_SCHEME`; frontend chỉ nhận app key, host, port, scheme.
 
 ### 1.5 Xác thực cho frontend tách riêng (đã chốt ở N-01)

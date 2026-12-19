@@ -1,0 +1,840 @@
+   Compiling sora-restaurant-be v0.1.0 (C:\work\dbhuan\sora-restaurant\.claude\worktrees\agent-a136b159cd59e7699\app\be)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 53s
+     Running unittests src\lib.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\app-5a0f4d28d19735e7.exe)
+
+running 55 tests
+test http::error::tests::loi_nghiep_vu_giu_ma_va_thong_bao_rieng ... ok
+test http::error::tests::ham_dung_san_dung_ma_chung ... ok
+test http::error::tests::ma_chung_theo_trang_thai ... ok
+test http::error::tests::loi_he_thong_khong_lo_chi_tiet_noi_bo ... ok
+test http::handlers::pricing::tests::gia_hang_loat ... ok
+test http::handlers::uploads::tests::chi_nhan_key_do_he_thong_sinh ... ok
+test http::handlers::users::tests::chuan_hoa_email_va_phone ... ok
+test http::handlers::users::tests::quy_tac_nhan_vien_bep ... ok
+test http::handlers::uploads::tests::nhan_dang_loai_anh_theo_byte_dau ... ok
+test http::handlers::users::tests::gop_chi_nhanh_giu_phan_ngoai_pham_vi ... ok
+test http::handlers::users::tests::bo_trung_giu_thu_tu ... ok
+test http::error::tests::loi_nhap_lieu_co_thong_bao_theo_truong ... ok
+test http::handlers::users::tests::vai_tro_duoc_phep_dat ... ok
+test http::middleware::branches::tests::chi_owner_dung_chuoi_moi_la_owner ... ok
+test http::middleware::branches::tests::pham_vi_chi_nhanh ... ok
+test http::middleware::roles::tests::bang_phan_quyen_theo_nhom ... ok
+test http::middleware::roles::tests::vai_tro_la_luon_bi_tu_choi ... ok
+test services::areas::tests::con_ban_thi_khong_xoa_duoc ... ok
+test services::areas::tests::danh_sach_thu_tu_phai_du_va_khong_lap ... ok
+test services::areas::tests::khoa_ten_la_chu_thuong ... ok
+test services::areas::tests::ten_hop_le_1_den_60_ky_tu ... ok
+test services::branch_hours::tests::ngay_nghi ... ok
+test services::branch_hours::tests::gio_hop_le_duoc_chuan_hoa_du_7_ngay ... ok
+test services::branches::tests::nguong_canh_bao_bep ... ok
+test services::branches::tests::ma_hop_le_va_khong_hop_le ... ok
+test services::cart::tests::khung_gio ... ok
+test services::branches::tests::ten_dia_chi_dien_thoai ... ok
+test services::categories::tests::gio_hop_le ... ok
+test services::branch_hours::tests::ca_sai_bi_tu_choi_theo_thu ... ok
+test services::categories::tests::con_mon_thi_khong_xoa_duoc ... ok
+test services::categories::tests::khung_gio ... ok
+test services::categories::tests::ten_hop_le_1_den_60_ky_tu ... ok
+test services::menu_items::tests::duong_dan_anh_hop_le ... ok
+test services::menu_items::tests::gia_goc_phai_lon_hon ... ok
+test services::menu_items::tests::lam_tron_gia ... ok
+test services::menu_items::tests::loai_chi_nhanh_khong_duoc_chon ... ok
+test services::menu_items::tests::mo_ta_toi_da_300 ... ok
+test services::images::tests::anh_hong_bi_tu_choi ... ok
+test services::menu_items::tests::nhan_hop_le_khong_lap ... ok
+test services::menu_items::tests::ten_1_den_80_ky_tu ... ok
+test services::opening_hours::tests::lich_hai_chieu ... ok
+test services::opening_hours::tests::parse_loi ... ok
+test services::option_groups::tests::gia_cong_them_khong_am ... ok
+test services::option_groups::tests::nguong_chon_hop_le ... ok
+test services::option_groups::tests::ten_hop_le_1_den_60_ky_tu ... ok
+test services::table_sessions::tests::token_du_dai_va_khong_trung ... ok
+test services::tables::tests::lo_ten_hop_le_giu_thu_tu ... ok
+test services::tables::tests::lo_ten_loi_bao_ro_ten ... ok
+test services::tables::tests::lo_ten_trung_trong_lo_bao_ro_ten ... ok
+test services::tables::tests::so_ghe_1_den_100 ... ok
+test services::tables::tests::ten_ban_1_den_30_ky_tu ... ok
+test services::tables::tests::token_du_dai_va_khong_trung ... ok
+test services::images::tests::webp_nho_va_vuong_giu_nguyen ... ok
+test services::images::tests::png_chu_nhat_thanh_vuong_khong_phong_to ... ok
+test services::images::tests::anh_lon_thanh_webp_vuong_duoi_300kb ... ok
+
+test result: ok. 55 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 17.82s
+
+     Running unittests src\main.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\sora_restaurant_be-c333590327db1040.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\api.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\api-7007b8c7485472c7.exe)
+
+running 1 test
+test health_returns_ok ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 31.92s
+
+     Running tests\areas.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\areas-f52d520977a948c5.exe)
+
+running 7 tests
+test xoa_khu_vuc_va_ghi_nhat_ky ... ok
+test doi_ten_va_khong_dung_khu_vuc_chi_nhanh_khac ... ok
+test quyen_chi_nhanh_va_vai_tro ... ok
+test manager_them_xem_khu_vuc_theo_thu_tu ... ok
+test sap_xep_lai_thu_tu ... ok
+test staff_kitchen_va_khach_bi_tu_choi ... ok
+test validate_ten_va_trung_ten_trong_chi_nhanh ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 57.60s
+
+     Running tests\audit_logs.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\audit_logs-2bf8046f644064b7.exe)
+
+running 5 tests
+test action_hoac_entity_rong_bi_tu_choi ... ok
+test migrate_tao_bang_audit_logs ... ok
+test cho_phep_thieu_before_after_chi_nhanh_va_nguoi_dung ... ok
+test ghi_va_doc_lai_day_du_before_after ... ok
+test xoa_nguoi_dung_va_chi_nhanh_van_giu_nhat_ky ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+     Running tests\auth.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\auth-8113fac1027fe26f.exe)
+
+running 11 tests
+test only_the_frontend_origin_is_allowed_by_cors ... ok
+test login_me_logout_flow ... ok
+test me_lists_assigned_branches ... ok
+test deactivating_an_account_ends_its_existing_session ... ok
+test wrong_password_is_rejected ... ok
+test inactive_account_cannot_log_in ... ok
+test login_accepts_phone_number ... ok
+test cors_covers_group_root_paths has been running for over 60 seconds
+test me_requires_login has been running for over 60 seconds
+test me_returns_empty_branch_list_when_none_assigned has been running for over 60 seconds
+test unknown_account_gets_the_same_error_as_a_wrong_password has been running for over 60 seconds
+test unknown_account_gets_the_same_error_as_a_wrong_password ... ok
+test cors_covers_group_root_paths ... ok
+test me_requires_login ... ok
+test me_returns_empty_branch_list_when_none_assigned ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 66.75s
+
+     Running tests\auth_throttle.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\auth_throttle-883a6ec201d93672.exe)
+
+running 9 tests
+test invalid_input_is_not_counted ... ok
+test counters_live_in_the_shared_database_store ... ok
+test login_spelling_variants_share_one_counter ... ok
+test fifth_failure_is_normal_then_even_the_right_password_is_locked ... ok
+test lock_lifts_once_an_attempt_is_given_back ... ok
+test unknown_account_is_locked_the_same_way ... ok
+test lock_is_scoped_to_account_and_ip ... ok
+test successful_login_resets_the_account_counter ... ok
+test ip_is_locked_after_twenty_failures_across_accounts ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.93s
+
+     Running tests\base_price.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\base_price-92c2e064d0d2ed8a.exe)
+
+running 4 tests
+test khong_dang_nhap_bi_chan ... ok
+test gia_sai_hoac_mon_khong_co ... ok
+test giu_gia_rieng_mac_dinh ... ok
+test de_len_gia_rieng_khi_chon ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+
+     Running tests\branch_hours.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\branch_hours-f023dfcf27e2eec4.exe)
+
+running 3 tests
+test owner_luu_va_doc_lai_gio_mo_cua_va_ngay_nghi ... ok
+test phan_quyen_owner_sua_manager_chi_xem_chi_nhanh_minh ... ok
+test du_lieu_sai_bi_422_theo_truong_va_giu_nguyen ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+
+     Running tests\branch_item_hours.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\branch_item_hours-3f23e4fc945bf35f.exe)
+
+running 4 tests
+test tu_choi_gio_sai_va_mon_khong_ton_tai ... ok
+test manager_chi_chi_nhanh_minh_va_staff_bi_chan ... ok
+test khung_gio_qua_nua_dem_va_tra_ve_gio_chung ... ok
+test dat_khung_gio_rieng_roi_tro_ve_chung ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+
+     Running tests\branch_item_overrides.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\branch_item_overrides-063c935493934d14.exe)
+
+running 3 tests
+test tu_choi_gia_tri_sai_va_mon_khong_ton_tai ... ok
+test manager_chi_chinh_chi_nhanh_minh ... ok
+test owner_tat_ban_mon_tai_chi_nhanh_va_bat_lai ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+
+     Running tests\branch_item_prices.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\branch_item_prices-726a038c23c3eac1.exe)
+
+running 5 tests
+test tu_choi_gia_sai_va_mon_khong_ton_tai ... ok
+test manager_chi_chi_nhanh_minh_va_staff_bi_chan ... ok
+test hai_request_dong_thoi_cung_branch_item_khong_loi_500 ... ok
+test hai_request_tro_ve_gia_chung_dong_thoi_chi_ghi_mot_audit ... ok
+test dat_gia_rieng_roi_tro_ve_gia_chung ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+
+     Running tests\branch_item_sold_out.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\branch_item_sold_out-1e3d11529806c361.exe)
+
+running 4 tests
+test tu_choi_gia_tri_sai_va_mon_khong_ton_tai ... ok
+test kitchen_duoc_goi_nhung_chi_chi_nhanh_minh ... ok
+test tach_rieng_theo_chi_nhanh_va_khong_dung_den_enabled ... ok
+test staff_bao_het_mon_roi_mo_ban_lai ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+
+     Running tests\branch_option_sold_out.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\branch_option_sold_out-60cd61bd65e987af.exe)
+
+running 4 tests
+test staff_doc_duoc_danh_sach_nhom_tuy_chon ... ok
+test tu_choi_gia_tri_sai_va_tuy_chon_khong_ton_tai ... ok
+test staff_bao_het_tuy_chon_roi_mo_lai ... ok
+test tach_theo_chi_nhanh_va_kiem_tra_quyen ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+     Running tests\branch_settings.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\branch_settings-1de502ef6079e4c8.exe)
+
+running 4 tests
+test chi_nhanh_moi_co_mac_dinh_dung ... ok
+test nguong_sai_bi_422_theo_truong_va_giu_nguyen ... ok
+test phan_quyen_owner_sua_manager_chi_xem_chi_nhanh_minh ... ok
+test owner_luu_va_doc_lai_cau_hinh ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+
+     Running tests\branches.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\branches-80e03bf25e5e0cc0.exe)
+
+running 7 tests
+test owner_tao_chi_nhanh_voi_mac_dinh_va_ghi_nhat_ky ... ok
+test du_lieu_sai_khac_bi_422_theo_truong ... ok
+test staff_kitchen_khach_khong_xem_duoc_danh_sach ... ok
+test ma_trung_hoac_sai_dang_bi_422 ... ok
+test owner_sua_va_doi_ma_nhung_khong_trung_ma_nguoi_khac ... ok
+test vai_tro_khac_owner_khong_tao_sua_duoc ... ok
+test owner_thay_tat_ca_manager_chi_thay_chi_nhanh_duoc_giao ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+     Running tests\branches_access.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\branches_access-bc5a92858840d144.exe)
+
+running 7 tests
+test chua_dang_nhap_bi_401 ... ok
+test owner_moi_chi_nhanh_va_404_khi_khong_ton_tai ... ok
+test khong_duoc_giao_hoac_bi_go_giua_phien_bi_403 ... ok
+test manager_nhieu_chi_nhanh ... ok
+test kitchen_thay_tram_cua_minh ... ok
+test staff_chi_nhanh_a_doc_chi_nhanh_b_bi_403 ... ok
+test nguoi_khac_khong_biet_chi_nhanh_co_ton_tai ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+
+     Running tests\branches_pause.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\branches_pause-e974c86d77303669.exe)
+
+running 4 tests
+test owner_tam_dong_va_mo_lai_thanh_cong ... ok
+test tam_dong_bi_chan_khi_con_phien_mo ... ok
+test phan_quyen_chi_owner_duoc_doi_trang_thai ... ok
+test khong_the_tam_dong_hoac_mo_lai_sai_trang_thai ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.36s
+
+     Running tests\brand.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\brand-f2ca966aa30c30b3.exe)
+
+running 6 tests
+test khach_doc_khi_chua_co_ban_ghi_thay_truong_trong ... ok
+test khach_chua_dang_nhap_sua_bi_401 ... ok
+test owner_luu_lan_dau_va_khach_doc_duoc ... ok
+test luu_nhieu_lan_van_mot_ban_ghi_va_xoa_logo ... ok
+test du_lieu_sai_bi_422_va_giu_nguyen_du_lieu_cu ... ok
+test vai_tro_khac_owner_bi_403_va_khong_doi_du_lieu ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+
+     Running tests\brand_settings_and_branches.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\brand_settings_and_branches-4e8aaee0fdaeb725.exe)
+
+running 4 tests
+test chi_nhanh_moi_chi_voi_ma_va_ten_co_mac_dinh_dung ... ok
+test opening_hours_va_holidays_json_giu_nguyen_sau_khi_doc_lai ... ok
+test migrate_tao_du_cot_brand_settings_va_branches ... ok
+test ma_chi_nhanh_trung_bi_tu_choi ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests\broadcast_auth.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\broadcast_auth-611d45df837ae3e7.exe)
+
+running 6 tests
+test private_spike_event_broadcasts_on_private_channel ... ok
+test guest_is_denied_private_channel ... ok
+test unregistered_channel_is_denied ... ok
+test logged_in_user_is_denied_by_channel_rule ... ok
+test logged_in_user_is_authorized_for_private_channel ... ok
+test logged_out_user_is_denied ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+
+     Running tests\broadcast_spike.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\broadcast_spike-21b4840672fc95af.exe)
+
+running 3 tests
+test queued_spike_event_broadcasts_on_spike_channel ... ok
+test immediate_spike_event_broadcasts_on_spike_channel ... ok
+test spike_route_dispatches_queued_broadcast ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+     Running tests\bulk_price.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\bulk_price-942d9f89561f842d.exe)
+
+running 3 tests
+test dau_vao_sai_va_chua_dang_nhap ... ok
+test so_tien_theo_mon_va_bo_qua_gia_goc ... ok
+test xem_truoc_khong_ghi_roi_ap_dung ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.41s
+
+     Running tests\cancel_order_item.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\cancel_order_item-da8b19f315897c34.exe)
+
+running 5 tests
+test tu_choi_khi_luot_goi_da_xac_nhan ... ok
+test phien_dong_tra_409_session_closed ... ok
+test huy_mon_cho_xac_nhan_thanh_cong ... ok
+test tu_choi_tu_dang_lam_tro_di ... ok
+test khong_lo_mon_phien_khac_va_sai_token ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+
+     Running tests\cart_pricing.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\cart_pricing-9a777096ce3d9832.exe)
+
+running 1 test
+test dinh_gia_va_loi_theo_dong ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+     Running tests\categories.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\categories-c311d91bb59ab042.exe)
+
+running 5 tests
+test owner_them_danh_muc_co_khung_gio ... ok
+test validate_ten_trung_ten_va_khung_gio ... ok
+test xoa_mem_va_dung_lai_ten ... ok
+test vai_tro_khac_owner_bi_403_chua_dang_nhap_401 ... ok
+test sua_an_hien_va_xoa_khung_gio ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
+
+     Running tests\categories_reorder.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\categories_reorder-b788e7ad6bde8706.exe)
+
+running 1 test
+test sap_xep_lai_danh_muc ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.37s
+
+     Running tests\channels_realtime.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\channels_realtime-ad729a4fb123d1d9.exe)
+
+running 12 tests
+test chua_dang_nhap_bi_tu_choi ... ok
+test chu_tai_khoan_nghe_duoc_kenh_user_cua_minh ... ok
+test staff_nghe_duoc_kenh_service_chi_nhanh_duoc_giao ... ok
+test khong_nghe_duoc_kenh_user_cua_nguoi_khac_ke_ca_owner ... ok
+test staff_bi_tu_choi_kenh_service_chi_nhanh_khac ... ok
+test kitchen_bi_tu_choi_kenh_service ... ok
+test manager_bi_tu_choi_chi_nhanh_khong_duoc_giao ... ok
+test kitchen_nghe_duoc_kenh_kitchen_chi_nhanh_duoc_giao ... ok
+test chi_nhanh_khong_ton_tai_bi_tu_choi ... ok
+test staff_bi_tu_choi_kenh_kitchen ... ok
+test owner_va_manager_nghe_duoc_ca_hai_kenh_chi_nhanh_quan_ly ... ok
+test chua_dang_nhap_bi_tu_choi_kenh_user ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 50.79s
+
+     Running tests\close_session.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\close_session-1c3c709a5862d1a7.exe)
+
+running 4 tests
+test con_mon_cho_thi_409_va_khong_doi_trang_thai ... ok
+test dong_ban_tinh_tong_mon_da_phuc_vu_va_ghi_nhat_ky ... ok
+test chi_nhanh_khac_va_bep_bi_chan ... ok
+test force_dong_ban_huy_mon_dang_lam ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.54s
+
+     Running tests\customer_branch_menu.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\customer_branch_menu-a0ac15447629e306.exe)
+
+running 3 tests
+test chi_nhanh_tam_dong_hoac_da_dong_tra_branch_unavailable ... ok
+test menu_chi_xem_tra_dung_chi_nhanh_va_khong_tao_phien ... ok
+test ma_chi_nhanh_khong_ton_tai_tra_loi_rieng ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.70s
+
+     Running tests\customer_menu.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\customer_menu-290f2b124c346f96.exe)
+
+running 1 test
+test menu_duoc_cache_va_xoa_khi_doi_gia ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.75s
+
+     Running tests\customer_scan.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\customer_scan-08535b00c7aaac94.exe)
+
+running 7 tests
+test ban_tat_tra_loi_rieng_khong_tao_phien ... ok
+test chi_nhanh_da_dong_han_tra_loi_rieng_khong_tao_phien ... ok
+test quet_qr_hop_le_tao_phien_moi ... ok
+test ban_co_phien_da_dong_van_tao_phien_moi ... ok
+test quet_lai_cung_qr_tham_gia_dung_phien_dang_mo ... ok
+test chi_nhanh_tam_dong_tra_loi_rieng_khong_tao_phien ... ok
+test ma_qr_khong_ton_tai_tra_loi_rieng ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+
+     Running tests\database.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\database-dc7fb2a43e30571e.exe)
+
+running 1 test
+test ket_noi_duoc_mysql_cho_test ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests\effective_menu.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\effective_menu-c03159896720ba51.exe)
+
+running 4 tests
+test danh_muc_an_thi_bo_mon ... ok
+test tra_anh_mon_trong_menu_hieu_luc ... ok
+test menu_hieu_luc_ap_dung_ghi_de ... ok
+test khung_gio_ban_rieng_chi_nhanh ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
+
+     Running tests\errors.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\errors-35f46b287f41be32.exe)
+
+running 4 tests
+test chua_dang_nhap_tra_unauthenticated ... ok
+test duong_dan_khong_ton_tai_tra_not_found ... ok
+test sai_phuong_thuc_tra_method_not_allowed ... ok
+test loi_nhap_lieu_co_loi_theo_truong ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+
+     Running tests\garage_spike.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\garage_spike-75bd6d7f9d85654a.exe)
+
+running 2 tests
+test private_bucket_temporary_url ... ignored, cần Garage đang chạy
+test upload_url_then_public_url ... ignored, cần Garage đang chạy
+
+test result: ok. 0 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\item_approvals_migration.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\item_approvals_migration-b239a690f9c4a039.exe)
+
+running 2 tests
+test mon_cu_co_approval_status_mac_dinh_la_approved ... ok
+test ghi_va_doc_duoc_mot_lan_gui_duyet ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.37s
+
+     Running tests\item_option_groups.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\item_option_groups-64bbbfabeb393504.exe)
+
+running 4 tests
+test chi_owner_duoc_dung ... ok
+test gan_bo_va_sap_nhom ... ok
+test validate_trung_thieu_va_khong_ton_tai ... ok
+test nhom_da_xoa_mem_khong_con_trong_mon ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.74s
+
+     Running tests\kitchen_items.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\kitchen_items-0eaaacc9a32b3896.exe)
+
+running 8 tests
+test san_sang_ca_the_chi_mon_cua_tram ... ok
+test bep_chi_nhanh_khac_va_staff_bi_chan ... ok
+test san_sang_mot_mon_roi_hoan_tac ... ok
+test bep_chi_thay_mon_cua_tram_minh_cu_nhat_truoc ... ok
+test bep_doc_dung_nguong_canh_bao_cua_chi_nhanh ... ok
+test nguong_canh_bao_chan_staff_khac_chi_nhanh_va_chua_dang_nhap ... ok
+test manager_phai_chon_tram_hop_le ... ok
+test chan_sai_tram_sai_chi_nhanh_phien_dong_va_ids_sai ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.67s
+
+     Running tests\menu_item_api.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\menu_item_api-c09b0da645d88f6d.exe)
+
+running 14 tests
+test nhan_ban_mon_ten_qua_dai_bi_tu_choi ... ok
+test gia_lam_tron_va_kiem_tra_kieu ... ok
+test nhan_ban_mon_sao_du_thuoc_tinh_va_nhom_tuy_chon ... ok
+test ten_rong_hoac_qua_80_ky_tu_bi_tu_choi ... ok
+test gia_goc_phai_lon_hon_gia_ban ... ok
+test trung_ten_trong_danh_muc ... ok
+test chi_owner_duoc_dung ... ok
+test gan_anh_cho_mon ... ok
+test mo_ta_toi_da_300_ky_tu ... ok
+test nhan_ban_mon_chi_owner_duoc_dung ... ok
+test nhan_ban_mon_da_xoa_tra_404 ... ok
+test tao_mon_va_xem_lai ... ok
+test gia_tri_ngoai_danh_sach_va_danh_muc_sai ... ok
+test sua_tung_phan_chuyen_danh_muc_va_audit ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.66s
+
+     Running tests\menu_item_branch_scope.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\menu_item_branch_scope-40dd62a0b00bf255.exe)
+
+running 4 tests
+test chi_ap_dung_cho_chi_nhanh_duoc_chon ... ok
+test chi_owner_duoc_tao_mon_theo_chi_nhanh ... ok
+test danh_sach_chi_nhanh_sai_bi_tu_choi ... ok
+test mac_dinh_ap_dung_tat_ca_chi_nhanh ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.08s
+
+     Running tests\menu_items.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\menu_items-a2a8b61b3ff40cc3.exe)
+
+running 5 tests
+test luu_mon_voi_gia_nguyen_va_mac_dinh ... ok
+test gia_am_bi_tu_choi ... ok
+test xoa_mem_an_khoi_truy_van_va_dung_lai_ten ... ok
+test xoa_danh_muc_con_mon_bi_409 ... ok
+test xoa_danh_muc_chi_con_mon_da_xoa_hoac_rong_thanh_cong ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.35s
+
+     Running tests\menu_items_list.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\menu_items_list-2e106e6e8e3975e2.exe)
+
+running 3 tests
+test sap_xep_lai_mon_trong_danh_muc ... ok
+test xoa_mem_mon_va_doi_trang_thai ... ok
+test loc_theo_danh_muc_trang_thai_va_ten ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.46s
+
+     Running tests\merge_sessions.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\merge_sessions-8223846ffed03c4a.exe)
+
+running 3 tests
+test gop_chuyen_mon_dong_phien_nguon_va_qr_vao_phien_dich ... ok
+test chi_nhanh_khac_bi_chan ... ok
+test gop_sai_dieu_kien_thi_422_hoac_409 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.46s
+
+     Running tests\move_session.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\move_session-bdf632fa063fc3ae.exe)
+
+running 4 tests
+test chi_nhanh_khac_bi_chan ... ok
+test ban_dich_co_khach_hoac_phien_dong_thi_409 ... ok
+test chuyen_sang_ban_trong_giu_nguyen_phien_va_ghi_nhat_ky ... ok
+test ban_khac_chi_nhanh_hoac_tat_hoac_thieu_thi_422 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.01s
+
+     Running tests\open_session.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\open_session-9502a16b85cc1304.exe)
+
+running 2 tests
+test ban_tat_409_ban_la_404_chi_nhanh_khac_403 ... ok
+test mo_ban_trong_tao_phien_va_ghi_nhat_ky ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.50s
+
+     Running tests\opening_hours.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\opening_hours-402f610521f021b9.exe)
+
+running 12 tests
+test ca_dem_truoc_ngay_nghi_van_chay_het_ca ... ok
+test chua_cau_hinh_mo_ca_ngay_tru_ngay_nghi ... ok
+test ngay_nghi ... ok
+test nhieu_ca_va_ngay_khong_co_ca ... ok
+test khong_co_ca_trong_14_ngay ... ok
+test nam_nhuan_va_chuyen_nam ... ok
+test trang_thai_tam_dong ... ok
+test trong_gio_va_bien ... ok
+test du_lieu_hong_khong_gay_loi ... ok
+test gio_utc_quy_doi_sang_gio_vn ... ok
+test qua_nua_dem ... ok
+test status_khi_mo_khong_co_next_open ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running tests\option_groups.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\option_groups-951d75e9d387b30a.exe)
+
+running 5 tests
+test owner_tao_nhom_va_them_lua_chon ... ok
+test xoa_mem_nhom_keo_theo_lua_chon ... ok
+test vai_tro_khac_owner_bi_403_chua_dang_nhap_401 ... ok
+test validate_ten_nguong_chon_va_gia ... ok
+test sua_lua_chon_het_hang_va_sap_xep_lai ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.70s
+
+     Running tests\order_batches.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\order_batches-7c3595595a322086.exe)
+
+running 2 tests
+test migrate_tao_du_cot_order_batches_va_order_items ... ok
+test lượt_gọi_mac_dinh_guest_pending_va_khóa_gửi_unique ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+     Running tests\order_broadcast.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\order_broadcast-2e2b3ab36ee39a12.exe)
+
+running 4 tests
+test chi_nhanh_tu_dong_xac_nhan_khong_phat ... ok
+test gui_lai_trung_khoa_khong_phat_them ... ok
+test tao_luot_cho_xac_nhan_phat_su_kien_dung_kenh_va_du_lieu ... ok
+test gui_loi_khong_phat ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.35s
+
+     Running tests\order_submit.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\order_submit-00e56b1ced614801.exe)
+
+running 6 tests
+test phien_dong_bi_tu_choi ... ok
+test loi_dong_thi_khong_tao_gi ... ok
+test auto_confirm_xac_nhan_ngay ... ok
+test gui_thanh_cong_pending_va_snapshot ... ok
+test gui_lai_cung_khoa_khong_tao_trung ... ok
+test gioi_han_50_dong_va_99_phan ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.75s
+
+     Running tests\price_history.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\price_history-c1cc9e83d93412da.exe)
+
+running 3 tests
+test gia_rieng_chi_nhanh_dat_moi_doi_va_tro_ve_gia_chung ... ok
+test tao_mon_moi_khong_ghi_lich_su ... ok
+test doi_gia_chung_ghi_lich_su_khong_doi_khong_ghi ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.19s
+
+     Running tests\reopen_session.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\reopen_session-f3ac46ad0d72adb9.exe)
+
+running 3 tests
+test mo_lai_trong_10_phut_va_ghi_nhat_ky ... ok
+test staff_bi_chan_va_ban_dang_co_phien_mo_409 ... ok
+test qua_10_phut_409 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.38s
+
+     Running tests\revenue_report.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\revenue_report-a7929a343be379a7.exe)
+
+running 4 tests
+test gom_theo_tuan_va_thang ... ok
+test phan_quyen_va_validate ... ok
+test xuat_csv_vao_bucket_rieng_tra_url_tam ... ok
+test doanh_thu_chi_tinh_mon_served_cua_phien_closed ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.91s
+
+     Running tests\roles.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\roles-28a2ff4f12a577a1.exe)
+
+running 4 tests
+test khach_chua_dang_nhap_bi_401 ... ok
+test tai_khoan_bi_khoa_giua_phien_bi_401 ... ok
+test owner_va_manager_duoc_qua ... ok
+test staff_va_kitchen_bi_403 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.46s
+
+     Running tests\seeders.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\seeders-7217cfc8d7ae0883.exe)
+
+running 4 tests
+test seed_don_mau_nhieu_ngay_nhieu_chi_nhanh ... ok
+test seed_tao_du_du_lieu_mau ... ok
+test mat_khau_mau_duoc_bam ... ok
+test chay_lai_seed_khong_tao_trung ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.25s
+
+     Running tests\service_batches.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\service_batches-85a8a3932e47717c.exe)
+
+running 14 tests
+test bep_khong_duoc_xac_nhan ... ok
+test cho_bung_chi_gom_mon_ready_cua_phien_mo_dung_chi_nhanh_sap_cu_truoc ... ok
+test quan_ly_va_chu_huy_mon_dang_lam_bat_buoc_ly_do ... ok
+test chi_danh_dau_duoc_mon_dang_ready ... ok
+test nhan_vien_chi_nhanh_khac_bi_chan ... ok
+test nhan_vien_huy_mon_cho_xac_nhan_khong_can_ly_do_va_ghi_nhat_ky ... ok
+test ly_do_qua_dai_bi_tu_choi_ke_ca_mon_cho_xac_nhan ... ok
+test chu_huy_duoc_mon_dang_lam_va_nhan_vien_thi_khong ... ok
+test danh_dau_da_phuc_vu_thanh_cong_va_bien_khoi_cho_bung ... ok
+test bep_va_chi_nhanh_khac_khong_sua_duoc_luot ... ok
+test serve_chan_sai_quyen_sai_chi_nhanh_va_phien_dong ... ok
+test khong_huy_duoc_mon_da_xong_phien_dong_chi_nhanh_khac_va_khoi_bep ... ok
+test xac_nhan_chuyen_mon_sang_dang_lam_va_ghi_nguoi_xac_nhan ... ok
+test sua_luot_cho_xac_nhan_bot_mon_sua_ghi_chu ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.81s
+
+     Running tests\service_request_staff.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\service_request_staff-2b6d5d51229b8c3c.exe)
+
+running 5 tests
+test hai_nhan_vien_dong_thoi_chi_mot_nguoi_thang ... ok
+test xu_ly_xong_truc_tiep_tu_pending ... ok
+test danh_sach_loc_chi_nhanh_phien_mo_va_xep_cu_nhat_truoc ... ok
+test yeu_cau_chi_nhanh_khac_tra_404_va_phien_dong_bi_tu_choi ... ok
+test tiep_nhan_ghi_nguoi_xu_ly_va_hoan_tat_doi_sat_ban ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.43s
+
+     Running tests\service_requests.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\service_requests-b3f91f0bfa0ade19.exe)
+
+running 9 tests
+test migrate_tao_du_cot_service_requests ... ok
+test phien_da_dong_bi_tu_choi ... ok
+test loai_khac_nhau_khong_chan_lan_nhau ... ok
+test gui_lai_sau_30_giay_duoc_chap_nhan ... ok
+test token_khong_hop_le_tra_loi_rieng ... ok
+test gui_trung_loai_dang_mo_bi_tu_choi ... ok
+test gui_lai_trong_30_giay_sau_khi_da_xu_ly_xong_bi_tu_choi ... ok
+test vuot_rate_limit_chung_bi_tu_choi ... ok
+test khach_goi_nhan_vien_thanh_cong ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.64s
+
+     Running tests\session_orders.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\session_orders-61b0720106a5c2b4.exe)
+
+running 3 tests
+test tra_moi_luot_goi_va_tong_khong_tinh_mon_huy ... ok
+test phien_chua_co_don_tra_rong_va_token_sai_404 ... ok
+test khong_lo_don_phien_khac ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+
+     Running tests\session_revoke.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\session_revoke-347686983e5ae6d9.exe)
+
+running 3 tests
+test thao_tac_that_bai_khong_thu_hoi_phien ... ok
+test dat_lai_mat_khau_thu_hoi_moi_phien_cua_nguoi_do ... ok
+test khoa_thu_hoi_moi_phien_cua_nguoi_do ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.43s
+
+     Running tests\sold_out_reopen.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\sold_out_reopen-373d6c28d09fde00.exe)
+
+running 2 tests
+test job_chi_mo_ban_lai_mon_co_co_tu_mo ... ok
+test mo_ban_lai_thu_cong_xoa_co ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+
+     Running tests\staff_accounts.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\staff_accounts-46665592f2b0a675.exe)
+
+running 11 tests
+test staff_kitchen_va_khach_bi_chan ... ok
+test owner_tao_nhan_vien_va_dang_nhap_duoc ... ok
+test loc_va_phan_trang ... ok
+test tao_bep_phai_co_mot_chi_nhanh_va_tram ... ok
+test owner_thay_moi_nguoi_manager_chi_thay_chi_nhanh_minh ... ok
+test tao_du_lieu_sai_bi_422 ... ok
+test manager_tao_bi_gioi_han ... ok
+test doi_vai_tro_va_chi_nhanh_cua_bep_xu_ly_tram ... ok
+test manager_tao_va_sua_tram_bep_trong_pham_vi ... ok
+test manager_sua_dung_pham_vi ... ok
+test owner_sua_nhan_vien ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.71s
+
+     Running tests\staff_order.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\staff_order-6352e8201dc2d4f8.exe)
+
+running 5 tests
+test auto_confirm_va_khong_chan_ordering_disabled ... ok
+test gui_lai_cung_khoa_khong_tao_trung ... ok
+test phien_dong_404_khac_chi_nhanh_403_va_bep_403 ... ok
+test them_mon_ho_khach_tao_luot_source_staff ... ok
+test loi_dong_va_gioi_han_dong ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+
+     Running tests\staff_status.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\staff_status-b01b827a9e8df370.exe)
+
+running 6 tests
+test owner_khong_tu_khoa_va_404 ... ok
+test staff_kitchen_va_khach_bi_chan ... ok
+test dat_lai_mat_khau_tai_khoan_dang_khoa_van_khoa ... ok
+test dat_lai_mat_khau ... ok
+test owner_khoa_roi_mo_khoa ... ok
+test manager_dung_pham_vi ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.45s
+
+     Running tests\stale_sessions.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\stale_sessions-27c1c2ec5f906f57.exe)
+
+running 3 tests
+test phien_moi_khong_bi_dong ... ok
+test phien_rong_qua_6h_tu_dong_dong ... ok
+test phien_co_mon_chi_canh_bao_mot_lan ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.36s
+
+     Running tests\table_map.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\table_map-80acd571511064be.exe)
+
+running 2 tests
+test chi_nhanh_khac_va_bep_bi_chan ... ok
+test so_do_ban_trang_thai_thoi_gian_ngoi_tong_mon ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+
+     Running tests\table_sessions.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\table_sessions-afa2bf817d642454.exe)
+
+running 2 tests
+test migrate_tao_du_cot_table_sessions ... ok
+test phien_moi_mac_dinh_open_va_khong_trung_ma ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.36s
+
+     Running tests\tables.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\tables-833685b799a8b888.exe)
+
+running 8 tests
+test doi_qr_sinh_token_moi_va_ghi_nhat_ky ... ok
+test xoa_ban_va_khu_vuc_con_ban_bi_chan ... ok
+test tao_ban_sinh_token_ngau_nhien_duy_nhat ... ok
+test phan_quyen_vai_tro_va_chi_nhanh ... ok
+test validate_ten_khu_vuc_va_so_ghe ... ok
+test sua_giu_token_va_khong_dung_ban_chi_nhanh_khac ... ok
+test doi_qr_khong_cho_chi_nhanh_khac_va_ban_khong_ton_tai ... ok
+test tao_hang_loat_ca_lo_hoac_khong_ban_nao ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.93s
+
+     Running tests\top_items_report.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\top_items_report-263a382f254593bc.exe)
+
+running 2 tests
+test top_mon_ban_chay_va_ban_e ... ok
+test phan_quyen_va_validate ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.58s
+
+     Running tests\uploads.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\uploads-430d704ce6b6ced8.exe)
+
+running 11 tests
+test url_hien_thi_anh_dung_dia_chi_cong_khai ... ok
+test chua_dang_nhap_bi_tu_choi ... ok
+test confirm_chua_tai_len_tra_404 ... ok
+test confirm_noi_dung_sai_bi_xoa ... ok
+test presign_hop_le_tra_url_tai_len ... ok
+test confirm_key_sai_mau_bi_tu_choi ... ok
+test confirm_anh_hong_bi_xoa ... ok
+test presign_tu_choi_sai_loai_qua_co_hoac_sai_muc_dich ... ok
+test confirm_qua_5mb_bi_xoa ... ok
+test confirm_anh_lon_duoc_nen_webp_vuong ... ok
+test presign_ky_url_bang_dia_chi_cong_khai ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 45.20s
+
+     Running tests\users_and_user_branches.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\users_and_user_branches-aa7a0af576b9e989.exe)
+
+running 5 tests
+test nguoi_dung_moi_co_mac_dinh_staff_va_active ... ok
+test migrate_tao_du_cot_users_va_user_branches ... ok
+test role_ngoai_enum_bi_tu_choi ... ok
+test phan_cong_chi_nhanh ... ok
+test phone_va_email_duy_nhat_nhung_cho_phep_trong ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 48.01s
+
+   Doc-tests app
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
