@@ -14,6 +14,16 @@ vi.mock('@/lib/serviceBatches', async (orig) => ({
   cancelItem: vi.fn<typeof lib.cancelItem>(),
 }))
 
+// Màn nghe kênh realtime (RT-04): thay Echo bằng bản rỗng, không mở WebSocket trong test.
+vi.mock('@/lib/echo', () => ({
+  createEcho: () => ({
+    disconnect: () => {},
+    leaveChannel: () => {},
+    private: (name: string) => ({ name, listen: () => undefined }),
+    connector: { pusher: { connection: { state: 'connected', bind: () => {} } } },
+  }),
+}))
+
 const batch = (id: number, table: string): lib.PendingBatch => ({
   id, session_id: 1, table_name: table, source: 'customer', note: null,
   items: [{ id: id * 10, name: 'Phở bò', qty: 2, note: 'ít hành', options: null }],
