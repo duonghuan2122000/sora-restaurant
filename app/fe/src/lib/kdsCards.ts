@@ -64,3 +64,28 @@ export function optionLabels(options: unknown): string[] {
     .map(String)
     .filter(Boolean)
 }
+
+export interface MergedItem {
+  name: string
+  options: string[]
+  note: string | null
+  qty: number
+  tables: string[]
+}
+
+/** K-06: gộp món cùng tên + tùy chọn + ghi chú (tổng qty, danh sách bàn); khác ghi chú/tùy chọn thì tách dòng. */
+export function mergeItems(items: KitchenItem[]): MergedItem[] {
+  const out = new Map<string, MergedItem>()
+  for (const it of items) {
+    const options = optionLabels(it.options)
+    const note = it.note?.trim() || null
+    const key = JSON.stringify([it.name, options, note])
+    const m = out.get(key)
+    if (!m) out.set(key, { name: it.name, options, note, qty: it.qty, tables: [it.table_name] })
+    else {
+      m.qty += it.qty
+      if (!m.tables.includes(it.table_name)) m.tables.push(it.table_name)
+    }
+  }
+  return [...out.values()]
+}
