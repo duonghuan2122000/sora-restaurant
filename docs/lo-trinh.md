@@ -259,8 +259,8 @@ F-04…F-12 làm được bằng dữ liệu giả ngay khi hợp đồng của 
 | ✅ K-01 | API món cần làm theo trạm | BE | 2 | S-01, A-08 | Chỉ món của trạm, chi nhánh mình; cũ nhất lên đầu |
 | ✅ K-02 | Màn KDS: thẻ theo lượt gọi | FE | 3 | K-01 (hđ), N-18 | Bàn, giờ gọi, thời gian chờ, ghi chú tô nổi |
 | ✅ K-03 | API chuyển món / cả thẻ Đang làm → Sẵn sàng, hoàn tác | BE | 2 | K-01 | |
-| K-04 | Bấm chuyển trạng thái + nút Hoàn tác 10 giây | FE | 3 | K-02, K-03 (hđ) | |
-| K-05 | Thẻ quá ngưỡng đổi màu | FE | 1 | K-02, B-07 | |
+| ✅ K-04 | Bấm chuyển trạng thái + nút Hoàn tác 10 giây | FE | 3 | K-02, K-03 (hđ) | |
+| ✅ K-05 | Thẻ quá ngưỡng đổi màu | FE | 1 | K-02, B-07 | |
 | ✅ K-06 | Chế độ gộp món ("Phở bò × 7") | FE | 2 | K-02 | Test unit hàm gộp |
 
 ### Làn G — Gọi nhân viên · Bảng: `service_requests`
@@ -269,7 +269,7 @@ F-04…F-12 làm được bằng dữ liệu giả ngay khi hợp đồng của 
 | --- | --- | --- | --- | --- | --- |
 | ✅ G-01 | Migration + API khách gọi nhân viên | BE | 3 | F-02 | Mỗi loại 1 yêu cầu mở/bàn; chống spam 30 giây; rate limit |
 | ✅ G-02 | Nút gọi nhân viên trên trang khách | FE | 2 | G-01 (hđ), F-05 | |
-| G-03 | API + UI nhân viên xử lý yêu cầu | BE+FE | 3 | G-01, S-13 | Ghi `handled_by`; bàn nhấp nháy trên sơ đồ |
+| ✅ G-03 | API + UI nhân viên xử lý yêu cầu | BE+FE | 3 | G-01, S-13 | Ghi `handled_by`; bàn nhấp nháy trên sơ đồ |
 
 ### Làn RT — Thời gian thực
 
@@ -527,15 +527,15 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [x] `K-01` — API món cần làm theo trạm
 - [x] `K-02` — Màn KDS: thẻ theo lượt gọi
 - [x] `K-03` — API chuyển món / cả thẻ Đang làm → Sẵn sàng, hoàn tác
-- [ ] `K-04` — Bấm chuyển trạng thái + nút Hoàn tác 10 giây
-- [ ] `K-05` — Thẻ quá ngưỡng đổi màu
+- [x] `K-04` — Bấm chuyển trạng thái + nút Hoàn tác 10 giây
+- [x] `K-05` — Thẻ quá ngưỡng đổi màu
 - [x] `K-06` — Chế độ gộp món ("Phở bò × 7")
 
 ### Làn G — Gọi nhân viên
 
 - [x] `G-01` — Migration + API khách gọi nhân viên
 - [x] `G-02` — Nút gọi nhân viên trên trang khách
-- [ ] `G-03` — API + UI nhân viên xử lý yêu cầu
+- [x] `G-03` — API + UI nhân viên xử lý yêu cầu
 
 ### Làn RT — Thời gian thực
 

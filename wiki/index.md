@@ -156,3 +156,6 @@ Catalog toàn bộ page trong wiki. Đọc page này trước khi trả lời c�
 | `.specify/specs/S-06/` | 2026-12-19 | UI hủy món + chọn lý do (wiki-note, evidence) |
 | `.specify/specs/S-10/` | 2026-12-19 | API Chờ bưng + đánh dấu Đã phục vụ (wiki-note, evidence) |
 | `.specify/specs/S-15/` | 2026-12-19 | Thêm món hộ khách dùng menu + giỏ của khách (wiki-note, evidence) |
+| `.specify/specs/K-04/` | 2026-12-19 | Chuyển trạng thái món/thẻ + Hoàn tác 10 giây trên KDS (wiki-note, evidence) |
+| `.specify/specs/K-05/` | 2026-12-19 | Thẻ KDS quá ngưỡng đổi màu (wiki-note, evidence) |
+| `.specify/specs/G-03/` | 2026-12-19 | API + UI nhân viên xử lý yêu cầu gọi nhân viên (wiki-note, evidence) |

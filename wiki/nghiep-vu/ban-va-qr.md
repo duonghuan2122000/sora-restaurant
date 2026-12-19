@@ -20,7 +20,7 @@ Mỗi bàn có một mã QR cố định in sẵn; đơn gắn đúng bàn nhờ
 - **QR chung của chi nhánh** (tùy chọn, D-09): dán cửa ra vào, chỉ xem menu, không gọi món được. URL `<origin>/m/b/<mã-chi-nhánh>` (QR chỉ chứa mã chi nhánh, không cần token bí mật); trang chỉ xem dùng chung `MenuHeader`/`CategoryBar`/`MenuItemList`, không có giỏ hàng/nút gọi món/gọi nhân viên; lỗi "Quán đang tạm nghỉ" (chi nhánh `paused`/`closed`) / "Mã QR không còn hiệu lực". Nút "Tải QR chi nhánh PNG/SVG" ở `/admin/tables` cạnh "In standee A6", dùng chi nhánh đang chọn (`qr-chi-nhanh.png|svg`). API: `GET /api/customer/branches/{code}/menu`. Chi tiết: [[quet-qr-mo-phien]].
 
 ## Sơ đồ bàn trực tiếp (cho Staff)
-Lưới bàn theo khu vực, màu theo trạng thái: **Trống · Có khách · Có món chờ xác nhận · Gọi nhân viên**; kèm thời gian ngồi và tổng tiền món đã gọi.
+Lưới bàn theo khu vực, màu theo trạng thái: **Trống · Có khách · Có món chờ xác nhận · Gọi nhân viên**; kèm thời gian ngồi và tổng tiền món đã gọi. Bàn trạng thái Gọi nhân viên nhấp nháy khi còn yêu cầu `pending` (G-03); nhân viên tiếp nhận thì bàn thôi nhấp nháy nhưng vẫn còn trong danh sách đang mở — xem [[goi-nhan-vien]].
 
 ## Thao tác trên bàn
 - **Mở bàn thủ công**: nhân viên gọi hộ khách không dùng điện thoại (`source = staff` trong `order_batches`).

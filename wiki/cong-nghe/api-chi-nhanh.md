@@ -26,7 +26,7 @@ Hạng mục B-03. Dữ liệu ở bảng `branches` (xem [[mo-hinh-du-lieu]]). 
 - `GET`/`PUT /branches/{id}/settings` — tách riêng khỏi `PUT /branches/{branch}` để không đổi hợp đồng B-03. Owner sửa, Manager (chi nhánh được giao) chỉ xem; `PUT` yêu cầu đủ cả 3 trường (thiếu trường nào → 422, tránh hiểu sai trạng thái hiện có).
 - 3 cấu hình: `ordering_enabled`, `auto_confirm` (đã có từ `branches`, mặc định `false` theo quyết định đã chốt), `kitchen_alert_minutes` (cột mới, mặc định 15, hợp lệ 1–240 phút).
 - Ghi nhật ký `branch.settings.update`. Màn FE: nút "Vận hành" trên `/admin/branches` mở `BranchSettingsDialog.vue`.
-- Ngoài phạm vi (để hạng mục sau dùng các cờ này): chặn gọi món thật khi `ordering_enabled=false` (làn F/H), bỏ bước xác nhận khi `auto_confirm=true` (làn H/S), đổi màu thẻ KDS theo `kitchen_alert_minutes` (K-05).
+- Ngoài phạm vi (để hạng mục sau dùng các cờ này): chặn gọi món thật khi `ordering_enabled=false` (làn F/H), bỏ bước xác nhận khi `auto_confirm=true` (làn H/S). Đổi màu thẻ KDS theo `kitchen_alert_minutes` đã làm ở K-05 — thêm endpoint đọc riêng `GET /branches/{branch}/kitchen/settings` trả `{ kitchen_alert_minutes }` cho nhóm quyền KITCHEN (Owner/Manager/Kitchen đúng chi nhánh), không nới quyền cấu hình của B-07; xem [[xu-ly-don-va-kds]].
 
 ## Tạm đóng / mở lại chi nhánh (B-08)
 
