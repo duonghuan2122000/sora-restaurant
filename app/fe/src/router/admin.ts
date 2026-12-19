@@ -74,6 +74,11 @@ export const adminRoutes: RouteRecordRaw[] = [
         component: () => import('../views/admin/ReadyItemsView.vue'),
       },
       {
+        path: 'service-requests',
+        name: 'admin-service-requests',
+        component: () => import('../views/admin/ServiceRequestsView.vue'),
+      },
+      {
         path: 'sold-out',
         name: 'admin-sold-out',
         component: () => import('../views/admin/SoldOutView.vue'),

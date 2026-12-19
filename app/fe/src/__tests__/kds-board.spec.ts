@@ -1,6 +1,7 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
+import { ApiError } from '@/lib/api'
 import KdsBoardView from '@/views/kds/KdsBoardView.vue'
 import * as lib from '@/lib/kdsCards'
 import { useAuthStore, type AuthRole } from '@/stores/auth'
@@ -9,6 +10,9 @@ vi.mock('@/lib/kdsCards', async (orig) => ({
   ...(await orig<typeof lib>()),
   fetchKitchenItems: vi.fn<typeof lib.fetchKitchenItems>(),
   fetchKitchenAlertMinutes: vi.fn<typeof lib.fetchKitchenAlertMinutes>(),
+  markItemReady: vi.fn<typeof lib.markItemReady>(),
+  markBatchReady: vi.fn<typeof lib.markBatchReady>(),
+  undoReady: vi.fn<typeof lib.undoReady>(),
 }))
 
 vi.mock('@/lib/serviceBatches', async (orig) => ({
@@ -164,5 +168,78 @@ describe('KdsBoardView — thẻ quá ngưỡng đổi màu (K-05)', () => {
     expect(w.findAll('[data-testid="kds-card"]')).toHaveLength(1)
     expect(w.find('[data-testid="kds-card"]').classes()).toContain('sora-kds-card--alert')
     expect(w.find('[role="alert"]').exists()).toBe(false)
+  })
+})
+
+describe('KdsBoardView — chuyển trạng thái và hoàn tác (K-04)', () => {
+  beforeEach(() => vi.clearAllMocks())
+  afterEach(() => vi.useRealTimers())
+
+  it('bếp bấm Sẵn sàng một món: gọi API không kèm trạm, bỏ món khỏi thẻ, hiện Hoàn tác 10 giây', async () => {
+    const w = await mountView([item(1, 7, 'B01'), item(2, 7, 'B01'), item(3, 8, 'B02')])
+    vi.mocked(lib.markItemReady).mockResolvedValue({ ids: [1], status: 'ready' })
+    await w.find('[data-testid="kds-item-ready"]').trigger('click')
+    await flushPromises()
+    expect(lib.markItemReady).toHaveBeenCalledWith(2, 1, undefined)
+    expect(w.findAll('[data-testid="kds-item"]')).toHaveLength(2)
+    expect(w.find('[data-testid="undo-bar"]').text()).toContain('Hoàn tác (10s)')
+  })
+
+  it('manager gửi kèm trạm đang chọn; bấm cả thẻ bỏ cả thẻ', async () => {
+    const w = await mountView([item(1, 7, 'B01'), item(2, 7, 'B01'), item(3, 8, 'B02')], 'manager')
+    vi.mocked(lib.markBatchReady).mockResolvedValue({ ids: [1, 2], status: 'ready' })
+    await w.find('[data-testid="kds-card-ready"]').trigger('click')
+    await flushPromises()
+    expect(lib.markBatchReady).toHaveBeenCalledWith(2, 7, 'kitchen')
+    expect(w.findAll('[data-testid="kds-card"]')).toHaveLength(1)
+    expect(w.find('[data-testid="undo-bar"]').text()).toContain('cả thẻ')
+  })
+
+  it('bấm Hoàn tác trong 10 giây gọi undo rồi tải lại bảng', async () => {
+    const w = await mountView([item(1, 7, 'B01')])
+    vi.mocked(lib.markItemReady).mockResolvedValue({ ids: [1], status: 'ready' })
+    vi.mocked(lib.undoReady).mockResolvedValue({ ids: [1], status: 'cooking' })
+    await w.find('[data-testid="kds-item-ready"]').trigger('click')
+    await flushPromises()
+    await w.find('[data-testid="undo-button"]').trigger('click')
+    await flushPromises()
+    expect(lib.undoReady).toHaveBeenCalledWith(2, [1], undefined)
+    expect(lib.fetchKitchenItems).toHaveBeenCalledTimes(2)
+    expect(w.find('[data-testid="undo-bar"]').exists()).toBe(false)
+    expect(w.findAll('[data-testid="kds-item"]')).toHaveLength(1)
+  })
+
+  it('hết 10 giây thanh Hoàn tác tự biến mất, không gọi undo', async () => {
+    vi.useFakeTimers()
+    const w = await mountView([item(1, 7, 'B01')])
+    vi.mocked(lib.markItemReady).mockResolvedValue({ ids: [1], status: 'ready' })
+    await w.find('[data-testid="kds-item-ready"]').trigger('click')
+    await flushPromises()
+    vi.advanceTimersByTime(5000)
+    await flushPromises()
+    expect(w.find('[data-testid="undo-button"]').text()).toContain('(5s)')
+    vi.advanceTimersByTime(5000)
+    await flushPromises()
+    expect(w.find('[data-testid="undo-bar"]').exists()).toBe(false)
+    expect(lib.undoReady).not.toHaveBeenCalled()
+  })
+
+  it('xung đột 409 khi chuyển: hiện lỗi, đóng Hoàn tác và tải lại bảng', async () => {
+    const w = await mountView([item(1, 7, 'B01')])
+    vi.mocked(lib.markItemReady).mockRejectedValue(
+      new ApiError(409, 'Món không ở trạng thái Đang làm.', { code: 'item_not_cooking' }),
+    )
+    await w.find('[data-testid="kds-item-ready"]').trigger('click')
+    await flushPromises()
+    expect(w.find('[data-testid="problem"]').text()).toBe('Món không ở trạng thái Đang làm.')
+    expect(w.find('[data-testid="undo-bar"]').exists()).toBe(false)
+    expect(lib.fetchKitchenItems).toHaveBeenCalledTimes(2)
+  })
+
+  it('chế độ Gộp món không có nút chuyển trạng thái', async () => {
+    const w = await mountView([item(1, 7, 'B1')])
+    await w.find('[data-testid="merge-toggle"]').setValue(true)
+    expect(w.find('[data-testid="kds-item-ready"]').exists()).toBe(false)
+    expect(w.find('[data-testid="kds-card-ready"]').exists()).toBe(false)
   })
 })

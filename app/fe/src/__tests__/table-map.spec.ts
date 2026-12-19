@@ -50,19 +50,26 @@ describe('TableMapView', () => {
       { id: 2, name: 'Sân vườn', tables: [t(3, { status: 'pending_confirm' }), t(4)] },
     ])
     expect(w.findAll('[data-testid="area"]')).toHaveLength(2)
-    expect(w.findAll('[data-testid="table"]').map((x) => x.attributes('data-state'))).toEqual([
+    const tables = w.findAll('[data-testid="table"]')
+    expect(tables.map((x) => x.attributes('data-state'))).toEqual([
       'free', 'call', 'pending', 'occupied',
     ])
     expect(w.text()).toContain('Sân vườn')
+    // G-03: bàn đang gọi nhân viên có lớp nhấp nháy, bàn khác thì không.
+    expect(tables[1]!.classes()).toContain('sora-map__table--call')
+    expect(tables[0]!.classes()).not.toContain('sora-map__table--call')
+    w.unmount()
   })
 
   it('lỗi tải → hiện thông báo và nút thử lại', async () => {
     const w = await mountView(new ApiError(500, 'Lỗi máy chủ'))
     expect(w.find('[role="alert"]').text()).toContain('Lỗi máy chủ')
+    w.unmount()
   })
 
   it('chưa có khu vực → thông báo rỗng', async () => {
     const w = await mountView([])
     expect(w.find('[data-testid="empty"]').exists()).toBe(true)
+    w.unmount()
   })
 })

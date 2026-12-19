@@ -2,6 +2,7 @@ import type { Component } from 'vue'
 import {
   BarChart3,
   BadgePercent,
+  Bell,
   Building2,
   ClipboardList,
   DoorClosed,
@@ -47,6 +48,7 @@ export const adminNav: AdminNavItem[] = [
   { label: 'Nhân viên', to: '/admin/staff', icon: Users, managementOnly: true },
   { label: 'Đơn chờ xác nhận', to: '/admin/orders', icon: ClipboardList },
   { label: 'Chờ bưng', to: '/admin/ready', icon: HandPlatter },
+  { label: 'Yêu cầu gọi nhân viên', to: '/admin/service-requests', icon: Bell },
   { label: 'Báo cáo', to: '/admin/reports', icon: BarChart3 },
   { label: 'Top món', to: '/admin/reports/top-items', icon: Trophy, managementOnly: true },
 ]
