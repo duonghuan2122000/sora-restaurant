@@ -1,16 +1,20 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
+import { Button } from '@/components/ui/button'
 import { ApiError } from '@/lib/api'
 import { formatVnd } from '@/lib/format'
-import { fetchSessionOrders, itemStatusLabel, type SessionOrders } from '@/lib/orders'
+import { cancelOrderItem, fetchSessionOrders, itemStatusLabel, type SessionOrders } from '@/lib/orders'
 import { useCustomerSessionStore } from '@/stores/customerSession'
 
 const session = useCustomerSessionStore()
 const data = ref<SessionOrders | null>(null)
 const error = ref<string | null>(null)
 const closed = ref(false)
+const cancelling = ref<number | null>(null)
+const actionError = ref<string | null>(null)
+const notice = ref<string | null>(null)
 
-onMounted(async () => {
+async function load() {
   const token = session.current?.session.token
   if (!token) {
     error.value = 'Chưa có phiên bàn, vui lòng quét lại mã QR.'
@@ -19,6 +23,7 @@ onMounted(async () => {
   try {
     data.value = await fetchSessionOrders(token)
     closed.value = data.value.session.status === 'closed'
+    error.value = null
   } catch (e) {
     if (e instanceof ApiError && e.code === 'session_closed') {
       closed.value = true
@@ -26,7 +31,31 @@ onMounted(async () => {
     }
     error.value = 'Không tải được đơn của bàn, vui lòng thử lại.'
   }
-})
+}
+
+async function cancelItem(id: number) {
+  const token = session.current?.session.token
+  if (!token || cancelling.value !== null) return
+  cancelling.value = id
+  actionError.value = null
+  notice.value = null
+  try {
+    await cancelOrderItem(token, id)
+    notice.value = 'Đã hủy món.'
+  } catch (e) {
+    if (e instanceof ApiError && e.code === 'session_closed') {
+      closed.value = true
+      return
+    }
+    actionError.value = e instanceof ApiError ? e.message : 'Không hủy được món, vui lòng thử lại.'
+  } finally {
+    cancelling.value = null
+  }
+  // Tải lại để phản ánh trạng thái thật (kể cả khi bị từ chối vì món vừa được xác nhận).
+  await load()
+}
+
+onMounted(load)
 </script>
 
 <template>
@@ -38,12 +67,24 @@ onMounted(async () => {
     <p v-else-if="error" role="alert" data-test="error">{{ error }}</p>
     <p v-else-if="data && !data.batches.length" data-test="empty">Bàn chưa gọi món nào.</p>
     <template v-else-if="data">
+      <p v-if="actionError" role="alert" class="sora-orders__error" data-test="action-error">{{ actionError }}</p>
+      <p v-if="notice" role="status" class="sora-orders__notice" data-test="notice">{{ notice }}</p>
       <article v-for="b in data.batches" :key="b.id" data-test="batch">
         <ul>
           <li v-for="i in b.items" :key="i.id" data-test="item" :class="{ 'is-cancelled': i.status === 'cancelled' }">
             <span>{{ i.qty }} × {{ i.name }}</span>
             <span data-test="status">{{ itemStatusLabel(i.status) }}</span>
             <small v-if="i.cancel_reason">{{ i.cancel_reason }}</small>
+            <Button
+              v-if="i.status === 'pending'"
+              size="sm"
+              variant="outline"
+              data-test="cancel"
+              :disabled="cancelling !== null"
+              @click="cancelItem(i.id)"
+            >
+              {{ cancelling === i.id ? 'Đang hủy…' : 'Hủy' }}
+            </Button>
           </li>
         </ul>
       </article>
@@ -64,12 +105,19 @@ onMounted(async () => {
   li {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     justify-content: space-between;
     gap: 4px 8px;
     padding: 8px 0;
   }
   .is-cancelled {
     text-decoration: line-through;
+    color: var(--muted-foreground);
+  }
+  &__error {
+    color: var(--destructive);
+  }
+  &__notice {
     color: var(--muted-foreground);
   }
 }

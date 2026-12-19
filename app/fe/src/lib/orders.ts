@@ -78,6 +78,19 @@ export function fetchSessionOrders(token: string): Promise<SessionOrders> {
   return api<SessionOrders>(`/customer/sessions/${encodeURIComponent(token)}/orders`)
 }
 
+export interface CancelledItem {
+  id: number
+  status: string
+  cancel_reason: string
+}
+
+/** Khách tự hủy món còn Chờ xác nhận (H-08); từ Đang làm trở đi BE trả 409 `item_not_cancellable`. */
+export function cancelOrderItem(token: string, itemId: number): Promise<CancelledItem> {
+  return api<CancelledItem>(`/customer/sessions/${encodeURIComponent(token)}/items/${itemId}/cancel`, {
+    method: 'POST',
+  })
+}
+
 const ITEM_STATUS: Record<string, string> = {
   pending: 'Chờ xác nhận',
   confirmed: 'Đã xác nhận',
