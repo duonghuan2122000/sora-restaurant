@@ -5,7 +5,9 @@ use laravel::db;
 use laravel::prelude::*;
 use laravel::validation::InvalidInput;
 use serde::{Deserialize, Serialize};
+use serde_json::json;
 
+use crate::audit::{self, AuditEntry};
 use crate::http::error::ApiError;
 use crate::http::middleware::branches::BranchParam;
 use crate::models::User;
@@ -260,6 +262,102 @@ pub async fn update(
             .scalar::<String>()
             .await?;
         laravel::Result::Ok(EditedBatch { id, note, items })
+    })
+    .await?;
+    Ok(Json(out))
+}
+
+#[derive(Deserialize)]
+pub struct ItemParam {
+    id: i64,
+}
+
+#[derive(Serialize)]
+pub struct Cancelled {
+    id: i64,
+    status: &'static str,
+    cancel_reason: Option<String>,
+    cancelled_by: i64,
+}
+
+/// POST /branches/{branch}/order-items/{id}/cancel — S-05 hủy món.
+/// Body tùy chọn `{"reason"?: string}`. Món `pending`: Owner/Manager/Staff, lý do tùy chọn.
+/// Món `cooking`: chỉ Owner/Manager, bắt buộc lý do (BR-09, tối đa 500 ký tự). Ghi nhật ký `order_item.cancel`.
+/// 404 | 403 | 409 `session_closed` | `item_not_cancellable` | 422 `reason`.
+pub async fn cancel(
+    Authenticated(user): Authenticated<User>,
+    Params(BranchParam { branch }): Params<BranchParam>,
+    Params(ItemParam { id }): Params<ItemParam>,
+    Json(body): Json<serde_json::Value>,
+) -> laravel::Result<Json<Cancelled>> {
+    let invalid = |f: &str, m: &str| laravel::Error::new(422, InvalidInput::new().with(f, m));
+    let reason = match body.get("reason") {
+        None | Some(serde_json::Value::Null) => None,
+        Some(serde_json::Value::String(s)) => Some(s.trim().to_string()).filter(|s| !s.is_empty()),
+        Some(_) => return Err(invalid("reason", "Lý do không hợp lệ.")),
+    };
+    if reason.as_ref().is_some_and(|s| s.chars().count() > 500) {
+        return Err(invalid("reason", "Lý do tối đa 500 ký tự."));
+    }
+
+    let out = db::transaction(async |_tx| {
+        // Khóa dòng món để hai người hủy cùng lúc chỉ một người thắng.
+        let row = db::query!(
+            "SELECT i.status, i.qty, i.line_total, i.batch_id, s.status AS session_status \
+             FROM order_items i JOIN order_batches b ON b.id = i.batch_id \
+             JOIN table_sessions s ON s.id = b.session_id \
+             WHERE i.id = {id} AND s.branch_id = {branch} FOR UPDATE"
+        )
+        .select_one()
+        .await?;
+        let Some(row) = row else {
+            return laravel::Result::Err(ApiError::not_found("Không tìm thấy món."));
+        };
+        let status: String = row.try_get("status")?;
+        if status != "pending" && status != "cooking" {
+            return Err(ApiError::abort(
+                409,
+                "item_not_cancellable",
+                "Món không ở trạng thái có thể hủy.",
+            ));
+        }
+        if status == "cooking" {
+            if !matches!(user.role.as_str(), "owner" | "manager") {
+                return Err(ApiError::forbidden("Chỉ Manager/Owner được hủy món đang làm."));
+            }
+            if reason.is_none() {
+                return Err(invalid("reason", "Hủy món đang làm phải nhập lý do."));
+            }
+        }
+        if row.try_get::<String>("session_status")? != "open" {
+            return Err(ApiError::abort(409, "session_closed", "Phiên bàn đã đóng."));
+        }
+        db::query!(
+            "UPDATE order_items SET status = 'cancelled', cancel_reason = {reason}, cancelled_by = {user.id}, \
+             cancelled_at = NOW(), updated_at = NOW() WHERE id = {id}"
+        )
+        .update()
+        .await?;
+        audit::record(
+            AuditEntry::new("order_item.cancel", "order_item")
+                .user(user.id)
+                .branch(branch)
+                .entity_id(id)
+                .before(json!({
+                    "status": status,
+                    "qty": row.try_get::<i64>("qty")?,
+                    "line_total": row.try_get::<i64>("line_total")?,
+                    "batch_id": row.try_get::<i64>("batch_id")?,
+                }))
+                .after(json!({"status": "cancelled", "cancel_reason": reason})),
+        )
+        .await?;
+        laravel::Result::Ok(Cancelled {
+            id,
+            status: "cancelled",
+            cancel_reason: reason,
+            cancelled_by: user.id,
+        })
     })
     .await?;
     Ok(Json(out))
