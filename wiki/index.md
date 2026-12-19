@@ -147,3 +147,6 @@ Catalog toàn bộ page trong wiki. Đọc page này trước khi trả lời c�
 | `.specify/specs/R-02/` | 2026-12-09 | Màn doanh thu theo ngày (wiki-note, evidence) |
 | `.specify/specs/B-10/` | 2026-12-19 | Bằng chứng UI màn thương hiệu trên BE thật (wiki-note, evidence, lỗi L1–L4) |
 | `.specify/specs/C-08/` | 2026-12-19 | Gắn ảnh vào món — cột `image_url` + form (wiki-note, evidence) |
+| `.specify/specs/B-11/` | 2026-12-19 | URL ảnh công khai Garage + CORS bucket, xác minh Docker/trình duyệt (wiki-note, evidence) |
+| `.specify/specs/C-16/` | 2026-12-19 | Áp dụng món mới cho tất cả/một số chi nhánh (wiki-note, evidence) |
+| `.specify/specs/D-09/` | 2026-12-19 | QR chung chi nhánh chỉ xem menu (wiki-note, evidence) |
