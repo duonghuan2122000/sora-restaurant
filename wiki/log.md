@@ -309,3 +309,7 @@ Cập nhật: `trang-thai-code.md`, `index.md`, `docs/lo-trinh.md`.
 - **S-04**: UI sửa lượt gọi (FE), PR #205, khớp hợp đồng S-03.
 - **K-03**: API chuyển món sang Sẵn sàng và hoàn tác (BE), PR #206.
 - **K-06**: chế độ gộp món trên KDS (FE), PR #204.
+
+## 2026-12-19 — Batch B-10, C-08
+- **B-10**: bằng chứng UI `/admin/brand` trên BE thật (390/820/1280 px, 15 ảnh ở `.specify/specs/B-02/evidence/`), ghi lỗi L1–L4 ở `.specify/specs/B-10/evidence/loi-phat-hien.md`, PR #209.
+- **C-08**: gắn ảnh vào món (BE+FE) — cột `menu_items.image_url`, validate URL, `ImageUploader` trong form món, PR #210.
