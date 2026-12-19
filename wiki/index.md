@@ -153,3 +153,6 @@ Catalog toàn bộ page trong wiki. Đọc page này trước khi trả lời c�
 | `.specify/specs/E-09/` | 2026-12-19 | Khung giờ bán riêng chi nhánh: API + UI (wiki-note, evidence) |
 | `.specify/specs/H-08/` | 2026-12-19 | Khách tự hủy món Chờ xác nhận: API + nút (wiki-note, evidence) |
 | `.specify/specs/S-05/` | 2026-12-19 | API hủy món phía nhân viên (wiki-note, evidence) |
+| `.specify/specs/S-06/` | 2026-12-19 | UI hủy món + chọn lý do (wiki-note, evidence) |
+| `.specify/specs/S-10/` | 2026-12-19 | API Chờ bưng + đánh dấu Đã phục vụ (wiki-note, evidence) |
+| `.specify/specs/S-15/` | 2026-12-19 | Thêm món hộ khách dùng menu + giỏ của khách (wiki-note, evidence) |

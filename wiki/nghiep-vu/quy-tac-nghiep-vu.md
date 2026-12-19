@@ -19,7 +19,7 @@ Nguyên tắc chung: **giá và tình trạng món luôn lấy từ server** t�
 | BR-06 | Khách còn mở trang sau khi bàn đã đóng | Trang hiện "Cảm ơn quý khách", không gọi được; quét lại QR mới tạo phiên mới | [[xu-ly-don-va-kds]] |
 | BR-07 | Ngoài giờ mở cửa / ngày nghỉ của chi nhánh | Menu chỉ xem; nút gọi món khóa, hiện giờ mở cửa tiếp theo | [[luong-khach-goi-mon]], [[menu-va-da-chi-nhanh]] |
 | BR-08 | Món có khung giờ bán | Ngoài khung giờ: hiện nhưng không gọi được, ghi "Bán từ 6:00" | [[menu-va-da-chi-nhanh]] |
-| BR-09 | Hủy món đã nấu | Chỉ Manager/Owner; bắt buộc lý do; tính vào báo cáo hủy. S-05: API `POST /branches/{branch}/order-items/{id}/cancel` — món `pending` Staff hủy được không cần lý do; món `cooking` chỉ Owner/Manager và bắt buộc lý do (≤ 500 ký tự, tự do) | [[xu-ly-don-va-kds]], [[vai-tro-va-quyen]], [[bao-cao]] |
+| BR-09 | Hủy món đã nấu | Chỉ Manager/Owner; bắt buộc lý do; tính vào báo cáo hủy. S-05: API `POST /branches/{branch}/order-items/{id}/cancel` — món `pending` Staff hủy được không cần lý do; món `cooking` chỉ Owner/Manager và bắt buộc lý do (≤ 500 ký tự, tự do). S-06: hộp thoại hủy món gợi ý "Khách đổi ý / Làm sai / Hết nguyên liệu" ở `/admin/orders` (món chờ) và `/kds` (món đang làm, chỉ Owner/Manager) | [[xu-ly-don-va-kds]], [[vai-tro-va-quyen]], [[bao-cao]] |
 | BR-10 | Xóa món/danh mục đang có trong phiên chưa đóng | Cho xóa mềm; phiên đang mở vẫn hiện tên và giá cũ | [[menu-va-da-chi-nhanh]] |
 | BR-11 | Phiên bàn mở quá lâu không hoạt động | Sau 6 giờ không có lượt gọi và chưa có món → tự đóng; có món → chỉ cảnh báo, không tự đóng | [[xu-ly-don-va-kds]] |
 | BR-12 | Khách mất mạng khi đang chọn | Giỏ lưu trên máy; trang hiện "Mất kết nối", tự nối lại và đồng bộ | [[luong-khach-goi-mon]], [[thoi-gian-thuc]] |
