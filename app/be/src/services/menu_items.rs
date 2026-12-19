@@ -7,6 +7,7 @@ pub const LABELS: [&str; 5] = ["new", "best", "spicy", "veg", "special"];
 
 pub const NAME_MAX: usize = 80;
 pub const DESCRIPTION_MAX: usize = 300;
+pub const IMAGE_MAX: usize = 500;
 /// Bước làm tròn giá (VNĐ); nghiệp vụ 4.2 cho phép cấu hình, tạm cố định một chỗ.
 pub const PRICE_STEP: i64 = 1000;
 
@@ -104,6 +105,21 @@ pub fn clean_description(text: &str) -> Result<Option<String>, &'static str> {
         return Err("Mô tả tối đa 300 ký tự.");
     }
     Ok((!text.is_empty()).then(|| text.to_owned()))
+}
+
+/// Đường dẫn ảnh món (C-08): rỗng = không có ảnh; còn lại phải là URL http/https ≤ 500 ký tự.
+pub fn clean_image(url: &str) -> Result<Option<String>, &'static str> {
+    let url = url.trim();
+    if url.is_empty() {
+        return Ok(None);
+    }
+    if url.chars().count() > IMAGE_MAX {
+        return Err("Đường dẫn ảnh tối đa 500 ký tự.");
+    }
+    if !(url.starts_with("http://") || url.starts_with("https://")) {
+        return Err("Đường dẫn ảnh phải là URL http:// hoặc https://.");
+    }
+    Ok(Some(url.to_owned()))
 }
 
 /// Nhãn thuộc danh sách cho phép, không lặp.
@@ -216,6 +232,19 @@ mod tests {
         assert_eq!(clean_description("  ").unwrap(), None);
         assert!(clean_description(&"a".repeat(300)).unwrap().is_some());
         assert!(clean_description(&"a".repeat(301)).is_err());
+    }
+
+    #[test]
+    fn duong_dan_anh_hop_le() {
+        assert_eq!(clean_image("  ").unwrap(), None);
+        assert_eq!(
+            clean_image(" https://cdn.sora.test/uploads/item/a.webp ").unwrap(),
+            Some("https://cdn.sora.test/uploads/item/a.webp".into())
+        );
+        assert!(clean_image("http://localhost:3900/b.webp").is_ok());
+        assert!(clean_image("javascript:alert(1)").is_err());
+        assert!(clean_image("/uploads/item/a.webp").is_err());
+        assert!(clean_image(&format!("https://x.test/{}", "a".repeat(490))).is_err());
     }
 
     #[test]

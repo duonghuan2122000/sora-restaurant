@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { defineComponent } from 'vue'
 import { flushPromises, mount } from '@vue/test-utils'
 import MenuItemFormDialog from '@/components/admin/MenuItemFormDialog.vue'
 import { ApiError } from '@/lib/api'
@@ -44,9 +45,22 @@ describe('validateMenuItem / payload', () => {
       price: 50000,
       compare_price: null,
       description: null,
+      image_url: null,
       time_from: null,
       labels: ['spicy'],
     })
+  })
+  it('ảnh: chỉ nhận URL http(s) tối đa 500 ký tự', () => {
+    expect(lib.validateMenuItem({ ...base, image_url: 'https://cdn.sora.test/a.webp' })).toEqual({})
+    expect(lib.validateMenuItem({ ...base, image_url: '/uploads/a.webp' }).image_url).toBeDefined()
+    expect(lib.validateMenuItem({ ...base, image_url: 'javascript:alert(1)' }).image_url).toBeDefined()
+    expect(lib.validateMenuItem({ ...base, image_url: 'https://x.test/' + 'a'.repeat(500) }).image_url).toBeDefined()
+  })
+  it('payload: ảnh được cắt khoảng trắng, rỗng thành null', () => {
+    expect(lib.buildMenuItemPayload({ ...base, image_url: '  https://cdn.sora.test/a.webp ' })).toMatchObject({
+      image_url: 'https://cdn.sora.test/a.webp',
+    })
+    expect(lib.buildMenuItemPayload({ ...base, image_url: '  ' })).toMatchObject({ image_url: null })
   })
 })
 
@@ -71,12 +85,45 @@ describe('MenuItemFormDialog', () => {
     updateMock.mockResolvedValue(saved)
     const item = {
       id: 3, category_id: 1, name: 'A', price: 1000, compare_price: null, description: null,
-      labels: [], station: 'bar', status: 'on_sale', time_from: null, time_to: null, sort: 1,
+      image_url: null, labels: [], station: 'bar', status: 'on_sale', time_from: null, time_to: null, sort: 1,
     } as lib.MenuItem
     const w = mount(MenuItemFormDialog, { props: { categories: cats, item } })
     await w.find('form').trigger('submit')
     await flushPromises()
     expect(updateMock).toHaveBeenCalledWith(3, expect.objectContaining({ name: 'A' }))
+  })
+  it('chọn ảnh qua ImageUploader → gửi image_url khi lưu', async () => {
+    updateMock.mockResolvedValue(saved)
+    const item = {
+      id: 3, category_id: 1, name: 'A', price: 1000, compare_price: null, description: null,
+      image_url: 'https://cdn.sora.test/cu.webp', labels: [], station: 'bar', status: 'on_sale',
+      time_from: null, time_to: null, sort: 1,
+    } as lib.MenuItem
+    const stub = defineComponent({
+      name: 'ImageUploader',
+      props: ['modelValue'],
+      emits: ['update:modelValue'],
+      template: '<button type="button" data-testid="pick-image" @click="$emit(\'update:modelValue\', \'https://cdn.sora.test/moi.webp\')">chọn</button>',
+    })
+    const w = mount(MenuItemFormDialog, { props: { categories: cats, item }, global: { stubs: { ImageUploader: stub } } })
+    expect(w.findComponent({ name: 'ImageUploader' }).props('modelValue')).toBe('https://cdn.sora.test/cu.webp')
+    await w.find('[data-testid=pick-image]').trigger('click')
+    await w.find('form').trigger('submit')
+    await flushPromises()
+    expect(updateMock).toHaveBeenCalledWith(3, expect.objectContaining({ image_url: 'https://cdn.sora.test/moi.webp' }))
+  })
+  it('lỗi 422 ở ảnh hiện dưới ô ảnh', async () => {
+    createMock.mockRejectedValue(
+      new ApiError(422, 'Dữ liệu không hợp lệ', {
+        code: 'validation_failed',
+        errors: { image_url: ['Đường dẫn ảnh phải là URL http:// hoặc https://.'] },
+      }),
+    )
+    const w = mount(MenuItemFormDialog, { props: { categories: cats } })
+    await fill(w, { name: 'Phở', category_id: '1', price: '1000' })
+    await w.find('form').trigger('submit')
+    await flushPromises()
+    expect(w.text()).toContain('Đường dẫn ảnh phải là URL http:// hoặc https://.')
   })
   it('lỗi 422 hiện dưới ô', async () => {
     createMock.mockRejectedValue(
@@ -95,7 +142,7 @@ describe('MenuItemFormDialog', () => {
 
 describe('BR-13: xác nhận đổi giá chung', () => {
   const item = { id: 5, category_id: 1, name: 'Phở', price: 50000, compare_price: null, description: null,
-    labels: [], station: 'kitchen', status: 'on_sale', time_from: null, time_to: null, sort: 1 } as lib.MenuItem
+    image_url: null, labels: [], station: 'kitchen', status: 'on_sale', time_from: null, time_to: null, sort: 1 } as lib.MenuItem
   const mk = () => mount(MenuItemFormDialog, { props: { item, categories: cats } })
   const submitNewPrice = async (w: ReturnType<typeof mk>) => {
     await fill(w, { price: '55000' })

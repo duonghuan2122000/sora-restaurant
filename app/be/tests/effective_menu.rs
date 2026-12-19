@@ -83,6 +83,27 @@ async fn menu_hieu_luc_ap_dung_ghi_de(_app: Application) -> laravel::Result<()> 
     Ok(())
 }
 
+/// C-08: menu hiệu lực trả `image_url` của món (null nếu không có ảnh).
+#[laravel::test]
+async fn tra_anh_mon_trong_menu_hieu_luc(_app: Application) -> laravel::Result<()> {
+    let a = branch("a").await;
+    let cat = category(1).await;
+    let with_img = item(cat, "co_anh", 1000, "on_sale", None).await;
+    let no_img = item(cat, "khong_anh", 1000, "on_sale", None).await;
+    db::query!("UPDATE menu_items SET image_url = 'https://cdn.sora.test/uploads/item/a.webp' WHERE id = {with_img}")
+        .update()
+        .await
+        .unwrap();
+    let menu = for_branch(a).await?;
+    let get = |id| menu.iter().find(|i| i.id == id).unwrap();
+    assert_eq!(
+        get(with_img).image_url.as_deref(),
+        Some("https://cdn.sora.test/uploads/item/a.webp")
+    );
+    assert_eq!(get(no_img).image_url, None);
+    Ok(())
+}
+
 #[laravel::test]
 async fn danh_muc_an_thi_bo_mon(_app: Application) -> laravel::Result<()> {
     let a = branch("a").await;

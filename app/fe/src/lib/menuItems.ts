@@ -11,6 +11,8 @@ export interface MenuItem {
   price: number
   compare_price: number | null
   description: string | null
+  /** Đường dẫn ảnh món (C-08), `null` = không có ảnh. */
+  image_url: string | null
   labels: string[]
   station: MenuItemStation
   status: MenuItemStatus
@@ -80,6 +82,7 @@ export interface MenuItemInput {
   price: string
   compare_price: string
   description: string
+  image_url: string
   labels: MenuItemLabel[]
   station: MenuItemStation
   status: MenuItemStatus
@@ -93,6 +96,7 @@ export const emptyMenuItemInput = (): MenuItemInput => ({
   price: '',
   compare_price: '',
   description: '',
+  image_url: '',
   labels: [],
   station: 'kitchen',
   status: 'on_sale',
@@ -108,6 +112,7 @@ export const menuItemToInput = (i: MenuItem): MenuItemInput => ({
   price: String(i.price),
   compare_price: i.compare_price === null ? '' : String(i.compare_price),
   description: i.description ?? '',
+  image_url: i.image_url ?? '',
   labels: i.labels as MenuItemLabel[],
   station: i.station,
   status: i.status,
@@ -134,6 +139,9 @@ export function validateMenuItem(input: MenuItemInput): Record<string, string[]>
       e.compare_price = ['Giá gốc phải lớn hơn giá bán.']
   }
   if (input.description.trim().length > 300) e.description = ['Mô tả tối đa 300 ký tự.']
+  const image = input.image_url.trim()
+  if (image.length > 500) e.image_url = ['Đường dẫn ảnh tối đa 500 ký tự.']
+  else if (image && !/^https?:\/\//.test(image)) e.image_url = ['Đường dẫn ảnh phải là URL http:// hoặc https://.']
   const from = input.time_from.trim()
   const to = input.time_to.trim()
   if (from && !TIME_RE.test(from)) e.time_from = ['Giờ phải có dạng HH:MM (00:00–23:59).']
@@ -151,6 +159,7 @@ export function buildMenuItemPayload(input: MenuItemInput): Record<string, unkno
     price: Number(input.price.trim()),
     compare_price: input.compare_price.trim() ? Number(input.compare_price.trim()) : null,
     description: input.description.trim() || null,
+    image_url: input.image_url.trim() || null,
     labels: input.labels,
     station: input.station,
     status: input.status,

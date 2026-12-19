@@ -38,6 +38,7 @@ const item = (id: number, name: string, extra: Partial<lib.MenuItem> = {}): lib.
   price: 55000,
   compare_price: null,
   description: null,
+  image_url: null,
   labels: [],
   station: 'kitchen',
   status: 'on_sale',

@@ -10,6 +10,8 @@ pub struct EffectiveItem {
     /// `COALESCE(override.price, price)`.
     pub price: i64,
     pub compare_price: Option<i64>,
+    /// Đường dẫn ảnh món (C-08), `None` = không có ảnh.
+    pub image_url: Option<String>,
     pub station: String,
     /// Hết món: trạng thái chung `sold_out` hoặc ghi đè `sold_out` của chi nhánh.
     pub sold_out: bool,
@@ -21,8 +23,8 @@ pub struct EffectiveItem {
 /// tắt bán tại chi nhánh (`enabled = 0`), danh mục ẩn/xóa, và món riêng của chi nhánh khác.
 pub async fn for_branch(branch_id: i64) -> laravel::Result<Vec<EffectiveItem>> {
     let rows = db::query!(
-        "SELECT m.id, m.category_id, m.name, COALESCE(o.price, m.price) AS price, m.compare_price, m.station, \
-         (m.status = 'sold_out' OR COALESCE(o.sold_out, 0) = 1) AS sold_out, m.time_from, m.time_to \
+        "SELECT m.id, m.category_id, m.name, COALESCE(o.price, m.price) AS price, m.compare_price, m.image_url, \
+         m.station, (m.status = 'sold_out' OR COALESCE(o.sold_out, 0) = 1) AS sold_out, m.time_from, m.time_to \
          FROM menu_items m JOIN categories c ON c.id = m.category_id \
          LEFT JOIN branch_item_overrides o ON o.item_id = m.id AND o.branch_id = {branch_id} \
          WHERE m.deleted_at IS NULL AND c.deleted_at IS NULL AND c.visible = 1 \
@@ -40,6 +42,7 @@ pub async fn for_branch(branch_id: i64) -> laravel::Result<Vec<EffectiveItem>> {
                 name: r.try_get("name")?,
                 price: r.try_get("price")?,
                 compare_price: r.try_get("compare_price")?,
+                image_url: r.try_get("image_url")?,
                 station: r.try_get("station")?,
                 sold_out: r.try_get::<i64>("sold_out")? != 0,
                 window: r
