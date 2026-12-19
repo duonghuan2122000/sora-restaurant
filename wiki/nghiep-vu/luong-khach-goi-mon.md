@@ -60,3 +60,7 @@ Tối đa **50 dòng và 99 phần/dòng** mỗi lượt gọi (BR-17); vượt 
 
 ## Liên quan
 [[xu-ly-don-va-kds]] (vòng đời trạng thái món sau khi gửi) · [[ban-va-qr]] (token QR, phiên bàn) · [[quet-qr-mo-phien]] (API quét QR, F-02) · [[goi-nhan-vien]] (API G-01) · [[quy-tac-nghiep-vu]] (BR-01…BR-08, BR-12, BR-17) · [[thoi-gian-thuc]] (kênh `session.{token}`, `branch.{id}.menu`)
+
+## Đóng/chuyển bàn phía khách (2026-12-19)
+
+Đóng bàn → khách thấy "Cảm ơn quý khách"; chuyển bàn → đổi tên bàn + thông báo. Chi tiết: [[thoi-gian-thuc]].

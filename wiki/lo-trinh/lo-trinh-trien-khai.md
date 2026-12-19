@@ -84,3 +84,5 @@ Xem [[trang-thai-code]] — tại 2026-12-05, cả `app/be` và `app/fe` mới �
 
 ## Liên quan
 Toàn bộ page nghiệp vụ (mỗi page trỏ về mã hạng mục/làn tương ứng) · [[trang-thai-code]] · [[mo-hinh-du-lieu]] (các bảng, nhóm theo làn)
+
+Cập nhật 2026-12-19: xong thêm RT-07, R-06, P-02.

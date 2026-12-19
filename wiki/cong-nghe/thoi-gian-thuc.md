@@ -80,3 +80,9 @@ Trễ dưới 2 giây từ lúc khách gửi đơn tới lúc nhân viên thấy
 
 ## Liên quan
 [[xu-ly-don-va-kds]] (bảng "Thông báo thời gian thực") · [[kien-truc-cong-nghe]] (điểm cần chốt: queue driver, host Reverb) · [[trang-thai-code]]
+
+## Đóng bàn, chuyển bàn (2026-12-19)
+
+- **RT-07** (PR #235, BE+FE): `TableSessionClosed` (đóng bàn, tự đóng BR-11) và `TableSessionMoved` phát sau commit trên `session.{token}`; `SessionChannel.vue` ở `CustomerLayout` cho mọi trang khách. Trang con dùng chung kênh chỉ `stopListening`, không `leaveChannel`. `GET /customer/sessions/{token}/orders` thêm `session.table_id|table_name|merged_table_ids`. Chưa có sự kiện gộp bàn/mở lại phiên; khách ở bàn đã gộp không đổi theo bàn chính.
+
+Liên quan: [[luong-khach-goi-mon]].

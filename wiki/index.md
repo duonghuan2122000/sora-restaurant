@@ -162,3 +162,6 @@ Catalog toàn bộ page trong wiki. Đọc page này trước khi trả lời c�
 | `.specify/specs/RT-04/` | 2026-12-19 | Sự kiện lượt gọi mới → màn nhân viên (wiki-note, evidence) |
 | `.specify/specs/RT-05/` | 2026-12-19 | Sự kiện đã xác nhận / hủy món → KDS (wiki-note, evidence) |
 | `.specify/specs/RT-06/` | 2026-12-19 | Kênh `session.{token}`: trạng thái món (wiki-note, evidence) |
+| `.specify/specs/RT-07/` | 2026-12-19 | Kênh phiên: đóng/chuyển bàn (wiki-note, evidence) |
+| `.specify/specs/R-06/` | 2026-12-19 | Báo cáo hủy món (wiki-note, evidence) |
+| `.specify/specs/P-02/` | 2026-12-19 | API món riêng chi nhánh (wiki-note, evidence) |
