@@ -159,7 +159,7 @@ Một thương hiệu có nhiều chi nhánh; menu soạn một lần ở cấp 
 - **Ghi đè theo chi nhánh**: bật/tắt bán món tại chi nhánh, giá riêng, trạng thái Tạm hết riêng, khung giờ bán riêng, hết tùy chọn riêng (vd. chi nhánh A hết trân châu).
 - **Món riêng chi nhánh**: Manager đề xuất món chỉ bán tại chi nhánh mình (đặc sản địa phương), không hiện ở chi nhánh khác. Món phải được Owner duyệt mới lên menu: Nháp → Chờ duyệt → Đã duyệt (hiện cho khách) hoặc Từ chối (bắt buộc lý do, Manager sửa rồi gửi lại). Owner nhận thông báo khi có món chờ duyệt. Sửa tên, giá, ảnh, mô tả của món đã duyệt cũng phải duyệt lại; trong lúc chờ, khách vẫn thấy bản đã duyệt. Báo hết/mở bán lại món riêng không cần duyệt.
 - **Giá hiệu lực** = giá riêng của chi nhánh nếu có, ngược lại là giá chung. Đổi giá chung không ghi đè các chi nhánh đã đặt giá riêng; trang quản trị hiện rõ chi nhánh nào đang dùng giá riêng và cho “Trở về giá chung”.
-- **Món mới trong menu chung**: Owner chọn áp dụng cho tất cả chi nhánh hay một số chi nhánh; mặc định tất cả.
+- **Món mới trong menu chung**: Owner chọn áp dụng cho tất cả chi nhánh hay một số chi nhánh; mặc định tất cả. API (C-16): `POST /menu/items` nhận thêm `branch_ids` tùy chọn (mảng id chi nhánh; vắng/`null` = tất cả); chi nhánh hiện có không được chọn nhận ghi đè `branch_item_overrides.enabled = false`; mảng rỗng/id không tồn tại → 422 `branch_ids`.
 - **Đổi giá hàng loạt** chọn được phạm vi: giá chung, hoặc giá riêng của một/nhiều chi nhánh.
 - **Sao chép chi nhánh**: tạo chi nhánh mới từ chi nhánh có sẵn (ghi đè menu, khu vực, cấu hình), rồi chỉnh sửa.
 - **Tạm đóng chi nhánh**: mọi QR của chi nhánh đó hiện thông báo tạm nghỉ, dữ liệu giữ nguyên.
