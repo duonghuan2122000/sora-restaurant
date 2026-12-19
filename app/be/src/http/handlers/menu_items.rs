@@ -20,6 +20,7 @@ pub struct Item {
     pub(super) price: i64,
     pub(super) compare_price: Option<i64>,
     description: Option<String>,
+    image_url: Option<String>,
     labels: Vec<String>,
     station: String,
     status: String,
@@ -37,6 +38,7 @@ fn from_row(row: &laravel::db::AnyRow) -> laravel::Result<Item> {
         price: row.try_get("price")?,
         compare_price: row.try_get("compare_price")?,
         description: row.try_get("description")?,
+        image_url: row.try_get("image_url")?,
         labels: labels
             .filter(|l| !l.is_empty())
             .map(|l| l.split(',').map(str::to_owned).collect())
@@ -52,8 +54,8 @@ fn from_row(row: &laravel::db::AnyRow) -> laravel::Result<Item> {
 /// Món chưa xóa của menu chung theo mã.
 pub async fn find(id: i64) -> laravel::Result<Item> {
     let row = db::query!(
-        "SELECT id, category_id, name, price, compare_price, description, labels, station, status, \
-         time_from, time_to, sort FROM menu_items WHERE id = {id} AND deleted_at IS NULL AND branch_id IS NULL"
+        "SELECT id, category_id, name, price, compare_price, description, image_url, labels, station, \
+         status, time_from, time_to, sort FROM menu_items WHERE id = {id} AND deleted_at IS NULL AND branch_id IS NULL"
     )
     .select_one()
     .await?;
@@ -120,6 +122,7 @@ struct Draft {
     price: i64,
     compare_price: Option<i64>,
     description: Option<String>,
+    image_url: Option<String>,
     labels: Vec<String>,
     station: String,
     status: String,
@@ -174,6 +177,13 @@ async fn merge(body: &Value, current: Option<&Item>) -> laravel::Result<Draft> {
         Some(_) => return Err(invalid("description", "Mô tả phải là chuỗi.")),
     };
 
+    let image_url = match body.get("image_url") {
+        None => current.and_then(|c| c.image_url.clone()),
+        Some(Value::Null) => None,
+        Some(Value::String(s)) => rules::clean_image(s).map_err(|m| invalid("image_url", m))?,
+        Some(_) => return Err(invalid("image_url", "Đường dẫn ảnh phải là chuỗi.")),
+    };
+
     let labels = match body.get("labels") {
         None => current.map(|c| c.labels.clone()).unwrap_or_default(),
         Some(Value::Null) => Vec::new(),
@@ -216,6 +226,7 @@ async fn merge(body: &Value, current: Option<&Item>) -> laravel::Result<Draft> {
         price,
         compare_price,
         description,
+        image_url,
         labels,
         station,
         status,
@@ -240,9 +251,9 @@ pub async fn store(
     let (from, to) = d.window.clone().unzip();
 
     db::query!(
-        "INSERT INTO menu_items (category_id, name, name_key, price, compare_price, description, labels, station, \
-         status, time_from, time_to, sort) VALUES ({d.category_id}, {d.name}, {key}, {d.price}, {d.compare_price}, \
-         {d.description}, {labels}, {d.station}, {d.status}, {from}, {to}, {sort})"
+        "INSERT INTO menu_items (category_id, name, name_key, price, compare_price, description, image_url, labels, \
+         station, status, time_from, time_to, sort) VALUES ({d.category_id}, {d.name}, {key}, {d.price}, \
+         {d.compare_price}, {d.description}, {d.image_url}, {labels}, {d.station}, {d.status}, {from}, {to}, {sort})"
     )
     .insert()
     .await?;
@@ -284,9 +295,9 @@ pub async fn update(
 
     db::query!(
         "UPDATE menu_items SET category_id = {d.category_id}, name = {d.name}, name_key = {key}, price = {d.price}, \
-         compare_price = {d.compare_price}, description = {d.description}, labels = {labels}, station = {d.station}, \
-         status = {d.status}, time_from = {from}, time_to = {to}, sort = {sort}, updated_at = CURRENT_TIMESTAMP \
-         WHERE id = {id}"
+         compare_price = {d.compare_price}, description = {d.description}, image_url = {d.image_url}, labels = {labels}, \
+         station = {d.station}, status = {d.status}, time_from = {from}, time_to = {to}, sort = {sort}, \
+         updated_at = CURRENT_TIMESTAMP WHERE id = {id}"
     )
     .update()
     .await?;
@@ -318,10 +329,10 @@ pub async fn duplicate(
     let status = "on_sale";
 
     db::query!(
-        "INSERT INTO menu_items (category_id, name, name_key, price, compare_price, description, labels, station, \
-         status, time_from, time_to, sort) VALUES ({before.category_id}, {name}, {key}, {before.price}, \
-         {before.compare_price}, {before.description}, {labels}, {before.station}, {status}, {before.time_from}, \
-         {before.time_to}, {sort})"
+        "INSERT INTO menu_items (category_id, name, name_key, price, compare_price, description, image_url, labels, \
+         station, status, time_from, time_to, sort) VALUES ({before.category_id}, {name}, {key}, {before.price}, \
+         {before.compare_price}, {before.description}, {before.image_url}, {labels}, {before.station}, {status}, \
+         {before.time_from}, {before.time_to}, {sort})"
     )
     .insert()
     .await?;
@@ -374,7 +385,7 @@ pub async fn index(Query(filter): Query<ItemFilter>) -> laravel::Result<Json<Vec
         })
         .filter(|q| !q.is_empty());
     let rows = db::query!(
-        "SELECT id, category_id, name, price, compare_price, description, labels, station, status, \
+        "SELECT id, category_id, name, price, compare_price, description, image_url, labels, station, status, \
          time_from, time_to, sort FROM menu_items \
          WHERE deleted_at IS NULL AND branch_id IS NULL \
          AND ({filter.category_id} IS NULL OR category_id = {filter.category_id}) \
@@ -442,7 +453,7 @@ pub async fn reorder(
 
 async fn list_in_category(category_id: i64) -> laravel::Result<Vec<Item>> {
     let rows = db::query!(
-        "SELECT id, category_id, name, price, compare_price, description, labels, station, status, \
+        "SELECT id, category_id, name, price, compare_price, description, image_url, labels, station, status, \
          time_from, time_to, sort FROM menu_items \
          WHERE category_id = {category_id} AND deleted_at IS NULL AND branch_id IS NULL ORDER BY sort, id"
     )

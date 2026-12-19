@@ -422,3 +422,82 @@ async fn chi_owner_duoc_dung(app: Application) -> laravel::Result<()> {
         .assert_status(403);
     Ok(())
 }
+
+/// C-08: gắn ảnh vào món (tạo, sửa từng phần, xóa, từ chối URL sai, nhân bản giữ ảnh).
+#[laravel::test]
+async fn gan_anh_cho_mon(app: Application) -> laravel::Result<()> {
+    let owner = login_as(&app, "owner").await?;
+    let cat = category(&app, &owner, "A").await;
+    let url = "https://cdn.sora.test/uploads/item/123e4567-e89b-42d3-a456-426614174000.webp";
+
+    // Không gửi ảnh → không có ảnh.
+    let plain = post(&app, &owner, item(cat, "Không ảnh")).await;
+    plain.assert_status(201).assert_json_path("image_url", Value::Null);
+
+    // Tạo món có ảnh (cắt khoảng trắng thừa).
+    let mut body = item(cat, "Phở ảnh");
+    body["image_url"] = json!(format!(" {url} "));
+    let res = post(&app, &owner, body).await;
+    res.assert_status(201).assert_json_path("image_url", url);
+    let id = res.json()["id"].as_i64().unwrap();
+
+    // Sửa trường khác → giữ ảnh cũ; sửa ảnh mới → thay.
+    put(&app, &owner, id, json!({"price": 60000}))
+        .await
+        .assert_ok()
+        .assert_json_path("image_url", url);
+    let other = "http://localhost:3900/sora-public/uploads/item/abc.webp";
+    put(&app, &owner, id, json!({"image_url": other}))
+        .await
+        .assert_ok()
+        .assert_json_path("image_url", other);
+
+    // Xem một món vẫn trả ảnh.
+    app.get(format!("/menu/items/{id}"))
+        .with_cookies_from(&owner)
+        .header("Accept", "application/json")
+        .await
+        .assert_ok()
+        .assert_json_path("image_url", other);
+
+    // URL sai bị từ chối, không đổi dữ liệu.
+    let long = format!("https://x.test/{}", "a".repeat(501));
+    for bad in [
+        json!("javascript:alert(1)"),
+        json!("/uploads/item/a.webp"),
+        json!(long),
+        json!(123),
+    ] {
+        put(&app, &owner, id, json!({"image_url": bad}))
+            .await
+            .assert_status(422);
+    }
+    put(&app, &owner, id, json!({}))
+        .await
+        .assert_ok()
+        .assert_json_path("image_url", other);
+
+    // Xóa ảnh bằng null hoặc chuỗi rỗng.
+    put(&app, &owner, id, json!({"image_url": null}))
+        .await
+        .assert_ok()
+        .assert_json_path("image_url", Value::Null);
+    put(&app, &owner, id, json!({"image_url": url}))
+        .await
+        .assert_ok()
+        .assert_json_path("image_url", url);
+    put(&app, &owner, id, json!({"image_url": "  "}))
+        .await
+        .assert_ok()
+        .assert_json_path("image_url", Value::Null);
+
+    // Nhân bản giữ ảnh.
+    put(&app, &owner, id, json!({"image_url": url})).await.assert_ok();
+    app.post(format!("/menu/items/{id}/duplicate"))
+        .with_cookies_from(&owner)
+        .header("Accept", "application/json")
+        .await
+        .assert_status(201)
+        .assert_json_path("image_url", url);
+    Ok(())
+}

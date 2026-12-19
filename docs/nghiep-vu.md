@@ -107,14 +107,14 @@ Chủ quán tự sửa món và giá trên trang quản trị (dùng tốt trên
 | Danh mục | Có | Một món thuộc 1 danh mục |
 | Giá (VNĐ) | Có | Số nguyên ≥ 0, làm tròn tới 1.000 đ (cấu hình được); 0 = món tặng kèm |
 | Giá gốc (gạch ngang) | Không | Phải lớn hơn giá bán; dùng để hiện khuyến mãi |
-| Ảnh | Không | JPG/PNG/WebP ≤ 5 MB, tự nén về ≤ 300 KB, cắt vuông |
+| Ảnh | Không | JPG/PNG/WebP ≤ 5 MB, tự nén về ≤ 300 KB, cắt vuông; lưu URL ảnh công khai (`image_url`) ≤ 500 ký tự, phải là `http://`/`https://` |
 | Mô tả | Không | ≤ 300 ký tự |
 | Nhãn | Không | Món mới, Bán chạy, Cay, Chay, Đặc biệt |
 | Trạm chế biến | Có | Bếp / Bar / Quầy — quyết định món hiện ở màn hình bếp nào |
 | Trạng thái | Có | Đang bán · Tạm hết · Ẩn |
 | Khung giờ bán | Không | Mặc định theo danh mục / cả ngày |
 
-- API (C-04): `POST /menu/items`, `GET|PUT /menu/items/{id}`, chỉ Owner. PUT sửa từng phần, kiểm trên dữ liệu đã gộp; giá phải là số nguyên JSON, làm tròn nửa lên tới 1.000 đ; giá gốc làm tròn cùng bước và phải lớn hơn giá bán; tên so trùng không phân biệt hoa thường trong cùng danh mục (bỏ qua món đã xóa); trạng thái mặc định Đang bán. Ghi nhật ký `menu_item.create/update`.
+- API (C-04): `POST /menu/items`, `GET|PUT /menu/items/{id}`, chỉ Owner. PUT sửa từng phần, kiểm trên dữ liệu đã gộp; giá phải là số nguyên JSON, làm tròn nửa lên tới 1.000 đ; giá gốc làm tròn cùng bước và phải lớn hơn giá bán; tên so trùng không phân biệt hoa thường trong cùng danh mục (bỏ qua món đã xóa); trạng thái mặc định Đang bán. Ghi nhật ký `menu_item.create/update`. Ảnh (C-08, trường `image_url`): URL `http://`/`https://` ≤ 500 ký tự (cắt khoảng trắng), `null` hoặc chuỗi rỗng = xóa ảnh, không gửi khi PUT = giữ nguyên, nhân bản chép ảnh; trả `image_url` (chuỗi hoặc `null`) trong API món và menu khách.
 - Sắp thứ tự món trong danh mục bằng kéo thả; nhân bản món để tạo nhanh món tương tự.
 - Xóa món = xóa mềm (ẩn khỏi menu, giữ trong lịch sử đơn và báo cáo).
 

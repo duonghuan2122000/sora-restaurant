@@ -2,6 +2,7 @@
 import { computed, reactive, ref } from 'vue'
 import { Button } from '@/components/ui/button'
 import FieldError from '@/components/FieldError.vue'
+import ImageUploader from '@/components/ImageUploader.vue'
 import ItemOptionGroupsSection from '@/components/admin/ItemOptionGroupsSection.vue'
 import { formatVnd } from '@/lib/format'
 import { useFormErrors, orphans } from '@/lib/formErrors'
@@ -32,7 +33,7 @@ const props = defineProps<{
 const emit = defineEmits<{ saved: [MenuItem]; close: [] }>()
 
 const FIELDS = [
-  'category_id', 'name', 'price', 'compare_price', 'description',
+  'category_id', 'name', 'price', 'compare_price', 'description', 'image_url',
   'labels', 'station', 'status', 'time_from', 'time_to',
 ]
 const form = reactive(props.item ? menuItemToInput(props.item) : emptyMenuItemInput())
@@ -42,6 +43,11 @@ const confirming = ref(false)
 const kept = ref<BranchPrice[]>([])
 const overrideAll = ref(false)
 const extra = computed(() => orphans(errs.errors, FIELDS))
+
+function setImage(url: string | null) {
+  form.image_url = url ?? ''
+  errs.clearField('image_url')
+}
 
 async function submit() {
   if (busy.value) return
@@ -161,6 +167,16 @@ async function confirmPrice() {
         <textarea v-model="form.description" name="description" rows="3" class="sora-item-form__input" @input="errs.clearField('description')" />
         <FieldError :errors="errs.all('description')" />
       </label>
+
+      <div class="sora-item-form__field">
+        <ImageUploader
+          purpose="item"
+          :model-value="form.image_url || null"
+          :disabled="busy"
+          @update:model-value="setImage"
+        />
+        <FieldError :errors="errs.all('image_url')" />
+      </div>
 
       <fieldset class="sora-item-form__labels">
         <legend>Nhãn</legend>
