@@ -24,7 +24,7 @@ Tài liệu nghiệp vụ nằm ở `docs/`, wiki tổng hợp ở `wiki/`, prot
 
 ### Chạy bằng Docker (khuyến nghị)
 
-Yêu cầu: Docker và Docker Compose.
+Yêu cầu: Docker và Docker Compose. Nếu máy dùng **Kiri** thay Docker Desktop: bật Kiri trước khi chạy, vẫn dùng nguyên các lệnh `docker` / `docker compose` bên dưới (không cần cài Docker Desktop).
 
 1. Tạo file `.env` từ mẫu rồi điền các giá trị bí mật (không commit file này):
 

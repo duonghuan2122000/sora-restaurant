@@ -36,6 +36,10 @@ app/fe/       Frontend — Vue 3 (create-vue) + shadcn-vue (xem app/fe/CLAUDE.md
 
 Dùng `agent-browser` cho tự động hóa trình duyệt. Trước lần dùng đầu tiên, chạy `agent-browser skills get core` và làm theo hướng dẫn.
 
+## Docker trên máy local
+
+Máy phát triển dùng **Kiri** thay cho Docker Desktop. Khi gặp lỗi Docker/daemon (vd. `npipe:////./pipe/docker_engine` không tồn tại), **không cố bật Docker Desktop** — thử thẳng lệnh `docker` / `docker compose` xem có chạy được không (Kiri cung cấp CLI/daemon tương thích); chỉ báo người dùng nếu Kiri chưa được bật.
+
 ## Tiết kiệm token khi làm việc
 
 - **`gh api` luôn lọc output**: thêm `--jq '{...các field cần}'` (vd. `{number, html_url}`, `{merged, sha}`), không bao giờ in nguyên JSON đầy đủ của PR/repo vào context.
