@@ -132,7 +132,7 @@ Phần lớn độc lập với nhau, làn nào cũng bắt đầu được ngay
 | ✅ B-07 | Cấu hình chi nhánh: cho khách tự gọi, tự xác nhận, ngưỡng cảnh báo bếp | BE+FE | 2 | B-03 | |
 | ✅ B-08 | API tạm đóng / mở lại chi nhánh | BE | 2 | B-03, F-01 | Chặn khi còn phiên mở (BR-16); ghi nhật ký |
 | ✅ B-09 | Nút tạm đóng + trang QR "tạm nghỉ" cho khách | FE | 2 | B-08, F-03 | |
-| B-10 | Chụp bằng chứng giao diện trên backend thật cho màn thương hiệu (B-02) | FE | 1 | B-02, B-01 | Ảnh `/admin/brand` ở 390 / 820 / 1280 px với Owner từ seeder (xem, sửa, lỗi theo ô, tải logo/ảnh bìa thật), lưu ở `.specify/specs/B-02/evidence/`; vai trò khác không thấy mục "Thương hiệu"; ghi lỗi nếu có |
+| ✅ B-10 | Chụp bằng chứng giao diện trên backend thật cho màn thương hiệu (B-02) | FE | 1 | B-02, B-01 | Ảnh `/admin/brand` ở 390 / 820 / 1280 px với Owner từ seeder (xem, sửa, lỗi theo ô, tải logo/ảnh bìa thật), lưu ở `.specify/specs/B-02/evidence/`; vai trò khác không thấy mục "Thương hiệu"; ghi lỗi nếu có |
 | B-11 | Sửa lỗi tải logo/ảnh bìa không lên khi chạy docker: URL ký dùng host `garage:3900` mà trình duyệt không truy cập được; kiểm tra thêm CORS bucket và URL hiển thị ảnh | BE | 2 | B-02, N-23 | Tải logo ở `/admin/brand` lên Garage thành công từ trình duyệt và hiển thị lại được; địa chỉ công khai tách khỏi địa chỉ nội bộ của BE; ghi chú lỗi ở `.specify/specs/B-11/evidence/loi-phat-hien.md` |
 
 ### Làn C — Menu chung · Bảng: `categories`, `menu_items`, `option_groups`, `options`, `item_option_groups`
@@ -146,7 +146,7 @@ Phần lớn độc lập với nhau, làn nào cũng bắt đầu được ngay
 | ✅ C-05 | API danh sách món (lọc), xóa mềm, đổi trạng thái | BE | 2 | C-03 | Món xóa mềm vẫn đọc được từ đơn cũ |
 | ✅ C-06 | Màn danh sách món (lọc danh mục, trạng thái, tìm) | FE | 3 | C-05 (hđ) | |
 | ✅ C-07 | Form món: tên, danh mục, giá, giá gốc, mô tả, nhãn, trạm, trạng thái, khung giờ | FE | 3 | C-04 (hđ) | |
-| C-08 | Gắn ảnh vào món (form + lưu) | BE+FE | 2 | C-07, N-23 | |
+| ✅ C-08 | Gắn ảnh vào món (form + lưu) | BE+FE | 2 | C-07, N-23 | |
 | ✅ C-09 | Migration `option_groups`, `options` + API | BE | 3 | A-05 | min/max chọn, giá cộng thêm, hết lựa chọn |
 | ✅ C-10 | Màn nhóm tùy chọn và lựa chọn | FE | 3 | C-09 (hđ) | |
 | ✅ C-11 | Migration `item_option_groups` + API gắn/bỏ/sắp nhóm vào món | BE | 2 | C-03, C-09 | |
@@ -420,7 +420,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [x] `B-07` — Cấu hình chi nhánh: cho khách tự gọi, tự xác nhận, ngưỡng cảnh báo bếp
 - [x] `B-08` — API tạm đóng / mở lại chi nhánh
 - [x] `B-09` — Nút tạm đóng + trang QR "tạm nghỉ" cho khách
-- [ ] `B-10` — Chụp bằng chứng giao diện trên backend thật cho màn thương hiệu (B-02)
+- [x] `B-10` — Chụp bằng chứng giao diện trên backend thật cho màn thương hiệu (B-02)
 - [ ] `B-11` — Sửa lỗi tải logo/ảnh bìa không lên khi chạy docker (URL ký dùng host nội bộ `garage`)
 
 ### Làn C — Menu chung
@@ -432,7 +432,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [x] `C-05` — API danh sách món (lọc), xóa mềm, đổi trạng thái
 - [x] `C-06` — Màn danh sách món (lọc danh mục, trạng thái, tìm)
 - [x] `C-07` — Form món: tên, danh mục, giá, giá gốc, mô tả, nhãn, trạm, trạng thái, khung giờ
-- [ ] `C-08` — Gắn ảnh vào món (form + lưu)
+- [x] `C-08` — Gắn ảnh vào món (form + lưu)
 - [x] `C-09` — Migration `option_groups`, `options` + API
 - [x] `C-10` — Màn nhóm tùy chọn và lựa chọn
 - [x] `C-11` — Migration `item_option_groups` + API gắn/bỏ/sắp nhóm vào món

@@ -145,3 +145,5 @@ Catalog toàn bộ page trong wiki. Đọc page này trước khi trả lời c�
 | `.specify/specs/Q-06/` | 2026-12-10 | Màn sửa giá hàng loạt + xem trước (wiki-note) |
 | `.specify/specs/Q-03/` | 2026-12-10 | API đổi giá chung giữ/đè giá riêng (spec, plan, tasks, wiki-note, evidence) |
 | `.specify/specs/R-02/` | 2026-12-09 | Màn doanh thu theo ngày (wiki-note, evidence) |
+| `.specify/specs/B-10/` | 2026-12-19 | Bằng chứng UI màn thương hiệu trên BE thật (wiki-note, evidence, lỗi L1–L4) |
+| `.specify/specs/C-08/` | 2026-12-19 | Gắn ảnh vào món — cột `image_url` + form (wiki-note, evidence) |
