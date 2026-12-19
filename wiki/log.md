@@ -340,3 +340,9 @@ Cập nhật: `trang-thai-code.md`, `index.md`, `docs/lo-trinh.md`.
 - **RT-05**: sự kiện `OrderBatchConfirmed`/`OrderItemCancelled` trên `branch.{id}.kitchen` → KDS tải lại (BE + FE), PR #231.
 - **RT-06**: sự kiện `OrderItemStatusChanged` trên `session.{token}` → trang "Đơn của bàn" cập nhật tại chỗ (BE + FE), PR #230.
 - Cập nhật page: `thoi-gian-thuc.md`, `xu-ly-don-va-kds.md`, `luong-khach-goi-mon.md`, `trang-thai-code.md`, `index.md`.
+
+## 2026-12-19 — Batch RT-07, R-06, P-02
+- **RT-07** (PR #235, BE+FE): `TableSessionClosed` (đóng bàn, tự đóng BR-11) và `TableSessionMoved` phát sau commit trên `session.{token}`; `SessionChannel.vue` ở `CustomerLayout` cho mọi trang khách. Trang con dùng chung kênh chỉ `stopListening`, không `leaveChannel`. `GET /customer/sessions/{token}/orders` thêm `session.table_id|table_name|merged_table_ids`. Chưa có sự kiện gộp bàn/mở lại phiên; khách ở bàn đã gộp không đổi theo bàn chính.
+- **R-06** (PR #233, BE+FE): `GET /branches/{branch}/reports/cancellations?from&to&page` (Owner/Manager), màn `/admin/reports/cancellations` (ai, chi nhánh, lúc nào, lý do, giá trị; 50 dòng/trang). Đóng bàn cưỡng bức ghi người hủy, `cancelled_at`, lý do "Đóng bàn". Toàn chuỗi để R-09; chưa lọc theo người/lý do, chưa xuất CSV.
+- **P-02** (PR #234, BE): `GET|POST /branches/{branch}/own-items`, `PUT .../{id}`, `POST .../{id}/submit` (Owner/Manager chi nhánh được giao); chỉ sửa/gửi món Nháp hoặc Từ chối (409). Menu hiệu lực (menu khách, giỏ, gửi đơn) và top món chỉ lấy món riêng `approved`. P-04 cần ghi vào bản `item_approvals` mới nhất và xóa cache menu.
+- Cập nhật page: `thoi-gian-thuc.md`, `luong-khach-goi-mon.md`, `bao-cao.md`, `mon-rieng-va-duyet.md`, `trang-thai-code.md`, `lo-trinh-trien-khai.md`, `index.md`.

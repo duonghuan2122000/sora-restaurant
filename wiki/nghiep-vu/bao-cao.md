@@ -29,3 +29,7 @@ MVP chỉ cần R-00…R-03 (doanh thu theo ngày/tuần/tháng của 1 chi nhá
 
 ## Liên quan
 [[xu-ly-don-va-kds]] (nguồn dữ liệu: order_items đã phục vụ) · [[vai-tro-va-quyen]] (Owner vs Manager scope) · [[mo-hinh-du-lieu]] (`order_batches`, `order_items`, `table_sessions`)
+
+## Báo cáo hủy món (2026-12-19)
+
+- **R-06** (PR #233, BE+FE): `GET /branches/{branch}/reports/cancellations?from&to&page` (Owner/Manager), màn `/admin/reports/cancellations` (ai, chi nhánh, lúc nào, lý do, giá trị; 50 dòng/trang). Đóng bàn cưỡng bức ghi người hủy, `cancelled_at`, lý do "Đóng bàn". Toàn chuỗi để R-09; chưa lọc theo người/lý do, chưa xuất CSV.

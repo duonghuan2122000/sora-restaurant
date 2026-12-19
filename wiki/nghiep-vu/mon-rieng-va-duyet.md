@@ -32,3 +32,7 @@ Nháp (draft) → Chờ duyệt (pending) → Đã duyệt (approved) | Từ ch�
 
 ## Liên quan
 [[vai-tro-va-quyen]] (Manager đề xuất, Owner duyệt) · [[menu-va-da-chi-nhanh]] · [[mo-hinh-du-lieu]] (`item_approvals`) · [[lo-trinh-trien-khai]] (Làn P, đợt 4 — P-01 xong, P-02…P-08 chưa triển khai)
+
+## API món riêng của chi nhánh (2026-12-19)
+
+- **P-02** (PR #234, BE): `GET|POST /branches/{branch}/own-items`, `PUT .../{id}`, `POST .../{id}/submit` (Owner/Manager chi nhánh được giao); chỉ sửa/gửi món Nháp hoặc Từ chối (409). Menu hiệu lực (menu khách, giỏ, gửi đơn) và top món chỉ lấy món riêng `approved`. P-04 cần ghi vào bản `item_approvals` mới nhất và xóa cache menu.
