@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
+import { useRouter } from 'vue-router'
 import { ApiError } from '@/lib/api'
 import { fetchTableMap, sittingText, STATE_LABEL, tableState, type MapArea, type MapTable } from '@/lib/tableMap'
 import { emptyTables, mergeSession, mergeSources, moveSession, openSession } from '@/lib/tableMove'
@@ -7,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { useAuthStore } from '@/stores/auth'
 
 const auth = useAuthStore()
+const router = useRouter()
 const branchId = computed(() => auth.currentBranch?.id ?? null)
 const areas = ref<MapArea[]>([])
 const loading = ref(true)
@@ -52,6 +54,11 @@ async function confirmMove() {
 }
 
 const openError = ref('')
+
+function addItems(t: MapTable) {
+  if (t.session_id === null) return
+  void router.push({ name: 'admin-session-order', params: { id: t.session_id } })
+}
 
 async function openTable(t: MapTable) {
   if (branchId.value === null) return
@@ -126,6 +133,7 @@ onMounted(load)
               <span>{{ `${t.items_count} món` }}</span>
               <Button size="sm" variant="outline" data-testid="move-btn" @click="startMove(t)">Chuyển bàn</Button>
               <Button size="sm" variant="outline" data-testid="merge-btn" @click="startMerge(t)">Gộp bàn</Button>
+              <Button size="sm" variant="outline" data-testid="add-items" @click="addItems(t)">Thêm món</Button>
             </template>
           </li>
         </ul>

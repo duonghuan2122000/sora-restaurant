@@ -59,6 +59,11 @@ export const adminRoutes: RouteRecordRaw[] = [
         component: () => import('../views/admin/TableSessionsView.vue'),
       },
       {
+        path: 'sessions/:id/order',
+        name: 'admin-session-order',
+        component: () => import('../views/admin/SessionOrderView.vue'),
+      },
+      {
         path: 'orders',
         name: 'admin-orders',
         component: () => import('../views/admin/PendingBatchesView.vue'),
