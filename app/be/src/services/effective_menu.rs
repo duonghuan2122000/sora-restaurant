@@ -15,7 +15,7 @@ pub struct EffectiveItem {
     pub station: String,
     /// Hết món: trạng thái chung `sold_out` hoặc ghi đè `sold_out` của chi nhánh.
     pub sold_out: bool,
-    /// Khung giờ bán `HH:MM` của món (H-02); `None` là bán cả ngày.
+    /// Khung giờ bán `HH:MM` hiệu lực (E-09: riêng chi nhánh nếu có, không thì món chung); `None` là cả ngày.
     pub window: Option<(String, String)>,
 }
 
@@ -24,7 +24,8 @@ pub struct EffectiveItem {
 pub async fn for_branch(branch_id: i64) -> laravel::Result<Vec<EffectiveItem>> {
     let rows = db::query!(
         "SELECT m.id, m.category_id, m.name, COALESCE(o.price, m.price) AS price, m.compare_price, m.image_url, \
-         m.station, (m.status = 'sold_out' OR COALESCE(o.sold_out, 0) = 1) AS sold_out, m.time_from, m.time_to \
+         m.station, (m.status = 'sold_out' OR COALESCE(o.sold_out, 0) = 1) AS sold_out, \
+         COALESCE(o.time_from, m.time_from) AS time_from, COALESCE(o.time_to, m.time_to) AS time_to \
          FROM menu_items m JOIN categories c ON c.id = m.category_id \
          LEFT JOIN branch_item_overrides o ON o.item_id = m.id AND o.branch_id = {branch_id} \
          WHERE m.deleted_at IS NULL AND c.deleted_at IS NULL AND c.visible = 1 \

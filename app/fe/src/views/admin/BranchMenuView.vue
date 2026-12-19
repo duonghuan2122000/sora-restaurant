@@ -3,16 +3,22 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { ApiError } from '@/lib/api'
 import {
   enabledMap,
+  fetchItemHours,
   fetchItemOverrides,
   fetchItemPrices,
+  hourMap,
   priceMap,
+  resetItemHours,
   resetItemPrice,
   setItemEnabled,
+  setItemHours,
   setItemPrice,
+  validateItemHours,
+  type TimeWindow,
 } from '@/lib/branchMenu'
 import { fetchCategories, type Category } from '@/lib/categories'
 import { fetchMenuItems, formatItemStatus, type MenuItem } from '@/lib/menuItems'
-import { formatVnd } from '@/lib/format'
+import { formatTimeRange, formatVnd } from '@/lib/format'
 import { Button } from '@/components/ui/button'
 import { useAuthStore } from '@/stores/auth'
 
@@ -31,6 +37,62 @@ const prices = ref<Record<number, number>>({})
 const editingId = ref<number | null>(null)
 const draft = ref('')
 const draftError = ref('')
+const hours = ref<Record<number, TimeWindow>>({})
+const hoursEditId = ref<number | null>(null)
+const draftFrom = ref('')
+const draftTo = ref('')
+const hoursError = ref('')
+
+const ownHours = (id: number): TimeWindow | undefined => hours.value[id]
+const baseWindow = (item: MenuItem): TimeWindow | null =>
+  item.time_from && item.time_to ? { from: item.time_from, to: item.time_to } : null
+const effectiveWindow = (item: MenuItem): TimeWindow | null => ownHours(item.id) ?? baseWindow(item)
+const windowLabel = (w: TimeWindow | null) => (w ? formatTimeRange(w.from, w.to) : 'Cả ngày')
+
+function startEditHours(item: MenuItem) {
+  hoursEditId.value = item.id
+  const w = effectiveWindow(item)
+  draftFrom.value = w?.from ?? ''
+  draftTo.value = w?.to ?? ''
+  hoursError.value = ''
+}
+
+async function saveHours(item: MenuItem) {
+  if (branchId.value === null || busyId.value !== null) return
+  const msg = validateItemHours(draftFrom.value, draftTo.value)
+  if (msg) {
+    hoursError.value = msg
+    return
+  }
+  busyId.value = item.id
+  problem.value = ''
+  try {
+    const h = await setItemHours(branchId.value, item.id, draftFrom.value, draftTo.value)
+    hours.value = { ...hours.value, [item.id]: { from: h.time_from as string, to: h.time_to as string } }
+    hoursEditId.value = null
+  } catch (e) {
+    hoursError.value = generic(e)
+  } finally {
+    busyId.value = null
+  }
+}
+
+async function resetHours(item: MenuItem) {
+  if (branchId.value === null || busyId.value !== null) return
+  busyId.value = item.id
+  problem.value = ''
+  try {
+    await resetItemHours(branchId.value, item.id)
+    hours.value = Object.fromEntries(
+      Object.entries(hours.value).filter(([id]) => Number(id) !== item.id),
+    )
+    hoursEditId.value = null
+  } catch (e) {
+    problem.value = generic(e)
+  } finally {
+    busyId.value = null
+  }
+}
 
 const hasOwn = (id: number) => prices.value[id] !== undefined
 const effective = (item: MenuItem) => prices.value[item.id] ?? item.price
@@ -95,17 +157,20 @@ async function load() {
   loading.value = true
   error.value = ''
   try {
-    const [cats, list, overrides, ownPrices] = await Promise.all([
+    const [cats, list, overrides, ownPrices, ownHours] = await Promise.all([
       fetchCategories(),
       fetchMenuItems(),
       fetchItemOverrides(branchId.value),
       fetchItemPrices(branchId.value),
+      fetchItemHours(branchId.value),
     ])
     categories.value = cats
     items.value = list
     enabled.value = enabledMap(overrides)
     prices.value = priceMap(ownPrices)
+    hours.value = hourMap(ownHours)
     editingId.value = null
+    hoursEditId.value = null
   } catch (e) {
     error.value = generic(e)
   } finally {
@@ -190,6 +255,50 @@ onMounted(load)
                 @click="resetPrice(item)"
               >
                 Trở về giá chung
+              </Button>
+            </span>
+            <span class="sora-branch-menu__meta" data-testid="effective-hours">
+              Khung giờ: {{ windowLabel(effectiveWindow(item)) }}
+            </span>
+            <span v-if="ownHours(item.id)" class="sora-branch-menu__badge" data-testid="own-hours">
+              Khung giờ riêng (chung: {{ windowLabel(baseWindow(item)) }})
+            </span>
+            <form
+              v-if="hoursEditId === item.id"
+              class="sora-branch-menu__edit"
+              @submit.prevent="saveHours(item)"
+            >
+              <input
+                v-model="draftFrom"
+                type="time"
+                aria-label="Giờ bắt đầu"
+                data-testid="hours-from"
+              />
+              <input v-model="draftTo" type="time" aria-label="Giờ kết thúc" data-testid="hours-to" />
+              <Button type="submit" size="sm" :disabled="busyId === item.id" data-testid="hours-save">Lưu</Button>
+              <Button type="button" size="sm" variant="outline" @click="hoursEditId = null">Hủy</Button>
+              <span v-if="hoursError" role="alert" data-testid="hours-error">{{ hoursError }}</span>
+            </form>
+            <span v-else class="sora-branch-menu__actions">
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                data-testid="hours-edit"
+                @click="startEditHours(item)"
+              >
+                Đặt khung giờ riêng
+              </Button>
+              <Button
+                v-if="ownHours(item.id)"
+                type="button"
+                size="sm"
+                variant="outline"
+                :disabled="busyId === item.id"
+                data-testid="hours-reset"
+                @click="resetHours(item)"
+              >
+                Trở về khung giờ chung
               </Button>
             </span>
           </div>

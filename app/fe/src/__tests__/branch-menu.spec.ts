@@ -3,6 +3,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { ApiError } from '@/lib/api'
 import { fetchBranchMenu, type BranchMenu } from '@/lib/customerMenu'
+import { hourMap, validateItemHours } from '@/lib/branchMenu'
 import BranchMenuView from '@/views/customer/BranchMenuView.vue'
 
 const apiMock = vi.hoisted(() => vi.fn<(...a: unknown[]) => Promise<unknown>>())
@@ -121,5 +122,23 @@ describe('QR chung chi nhánh — menu chỉ xem (D-09)', () => {
     const { w } = await mountAt()
     expect(w.find('[role=alert]').text()).toContain('Không kết nối được')
     expect(w.find('button').text()).toBe('Thử lại')
+  })
+})
+
+describe('khung giờ bán riêng theo chi nhánh (E-09)', () => {
+  it('kiểm khung giờ trùng luật món chung', () => {
+    expect(validateItemHours('06:00', '10:00')).toBeNull()
+    expect(validateItemHours('18:00', '02:00')).toBeNull()
+    expect(validateItemHours('06:00', '06:00')).toContain('khác')
+    expect(validateItemHours('25:00', '10:00')).toContain('HH:MM')
+    expect(validateItemHours('', '10:00')).toContain('HH:MM')
+  })
+
+  it('hourMap chỉ lấy món có đủ hai đầu giờ', () => {
+    const map = hourMap([
+      { branch_id: 1, item_id: 1, time_from: '06:00', time_to: '10:00', base_time_from: null, base_time_to: null },
+      { branch_id: 1, item_id: 2, time_from: null, time_to: null, base_time_from: null, base_time_to: null },
+    ])
+    expect(map).toEqual({ 1: { from: '06:00', to: '10:00' } })
   })
 })

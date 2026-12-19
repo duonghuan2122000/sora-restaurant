@@ -14,6 +14,9 @@ vi.mock('@/lib/branchMenu', async (orig) => {
     fetchItemPrices: vi.fn<typeof a.fetchItemPrices>(),
     setItemPrice: vi.fn<typeof a.setItemPrice>(),
     resetItemPrice: vi.fn<typeof a.resetItemPrice>(),
+    fetchItemHours: vi.fn<typeof a.fetchItemHours>(),
+    setItemHours: vi.fn<typeof a.setItemHours>(),
+    resetItemHours: vi.fn<typeof a.resetItemHours>(),
   }
 })
 vi.mock('@/lib/categories', async (orig) => {
@@ -44,6 +47,16 @@ beforeEach(() => {
   vi.mocked(items.fetchMenuItems).mockResolvedValue([item(1, 'Phở bò'), item(2, 'Trà đào', 2)])
   vi.mocked(bm.fetchItemOverrides).mockResolvedValue([{ branch_id: 1, item_id: 2, enabled: false }])
   vi.mocked(bm.fetchItemPrices).mockResolvedValue([{ branch_id: 1, item_id: 1, price: 60000, base_price: 55000 }])
+  vi.mocked(bm.fetchItemHours).mockResolvedValue([
+    {
+      branch_id: 1,
+      item_id: 1,
+      time_from: '06:00',
+      time_to: '10:00',
+      base_time_from: null,
+      base_time_to: null,
+    },
+  ])
 })
 
 describe('BranchMenuView', () => {
@@ -111,5 +124,45 @@ describe('BranchMenuView', () => {
     await flushPromises()
     expect(bm.resetItemPrice).toHaveBeenCalledWith(1, 1)
     expect(w.findAll('[data-testid=own-price]')).toHaveLength(1)
+  })
+
+  it('hiện khung giờ hiệu lực, đặt khung giờ riêng và trở về khung giờ chung', async () => {
+    vi.mocked(bm.setItemHours).mockResolvedValue({
+      branch_id: 1,
+      item_id: 2,
+      time_from: '18:00',
+      time_to: '02:00',
+      base_time_from: null,
+      base_time_to: null,
+    })
+    vi.mocked(bm.resetItemHours).mockResolvedValue({
+      branch_id: 1,
+      item_id: 1,
+      time_from: null,
+      time_to: null,
+      base_time_from: null,
+      base_time_to: null,
+    })
+    const w = mountView()
+    await flushPromises()
+    expect(w.findAll('[data-testid=own-hours]')).toHaveLength(1)
+    expect(w.findAll('[data-testid=effective-hours]')[0]!.text()).toContain('6:00–10:00')
+    expect(w.findAll('[data-testid=effective-hours]')[1]!.text()).toContain('Cả ngày')
+
+    await w.findAll('[data-testid=hours-edit]')[1]!.trigger('click')
+    await w.find('[data-testid=hours-from]').setValue('18:00')
+    await w.find('[data-testid=hours-to]').setValue('18:00')
+    await w.find('form').trigger('submit')
+    expect(w.find('[data-testid=hours-error]').exists()).toBe(true)
+    await w.find('[data-testid=hours-to]').setValue('02:00')
+    await w.find('form').trigger('submit')
+    await flushPromises()
+    expect(bm.setItemHours).toHaveBeenCalledWith(1, 2, '18:00', '02:00')
+    expect(w.findAll('[data-testid=own-hours]')).toHaveLength(2)
+
+    await w.findAll('[data-testid=hours-reset]')[0]!.trigger('click')
+    await flushPromises()
+    expect(bm.resetItemHours).toHaveBeenCalledWith(1, 1)
+    expect(w.findAll('[data-testid=own-hours]')).toHaveLength(1)
   })
 })

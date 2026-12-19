@@ -1,6 +1,7 @@
 pub mod areas;
 pub mod auth;
 pub mod branch_hours;
+pub mod branch_item_hours;
 pub mod branch_item_overrides;
 pub mod branch_item_prices;
 pub mod branch_item_sold_out;
