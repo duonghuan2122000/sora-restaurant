@@ -1,0 +1,219 @@
+=== cargo fmt --check
+fmt exit=0
+=== cargo clippy --all-targets -- -D warnings
+    Blocking waiting for file lock on build directory
+   Compiling sora-restaurant-be v0.1.0 (C:\work\dbhuan\sora-restaurant\.claude\worktrees\agent-ac454e55389803883\app\be)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 14.00s
+clippy exit=0
+=== cargo test
+     Running unittests src\lib.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\app-5a0f4d28d19735e7.exe)
+running 55 tests
+test result: ok. 55 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.69s
+     Running unittests src\main.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\sora_restaurant_be-c333590327db1040.exe)
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\api.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\api-7007b8c7485472c7.exe)
+running 1 test
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+     Running tests\areas.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\areas-f52d520977a948c5.exe)
+running 7 tests
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+     Running tests\audit_logs.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\audit_logs-2bf8046f644064b7.exe)
+running 5 tests
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+     Running tests\auth.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\auth-8113fac1027fe26f.exe)
+running 11 tests
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+     Running tests\auth_throttle.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\auth_throttle-883a6ec201d93672.exe)
+running 9 tests
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.38s
+     Running tests\base_price.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\base_price-92c2e064d0d2ed8a.exe)
+running 4 tests
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+     Running tests\branch_hours.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\branch_hours-f023dfcf27e2eec4.exe)
+running 3 tests
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+     Running tests\branch_item_hours.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\branch_item_hours-3f23e4fc945bf35f.exe)
+running 4 tests
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+     Running tests\branch_item_overrides.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\branch_item_overrides-063c935493934d14.exe)
+running 3 tests
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+     Running tests\branch_item_prices.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\branch_item_prices-726a038c23c3eac1.exe)
+running 5 tests
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+     Running tests\branch_item_sold_out.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\branch_item_sold_out-1e3d11529806c361.exe)
+running 4 tests
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+     Running tests\branch_option_sold_out.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\branch_option_sold_out-60cd61bd65e987af.exe)
+running 4 tests
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+     Running tests\branch_settings.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\branch_settings-1de502ef6079e4c8.exe)
+running 4 tests
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+     Running tests\branches.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\branches-80e03bf25e5e0cc0.exe)
+running 7 tests
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+     Running tests\branches_access.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\branches_access-bc5a92858840d144.exe)
+running 7 tests
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+     Running tests\branches_pause.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\branches_pause-e974c86d77303669.exe)
+running 4 tests
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+     Running tests\brand.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\brand-f2ca966aa30c30b3.exe)
+running 6 tests
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+     Running tests\brand_settings_and_branches.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\brand_settings_and_branches-4e8aaee0fdaeb725.exe)
+running 4 tests
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+     Running tests\broadcast_auth.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\broadcast_auth-611d45df837ae3e7.exe)
+running 6 tests
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+     Running tests\broadcast_spike.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\broadcast_spike-21b4840672fc95af.exe)
+running 3 tests
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+     Running tests\bulk_price.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\bulk_price-942d9f89561f842d.exe)
+running 3 tests
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+     Running tests\cancel_order_item.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\cancel_order_item-da8b19f315897c34.exe)
+running 5 tests
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+     Running tests\cart_pricing.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\cart_pricing-9a777096ce3d9832.exe)
+running 1 test
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+     Running tests\categories.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\categories-c311d91bb59ab042.exe)
+running 5 tests
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+     Running tests\categories_reorder.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\categories_reorder-b788e7ad6bde8706.exe)
+running 1 test
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+     Running tests\channels_realtime.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\channels_realtime-ad729a4fb123d1d9.exe)
+running 12 tests
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+     Running tests\close_session.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\close_session-1c3c709a5862d1a7.exe)
+running 4 tests
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+     Running tests\customer_branch_menu.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\customer_branch_menu-a0ac15447629e306.exe)
+running 3 tests
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+     Running tests\customer_menu.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\customer_menu-290f2b124c346f96.exe)
+running 1 test
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+     Running tests\customer_scan.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\customer_scan-08535b00c7aaac94.exe)
+running 7 tests
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+     Running tests\database.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\database-dc7fb2a43e30571e.exe)
+running 1 test
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+     Running tests\effective_menu.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\effective_menu-c03159896720ba51.exe)
+running 4 tests
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+     Running tests\errors.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\errors-35f46b287f41be32.exe)
+running 4 tests
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+     Running tests\garage_spike.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\garage_spike-75bd6d7f9d85654a.exe)
+running 2 tests
+test result: ok. 0 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\item_approvals_migration.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\item_approvals_migration-b239a690f9c4a039.exe)
+running 2 tests
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+     Running tests\item_option_groups.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\item_option_groups-64bbbfabeb393504.exe)
+running 4 tests
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+     Running tests\kitchen_items.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\kitchen_items-0eaaacc9a32b3896.exe)
+running 6 tests
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+     Running tests\menu_item_api.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\menu_item_api-c09b0da645d88f6d.exe)
+running 14 tests
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.47s
+     Running tests\menu_item_branch_scope.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\menu_item_branch_scope-40dd62a0b00bf255.exe)
+running 4 tests
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+     Running tests\menu_items.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\menu_items-a2a8b61b3ff40cc3.exe)
+running 5 tests
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+     Running tests\menu_items_list.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\menu_items_list-2e106e6e8e3975e2.exe)
+running 3 tests
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+     Running tests\merge_sessions.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\merge_sessions-8223846ffed03c4a.exe)
+running 3 tests
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+     Running tests\move_session.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\move_session-bdf632fa063fc3ae.exe)
+running 4 tests
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+     Running tests\open_session.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\open_session-9502a16b85cc1304.exe)
+running 2 tests
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+     Running tests\opening_hours.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\opening_hours-402f610521f021b9.exe)
+running 12 tests
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\option_groups.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\option_groups-951d75e9d387b30a.exe)
+running 5 tests
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+     Running tests\order_batches.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\order_batches-7c3595595a322086.exe)
+running 2 tests
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+     Running tests\order_submit.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\order_submit-00e56b1ced614801.exe)
+running 6 tests
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+     Running tests\price_history.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\price_history-c1cc9e83d93412da.exe)
+running 3 tests
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+     Running tests\reopen_session.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\reopen_session-f3ac46ad0d72adb9.exe)
+running 3 tests
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+     Running tests\revenue_report.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\revenue_report-a7929a343be379a7.exe)
+running 4 tests
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+     Running tests\roles.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\roles-28a2ff4f12a577a1.exe)
+running 4 tests
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+     Running tests\seeders.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\seeders-7217cfc8d7ae0883.exe)
+running 4 tests
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.97s
+     Running tests\service_batches.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\service_batches-85a8a3932e47717c.exe)
+running 14 tests
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.35s
+     Running tests\service_requests.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\service_requests-b3f91f0bfa0ade19.exe)
+running 9 tests
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+     Running tests\session_orders.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\session_orders-61b0720106a5c2b4.exe)
+running 3 tests
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+     Running tests\session_revoke.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\session_revoke-347686983e5ae6d9.exe)
+running 3 tests
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+     Running tests\sold_out_reopen.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\sold_out_reopen-373d6c28d09fde00.exe)
+running 2 tests
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+     Running tests\staff_accounts.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\staff_accounts-46665592f2b0a675.exe)
+running 11 tests
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+     Running tests\staff_status.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\staff_status-b01b827a9e8df370.exe)
+running 6 tests
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+     Running tests\stale_sessions.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\stale_sessions-27c1c2ec5f906f57.exe)
+running 3 tests
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+     Running tests\table_map.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\table_map-80acd571511064be.exe)
+running 2 tests
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+     Running tests\table_sessions.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\table_sessions-afa2bf817d642454.exe)
+running 2 tests
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+     Running tests\tables.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\tables-833685b799a8b888.exe)
+running 8 tests
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+     Running tests\top_items_report.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\top_items_report-263a382f254593bc.exe)
+running 2 tests
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+     Running tests\uploads.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\uploads-430d704ce6b6ced8.exe)
+running 11 tests
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.93s
+     Running tests\users_and_user_branches.rs (C:\Users\dbhuan\.cargo/build/laravel-rust\debug\deps\users_and_user_branches-aa7a0af576b9e989.exe)
+running 5 tests
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+   Doc-tests app
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test exit=0

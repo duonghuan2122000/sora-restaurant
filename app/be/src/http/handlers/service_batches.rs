@@ -362,3 +362,97 @@ pub async fn cancel(
     .await?;
     Ok(Json(out))
 }
+
+#[derive(Serialize)]
+pub struct ReadyItem {
+    id: i64,
+    session_id: i64,
+    table_name: String,
+    name: String,
+    qty: i64,
+    note: Option<String>,
+    ready_at: Option<String>,
+}
+
+/// GET /branches/{branch}/order-items/ready — S-10: món Sẵn sàng của các phiên đang mở thuộc chi nhánh, cũ trước.
+pub async fn ready_items(Params(BranchParam { branch }): Params<BranchParam>) -> laravel::Result<Json<Vec<ReadyItem>>> {
+    let rows = db::query!(
+        "SELECT i.id, b.session_id, t.name AS table_name, i.item_name_snapshot, i.qty, i.note, \
+         CAST(i.ready_at AS CHAR) AS ready_at \
+         FROM order_items i \
+         JOIN order_batches b ON b.id = i.batch_id \
+         JOIN table_sessions s ON s.id = b.session_id \
+         JOIN tables t ON t.id = s.table_id \
+         WHERE s.branch_id = {branch} AND s.status = 'open' AND i.status = 'ready' \
+         ORDER BY i.ready_at, i.id"
+    )
+    .select()
+    .await?;
+
+    let items = rows
+        .iter()
+        .map(|r| {
+            Ok(ReadyItem {
+                id: r.try_get("id")?,
+                session_id: r.try_get("session_id")?,
+                table_name: r.try_get("table_name")?,
+                name: r.try_get("item_name_snapshot")?,
+                qty: r.try_get("qty")?,
+                note: r.try_get("note")?,
+                ready_at: r.try_get("ready_at")?,
+            })
+        })
+        .collect::<laravel::Result<Vec<_>>>()?;
+    Ok(Json(items))
+}
+
+#[derive(Serialize)]
+pub struct Served {
+    id: i64,
+    status: &'static str,
+    served_at: String,
+}
+
+/// POST /branches/{branch}/order-items/{id}/serve — S-10: đánh dấu món Sẵn sàng → Đã phục vụ.
+/// 404 | 409 `item_not_ready` | `session_closed`.
+pub async fn serve(
+    Params(BranchParam { branch }): Params<BranchParam>,
+    Params(ItemParam { id }): Params<ItemParam>,
+) -> laravel::Result<Json<Served>> {
+    let served_at: Option<String> = db::transaction(async |_tx| {
+        // Khóa dòng món để hai nhân viên bưng cùng lúc chỉ một người thắng.
+        let row = db::query!(
+            "SELECT i.status, s.status AS session_status FROM order_items i \
+             JOIN order_batches b ON b.id = i.batch_id \
+             JOIN table_sessions s ON s.id = b.session_id \
+             WHERE i.id = {id} AND s.branch_id = {branch} FOR UPDATE"
+        )
+        .select_one()
+        .await?;
+        let Some(row) = row else {
+            return laravel::Result::Err(ApiError::not_found("Không tìm thấy món."));
+        };
+        if row.try_get::<String>("status")? != "ready" {
+            return Err(ApiError::abort(
+                409,
+                "item_not_ready",
+                "Món không ở trạng thái Sẵn sàng.",
+            ));
+        }
+        if row.try_get::<String>("session_status")? != "open" {
+            return Err(ApiError::abort(409, "session_closed", "Phiên bàn đã đóng."));
+        }
+        db::query!("UPDATE order_items SET status = 'served', served_at = NOW(), updated_at = NOW() WHERE id = {id}")
+            .update()
+            .await?;
+        db::query!("SELECT CAST(served_at AS CHAR) AS served_at FROM order_items WHERE id = {id}")
+            .scalar::<String>()
+            .await
+    })
+    .await?;
+    Ok(Json(Served {
+        id,
+        status: "served",
+        served_at: served_at.unwrap_or_default(),
+    }))
+}

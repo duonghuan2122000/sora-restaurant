@@ -38,6 +38,9 @@ pub fn routes(route: &mut Router) {
             route.patch("/branches/{branch}/order-batches/{id}", service_batches::update);
             // Hủy món (S-05): món chờ NV hủy được; món đang làm chỉ Manager/Owner + lý do (BR-09).
             route.post("/branches/{branch}/order-items/{id}/cancel", service_batches::cancel);
+            // Chờ bưng + đánh dấu Đã phục vụ (S-10).
+            route.get("/branches/{branch}/order-items/ready", service_batches::ready_items);
+            route.post("/branches/{branch}/order-items/{id}/serve", service_batches::serve);
             // Phiên bàn + đóng bàn (S-07).
             route.get("/branches/{branch}/table-map", table_map::index);
             route.get("/branches/{branch}/sessions", table_sessions::index);
