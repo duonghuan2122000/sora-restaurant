@@ -5,6 +5,7 @@ use laravel::prelude::*;
 use laravel::validation::InvalidInput;
 use serde::{Deserialize, Serialize};
 
+use crate::events::OrderItemStatusChanged;
 use crate::http::error::ApiError;
 use crate::http::handlers::users::STATIONS;
 use crate::http::middleware::branches::BranchParam;
@@ -127,10 +128,12 @@ async fn move_items(branch: i64, station: &str, ids: &[i64], to_ready: bool) -> 
     } else {
         ("ready", "item_not_ready", "Món không ở trạng thái Sẵn sàng.")
     };
-    db::transaction(async |_tx| {
+    let moved = db::transaction(async |_tx| {
+        let mut moved = Vec::with_capacity(ids.len());
         for &id in ids {
             let row = db::query!(
-                "SELECT i.status, s.status AS session_status, m.station FROM order_items i \
+                "SELECT i.status, i.batch_id, s.status AS session_status, s.token AS session_token, m.station \
+                 FROM order_items i \
                  JOIN order_batches b ON b.id = i.batch_id \
                  JOIN table_sessions s ON s.id = b.session_id \
                  JOIN menu_items m ON m.id = i.item_id \
@@ -160,10 +163,22 @@ async fn move_items(branch: i64, station: &str, ids: &[i64], to_ready: bool) -> 
                 .update()
                 .await?;
             }
+            moved.push((
+                id,
+                row.try_get::<i64>("batch_id")?,
+                row.try_get::<String>("session_token")?,
+            ));
         }
-        laravel::Result::Ok(())
+        laravel::Result::Ok(moved)
     })
-    .await
+    .await?;
+    let status = if to_ready { "ready" } else { "cooking" };
+    for (item_id, batch_id, session_token) in moved {
+        OrderItemStatusChanged::new(session_token, item_id, batch_id, status, None)
+            .dispatch()
+            .await?;
+    }
+    Ok(())
 }
 
 /// POST /branches/{branch}/kitchen/items/{id}/ready — một món Đang làm → Sẵn sàng. 404 | 409 `item_not_cooking` | `session_closed` | 422 station.
