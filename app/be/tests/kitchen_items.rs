@@ -317,3 +317,51 @@ async fn chan_sai_tram_sai_chi_nhanh_phien_dong_va_ids_sai(app: Application) {
     .await;
     assert_eq!(r.status().as_u16(), 403);
 }
+
+// ---- K-05: ngưỡng cảnh báo bếp cho màn KDS ----
+
+async fn kitchen_settings(app: &Application, s: &TestResponse, branch: i64) -> TestResponse {
+    app.get(format!("/branches/{branch}/kitchen/settings"))
+        .with_cookies_from(s)
+        .header("Accept", "application/json")
+        .await
+}
+
+#[laravel::test]
+async fn bep_doc_dung_nguong_canh_bao_cua_chi_nhanh(app: Application) {
+    let branch = fixture("k05-a").await;
+    db::query!("UPDATE branches SET kitchen_alert_minutes = 20 WHERE id = {branch}")
+        .update()
+        .await
+        .unwrap();
+    let s = login(&app, "kitchen", &[branch], Some("kitchen")).await;
+    kitchen_settings(&app, &s, branch)
+        .await
+        .assert_ok()
+        .assert_json_path("kitchen_alert_minutes", 20);
+    let m = login(&app, "manager", &[branch], None).await;
+    kitchen_settings(&app, &m, branch)
+        .await
+        .assert_ok()
+        .assert_json_path("kitchen_alert_minutes", 20);
+    let o = login(&app, "owner", &[], None).await;
+    kitchen_settings(&app, &o, branch)
+        .await
+        .assert_ok()
+        .assert_json_path("kitchen_alert_minutes", 20);
+}
+
+#[laravel::test]
+async fn nguong_canh_bao_chan_staff_khac_chi_nhanh_va_chua_dang_nhap(app: Application) {
+    let branch = fixture("k05-b").await;
+    let other = fixture("k05-c").await;
+    let st = login(&app, "staff", &[branch], None).await;
+    assert_eq!(kitchen_settings(&app, &st, branch).await.status().as_u16(), 403);
+    let k = login(&app, "kitchen", &[other], Some("kitchen")).await;
+    assert_eq!(kitchen_settings(&app, &k, branch).await.status().as_u16(), 403);
+    let r = app
+        .get(format!("/branches/{branch}/kitchen/settings"))
+        .header("Accept", "application/json")
+        .await;
+    assert_eq!(r.status().as_u16(), 401);
+}

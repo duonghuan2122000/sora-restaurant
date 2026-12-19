@@ -34,6 +34,16 @@ export interface KdsCard {
 export const fetchKitchenItems = (branchId: number, station?: Station) =>
   web<KitchenItem[]>(`/branches/${branchId}/kitchen/items${station ? `?station=${station}` : ''}`)
 
+/** K-05: ngưỡng cảnh báo bếp mặc định (B-07) và ngưỡng của chi nhánh cho màn KDS. */
+export const KITCHEN_ALERT_DEFAULT = 15
+
+export const fetchKitchenAlertMinutes = (branchId: number) =>
+  web<{ kitchen_alert_minutes: number }>(`/branches/${branchId}/kitchen/settings`)
+
+/** K-05: thẻ đã chờ tới/vượt ngưỡng cảnh báo. */
+export const isOverdue = (since: string, now: number, threshold: number): boolean =>
+  waitMinutes(since, now) >= threshold
+
 /** Hợp đồng K-03: trạng thái sau khi chuyển (`ready`) hoặc hoàn tác (`cooking`). */
 export interface MovedResult {
   ids: number[]

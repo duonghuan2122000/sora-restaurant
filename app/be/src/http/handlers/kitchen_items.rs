@@ -15,6 +15,12 @@ pub struct StationQuery {
     station: Option<String>,
 }
 
+/// K-05: chỉ ngưỡng cảnh báo bếp cho màn KDS — không trả các cấu hình khác của B-07.
+#[derive(Serialize)]
+pub struct KitchenSettings {
+    kitchen_alert_minutes: i64,
+}
+
 #[derive(Serialize)]
 pub struct KitchenItem {
     id: i64,
@@ -45,6 +51,19 @@ async fn resolve_station(user: &User, branch: i64, q: Option<String>) -> laravel
     station
         .filter(|s| STATIONS.contains(&s.as_str()))
         .ok_or_else(|| laravel::Error::new(422, InvalidInput::new().with("station", "Thiếu hoặc sai trạm.")))
+}
+
+/// GET /branches/{branch}/kitchen/settings — ngưỡng cảnh báo bếp (K-05); vai trò + chi nhánh đã kiểm ở route.
+pub async fn settings(Params(BranchParam { branch }): Params<BranchParam>) -> laravel::Result<Json<KitchenSettings>> {
+    let row = db::query!("SELECT kitchen_alert_minutes FROM branches WHERE id = {branch}")
+        .select_one()
+        .await?;
+    let Some(row) = row else {
+        return Err(ApiError::not_found("Không tìm thấy chi nhánh."));
+    };
+    Ok(Json(KitchenSettings {
+        kitchen_alert_minutes: row.try_get("kitchen_alert_minutes")?,
+    }))
 }
 
 /// GET /branches/{branch}/kitchen/items — món `cooking` của phiên đang mở, đúng trạm, cũ nhất trước.
