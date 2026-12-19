@@ -1,18 +1,22 @@
 //! Đơn của bàn (H-06): khách xem mọi lượt gọi trong phiên của mình, xem `.specify/specs/H-06/spec.md`.
+//! H-08: khách tự hủy món còn Chờ xác nhận (lượt gọi và món đều `pending`).
 //! Phiên chỉ xác định qua token phiên; mọi truy vấn lọc theo `session_id` lấy từ token.
 use laravel::db;
 use laravel::prelude::*;
 use laravel::rate_limit::{self, Limit};
 use laravel::time::Timestamp;
 use laravel::validation::{InvalidInput, ValidRequest};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::json;
 
+use crate::audit::{self, AuditEntry};
 use crate::http::error::ApiError;
 use crate::services::cart::{CartLine, LineError, price_cart};
 
 /// BR-17: tối đa 50 dòng mỗi lượt gọi (số phần mỗi dòng 1..=99 do `price_cart` kiểm).
 const MAX_LINES: usize = 50;
+/// Lý do ghi khi khách tự hủy (khách không đăng nhập nên `cancelled_by` để NULL).
+const GUEST_CANCEL_REASON: &str = "Khách tự hủy";
 const VN_OFFSET_SECS: i64 = 7 * 3600;
 
 #[laravel::input]
@@ -150,6 +154,100 @@ pub async fn list(Params(token): Params<String>) -> laravel::Result<Json<OrdersR
         session: SessionView { status: session_status },
         batches,
         total,
+    }))
+}
+
+#[derive(Deserialize)]
+pub struct SessionTokenParam {
+    token: String,
+}
+
+#[derive(Deserialize)]
+pub struct ItemIdParam {
+    id: i64,
+}
+
+#[derive(Serialize)]
+pub struct CancelledItem {
+    id: i64,
+    status: &'static str,
+    cancel_reason: &'static str,
+}
+
+/// POST /customer/sessions/{token}/items/{id}/cancel — khách tự hủy món Chờ xác nhận (H-08).
+/// Chỉ hủy được khi phiên `open`, lượt gọi `pending` và món `pending`; từ Đang làm trở đi → 409.
+pub async fn cancel_item(
+    Params(SessionTokenParam { token }): Params<SessionTokenParam>,
+    Params(ItemIdParam { id }): Params<ItemIdParam>,
+) -> laravel::Result<Json<CancelledItem>> {
+    let session = db::query!("SELECT id, branch_id, status FROM table_sessions WHERE token = {token}")
+        .select_one()
+        .await?;
+    let Some(session) = session else {
+        return Err(ApiError::abort(
+            404,
+            "invalid_session_token",
+            "Phiên không hợp lệ, vui lòng quét lại mã QR.",
+        ));
+    };
+    let session_id: i64 = session.try_get("id")?;
+    let branch_id: i64 = session.try_get("branch_id")?;
+    if session.try_get::<String>("status")? != "open" {
+        return Err(ApiError::abort(
+            409,
+            "session_closed",
+            "Phiên đã đóng, không hủy được món.",
+        ));
+    }
+
+    let reason = GUEST_CANCEL_REASON;
+    db::transaction(async |_tx| {
+        // Khóa dòng để hủy và xác nhận lượt gọi chạy đồng thời chỉ một bên thắng.
+        let row = db::query!(
+            "SELECT i.status AS item_status, b.status AS batch_status FROM order_items i \
+             JOIN order_batches b ON b.id = i.batch_id \
+             WHERE i.id = {id} AND b.session_id = {session_id} FOR UPDATE"
+        )
+        .select_one()
+        .await?;
+        let Some(row) = row else {
+            return laravel::Result::Err(ApiError::abort(
+                404,
+                "item_not_found",
+                "Không tìm thấy món trong phiên này.",
+            ));
+        };
+        let item_status: String = row.try_get("item_status")?;
+        let batch_status: String = row.try_get("batch_status")?;
+        if item_status != "pending" || batch_status != "pending" {
+            return Err(ApiError::abort(
+                409,
+                "item_not_cancellable",
+                "Món đã được xác nhận, không tự hủy được; vui lòng gọi nhân viên.",
+            ));
+        }
+        db::query!(
+            "UPDATE order_items SET status = 'cancelled', cancel_reason = {reason}, cancelled_at = NOW(), \
+             updated_at = NOW() WHERE id = {id}"
+        )
+        .update()
+        .await?;
+        audit::record(
+            AuditEntry::new("order_item.cancel", "order_item")
+                .branch(branch_id)
+                .entity_id(id)
+                .before(json!({"status": "pending"}))
+                .after(json!({"status": "cancelled", "reason": reason, "by": "guest"})),
+        )
+        .await?;
+        laravel::Result::Ok(())
+    })
+    .await?;
+
+    Ok(Json(CancelledItem {
+        id,
+        status: "cancelled",
+        cancel_reason: GUEST_CANCEL_REASON,
     }))
 }
 

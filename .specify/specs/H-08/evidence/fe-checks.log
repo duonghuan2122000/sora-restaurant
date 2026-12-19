@@ -1,0 +1,18 @@
+dist/assets/echo-BocxgQes.js                        92.85 kB │ gzip: 25.91 kB
+dist/assets/index-dmdJGTF4.js                      157.52 kB │ gzip: 58.73 kB
+
+[32m✓ built in 2.52s[39m
+ RUN  v4.1.12 C:/work/dbhuan/sora-restaurant/.claude/worktrees/agent-a725f6c7d6e5f58cd/app/fe
+
+
+ Test Files  74 passed (74)
+      Tests  457 passed (457)
+   Start at  16:31:32
+   Duration  57.70s (transform 16.87s, setup 0ms, import 175.36s, tests 14.08s, environment 367.46s)
+
+npm notice run sora-restaurant-fe@0.0.0 lint
+npm notice run run-s "lint:*"
+npm notice run sora-restaurant-fe@0.0.0 lint:oxlint
+npm notice run oxlint . --fix
+npm notice run sora-restaurant-fe@0.0.0 lint:eslint
+npm notice run eslint . --fix --cache

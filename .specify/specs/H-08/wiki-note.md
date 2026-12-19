@@ -1,0 +1,7 @@
+# Wiki note H-08 — Khách tự hủy món Chờ xác nhận: API + nút
+- Đã làm: API `POST /api/customer/sessions/{token}/items/{id}/cancel` (khách hủy món `pending` của lượt gọi `pending` trong phiên `open`); trang "Đơn của bàn" có nút **Hủy** cho món Chờ xác nhận, tải lại danh sách/tổng sau khi hủy, hiện lỗi khi bị từ chối.
+- File chính: `app/be/src/http/handlers/orders.rs` (`cancel_item`), `app/be/src/routes/api/orders.rs`, `app/fe/src/lib/orders.ts` (`cancelOrderItem`), `app/fe/src/views/customer/OrdersView.vue`; test `app/be/tests/cancel_order_item.rs`, `app/fe/src/__tests__/orders-view.spec.ts`.
+- Quyết định: mã lỗi 404 `invalid_session_token` / `item_not_found`, 409 `session_closed` / `item_not_cancellable`; chỉ hủy khi cả món và lượt gọi đều `pending` (chặn trường hợp `auto_confirm` tạo lượt đã `confirmed` nhưng món còn `pending`); ghi `cancel_reason='Khách tự hủy'`, `cancelled_at`, `cancelled_by=NULL` và một dòng `audit_logs` (`order_item.cancel`, `user_id=NULL`, `branch_id` của phiên); transaction `FOR UPDATE` chống hủy/xác nhận đồng thời; không đổi trạng thái lượt gọi, không đụng S-05.
+- FE: nút chỉ hiện khi `status === 'pending'`, bấm hủy ngay (không hộp thoại, theo prototype).
+- Kiểm tra: cargo fmt/clippy/test, npm build/vitest/lint đều qua; không chụp ảnh màn hình.
+- Wiki nên cập nhật: `wiki/nghiep-vu/luong-khach-goi-mon.md`, `wiki/nghiep-vu/xu-ly-don-va-kds.md`, `docs/lo-trinh.md` (H-08 xong).
