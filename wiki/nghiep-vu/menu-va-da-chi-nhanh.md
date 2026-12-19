@@ -64,6 +64,7 @@ Một thương hiệu nhiều chi nhánh; menu soạn 1 lần ở cấp thương
 - **Đổi giá hàng loạt** chọn phạm vi: giá chung, hoặc giá riêng một/nhiều chi nhánh.
 - **Sao chép chi nhánh**: tạo chi nhánh mới từ chi nhánh có sẵn (ghi đè menu, khu vực, cấu hình) — thuộc **Giai đoạn 2**, chưa chia nhỏ (xem [[lo-trinh-trien-khai]] mục 8).
 - **Tạm đóng chi nhánh**: mọi QR hiện thông báo tạm nghỉ, dữ liệu giữ nguyên; không cho tạm đóng tới khi mọi phiên đã đóng (BR-16).
+- **Khung giờ bán riêng chi nhánh (E-09)**: cột `time_from`/`time_to` nullable trên `branch_item_overrides` (migration `2026_12_19_000002`); API `GET/PUT/DELETE /branches/{branch}/item-hours[/{item}]` (nhóm MANAGEMENT + `require_branch`, audit `branch_item.hours`); PUT bắt buộc đủ hai đầu giờ (HH:MM, khác nhau, bắt đầu > kết thúc là qua nửa đêm), DELETE đặt cả hai NULL = dùng khung giờ món chung. `effective_menu` dùng `COALESCE(o.time_from, m.time_from)` / `COALESCE(o.time_to, m.time_to)` nên menu khách và kiểm tra giỏ (BR-08) tự áp khung giờ riêng. Chỉ áp cho món chung, không gồm danh mục hay món riêng chi nhánh. FE: màn Menu tại chi nhánh (`BranchMenuView.vue`, `lib/branchMenu.ts`) hiện khung giờ hiệu lực, nhãn "Khung giờ riêng", form đặt/bỏ.
 
 ## Liên quan
 [[mo-hinh-du-lieu]] (bảng `categories`, `menu_items`, `option_groups`, `options`, `branch_item_overrides`, `branch_option_overrides`, `price_history`) · [[mon-rieng-va-duyet]] · [[quy-tac-nghiep-vu]] (BR-13, BR-14, BR-16) · [[vai-tro-va-quyen]] (Owner vs Manager) · [[lo-trinh-trien-khai]] (Làn C, E)

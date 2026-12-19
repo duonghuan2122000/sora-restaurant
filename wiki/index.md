@@ -150,3 +150,6 @@ Catalog toàn bộ page trong wiki. Đọc page này trước khi trả lời c�
 | `.specify/specs/B-11/` | 2026-12-19 | URL ảnh công khai Garage + CORS bucket, xác minh Docker/trình duyệt (wiki-note, evidence) |
 | `.specify/specs/C-16/` | 2026-12-19 | Áp dụng món mới cho tất cả/một số chi nhánh (wiki-note, evidence) |
 | `.specify/specs/D-09/` | 2026-12-19 | QR chung chi nhánh chỉ xem menu (wiki-note, evidence) |
+| `.specify/specs/E-09/` | 2026-12-19 | Khung giờ bán riêng chi nhánh: API + UI (wiki-note, evidence) |
+| `.specify/specs/H-08/` | 2026-12-19 | Khách tự hủy món Chờ xác nhận: API + nút (wiki-note, evidence) |
+| `.specify/specs/S-05/` | 2026-12-19 | API hủy món phía nhân viên (wiki-note, evidence) |
