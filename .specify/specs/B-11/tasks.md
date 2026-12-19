@@ -4,4 +4,4 @@
 - [x] T004 Đồng bộ tài liệu cấu hình Garage (hai địa chỉ nội bộ/công khai, CORS bucket) trong `docs/yeu-cau-phi-chuc-nang.md` mục 1.3
 - [x] T005 Bổ sung test hồi quy trong `app/be/tests/uploads.rs`: URL presign dùng `AWS_PUBLIC_ENDPOINT` (không chứa `garage:3900`) và URL hiển thị dùng `AWS_URL`
 - [x] T006 Chạy `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test --test uploads`, `cargo test --test roles` và ghi bằng chứng vào `.specify/specs/B-11/evidence/testcases.md`
-- [ ] T007 Kiểm tra tải logo thật qua trình duyệt với `docker compose` (chưa chạy được: môi trường không có Docker daemon và `agent-browser`)
+- [x] T007 Kiểm tra tải logo thật qua trình duyệt với `docker compose` (đã chạy trên Docker Kiri + `agent-browser` headless ngày 2026-12-19, kết quả ở `evidence/testcases.md` TC-007 và `evidence/result.png`)

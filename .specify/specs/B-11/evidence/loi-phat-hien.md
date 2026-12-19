@@ -25,8 +25,8 @@ Phát hiện khi chạy bằng `docker compose` (FE `http://localhost:5173`, BE 
 
 ## Kết quả sửa (B-11)
 - L1: đã tách `AWS_PUBLIC_ENDPOINT` (đĩa `s3_public` ký URL tải lên bằng địa chỉ trình duyệt truy cập được; fallback `AWS_ENDPOINT` nếu trống). Đã có test hồi quy `presign_ky_url_bang_dia_chi_cong_khai`.
-- L2: `docker/garage/init.sh` đặt CORS bucket `sora-media` cho origin `FRONTEND_URL` (`PUT, GET, HEAD`, header `*`). Chưa kiểm chứng bằng trình duyệt thật.
-- L3: thêm `[s3_web]` cổng 3902 + `garage bucket website --allow sora-media`, `AWS_URL=http://sora-media.web.garage.localhost:3902`; test `url_hien_thi_anh_dung_dia_chi_cong_khai` xác nhận URL hiển thị dùng `AWS_URL`.
+- L2: `docker/garage/init.sh` đặt CORS bucket `sora-media` cho origin `FRONTEND_URL` (`PUT, GET, HEAD`, header `*`). Đã kiểm chứng bằng trình duyệt thật: preflight `OPTIONS` từ `http://localhost:5173` tới `http://localhost:3900/...` trả 200, `PUT` kế sau trả 200.
+- L3: thêm `[s3_web]` cổng 3902 + `garage bucket website --allow sora-media`, `AWS_URL=http://sora-media.web.garage.localhost:3902`; test `url_hien_thi_anh_dung_dia_chi_cong_khai` xác nhận URL hiển thị dùng `AWS_URL`. Đã kiểm chứng bằng trình duyệt thật: `GET http://sora-media.web.garage.localhost:3902/uploads/logo/<uuid>.webp` trả 200, ảnh hiển thị (`naturalWidth > 0`) và còn nguyên sau khi lưu + mở lại `/admin/brand`.
 - Đã đồng bộ `docs/yeu-cau-phi-chuc-nang.md` mục 1.3 (`AWS_PUBLIC_ENDPOINT`, đĩa `s3_public`, CORS bucket).
 - Đã qua `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test --test uploads` (11/11), `cargo test --test roles` (4/4); chi tiết ở `evidence/testcases.md`.
-- Chưa chạy thật Docker Compose + trình duyệt (môi trường không có Docker daemon và `agent-browser`); còn lại bước kiểm tra cuối bằng tay khi có Docker.
+- Đã kiểm tra tải logo thật qua Docker Compose (Docker Kiri) + `agent-browser` headless ngày 2026-12-19: `POST /uploads/presign` trả URL `http://localhost:3900/sora-media/uploads/logo/...` (không chứa `garage:3900`), `PUT` 200, `POST /uploads/confirm` 200, ảnh hiển thị từ web endpoint 3902, lưu và mở lại vẫn hiển thị. Ảnh chụp: `evidence/result.png`, chi tiết: `evidence/testcases.md` TC-007.
