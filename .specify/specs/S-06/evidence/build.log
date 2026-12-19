@@ -1,0 +1,112 @@
+npm notice run sora-restaurant-fe@0.0.0 build
+npm notice run run-p type-check "build-only {@}" --
+npm notice run sora-restaurant-fe@0.0.0 type-check
+npm notice run vue-tsc --build
+npm notice run sora-restaurant-fe@0.0.0 build-only
+npm notice run vite build
+[36mvite v8.4.1 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 2674 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                      0.83 kB │ gzip:  0.54 kB
+dist/assets/LogoutButton-CB4YBve4.css                0.12 kB │ gzip:  0.10 kB
+dist/assets/formErrors-CDRh4D83.css                  0.15 kB │ gzip:  0.13 kB
+dist/assets/ScanView-C1zFYUS9.css                    0.30 kB │ gzip:  0.17 kB
+dist/assets/ReadyItemsView-BxcS1Fqy.css              0.30 kB │ gzip:  0.19 kB
+dist/assets/OrdersView-DaDkMsug.css                  0.43 kB │ gzip:  0.24 kB
+dist/assets/PendingBatchesView-BlavN1xJ.css          0.45 kB │ gzip:  0.23 kB
+dist/assets/KdsLayout-C4ugx_0O.css                   0.57 kB │ gzip:  0.28 kB
+dist/assets/TableSessionsView-C4u5oyPz.css           0.58 kB │ gzip:  0.25 kB
+dist/assets/BranchSwitcher-CaHyq87J.css              0.62 kB │ gzip:  0.31 kB
+dist/assets/ConfirmView-CQ_C7HCa.css                 0.79 kB │ gzip:  0.32 kB
+dist/assets/BranchMenuView-DSheYZbG.css              0.81 kB │ gzip:  0.30 kB
+dist/assets/CartView-CxHZ-J-W.css                    0.89 kB │ gzip:  0.34 kB
+dist/assets/BranchSelectView-DWz1jwAw.css            0.96 kB │ gzip:  0.39 kB
+dist/assets/TopItemsView-CvhoZIfg.css                0.96 kB │ gzip:  0.36 kB
+dist/assets/KdsBoardView-CLh2L_5M.css                1.08 kB │ gzip:  0.41 kB
+dist/assets/EchoSpikeView-CG7NxPVd.css               1.12 kB │ gzip:  0.39 kB
+dist/assets/LoginView-CTk9dyUf.css                   1.13 kB │ gzip:  0.43 kB
+dist/assets/SoldOutView-BqDElSe8.css                 1.13 kB │ gzip:  0.41 kB
+dist/assets/CancelItemDialog-XVj0dKb6.css            1.14 kB │ gzip:  0.43 kB
+dist/assets/TableMapView-CwYihpTw.css                1.16 kB │ gzip:  0.39 kB
+dist/assets/BulkPriceView-B9cdDoFX.css               1.25 kB │ gzip:  0.41 kB
+dist/assets/RevenueView-J9caT-bZ.css                 1.34 kB │ gzip:  0.46 kB
+dist/assets/CustomerLayout-WtkpuGQX.css              1.53 kB │ gzip:  0.58 kB
+dist/assets/BranchMenuView-bIzL1P0y.css              1.59 kB │ gzip:  0.47 kB
+dist/assets/BrandView-5zDS95Iz.css                   1.62 kB │ gzip:  0.52 kB
+dist/assets/ImageUploader-B3wGJEFe.css               2.16 kB │ gzip:  0.64 kB
+dist/assets/CustomerHomeView-BLpTzjkc.css            2.40 kB │ gzip:  0.66 kB
+dist/assets/AreaListView-C4WeriND.css                2.47 kB │ gzip:  0.66 kB
+dist/assets/AdminLayout-CqpOqafR.css                 2.49 kB │ gzip:  0.76 kB
+dist/assets/TableListView-YSGzicGq.css               2.57 kB │ gzip:  0.67 kB
+dist/assets/MenuItemList-RxTjVROP.css                2.65 kB │ gzip:  0.77 kB
+dist/assets/OptionGroupListView-opVKEaBt.css         3.39 kB │ gzip:  0.82 kB
+dist/assets/CategoryListView-CBXnuLKK.css            3.40 kB │ gzip:  0.84 kB
+dist/assets/StaffListView-BBqUqf-S.css               4.98 kB │ gzip:  0.98 kB
+dist/assets/BranchListView-CqARqkDb.css              5.13 kB │ gzip:  0.94 kB
+dist/assets/MenuItemListView-B2BygV0M.css            5.21 kB │ gzip:  1.14 kB
+dist/assets/index-BIP_XXPo.css                      19.87 kB │ gzip:  4.44 kB
+dist/assets/_plugin-vue_export-helper-BDNMzG2s.js    0.08 kB │ gzip:  0.09 kB
+dist/assets/useApi--qCRhwkd-C_iC6KA2.js              0.12 kB │ gzip:  0.11 kB
+dist/assets/searchText-lPB-qTiF.js                   0.21 kB │ gzip:  0.19 kB
+dist/assets/useCustomerShell-B8cQ3KEj.js             0.32 kB │ gzip:  0.22 kB
+dist/assets/utensils-crossed-DMxtqSXo.js             0.35 kB │ gzip:  0.25 kB
+dist/assets/AdminHomeView-CUovgqJu.js                0.44 kB │ gzip:  0.36 kB
+dist/assets/NotFoundView-vRm8X6RO.js                 0.45 kB │ gzip:  0.36 kB
+dist/assets/rolldown-runtime-Dl_DZoUm.js             0.59 kB │ gzip:  0.35 kB
+dist/assets/revenue-D6Bnf1I4.js                      0.59 kB │ gzip:  0.45 kB
+dist/assets/KdsLayout-BZ2ethWM.js                    0.65 kB │ gzip:  0.40 kB
+dist/assets/areas-rKhRX665.js                        0.78 kB │ gzip:  0.41 kB
+dist/assets/LogoutButton-hc-cfmFq.js                 0.84 kB │ gzip:  0.58 kB
+dist/assets/brand-CS2HFraw.js                        0.84 kB │ gzip:  0.50 kB
+dist/assets/dragSort-Cnp4snyr.js                     0.88 kB │ gzip:  0.47 kB
+dist/assets/customerSession-Bq8qa3Ra.js              1.01 kB │ gzip:  0.66 kB
+dist/assets/formErrors-CPHXCqw2.js                   1.01 kB │ gzip:  0.64 kB
+dist/assets/CustomerLayout-XH3Lehoa.js               1.03 kB │ gzip:  0.57 kB
+dist/assets/ScanView-CWYyBkRH.js                     1.12 kB │ gzip:  0.75 kB
+dist/assets/customerMenu-kvxPvUuU.js                 1.22 kB │ gzip:  0.70 kB
+dist/assets/format-DRHRn8le.js                       1.23 kB │ gzip:  0.65 kB
+dist/assets/orders-4_kPJ6jN.js                       1.25 kB │ gzip:  0.73 kB
+dist/assets/BranchSwitcher-D_8M8hK4.js               1.27 kB │ gzip:  0.70 kB
+dist/assets/AuthSpikeView-Dvyz8FT1.js                1.43 kB │ gzip:  0.82 kB
+dist/assets/BranchSelectView-BHX_7wb2.js             1.48 kB │ gzip:  0.86 kB
+dist/assets/cart-vs16A0-h.js                         1.51 kB │ gzip:  0.81 kB
+dist/assets/categories-C48p2lt8.js                   1.67 kB │ gzip:  0.75 kB
+dist/assets/PrivateEchoSpikeView-D0YjLO3c.js         1.82 kB │ gzip:  1.04 kB
+dist/assets/branches-Er5Pm0I2.js                     1.86 kB │ gzip:  0.97 kB
+dist/assets/optionGroups-Bz1FZQx1.js                 1.97 kB │ gzip:  0.90 kB
+dist/assets/EchoSpikeView-DGKDkb4-.js                2.05 kB │ gzip:  1.02 kB
+dist/assets/ReadyItemsView-CpbH1MZo.js               2.13 kB │ gzip:  1.16 kB
+dist/assets/LoginView-DAw7jTDk.js                    2.39 kB │ gzip:  1.19 kB
+dist/assets/CancelItemDialog-2O_QNuR5.js             2.79 kB │ gzip:  1.40 kB
+dist/assets/OrdersView-C3wrwiX9.js                   2.80 kB │ gzip:  1.39 kB
+dist/assets/BranchMenuView-skaaAhVG.js               3.07 kB │ gzip:  1.65 kB
+dist/assets/CartView-C3dY3SNf.js                     3.10 kB │ gzip:  1.43 kB
+dist/assets/RevenueView-Bm8jKexk.js                  3.15 kB │ gzip:  1.43 kB
+dist/assets/TableSessionsView-vSAflZvX.js            3.17 kB │ gzip:  1.52 kB
+dist/assets/menuItems-Hd3Sdx3h.js                    3.33 kB │ gzip:  1.44 kB
+dist/assets/ConfirmView-u3xhuoVu.js                  3.51 kB │ gzip:  1.76 kB
+dist/assets/BrandView-CiceSPWm.js                    4.12 kB │ gzip:  1.75 kB
+dist/assets/TopItemsView-3r8UvWTP.js                 4.30 kB │ gzip:  1.95 kB
+dist/assets/MenuItemList-Dg8qsS-1.js                 4.44 kB │ gzip:  1.83 kB
+dist/assets/SoldOutView-B1yBFakh.js                  4.85 kB │ gzip:  1.93 kB
+dist/assets/ImageUploader-DxLlhcqM.js                5.23 kB │ gzip:  2.49 kB
+dist/assets/KdsBoardView-DD42BJl2.js                 5.69 kB │ gzip:  2.49 kB
+dist/assets/BulkPriceView-DsJKstfH.js                6.08 kB │ gzip:  2.52 kB
+dist/assets/TableMapView-MaRn3tD2.js                 6.13 kB │ gzip:  2.28 kB
+dist/assets/PendingBatchesView-DBnLAYOG.js           6.17 kB │ gzip:  2.48 kB
+dist/assets/AreaListView-BG2J43SV.js                 6.34 kB │ gzip:  2.51 kB
+dist/assets/CategoryListView-DwuE5fy7.js             7.91 kB │ gzip:  2.95 kB
+dist/assets/BranchMenuView-DPCsFfob.js               8.72 kB │ gzip:  2.98 kB
+dist/assets/AdminLayout-xWxzVDAO.js                  8.91 kB │ gzip:  3.56 kB
+dist/assets/CustomerHomeView-jbnhuOTW.js             8.94 kB │ gzip:  3.73 kB
+dist/assets/OptionGroupListView-CUACsD-k.js          9.03 kB │ gzip:  3.05 kB
+dist/assets/BranchListView-SL5a8Z2w.js              16.45 kB │ gzip:  5.14 kB
+dist/assets/StaffListView-C9yx1wGx.js               16.72 kB │ gzip:  5.35 kB
+dist/assets/MenuItemListView-tgSrVPoS.js            20.33 kB │ gzip:  6.15 kB
+dist/assets/TableListView-QNCQ3yN6.js               34.31 kB │ gzip: 13.19 kB
+dist/assets/echo-DMk_2-11.js                        92.85 kB │ gzip: 25.91 kB
+dist/assets/index-BuGbBWDO.js                      157.61 kB │ gzip: 58.77 kB
+
+[32m✓ built in 1.92s[39m

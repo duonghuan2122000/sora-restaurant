@@ -1,0 +1,6 @@
+npm notice run sora-restaurant-fe@0.0.0 lint
+npm notice run run-s "lint:*"
+npm notice run sora-restaurant-fe@0.0.0 lint:oxlint
+npm notice run oxlint . --fix
+npm notice run sora-restaurant-fe@0.0.0 lint:eslint
+npm notice run eslint . --fix --cache

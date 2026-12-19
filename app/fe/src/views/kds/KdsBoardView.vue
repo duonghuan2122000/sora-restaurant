@@ -9,15 +9,20 @@ import {
   STATION_LABELS,
   waitMinutes,
   type KdsCard,
+  type KitchenItem,
   type Station,
 } from '@/lib/kdsCards'
 import { Button } from '@/components/ui/button'
+import CancelItemDialog from '@/components/admin/CancelItemDialog.vue'
+import { cancelItem } from '@/lib/serviceBatches'
 import { useAuthStore } from '@/stores/auth'
 
 const auth = useAuthStore()
 const branchId = computed(() => auth.currentBranch?.id ?? null)
 // Bếp lấy trạm từ tài khoản (BE bỏ qua ?station); owner/manager bắt buộc chọn trạm.
 const isKitchen = computed(() => auth.user?.role === 'kitchen')
+// Hủy món đang làm (BR-09): chỉ Manager/Owner.
+const canCancel = computed(() => auth.user?.role === 'owner' || auth.user?.role === 'manager')
 const station = ref<Station>('kitchen')
 
 const cards = ref<KdsCard[]>([])
@@ -49,6 +54,50 @@ async function load(silent = false) {
 const time = (iso: string) =>
   new Date(iso).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
 
+// Hủy món đang làm (S-06): chỉ Manager/Owner, bắt buộc lý do.
+const problem = ref('')
+const cancelTarget = ref<{ batchId: number; item: KitchenItem } | null>(null)
+const cancelBusy = ref(false)
+const cancelError = ref('')
+
+function openCancel(batchId: number, item: KitchenItem) {
+  cancelTarget.value = { batchId, item }
+  cancelError.value = ''
+}
+
+function closeCancel() {
+  if (cancelBusy.value) return
+  cancelTarget.value = null
+  cancelError.value = ''
+}
+
+async function confirmCancel(reason: string | null) {
+  const target = cancelTarget.value
+  if (!target || branchId.value === null || cancelBusy.value) return
+  cancelBusy.value = true
+  cancelError.value = ''
+  problem.value = ''
+  try {
+    await cancelItem(branchId.value, target.item.id, reason)
+    cards.value = cards.value
+      .map((c) => (c.batch_id === target.batchId ? { ...c, items: c.items.filter((it) => it.id !== target.item.id) } : c))
+      .filter((c) => c.items.length > 0)
+    cancelTarget.value = null
+  } catch (e) {
+    const msg = e instanceof ApiError ? e.message : 'Đã có lỗi xảy ra, vui lòng thử lại.'
+    // 409/404: món đã đổi trạng thái hoặc không còn → đồng bộ lại với server
+    if (e instanceof ApiError && (e.status === 409 || e.status === 404)) {
+      problem.value = msg
+      cancelTarget.value = null
+      await load()
+    } else {
+      cancelError.value = msg
+    }
+  } finally {
+    cancelBusy.value = false
+  }
+}
+
 watch([branchId, station], () => void load())
 onMounted(() => {
   void load()
@@ -74,6 +123,7 @@ onBeforeUnmount(() => clearInterval(timer))
       <label class="sora-kds-board__station">
         <input v-model="merged" type="checkbox" data-testid="merge-toggle" /> Gộp món
       </label>
+      <p v-if="problem" role="alert" data-testid="problem">{{ problem }}</p>
       <p v-if="loading" role="status">Đang tải…</p>
       <div v-else-if="error" role="alert">
         <p>{{ error }}</p>
@@ -107,11 +157,30 @@ onBeforeUnmount(() => clearInterval(timer))
                 ({{ optionLabels(it.options).join(', ') }})
               </span>
               <p v-if="it.note" class="sora-kds-card__note" data-testid="item-note">{{ it.note }}</p>
+              <Button
+                v-if="canCancel"
+                size="sm"
+                variant="outline"
+                :disabled="cancelBusy"
+                data-testid="kds-cancel"
+                @click="openCancel(c.batch_id, it)"
+              >
+                Hủy món
+              </Button>
             </li>
           </ul>
         </li>
       </ul>
     </template>
+    <CancelItemDialog
+      v-if="cancelTarget"
+      :label="`${cancelTarget.item.qty} × ${cancelTarget.item.name}`"
+      :required="true"
+      :busy="cancelBusy"
+      :error="cancelError"
+      @confirm="confirmCancel"
+      @close="closeCancel"
+    />
   </div>
 </template>
 
