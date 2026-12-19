@@ -447,3 +447,193 @@ async fn ly_do_qua_dai_bi_tu_choi_ke_ca_mon_cho_xac_nhan(app: Application) {
     let r = cancel(&app, &s, branch, item, json!({"reason": 123})).await;
     assert_eq!(r.status().as_u16(), 422);
 }
+
+// --- S-10: API "Chờ bưng" + đánh dấu Đã phục vụ ---
+
+async fn add_item(batch: i64, item_id: i64, name: &str, status: &str, ready_at: Option<&str>) -> i64 {
+    db::query!(
+        "INSERT INTO order_items (batch_id, item_id, item_name_snapshot, unit_price_snapshot, qty, note, line_total, \
+         status, ready_at, created_at, updated_at) VALUES ({batch}, {item_id}, {name}, 1000, 1, 'ít hành', 1000, \
+         {status}, {ready_at}, NOW(), NOW())"
+    )
+    .insert()
+    .await
+    .unwrap();
+    one(db::query!("SELECT MAX(id) FROM order_items WHERE batch_id = {batch}")
+        .scalar::<i64>()
+        .await)
+    .await
+}
+
+async fn ready_list(app: &Application, s: &TestResponse, branch: i64) -> TestResponse {
+    app.get(format!("/branches/{branch}/order-items/ready"))
+        .with_cookies_from(s)
+        .header("Accept", "application/json")
+        .await
+}
+
+async fn serve(app: &Application, s: &TestResponse, branch: i64, item: i64) -> TestResponse {
+    app.post(format!("/branches/{branch}/order-items/{item}/serve"))
+        .with_cookies_from(s)
+        .header("Accept", "application/json")
+        .await
+}
+
+#[laravel::test]
+async fn cho_bung_chi_gom_mon_ready_cua_phien_mo_dung_chi_nhanh_sap_cu_truoc(app: Application) {
+    let (branch, batch, session) = fixture("s10-a").await;
+    let (other_branch, other_batch, _) = fixture("s10-b").await;
+    let first = first_item(batch).await;
+    db::query!("UPDATE order_items SET status = 'ready', ready_at = '2026-01-01 10:05:00' WHERE id = {first}")
+        .update()
+        .await
+        .unwrap();
+    let menu_item = db::query!("SELECT item_id FROM order_items WHERE id = {first}")
+        .scalar::<i64>()
+        .await
+        .unwrap()
+        .unwrap();
+    // Món Đang làm không lên Chờ bưng; món ready xong sớm hơn phải đứng trước.
+    let _cooking = add_item(batch, menu_item, "Đang làm", "cooking", None).await;
+    let second = add_item(batch, menu_item, "Bún", "ready", Some("2026-01-01 10:00:00")).await;
+    let other_item = first_item(other_batch).await;
+    db::query!("UPDATE order_items SET status = 'ready', ready_at = NOW() WHERE id = {other_item}")
+        .update()
+        .await
+        .unwrap();
+
+    let (s, _) = login(&app, "staff", &[branch]).await;
+    let r = ready_list(&app, &s, branch).await;
+    r.assert_ok();
+    let j = r.json();
+    let arr = j.as_array().unwrap();
+    assert_eq!(arr.len(), 2);
+    assert_eq!(arr[0]["id"], second);
+    assert_eq!(arr[0]["name"], "Bún");
+    assert_eq!(arr[0]["table_name"], "B01");
+    assert_eq!(arr[0]["qty"], 1);
+    assert_eq!(arr[0]["note"], "ít hành");
+    assert_eq!(arr[0]["session_id"], session);
+    assert!(
+        arr[0]["ready_at"]
+            .as_str()
+            .is_some_and(|t| t.starts_with("2026-01-01 10:00:00"))
+    );
+    assert_eq!(arr[1]["id"], first);
+
+    // Phiên đóng → món ready không còn trên Chờ bưng.
+    db::query!("UPDATE table_sessions SET status = 'closed' WHERE id = {session}")
+        .update()
+        .await
+        .unwrap();
+    let r = ready_list(&app, &s, branch).await;
+    r.assert_ok();
+    assert!(r.json().as_array().unwrap().is_empty());
+    let _ = other_branch;
+}
+
+#[laravel::test]
+async fn danh_dau_da_phuc_vu_thanh_cong_va_bien_khoi_cho_bung(app: Application) {
+    let (branch, batch, _) = fixture("s10-c").await;
+    let item = first_item(batch).await;
+    db::query!("UPDATE order_items SET status = 'ready', ready_at = NOW() WHERE id = {item}")
+        .update()
+        .await
+        .unwrap();
+    let (s, _) = login(&app, "staff", &[branch]).await;
+    assert_eq!(ready_list(&app, &s, branch).await.json().as_array().unwrap().len(), 1);
+
+    let r = serve(&app, &s, branch, item).await;
+    r.assert_ok();
+    let j = r.json();
+    assert_eq!(j["id"], item);
+    assert_eq!(j["status"], "served");
+    assert!(j["served_at"].as_str().is_some_and(|t| !t.is_empty()));
+    let row = db::query!("SELECT status, CAST(served_at AS CHAR) AS served_at FROM order_items WHERE id = {item}")
+        .select_one()
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(row.try_get::<String>("status").unwrap(), "served");
+    assert!(row.try_get::<Option<String>>("served_at").unwrap().is_some());
+    assert!(ready_list(&app, &s, branch).await.json().as_array().unwrap().is_empty());
+
+    // Phục vụ lần hai → 409 item_not_ready.
+    let r = serve(&app, &s, branch, item).await;
+    assert_eq!(r.status().as_u16(), 409);
+    assert_eq!(r.json()["code"], "item_not_ready");
+}
+
+#[laravel::test]
+async fn chi_danh_dau_duoc_mon_dang_ready(app: Application) {
+    let (branch, batch, _) = fixture("s10-d").await;
+    let item = first_item(batch).await;
+    let (s, _) = login(&app, "manager", &[branch]).await;
+    for status in ["pending", "cooking", "served", "cancelled"] {
+        db::query!("UPDATE order_items SET status = {status} WHERE id = {item}")
+            .update()
+            .await
+            .unwrap();
+        let r = serve(&app, &s, branch, item).await;
+        assert_eq!(r.status().as_u16(), 409, "trạng thái {status}");
+        assert_eq!(r.json()["code"], "item_not_ready");
+        let cur = db::query!("SELECT status FROM order_items WHERE id = {item}")
+            .scalar::<String>()
+            .await
+            .unwrap();
+        assert_eq!(cur.as_deref(), Some(status));
+    }
+}
+
+#[laravel::test]
+async fn serve_chan_sai_quyen_sai_chi_nhanh_va_phien_dong(app: Application) {
+    let (branch, batch, session) = fixture("s10-e").await;
+    let (other_branch, other_batch, _) = fixture("s10-f").await;
+    let item = first_item(batch).await;
+    let other_item = first_item(other_batch).await;
+    for id in [item, other_item] {
+        db::query!("UPDATE order_items SET status = 'ready', ready_at = NOW() WHERE id = {id}")
+            .update()
+            .await
+            .unwrap();
+    }
+
+    // Nhân viên chi nhánh khác và bếp bị chặn 403 ở cả hai API.
+    let (s_other, _) = login(&app, "staff", &[other_branch]).await;
+    let r = serve(&app, &s_other, branch, item).await;
+    assert_eq!(r.status().as_u16(), 403);
+    assert_eq!(ready_list(&app, &s_other, branch).await.status().as_u16(), 403);
+    let (k, _) = login(&app, "kitchen", &[branch]).await;
+    assert_eq!(serve(&app, &k, branch, item).await.status().as_u16(), 403);
+    assert_eq!(ready_list(&app, &k, branch).await.status().as_u16(), 403);
+
+    // Owner thao tác trên mọi chi nhánh: món không thuộc chi nhánh → 404.
+    let (owner, _) = login(&app, "owner", &[]).await;
+    let r = serve(&app, &owner, branch, other_item).await;
+    assert_eq!(r.status().as_u16(), 404);
+    assert_eq!(
+        db::query!("SELECT status FROM order_items WHERE id = {other_item}")
+            .scalar::<String>()
+            .await
+            .unwrap()
+            .as_deref(),
+        Some("ready")
+    );
+
+    // Phiên đã đóng → 409 session_closed.
+    db::query!("UPDATE table_sessions SET status = 'closed' WHERE id = {session}")
+        .update()
+        .await
+        .unwrap();
+    let r = serve(&app, &owner, branch, item).await;
+    assert_eq!(r.status().as_u16(), 409);
+    assert_eq!(r.json()["code"], "session_closed");
+    assert_eq!(
+        db::query!("SELECT status FROM order_items WHERE id = {item}")
+            .scalar::<String>()
+            .await
+            .unwrap()
+            .as_deref(),
+        Some("ready")
+    );
+}
