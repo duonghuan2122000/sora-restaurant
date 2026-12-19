@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::json;
 
 use crate::audit::{self, AuditEntry};
+use crate::events::OrderItemStatusChanged;
 use crate::http::error::ApiError;
 use crate::http::middleware::branches::BranchParam;
 use crate::models::User;
@@ -96,10 +97,10 @@ pub async fn confirm(
     Params(BranchParam { branch }): Params<BranchParam>,
     Params(BatchParam { id }): Params<BatchParam>,
 ) -> laravel::Result<Json<Confirmed>> {
-    let items_cooking = db::transaction(async |_tx| {
+    let (items_cooking, session_token, item_ids) = db::transaction(async |_tx| {
         // Khóa dòng để hai nhân viên bấm cùng lúc chỉ một người thắng.
         let row = db::query!(
-            "SELECT b.status, s.status AS session_status FROM order_batches b \
+            "SELECT b.status, s.status AS session_status, s.token AS session_token FROM order_batches b \
              JOIN table_sessions s ON s.id = b.session_id \
              WHERE b.id = {id} AND s.branch_id = {branch} FOR UPDATE"
         )
@@ -116,6 +117,15 @@ pub async fn confirm(
         if session_status != "open" {
             return Err(ApiError::abort(409, "session_closed", "Phiên bàn đã đóng."));
         }
+        let rows = db::query!(
+            "SELECT id FROM order_items WHERE batch_id = {id} AND status = 'pending' ORDER BY id FOR UPDATE"
+        )
+        .select()
+        .await?;
+        let item_ids = rows
+            .iter()
+            .map(|r| r.try_get("id"))
+            .collect::<laravel::Result<Vec<i64>>>()?;
         db::query!(
             "UPDATE order_batches SET status = 'confirmed', confirmed_by = {user.id}, confirmed_at = NOW(), \
              updated_at = NOW() WHERE id = {id}"
@@ -128,9 +138,14 @@ pub async fn confirm(
         )
         .update()
         .await?;
-        laravel::Result::Ok(n)
+        laravel::Result::Ok((n, row.try_get::<String>("session_token")?, item_ids))
     })
     .await?;
+    for item_id in item_ids {
+        OrderItemStatusChanged::new(session_token.clone(), item_id, id, "cooking", None)
+            .dispatch()
+            .await?;
+    }
 
     Ok(Json(Confirmed {
         id,
@@ -303,7 +318,7 @@ pub async fn cancel(
     let out = db::transaction(async |_tx| {
         // Khóa dòng món để hai người hủy cùng lúc chỉ một người thắng.
         let row = db::query!(
-            "SELECT i.status, i.qty, i.line_total, i.batch_id, s.status AS session_status \
+            "SELECT i.status, i.qty, i.line_total, i.batch_id, s.status AS session_status, s.token AS session_token \
              FROM order_items i JOIN order_batches b ON b.id = i.batch_id \
              JOIN table_sessions s ON s.id = b.session_id \
              WHERE i.id = {id} AND s.branch_id = {branch} FOR UPDATE"
@@ -352,15 +367,29 @@ pub async fn cancel(
                 .after(json!({"status": "cancelled", "cancel_reason": reason})),
         )
         .await?;
-        laravel::Result::Ok(Cancelled {
-            id,
-            status: "cancelled",
-            cancel_reason: reason,
-            cancelled_by: user.id,
-        })
+        laravel::Result::Ok((
+            Cancelled {
+                id,
+                status: "cancelled",
+                cancel_reason: reason,
+                cancelled_by: user.id,
+            },
+            row.try_get::<i64>("batch_id")?,
+            row.try_get::<String>("session_token")?,
+        ))
     })
     .await?;
-    Ok(Json(out))
+    let (cancelled, batch_id, session_token) = out;
+    OrderItemStatusChanged::new(
+        session_token,
+        id,
+        batch_id,
+        "cancelled",
+        cancelled.cancel_reason.clone(),
+    )
+    .dispatch()
+    .await?;
+    Ok(Json(cancelled))
 }
 
 #[derive(Serialize)]
@@ -419,11 +448,11 @@ pub async fn serve(
     Params(BranchParam { branch }): Params<BranchParam>,
     Params(ItemParam { id }): Params<ItemParam>,
 ) -> laravel::Result<Json<Served>> {
-    let served_at: Option<String> = db::transaction(async |_tx| {
+    let (served_at, batch_id, session_token) = db::transaction(async |_tx| {
         // Khóa dòng món để hai nhân viên bưng cùng lúc chỉ một người thắng.
         let row = db::query!(
-            "SELECT i.status, s.status AS session_status FROM order_items i \
-             JOIN order_batches b ON b.id = i.batch_id \
+            "SELECT i.status, i.batch_id, s.status AS session_status, s.token AS session_token \
+             FROM order_items i JOIN order_batches b ON b.id = i.batch_id \
              JOIN table_sessions s ON s.id = b.session_id \
              WHERE i.id = {id} AND s.branch_id = {branch} FOR UPDATE"
         )
@@ -445,11 +474,19 @@ pub async fn serve(
         db::query!("UPDATE order_items SET status = 'served', served_at = NOW(), updated_at = NOW() WHERE id = {id}")
             .update()
             .await?;
-        db::query!("SELECT CAST(served_at AS CHAR) AS served_at FROM order_items WHERE id = {id}")
+        let served_at = db::query!("SELECT CAST(served_at AS CHAR) AS served_at FROM order_items WHERE id = {id}")
             .scalar::<String>()
-            .await
+            .await?;
+        laravel::Result::Ok((
+            served_at,
+            row.try_get::<i64>("batch_id")?,
+            row.try_get::<String>("session_token")?,
+        ))
     })
     .await?;
+    OrderItemStatusChanged::new(session_token, id, batch_id, "served", None)
+        .dispatch()
+        .await?;
     Ok(Json(Served {
         id,
         status: "served",

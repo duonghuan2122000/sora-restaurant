@@ -1,12 +1,46 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { nextTick } from 'vue'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
+
+const echoMocks = vi.hoisted(() => {
+  type Listen = (event: string, cb: (p: unknown) => void) => void
+  const listeners = new Map<string, (p: unknown) => void>()
+  const state = { fn: null as null | ((s: { current: string }) => void) }
+  const channel = {
+    listen: vi.fn<Listen>((event, cb) => {
+      listeners.set(event, cb)
+    }),
+  }
+  const echo = {
+    channel: vi.fn<(name: string) => typeof channel>(() => channel),
+    leaveChannel: vi.fn<(name: string) => void>(),
+    disconnect: vi.fn<() => void>(),
+    connector: {
+      pusher: {
+        connection: {
+          state: 'connected',
+          bind: vi.fn<(event: string, cb: (s: { current: string }) => void) => void>((_, cb) => {
+            state.fn = cb
+          }),
+        },
+      },
+    },
+  }
+  return { echo, channel, listeners, state }
+})
+vi.mock('@/lib/echo', () => ({ createEcho: () => echoMocks.echo }))
+
 import OrdersView from '@/views/customer/OrdersView.vue'
 import { useCustomerSessionStore } from '@/stores/customerSession'
 import * as orders from '@/lib/orders'
 import { ApiError } from '@/lib/api'
 
 const item = { id: 1, name: 'Phở', unit_price: 50000, qty: 1, note: null, line_total: 50000, cancel_reason: null }
+
+// Tháo mọi view đã mount sau mỗi test để watcher/kênh Echo không rò rỉ sang test sau.
+const mounted: { unmount: () => void }[] = []
+afterEach(() => mounted.splice(0).forEach((w) => w.unmount()))
 
 async function mountView(res: orders.SessionOrders) {
   const pinia = createPinia()
@@ -19,6 +53,7 @@ async function mountView(res: orders.SessionOrders) {
   }
   vi.spyOn(orders, 'fetchSessionOrders').mockResolvedValue(res)
   const w = mount(OrdersView, { global: { plugins: [pinia] } })
+  mounted.push(w)
   await flushPromises()
   return w
 }
@@ -71,6 +106,7 @@ describe('trang Đơn của bàn (H-07)', () => {
       new ApiError(409, 'Phiên đã đóng.', { code: 'session_closed' }),
     )
     const w = mount(OrdersView, { global: { plugins: [pinia] } })
+    mounted.push(w)
     await flushPromises()
     expect(w.find('[data-test="thanks"]').exists()).toBe(true)
   })
@@ -88,7 +124,9 @@ describe('khách tự hủy món Chờ xác nhận (H-08)', () => {
       session: { token: 'tok', status: 'open' },
       joined: false,
     }
-    return mount(OrdersView, { global: { plugins: [pinia] } })
+    const w = mount(OrdersView, { global: { plugins: [pinia] } })
+    mounted.push(w)
+    return w
   }
 
   const res = (items: object[], total: number): orders.SessionOrders => ({
@@ -148,5 +186,92 @@ describe('khách tự hủy món Chờ xác nhận (H-08)', () => {
     expect(w.find('[data-test="action-error"]').text()).toContain('không tự hủy được')
     expect(w.find('[data-test="cancel"]').exists()).toBe(false)
     expect(w.find('[data-test="status"]').text()).toBe('Đang làm')
+  })
+})
+
+describe('cập nhật trạng thái món realtime (RT-06)', () => {
+  const res = (items: object[], total: number): orders.SessionOrders => ({
+    session: { status: 'open' },
+    total,
+    batches: [{ id: 1, status: 'pending', created_at: '', items: items as orders.SessionOrders['batches'][0]['items'] }],
+  })
+
+  beforeEach(() => {
+    vi.restoreAllMocks()
+    echoMocks.listeners.clear()
+    echoMocks.echo.channel.mockClear()
+    echoMocks.echo.leaveChannel.mockClear()
+  })
+
+  it('nghe kênh session.{token}, cập nhật trạng thái, nút Hủy và tổng; sự kiện lặp không trừ tổng hai lần', async () => {
+    const w = await mountView(
+      res(
+        [
+          { ...item, id: 1, status: 'pending', line_total: 50000 },
+          { ...item, id: 2, status: 'pending', line_total: 30000 },
+        ],
+        80000,
+      ),
+    )
+    expect(echoMocks.echo.channel).toHaveBeenCalledWith('session.tok')
+    const handler = echoMocks.listeners.get('.OrderItemStatusChanged')
+    expect(handler).toBeTruthy()
+
+    handler!({ item_id: 1, batch_id: 1, status: 'cooking', cancel_reason: null })
+    await nextTick()
+    expect(w.findAll('[data-test="status"]').map((e) => e.text())).toEqual(['Đang làm', 'Chờ xác nhận'])
+    expect(w.findAll('[data-test="cancel"]')).toHaveLength(1)
+
+    handler!({ item_id: 2, batch_id: 1, status: 'cancelled', cancel_reason: 'Hết món' })
+    await nextTick()
+    expect(w.findAll('[data-test="status"]').map((e) => e.text())).toEqual(['Đang làm', 'Đã hủy'])
+    expect(w.text()).toContain('Hết món')
+    expect(w.find('[data-test="total"]').text()).toContain('50.000')
+    expect(w.findAll('[data-test="cancel"]')).toHaveLength(0)
+
+    // Sự kiện lặp lại không trừ tổng lần nữa.
+    handler!({ item_id: 2, batch_id: 1, status: 'cancelled', cancel_reason: 'Hết món' })
+    await nextTick()
+    expect(w.find('[data-test="total"]').text()).toContain('50.000')
+  })
+
+  it('bỏ qua món lạ hoặc phiên đã đóng, rời kênh khi unmount', async () => {
+    const w = await mountView(res([{ ...item, status: 'cooking' }], 50000))
+    const handler = echoMocks.listeners.get('.OrderItemStatusChanged')!
+    handler({ item_id: 999, batch_id: 1, status: 'cancelled', cancel_reason: null })
+    await nextTick()
+    expect(w.find('[data-test="status"]').text()).toBe('Đang làm')
+    expect(w.find('[data-test="total"]').text()).toContain('50.000')
+
+    w.unmount()
+    expect(echoMocks.echo.leaveChannel).toHaveBeenCalledWith('session.tok')
+  })
+
+  it('mất kết nối hiện "Mất kết nối", nối lại thì tự tải lại đơn (BR-12)', async () => {
+    const fetchSpy = vi
+      .spyOn(orders, 'fetchSessionOrders')
+      .mockResolvedValue(res([{ ...item, status: 'cooking' }], 50000))
+    const pinia = createPinia()
+    setActivePinia(pinia)
+    useCustomerSessionStore().current = {
+      branch: { id: 1, code: 'b', name: 'B' },
+      table: { id: 1, name: 'T1' },
+      session: { token: 'tok', status: 'open' },
+      joined: false,
+    }
+    const w = mount(OrdersView, { global: { plugins: [pinia] } })
+    await flushPromises()
+    expect(fetchSpy).toHaveBeenCalledTimes(1)
+
+    echoMocks.state.fn!({ current: 'unavailable' })
+    await nextTick()
+    expect(w.text()).toContain('Mất kết nối')
+
+    echoMocks.state.fn!({ current: 'connected' })
+    await nextTick()
+    await flushPromises()
+    expect(fetchSpy).toHaveBeenCalledTimes(2)
+    expect(w.text()).not.toContain('Mất kết nối')
+    w.unmount()
   })
 })

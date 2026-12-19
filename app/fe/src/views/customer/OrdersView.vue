@@ -1,9 +1,19 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { onMounted, onUnmounted, ref } from 'vue'
+import ConnectionBanner from '@/components/ConnectionBanner.vue'
 import { Button } from '@/components/ui/button'
+import { useEcho } from '@/composables/useEcho'
+import { useResyncOnReconnect } from '@/composables/useResyncOnReconnect'
 import { ApiError } from '@/lib/api'
 import { formatVnd } from '@/lib/format'
-import { cancelOrderItem, fetchSessionOrders, itemStatusLabel, type SessionOrders } from '@/lib/orders'
+import {
+  applyItemStatus,
+  cancelOrderItem,
+  fetchSessionOrders,
+  itemStatusLabel,
+  type ItemStatusEvent,
+  type SessionOrders,
+} from '@/lib/orders'
 import { useCustomerSessionStore } from '@/stores/customerSession'
 
 const session = useCustomerSessionStore()
@@ -13,6 +23,18 @@ const closed = ref(false)
 const cancelling = ref<number | null>(null)
 const actionError = ref<string | null>(null)
 const notice = ref<string | null>(null)
+
+// RT-06: nghe trạng thái món realtime của phiên hiện tại trên kênh công khai `session.{token}`.
+const channelToken = session.current?.session.token
+const { echo } = useEcho()
+if (channelToken) {
+  echo.channel(`session.${channelToken}`).listen('.OrderItemStatusChanged', (e: ItemStatusEvent) => {
+    if (data.value && !closed.value) applyItemStatus(data.value, e)
+  })
+}
+onUnmounted(() => {
+  if (channelToken) echo.leaveChannel(`session.${channelToken}`)
+})
 
 async function load() {
   const token = session.current?.session.token
@@ -56,10 +78,13 @@ async function cancelItem(id: number) {
 }
 
 onMounted(load)
+// BR-12: nối lại sau khi mất mạng thì tải lại đơn để bù sự kiện đã lỡ.
+useResyncOnReconnect(load)
 </script>
 
 <template>
   <section class="sora-orders">
+    <ConnectionBanner />
     <div v-if="closed" data-test="thanks">
       <h2>Cảm ơn quý khách!</h2>
       <p>Bàn đã được đóng. Hẹn gặp lại quý khách. Nếu muốn gọi thêm, vui lòng quét lại mã QR tại bàn.</p>

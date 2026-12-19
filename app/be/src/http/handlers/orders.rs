@@ -11,6 +11,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::json;
 
 use crate::audit::{self, AuditEntry};
+use crate::events::OrderItemStatusChanged;
 use crate::http::error::ApiError;
 use crate::http::middleware::branches::BranchParam;
 use crate::services::cart::{CartLine, LineError, price_cart};
@@ -208,10 +209,10 @@ pub async fn cancel_item(
     }
 
     let reason = GUEST_CANCEL_REASON;
-    db::transaction(async |_tx| {
+    let batch_id = db::transaction(async |_tx| {
         // Khóa dòng để hủy và xác nhận lượt gọi chạy đồng thời chỉ một bên thắng.
         let row = db::query!(
-            "SELECT i.status AS item_status, b.status AS batch_status FROM order_items i \
+            "SELECT i.status AS item_status, i.batch_id, b.status AS batch_status FROM order_items i \
              JOIN order_batches b ON b.id = i.batch_id \
              WHERE i.id = {id} AND b.session_id = {session_id} FOR UPDATE"
         )
@@ -247,9 +248,12 @@ pub async fn cancel_item(
                 .after(json!({"status": "cancelled", "reason": reason, "by": "guest"})),
         )
         .await?;
-        laravel::Result::Ok(())
+        row.try_get::<i64>("batch_id")
     })
     .await?;
+    OrderItemStatusChanged::new(token, id, batch_id, "cancelled", Some(GUEST_CANCEL_REASON.to_string()))
+        .dispatch()
+        .await?;
 
     Ok(Json(CancelledItem {
         id,
