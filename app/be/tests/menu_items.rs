@@ -85,12 +85,12 @@ async fn gia_am_bi_tu_choi(_app: Application) -> laravel::Result<()> {
 async fn xoa_mem_an_khoi_truy_van_va_dung_lai_ten(_app: Application) -> laravel::Result<()> {
     let cat = new_category("Món chính").await?;
     let id = new_item(cat, "Phở bò", 55000).await?;
-    assert!(menu_items::name_taken(cat, "PHỞ BÒ", None).await?);
-    assert!(!menu_items::name_taken(cat, "PHỞ BÒ", Some(id)).await?);
+    assert!(menu_items::name_taken(cat, "PHỞ BÒ", None, None).await?);
+    assert!(!menu_items::name_taken(cat, "PHỞ BÒ", Some(id), None).await?);
 
     assert!(menu_items::soft_delete(id).await?);
     assert!(menu_items::find(id).await?.is_none());
-    assert!(!menu_items::name_taken(cat, "Phở bò", None).await?);
+    assert!(!menu_items::name_taken(cat, "Phở bò", None, None).await?);
     assert!(!menu_items::soft_delete(id).await?);
 
     let giu_lai = db::query!("SELECT COUNT(*) FROM menu_items WHERE id = {id}")

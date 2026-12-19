@@ -1,0 +1,214 @@
+//! P-02: món riêng chi nhánh — tạo/sửa Nháp, gửi duyệt; không lộ cho khách và chi nhánh khác.
+use app::models::User;
+use app::services::effective_menu::for_branch;
+use laravel::db;
+use laravel::model::create;
+use laravel::testing::TestResponse;
+use laravel::testing::prelude::*;
+use serde_json::{Value, json};
+
+async fn branch(code: &str) -> i64 {
+    db::query!("INSERT INTO branches (code, name) VALUES ({code}, {code})")
+        .insert()
+        .await
+        .unwrap();
+    db::query!("SELECT id FROM branches WHERE code = {code}")
+        .scalar::<i64>()
+        .await
+        .unwrap()
+        .unwrap()
+}
+
+async fn category() -> i64 {
+    db::query!("INSERT INTO categories (name, name_key, sort) VALUES ('Đặc sản', 'đặc sản', 1)")
+        .insert()
+        .await
+        .unwrap();
+    db::query!("SELECT MAX(id) FROM categories")
+        .scalar::<i64>()
+        .await
+        .unwrap()
+        .unwrap()
+}
+
+async fn login(app: &Application, role: &str, branches: &[i64]) -> TestResponse {
+    let email = format!("{role}-p02@sora.test");
+    let user = create!(User {
+        name: "Người thử",
+        email: email.clone(),
+        password: "secret-pass",
+        role: role
+    })
+    .await
+    .unwrap();
+    for b in branches {
+        db::query!("INSERT INTO user_branches (user_id, branch_id) VALUES ({user.id}, {b})")
+            .insert()
+            .await
+            .unwrap();
+    }
+    let response = app
+        .post("/auth/login")
+        .json(json!({"login": email, "password": "secret-pass"}))
+        .await;
+    response.assert_ok();
+    response
+}
+
+async fn post(app: &Application, who: &TestResponse, url: String, body: Value) -> TestResponse {
+    app.post(url)
+        .with_cookies_from(who)
+        .header("Accept", "application/json")
+        .json(body)
+        .await
+}
+
+async fn put(app: &Application, who: &TestResponse, url: String, body: Value) -> TestResponse {
+    app.put(url)
+        .with_cookies_from(who)
+        .header("Accept", "application/json")
+        .json(body)
+        .await
+}
+
+async fn get(app: &Application, who: &TestResponse, url: String) -> TestResponse {
+    app.get(url)
+        .with_cookies_from(who)
+        .header("Accept", "application/json")
+        .await
+}
+
+fn item(cat: i64, name: &str) -> Value {
+    json!({"category_id": cat, "name": name, "price": 55000, "station": "kitchen"})
+}
+
+async fn visible(branch: i64, id: i64) -> bool {
+    for_branch(branch).await.unwrap().iter().any(|i| i.id == id)
+}
+
+#[laravel::test]
+async fn tao_sua_gui_duyet_khong_lo_ra_menu(app: Application) -> laravel::Result<()> {
+    let (a, b) = (branch("p02-a").await, branch("p02-b").await);
+    let cat = category().await;
+    let manager = login(&app, "manager", &[a]).await;
+
+    // Gửi kèm approval_status cũng vẫn là Nháp.
+    let mut body = item(cat, "Bún cá");
+    body["approval_status"] = json!("approved");
+    let res = post(&app, &manager, format!("/branches/{a}/own-items"), body).await;
+    res.assert_status(201);
+    assert_eq!(res.json()["approval_status"], "draft");
+    let id = res.json()["id"].as_i64().unwrap();
+    assert!(!visible(a, id).await && !visible(b, id).await);
+
+    let url = format!("/branches/{a}/own-items/{id}");
+    let res = put(&app, &manager, url.clone(), json!({"price": 60000})).await;
+    res.assert_ok();
+    assert_eq!(res.json()["price"], 60000);
+
+    let res = post(&app, &manager, format!("{url}/submit"), json!({})).await;
+    res.assert_ok();
+    assert_eq!(res.json()["approval_status"], "pending");
+    assert!(!visible(a, id).await && !visible(b, id).await);
+    let proposed = db::query!("SELECT proposed FROM item_approvals WHERE item_id = {id}")
+        .scalar::<String>()
+        .await?
+        .expect("có lần gửi duyệt");
+    assert_eq!(serde_json::from_str::<Value>(&proposed).unwrap()["price"], 60000);
+
+    // Đang chờ duyệt: khóa sửa và gửi lại.
+    put(&app, &manager, url.clone(), json!({"price": 1000}))
+        .await
+        .assert_status(409);
+    post(&app, &manager, format!("{url}/submit"), json!({}))
+        .await
+        .assert_status(409);
+
+    // Bị từ chối (P-04 sẽ làm API; ở đây ghi thẳng CSDL): thấy lý do, sửa và gửi lại được.
+    db::query!("UPDATE menu_items SET approval_status = 'rejected' WHERE id = {id}")
+        .update()
+        .await?;
+    db::query!("UPDATE item_approvals SET decision = 'rejected', reject_reason = 'Giá cao' WHERE item_id = {id}")
+        .update()
+        .await?;
+    let res = get(&app, &manager, format!("/branches/{a}/own-items")).await;
+    res.assert_ok();
+    assert_eq!(res.json()[0]["reject_reason"], "Giá cao");
+    put(&app, &manager, url.clone(), json!({"price": 50000}))
+        .await
+        .assert_ok();
+    let res = post(&app, &manager, format!("{url}/submit"), json!({})).await;
+    res.assert_ok();
+    assert_eq!(res.json()["reject_reason"], Value::Null);
+
+    // Đã duyệt: chỉ hiện ở đúng chi nhánh, chưa sửa được (P-07).
+    db::query!("UPDATE menu_items SET approval_status = 'approved' WHERE id = {id}")
+        .update()
+        .await?;
+    assert!(visible(a, id).await && !visible(b, id).await);
+    put(&app, &manager, url, json!({"price": 1000}))
+        .await
+        .assert_status(409);
+
+    let audits = db::query!("SELECT COUNT(*) FROM audit_logs WHERE branch_id = {a} AND action LIKE 'own_item.%'")
+        .scalar::<i64>()
+        .await?
+        .unwrap_or(0);
+    assert_eq!(audits, 5);
+    Ok(())
+}
+
+#[laravel::test]
+async fn phan_quyen_theo_chi_nhanh_va_khong_lo_qua_api_menu_chung(app: Application) -> laravel::Result<()> {
+    let (a, b) = (branch("p02-c").await, branch("p02-d").await);
+    let cat = category().await;
+    let manager = login(&app, "manager", &[a]).await;
+    let owner = login(&app, "owner", &[]).await;
+    let staff = login(&app, "staff", &[a]).await;
+
+    let res = post(&app, &manager, format!("/branches/{a}/own-items"), item(cat, "Bún cá")).await;
+    res.assert_status(201);
+    let id = res.json()["id"].as_i64().unwrap();
+
+    post(&app, &manager, format!("/branches/{b}/own-items"), item(cat, "Món lạ"))
+        .await
+        .assert_status(403);
+    post(&app, &staff, format!("/branches/{a}/own-items"), item(cat, "Món lạ"))
+        .await
+        .assert_status(403);
+    // Owner vào đúng đường của chi nhánh B cũng không đụng được món của A.
+    put(
+        &app,
+        &owner,
+        format!("/branches/{b}/own-items/{id}"),
+        json!({"price": 1000}),
+    )
+    .await
+    .assert_status(404);
+    post(&app, &owner, format!("/branches/{b}/own-items/{id}/submit"), json!({}))
+        .await
+        .assert_status(404);
+    let res = get(&app, &owner, format!("/branches/{b}/own-items")).await;
+    res.assert_ok();
+    assert_eq!(res.json(), json!([]));
+    get(&app, &owner, format!("/menu/items/{id}")).await.assert_status(404);
+    assert_eq!(get(&app, &owner, "/menu/items".into()).await.json(), json!([]));
+
+    // Trùng tên trong cùng chi nhánh bị chặn; món riêng không chặn tên menu chung.
+    post(&app, &manager, format!("/branches/{a}/own-items"), item(cat, "bún cá"))
+        .await
+        .assert_status(422);
+    post(&app, &owner, "/menu/items".into(), item(cat, "Bún cá"))
+        .await
+        .assert_status(201);
+    // Gửi duyệt phải kiểm lại: giờ đã trùng món chung.
+    post(
+        &app,
+        &manager,
+        format!("/branches/{a}/own-items/{id}/submit"),
+        json!({}),
+    )
+    .await
+    .assert_status(422);
+    Ok(())
+}

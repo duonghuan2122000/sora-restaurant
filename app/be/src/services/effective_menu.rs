@@ -20,7 +20,8 @@ pub struct EffectiveItem {
 }
 
 /// Món bán được của chi nhánh, theo thứ tự danh mục rồi món. Bỏ món xóa mềm, ẩn (`hidden`),
-/// tắt bán tại chi nhánh (`enabled = 0`), danh mục ẩn/xóa, và món riêng của chi nhánh khác.
+/// tắt bán tại chi nhánh (`enabled = 0`), danh mục ẩn/xóa, món riêng của chi nhánh khác
+/// và món riêng chưa được duyệt (P-02).
 pub async fn for_branch(branch_id: i64) -> laravel::Result<Vec<EffectiveItem>> {
     let rows = db::query!(
         "SELECT m.id, m.category_id, m.name, COALESCE(o.price, m.price) AS price, m.compare_price, m.image_url, \
@@ -29,7 +30,7 @@ pub async fn for_branch(branch_id: i64) -> laravel::Result<Vec<EffectiveItem>> {
          FROM menu_items m JOIN categories c ON c.id = m.category_id \
          LEFT JOIN branch_item_overrides o ON o.item_id = m.id AND o.branch_id = {branch_id} \
          WHERE m.deleted_at IS NULL AND c.deleted_at IS NULL AND c.visible = 1 \
-         AND (m.branch_id IS NULL OR m.branch_id = {branch_id}) \
+         AND (m.branch_id IS NULL OR (m.branch_id = {branch_id} AND m.approval_status = 'approved')) \
          AND m.status <> 'hidden' AND COALESCE(o.enabled, 1) = 1 \
          ORDER BY c.sort, c.id, m.sort, m.id"
     )
