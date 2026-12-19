@@ -1,0 +1,4 @@
+- [x] T001 Thêm `updateBatch` vào `app/fe/src/lib/serviceBatches.ts`
+- [x] T002 Thêm UI sửa vào `app/fe/src/views/admin/PendingBatchesView.vue`
+- [x] T003 Test sửa lượt trong `app/fe/src/__tests__/pending-batches.spec.ts`
+- [x] T004 Chạy eslint, vue-tsc, vitest; lưu `.specify/specs/S-04/evidence/test.log`
