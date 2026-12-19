@@ -304,3 +304,8 @@ Cập nhật: `trang-thai-code.md`, `index.md`, `docs/lo-trinh.md`.
 - **K-02**: màn KDS thẻ theo lượt gọi (FE), PR #200.
 - **S-03**: API sửa lượt gọi trước khi xác nhận (BE), PR #202.
 - **S-14**: mở bàn thủ công (BE+FE), PR #201.
+
+## 2026-12-15 — Batch S-04, K-03, K-06
+- **S-04**: UI sửa lượt gọi (FE), PR #205, khớp hợp đồng S-03.
+- **K-03**: API chuyển món sang Sẵn sàng và hoàn tác (BE), PR #206.
+- **K-06**: chế độ gộp món trên KDS (FE), PR #204.
