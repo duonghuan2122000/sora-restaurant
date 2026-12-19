@@ -17,7 +17,7 @@ Mỗi bàn có một mã QR cố định in sẵn; đơn gắn đúng bàn nhờ
 - Mỗi bàn một token ngẫu nhiên **≥ 12 ký tự**, gắn cố định với chi nhánh (`tables.qr_token`, unique).
 - Tải PNG/SVG từng bàn hoặc PDF in hàng loạt theo chi nhánh (mẫu standee A6: logo, tên chi nhánh, tên bàn, "Quét để xem menu & gọi món").
 - **Đổi QR (thu hồi)**: sinh token mới khi QR bị lạm dụng; token cũ hết hiệu lực ngay — phải in lại QR. API (D-06): `POST /branches/{branch}/tables/{id}/rotate-qr`, Owner/Manager đúng chi nhánh, tái dùng `rules::new_token()` của D-03; phiên bàn (`table_session`) đang mở không bị ảnh hưởng, chỉ lượt quét tiếp theo dùng token mới; ghi nhật ký `table.rotate_qr` (không lưu giá trị token cũ/mới trong nhật ký). Chưa có nút FE tải lại QR (D-07).
-- **QR chung của chi nhánh** (tùy chọn): dán cửa ra vào, chỉ xem menu, không gọi món được.
+- **QR chung của chi nhánh** (tùy chọn, D-09): dán cửa ra vào, chỉ xem menu, không gọi món được. URL `<origin>/m/b/<mã-chi-nhánh>` (QR chỉ chứa mã chi nhánh, không cần token bí mật); trang chỉ xem dùng chung `MenuHeader`/`CategoryBar`/`MenuItemList`, không có giỏ hàng/nút gọi món/gọi nhân viên; lỗi "Quán đang tạm nghỉ" (chi nhánh `paused`/`closed`) / "Mã QR không còn hiệu lực". Nút "Tải QR chi nhánh PNG/SVG" ở `/admin/tables` cạnh "In standee A6", dùng chi nhánh đang chọn (`qr-chi-nhanh.png|svg`). API: `GET /api/customer/branches/{code}/menu`. Chi tiết: [[quet-qr-mo-phien]].
 
 ## Sơ đồ bàn trực tiếp (cho Staff)
 Lưới bàn theo khu vực, màu theo trạng thái: **Trống · Có khách · Có món chờ xác nhận · Gọi nhân viên**; kèm thời gian ngồi và tổng tiền món đã gọi.

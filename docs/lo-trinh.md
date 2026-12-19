@@ -133,7 +133,7 @@ Phần lớn độc lập với nhau, làn nào cũng bắt đầu được ngay
 | ✅ B-08 | API tạm đóng / mở lại chi nhánh | BE | 2 | B-03, F-01 | Chặn khi còn phiên mở (BR-16); ghi nhật ký |
 | ✅ B-09 | Nút tạm đóng + trang QR "tạm nghỉ" cho khách | FE | 2 | B-08, F-03 | |
 | ✅ B-10 | Chụp bằng chứng giao diện trên backend thật cho màn thương hiệu (B-02) | FE | 1 | B-02, B-01 | Ảnh `/admin/brand` ở 390 / 820 / 1280 px với Owner từ seeder (xem, sửa, lỗi theo ô, tải logo/ảnh bìa thật), lưu ở `.specify/specs/B-02/evidence/`; vai trò khác không thấy mục "Thương hiệu"; ghi lỗi nếu có |
-| B-11 | Sửa lỗi tải logo/ảnh bìa không lên khi chạy docker: URL ký dùng host `garage:3900` mà trình duyệt không truy cập được; kiểm tra thêm CORS bucket và URL hiển thị ảnh | BE | 2 | B-02, N-23 | Tải logo ở `/admin/brand` lên Garage thành công từ trình duyệt và hiển thị lại được; địa chỉ công khai tách khỏi địa chỉ nội bộ của BE; ghi chú lỗi ở `.specify/specs/B-11/evidence/loi-phat-hien.md` |
+| ✅ B-11 | Sửa lỗi tải logo/ảnh bìa không lên khi chạy docker: URL ký dùng host `garage:3900` mà trình duyệt không truy cập được; kiểm tra thêm CORS bucket và URL hiển thị ảnh | BE | 2 | B-02, N-23 | Tải logo ở `/admin/brand` lên Garage thành công từ trình duyệt và hiển thị lại được; địa chỉ công khai tách khỏi địa chỉ nội bộ của BE; ghi chú lỗi ở `.specify/specs/B-11/evidence/loi-phat-hien.md` |
 
 ### Làn C — Menu chung · Bảng: `categories`, `menu_items`, `option_groups`, `options`, `item_option_groups`
 
@@ -154,7 +154,7 @@ Phần lớn độc lập với nhau, làn nào cũng bắt đầu được ngay
 | ✅ C-13 | API sắp thứ tự danh mục và món | BE | 1 | C-03 | |
 | ✅ C-14 | Kéo thả sắp thứ tự (dùng được bằng cảm ứng) | FE | 3 | C-02, C-06, C-13 (hđ) | |
 | ✅ C-15 | Nhân bản món (cả nhóm tùy chọn) | BE+FE | 2 | C-11 | Tên thêm "(bản sao)" |
-| C-16 | Áp dụng món mới cho tất cả hoặc một số chi nhánh | BE+FE | 3 | C-04, E-01 | Mặc định tất cả |
+| ✅ C-16 | Áp dụng món mới cho tất cả hoặc một số chi nhánh | BE+FE | 3 | C-04, E-01 | Mặc định tất cả |
 
 ### Làn D — Khu vực, bàn & QR · Bảng: `areas`, `tables`
 
@@ -168,7 +168,7 @@ Phần lớn độc lập với nhau, làn nào cũng bắt đầu được ngay
 | ✅ D-06 | API đổi QR (thu hồi token) | BE | 2 | D-03, N-10 | Token cũ hết hiệu lực ngay; ghi nhật ký |
 | ✅ D-07 | Tải QR PNG/SVG từng bàn + nút đổi QR | FE | 2 | D-05, D-06 (hđ) | URL `/m/<mã-chi-nhánh>/<token-bàn>` |
 | ✅ D-08 | PDF in hàng loạt mẫu standee A6 | BE hoặc FE | 3 | D-07, B-01 | Logo, tên chi nhánh, tên bàn, dòng hướng dẫn |
-| D-09 | QR chung chi nhánh (chỉ xem menu) | BE+FE | 2 | D-07, F-03 | Không có nút gọi món |
+| ✅ D-09 | QR chung chi nhánh (chỉ xem menu) | BE+FE | 2 | D-07, F-03 | Không có nút gọi món |
 
 ## 5. Đợt 2 — Menu theo chi nhánh & trang khách (MVP)
 
@@ -421,7 +421,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [x] `B-08` — API tạm đóng / mở lại chi nhánh
 - [x] `B-09` — Nút tạm đóng + trang QR "tạm nghỉ" cho khách
 - [x] `B-10` — Chụp bằng chứng giao diện trên backend thật cho màn thương hiệu (B-02)
-- [ ] `B-11` — Sửa lỗi tải logo/ảnh bìa không lên khi chạy docker (URL ký dùng host nội bộ `garage`)
+- [x] `B-11` — Sửa lỗi tải logo/ảnh bìa không lên khi chạy docker (URL ký dùng host nội bộ `garage`)
 
 ### Làn C — Menu chung
 
@@ -440,7 +440,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [x] `C-13` — API sắp thứ tự danh mục và món
 - [x] `C-14` — Kéo thả sắp thứ tự (dùng được bằng cảm ứng)
 - [x] `C-15` — Nhân bản món (cả nhóm tùy chọn)
-- [ ] `C-16` — Áp dụng món mới cho tất cả hoặc một số chi nhánh
+- [x] `C-16` — Áp dụng món mới cho tất cả hoặc một số chi nhánh
 
 ### Làn D — Khu vực, bàn & QR
 
@@ -452,7 +452,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [x] `D-06` — API đổi QR (thu hồi token)
 - [x] `D-07` — Tải QR PNG/SVG từng bàn + nút đổi QR
 - [x] `D-08` — PDF in hàng loạt mẫu standee A6
-- [ ] `D-09` — QR chung chi nhánh (chỉ xem menu)
+- [x] `D-09` — QR chung chi nhánh (chỉ xem menu)
 
 ### Làn E — Ghi đè theo chi nhánh
 

@@ -38,7 +38,14 @@ Garage 2.6.0 đơn nút, build `app/be/tests/garage_spike.rs` (test `#[ignore]`,
 Hai route nhóm `web` (cần session): `POST /uploads/presign` (kiểm loại JPG/PNG/WebP, 1 byte–5 MB, mục đích logo/cover/item; trả key `uploads/<mục đích>/<uuid>.<đuôi>` + URL PUT tạm 5 phút) và `POST /uploads/confirm` (kiểm key đúng mẫu, file tồn tại → 404, dung lượng thật, byte đầu; sai thì xóa file + 422; đúng trả `path`, `url`, `content_type`, `size`). Chưa nén (N-22), chỉ Owner + Manager (A-04, [[kiem-vai-tro]]). Code `app/be/src/http/handlers/uploads.rs`, test `tests/uploads.rs` dùng `storage::fake("s3")`. Chi tiết: `docs/yeu-cau-phi-chuc-nang.md`.
 
 ## Component FE tải ảnh (N-23)
-`ImageUploader.vue` (props `purpose`, `modelValue`, `disabled`; emit `update:modelValue`, `uploaded`) + `lib/imageUpload.ts` (`validateImage`, `uploadImage`: presign → PUT bằng XMLHttpRequest để có tiến độ/hủy → confirm). Kiểm loại/dung lượng tại máy trước khi gọi máy chủ; khung xem trước theo mục đích (logo 1:1, cover 16:9, item 4:3). Phụ thuộc CORS của kho cho PUT từ trình duyệt (hạ tầng N-02, chưa kiểm chứng thật). Dùng ở B-02, C-08.
+`ImageUploader.vue` (props `purpose`, `modelValue`, `disabled`; emit `update:modelValue`, `uploaded`) + `lib/imageUpload.ts` (`validateImage`, `uploadImage`: presign → PUT bằng XMLHttpRequest để có tiến độ/hủy → confirm). Kiểm loại/dung lượng tại máy trước khi gọi máy chủ; khung xem trước theo mục đích (logo 1:1, cover 16:9, item 4:3). CORS của bucket đã đặt bằng `aws s3api put-bucket-cors` trong `docker/garage/init.sh` (origin = `FRONTEND_URL`, method `PUT, GET, HEAD`); đã kiểm chứng thật ở B-11. Dùng ở B-02, C-08.
+
+## URL công khai tách khỏi địa chỉ nội bộ (B-11)
+
+- `AWS_PUBLIC_ENDPOINT` = địa chỉ S3 mà **trình duyệt** truy cập được (vd. `http://localhost:3900` khi chạy docker; thiếu thì fallback `AWS_ENDPOINT`). Presign tải lên dùng địa chỉ này, còn BE gọi nội bộ vẫn dùng `AWS_ENDPOINT` (vd. `http://garage:3900`).
+- Đĩa `s3_public` (`config/filesystems.rs`) cho ảnh công khai; `AWS_URL` là URL hiển thị ảnh qua web endpoint Garage (`http://sora-media.web.garage.localhost:3902`).
+- Đã xác minh thật (T007, Docker Kiri + trình duyệt headless): tải logo ở `/admin/brand` → presign trả URL `localhost:3900` (không chứa `garage:3900`), preflight `OPTIONS` 200, `PUT` 200, `confirm` 200, ảnh hiển thị qua cổng 3902 và còn sau khi lưu + mở lại. Bằng chứng `.specify/specs/B-11/evidence/testcases.md` (TC-007), `result.png`. Test hồi quy `tests/uploads.rs`: `presign_ky_url_bang_dia_chi_cong_khai`, `url_hien_thi_anh_dung_dia_chi_cong_khai`.
+- Ngoài phạm vi: bucket `sora-private` cho R-08 chưa có URL/bucket công khai.
 
 ## Liên quan
 [[kien-truc-cong-nghe]] · [[menu-va-da-chi-nhanh]] (ảnh món ≤ 5 MB, nén ≤ 300 KB) · [[ban-va-qr]] (PDF in QR hàng loạt)

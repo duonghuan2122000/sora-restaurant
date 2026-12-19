@@ -313,3 +313,8 @@ Cập nhật: `trang-thai-code.md`, `index.md`, `docs/lo-trinh.md`.
 ## 2026-12-19 — Batch B-10, C-08
 - **B-10**: bằng chứng UI `/admin/brand` trên BE thật (390/820/1280 px, 15 ảnh ở `.specify/specs/B-02/evidence/`), ghi lỗi L1–L4 ở `.specify/specs/B-10/evidence/loi-phat-hien.md`, PR #209.
 - **C-08**: gắn ảnh vào món (BE+FE) — cột `menu_items.image_url`, validate URL, `ImageUploader` trong form món, PR #210.
+
+## 2026-12-19 — Batch B-11, C-16, D-09
+- **B-11**: xác minh T007 thật với Docker Kiri + trình duyệt (logo lên Garage, hiển thị qua web endpoint 3902), PR #213.
+- **C-16**: áp dụng món mới cho tất cả/một số chi nhánh (BE `branch_ids` + FE), PR #215.
+- **D-09**: QR chung chi nhánh chỉ xem menu — API công khai, trang `/m/b/:branchCode`, nút tải QR chi nhánh, PR #214.
