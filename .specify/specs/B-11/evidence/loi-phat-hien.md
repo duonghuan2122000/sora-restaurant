@@ -24,4 +24,9 @@ Phát hiện khi chạy bằng `docker compose` (FE `http://localhost:5173`, BE 
 - Bổ sung vào B-10 một bước kiểm tra tải logo thật qua trình duyệt.
 
 ## Kết quả sửa (B-11)
-L1: đã tách `AWS_PUBLIC_ENDPOINT`. L2: thêm CORS trong `init.sh`. L3: thêm web endpoint Garage + `AWS_URL`. Mới qua `cargo check`; chưa chạy thật qua docker/trình duyệt (môi trường không có docker).
+- L1: đã tách `AWS_PUBLIC_ENDPOINT` (đĩa `s3_public` ký URL tải lên bằng địa chỉ trình duyệt truy cập được; fallback `AWS_ENDPOINT` nếu trống). Đã có test hồi quy `presign_ky_url_bang_dia_chi_cong_khai`.
+- L2: `docker/garage/init.sh` đặt CORS bucket `sora-media` cho origin `FRONTEND_URL` (`PUT, GET, HEAD`, header `*`). Chưa kiểm chứng bằng trình duyệt thật.
+- L3: thêm `[s3_web]` cổng 3902 + `garage bucket website --allow sora-media`, `AWS_URL=http://sora-media.web.garage.localhost:3902`; test `url_hien_thi_anh_dung_dia_chi_cong_khai` xác nhận URL hiển thị dùng `AWS_URL`.
+- Đã đồng bộ `docs/yeu-cau-phi-chuc-nang.md` mục 1.3 (`AWS_PUBLIC_ENDPOINT`, đĩa `s3_public`, CORS bucket).
+- Đã qua `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test --test uploads` (11/11), `cargo test --test roles` (4/4); chi tiết ở `evidence/testcases.md`.
+- Chưa chạy thật Docker Compose + trình duyệt (môi trường không có Docker daemon và `agent-browser`); còn lại bước kiểm tra cuối bằng tay khi có Docker.
