@@ -4,9 +4,12 @@ import { ApiError } from '@/lib/api'
 import {
   fetchKitchenItems,
   groupByBatch,
+  markBatchReady,
+  markItemReady,
   mergeItems,
   optionLabels,
   STATION_LABELS,
+  undoReady,
   waitMinutes,
   type KdsCard,
   type KitchenItem,
@@ -54,6 +57,82 @@ async function load(silent = false) {
 const time = (iso: string) =>
   new Date(iso).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
 
+// K-04: chuyển trạng thái Đang làm → Sẵn sàng + Hoàn tác trong 10 giây.
+const UNDO_MS = 10_000
+const moving = ref(false)
+const undo = ref<{ ids: number[]; label: string; deadline: number } | null>(null)
+const remaining = ref(0)
+let undoTimer: ReturnType<typeof setInterval> | undefined
+
+function clearUndo() {
+  if (undoTimer) clearInterval(undoTimer)
+  undoTimer = undefined
+  undo.value = null
+  remaining.value = 0
+}
+
+function showUndo(ids: number[], label: string) {
+  clearUndo()
+  if (ids.length === 0) return
+  undo.value = { ids, label, deadline: Date.now() + UNDO_MS }
+  remaining.value = UNDO_MS / 1000
+  undoTimer = setInterval(() => {
+    const left = undo.value ? Math.ceil((undo.value.deadline - Date.now()) / 1000) : 0
+    if (left <= 0) clearUndo()
+    else remaining.value = left
+  }, 1000)
+}
+
+async function handleMoveError(e: unknown) {
+  const msg = e instanceof ApiError ? e.message : 'Đã có lỗi xảy ra, vui lòng thử lại.'
+  problem.value = msg
+  // 409/404: món/lượt đã đổi trạng thái hoặc phiên đóng → đồng bộ lại với server.
+  if (e instanceof ApiError && (e.status === 409 || e.status === 404)) {
+    clearUndo()
+    await load()
+  }
+}
+
+async function moveReady(kind: 'item' | 'batch', batchId: number, itemId?: number) {
+  if (branchId.value === null || moving.value) return
+  moving.value = true
+  problem.value = ''
+  try {
+    // Bếp không gửi ?station; owner/manager gửi trạm đang chọn.
+    const st = isKitchen.value ? undefined : station.value
+    const result =
+      kind === 'item'
+        ? await markItemReady(branchId.value, itemId as number, st)
+        : await markBatchReady(branchId.value, batchId, st)
+    const done = new Set(result.ids)
+    cards.value = cards.value
+      .map((c) => ({ ...c, items: c.items.filter((it) => !done.has(it.id)) }))
+      .filter((c) => c.items.length > 0)
+    showUndo(result.ids, kind === 'item' ? 'món' : 'cả thẻ')
+  } catch (e) {
+    await handleMoveError(e)
+  } finally {
+    moving.value = false
+  }
+}
+
+async function confirmUndo() {
+  const current = undo.value
+  if (!current || branchId.value === null || moving.value) return
+  moving.value = true
+  problem.value = ''
+  try {
+    await undoReady(branchId.value, current.ids, isKitchen.value ? undefined : station.value)
+    clearUndo()
+    await load()
+  } catch (e) {
+    clearUndo()
+    await handleMoveError(e)
+  } finally {
+    moving.value = false
+  }
+}
+
 // Hủy món đang làm (S-06): chỉ Manager/Owner, bắt buộc lý do.
 const problem = ref('')
 const cancelTarget = ref<{ batchId: number; item: KitchenItem } | null>(null)
@@ -98,7 +177,10 @@ async function confirmCancel(reason: string | null) {
   }
 }
 
-watch([branchId, station], () => void load())
+watch([branchId, station], () => {
+  clearUndo()
+  void load()
+})
 onMounted(() => {
   void load()
   // shortcut: thăm dò 30 giây một lần, đổi sang realtime khi làm RT-05.
@@ -107,7 +189,10 @@ onMounted(() => {
     void load(true)
   }, 30000)
 })
-onBeforeUnmount(() => clearInterval(timer))
+onBeforeUnmount(() => {
+  clearInterval(timer)
+  clearUndo()
+})
 </script>
 
 <template>
@@ -124,6 +209,12 @@ onBeforeUnmount(() => clearInterval(timer))
         <input v-model="merged" type="checkbox" data-testid="merge-toggle" /> Gộp món
       </label>
       <p v-if="problem" role="alert" data-testid="problem">{{ problem }}</p>
+      <div v-if="undo" class="sora-kds-board__undo" role="status" data-testid="undo-bar">
+        Đã chuyển {{ undo.label }} sang Sẵn sàng.
+        <Button size="sm" :disabled="moving" data-testid="undo-button" @click="confirmUndo">
+          Hoàn tác ({{ remaining }}s)
+        </Button>
+      </div>
       <p v-if="loading" role="status">Đang tải…</p>
       <div v-else-if="error" role="alert">
         <p>{{ error }}</p>
@@ -146,6 +237,14 @@ onBeforeUnmount(() => clearInterval(timer))
             <span class="sora-kds-card__wait" data-testid="card-wait"
               >{{ waitMinutes(c.since, now) }} phút</span
             >
+            <Button
+              size="sm"
+              :disabled="moving"
+              data-testid="kds-card-ready"
+              @click="moveReady('batch', c.batch_id)"
+            >
+              Sẵn sàng cả thẻ
+            </Button>
           </div>
           <p v-if="c.batch_note" class="sora-kds-card__note" data-testid="batch-note">
             {{ c.batch_note }}
@@ -157,6 +256,14 @@ onBeforeUnmount(() => clearInterval(timer))
                 ({{ optionLabels(it.options).join(', ') }})
               </span>
               <p v-if="it.note" class="sora-kds-card__note" data-testid="item-note">{{ it.note }}</p>
+              <Button
+                size="sm"
+                :disabled="moving"
+                data-testid="kds-item-ready"
+                @click="moveReady('item', c.batch_id, it.id)"
+              >
+                Sẵn sàng
+              </Button>
               <Button
                 v-if="canCancel"
                 size="sm"
@@ -198,6 +305,17 @@ onBeforeUnmount(() => clearInterval(timer))
       border-radius: 0.375rem;
       padding: 0.25rem 0.5rem;
     }
+  }
+
+  &__undo {
+    display: inline-flex;
+    gap: 0.75rem;
+    align-items: center;
+    margin-bottom: 1rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    background: var(--card);
   }
 
   &__grid {
