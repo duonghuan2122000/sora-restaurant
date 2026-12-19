@@ -153,3 +153,167 @@ async fn bep_chi_nhanh_khac_va_staff_bi_chan(app: Application) {
     let st = login(&app, "staff", &[branch], None).await;
     assert_eq!(list(&app, &st, branch, "").await.status().as_u16(), 403);
 }
+
+// ---- K-03: chuyển Đang làm ↔ Sẵn sàng ----
+
+async fn item(branch: i64, name: &str) -> i64 {
+    id(db::query!(
+        "SELECT i.id FROM order_items i JOIN order_batches b ON b.id = i.batch_id \
+         JOIN table_sessions s ON s.id = b.session_id WHERE s.branch_id = {branch} AND i.item_name_snapshot = {name}"
+    )
+    .scalar::<i64>()
+    .await)
+    .await
+}
+
+async fn status(item: i64) -> String {
+    db::query!("SELECT status FROM order_items WHERE id = {item}")
+        .scalar::<String>()
+        .await
+        .unwrap()
+        .unwrap()
+}
+
+async fn post(app: &Application, s: &TestResponse, path: String, body: serde_json::Value) -> TestResponse {
+    app.post(path)
+        .with_cookies_from(s)
+        .header("Accept", "application/json")
+        .json(body)
+        .await
+}
+
+#[laravel::test]
+async fn san_sang_mot_mon_roi_hoan_tac(app: Application) {
+    let branch = fixture("k03-a").await;
+    let s = login(&app, "kitchen", &[branch], Some("kitchen")).await;
+    let pho = item(branch, "Phở").await;
+    let r = post(
+        &app,
+        &s,
+        format!("/branches/{branch}/kitchen/items/{pho}/ready"),
+        json!({}),
+    )
+    .await;
+    r.assert_ok();
+    assert_eq!(r.json()["status"], "ready");
+    assert_eq!(status(pho).await, "ready");
+    // Đã sẵn sàng thì không bấm lại được và biến khỏi danh sách bếp.
+    let again = post(
+        &app,
+        &s,
+        format!("/branches/{branch}/kitchen/items/{pho}/ready"),
+        json!({}),
+    )
+    .await;
+    assert_eq!(again.status().as_u16(), 409);
+    assert_eq!(list(&app, &s, branch, "").await.json().as_array().unwrap().len(), 1);
+    let u = post(
+        &app,
+        &s,
+        format!("/branches/{branch}/kitchen/items/undo"),
+        json!({"ids": [pho]}),
+    )
+    .await;
+    u.assert_ok();
+    assert_eq!(status(pho).await, "cooking");
+    let u2 = post(
+        &app,
+        &s,
+        format!("/branches/{branch}/kitchen/items/undo"),
+        json!({"ids": [pho]}),
+    )
+    .await;
+    assert_eq!(u2.status().as_u16(), 409);
+}
+
+#[laravel::test]
+async fn san_sang_ca_the_chi_mon_cua_tram(app: Application) {
+    let branch = fixture("k03-b").await;
+    let s = login(&app, "kitchen", &[branch], Some("kitchen")).await;
+    let ga = item(branch, "Gà").await;
+    let batch = id(db::query!("SELECT batch_id FROM order_items WHERE id = {ga}")
+        .scalar::<i64>()
+        .await)
+    .await;
+    let r = post(
+        &app,
+        &s,
+        format!("/branches/{branch}/kitchen/batches/{batch}/ready"),
+        json!({}),
+    )
+    .await;
+    r.assert_ok();
+    assert_eq!(r.json()["ids"].as_array().unwrap().len(), 2);
+    assert_eq!(status(item(branch, "Bia").await).await, "cooking");
+    let r = post(
+        &app,
+        &s,
+        format!("/branches/{branch}/kitchen/batches/{batch}/ready"),
+        json!({}),
+    )
+    .await;
+    assert_eq!(r.status().as_u16(), 409);
+}
+
+#[laravel::test]
+async fn chan_sai_tram_sai_chi_nhanh_phien_dong_va_ids_sai(app: Application) {
+    let branch = fixture("k03-c").await;
+    let s = login(&app, "kitchen", &[branch], Some("kitchen")).await;
+    let bia = item(branch, "Bia").await;
+    let r = post(
+        &app,
+        &s,
+        format!("/branches/{branch}/kitchen/items/{bia}/ready"),
+        json!({}),
+    )
+    .await;
+    assert_eq!(r.status().as_u16(), 404);
+    let bad = post(
+        &app,
+        &s,
+        format!("/branches/{branch}/kitchen/items/undo"),
+        json!({"ids": []}),
+    )
+    .await;
+    assert_eq!(bad.status().as_u16(), 422);
+    // Manager phải truyền trạm.
+    let m = login(&app, "manager", &[branch], None).await;
+    let r = post(
+        &app,
+        &m,
+        format!("/branches/{branch}/kitchen/items/{bia}/ready"),
+        json!({}),
+    )
+    .await;
+    assert_eq!(r.status().as_u16(), 422);
+    let r = post(
+        &app,
+        &m,
+        format!("/branches/{branch}/kitchen/items/{bia}/ready?station=bar"),
+        json!({}),
+    )
+    .await;
+    r.assert_ok();
+    let pho = item(branch, "Phở").await;
+    db::query!("UPDATE table_sessions SET status = 'closed' WHERE branch_id = {branch}")
+        .update()
+        .await
+        .unwrap();
+    let r = post(
+        &app,
+        &s,
+        format!("/branches/{branch}/kitchen/items/{pho}/ready"),
+        json!({}),
+    )
+    .await;
+    assert_eq!(r.status().as_u16(), 409);
+    let st = login(&app, "staff", &[branch], None).await;
+    let r = post(
+        &app,
+        &st,
+        format!("/branches/{branch}/kitchen/items/{pho}/ready"),
+        json!({}),
+    )
+    .await;
+    assert_eq!(r.status().as_u16(), 403);
+}
