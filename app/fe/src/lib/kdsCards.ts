@@ -34,6 +34,33 @@ export interface KdsCard {
 export const fetchKitchenItems = (branchId: number, station?: Station) =>
   web<KitchenItem[]>(`/branches/${branchId}/kitchen/items${station ? `?station=${station}` : ''}`)
 
+/** Hợp đồng K-03: trạng thái sau khi chuyển (`ready`) hoặc hoàn tác (`cooking`). */
+export interface MovedResult {
+  ids: number[]
+  status: 'ready' | 'cooking'
+}
+
+const stationQuery = (station?: Station) => (station ? `?station=${station}` : '')
+
+/** K-03: một món Đang làm → Sẵn sàng. */
+export const markItemReady = (branchId: number, itemId: number, station?: Station) =>
+  web<MovedResult>(`/branches/${branchId}/kitchen/items/${itemId}/ready${stationQuery(station)}`, {
+    method: 'POST',
+  })
+
+/** K-03: mọi món Đang làm của trạm trong lượt gọi → Sẵn sàng. */
+export const markBatchReady = (branchId: number, batchId: number, station?: Station) =>
+  web<MovedResult>(`/branches/${branchId}/kitchen/batches/${batchId}/ready${stationQuery(station)}`, {
+    method: 'POST',
+  })
+
+/** K-03: hoàn tác Sẵn sàng → Đang làm cho danh sách món (1–100). */
+export const undoReady = (branchId: number, ids: number[], station?: Station) =>
+  web<MovedResult>(`/branches/${branchId}/kitchen/items/undo${stationQuery(station)}`, {
+    method: 'POST',
+    body: JSON.stringify({ ids }),
+  })
+
 /** Gom món theo lượt gọi; thứ tự thẻ theo món đầu tiên (đã cũ nhất lên đầu). */
 export function groupByBatch(items: KitchenItem[]): KdsCard[] {
   const cards = new Map<number, KdsCard>()

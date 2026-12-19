@@ -102,3 +102,4 @@ CI: `.github/workflows/fe.yml` chạy oxlint, eslint (không `--fix`), `npm run 
 ## Màn KDS (K-02)
 
 - `/kds` = `views/kds/KdsBoardView.vue`; logic ở `lib/kdsCards.ts` (`fetchKitchenItems` theo hợp đồng K-01, `groupByBatch` gom thẻ theo `batch_id`, `waitMinutes`). Bếp không gửi `?station`; owner/manager chọn trạm. Thăm dò 30 giây (realtime ở RT-05).
+- Chuyển trạng thái + Hoàn tác 10 giây (K-04): nút "Sẵn sàng" từng món, "Sẵn sàng cả thẻ"; logic `lib/kdsCards.ts` gọi K-03 (`markItemReady`, `markBatchReady`, `undoReady`, gửi `?station=` khi không phải bếp). Một cửa sổ Hoàn tác cho thao tác gần nhất, đếm ngược 10 giây; 409/404 hiện lỗi, đóng Hoàn tác và tải lại bảng; chế độ Gộp món không có nút chuyển trạng thái.
