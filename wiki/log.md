@@ -323,3 +323,8 @@ Cập nhật: `trang-thai-code.md`, `index.md`, `docs/lo-trinh.md`.
 - **E-09**: khung giờ bán riêng chi nhánh (BE API + FE), PR #219.
 - **H-08**: khách tự hủy món Chờ xác nhận (BE API + nút FE), PR #218.
 - **S-05**: API hủy món phía nhân viên (BE, BR-09), PR #217.
+
+## 2026-12-19 — Batch S-06, S-10, S-15
+- **S-06**: UI hủy món + chọn lý do (FE, `/admin/orders` + `/kds`), PR #223.
+- **S-10**: API Chờ bưng + đánh dấu Đã phục vụ (BE), PR #221.
+- **S-15**: thêm món hộ khách (`source = staff`, BE + FE), PR #222.
