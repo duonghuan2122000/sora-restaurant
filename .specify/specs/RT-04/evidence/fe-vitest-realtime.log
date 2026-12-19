@@ -1,0 +1,11 @@
+npm notice run sora-restaurant-fe@0.0.0 npx
+npm notice run vitest run src/__tests__/pending-batches-realtime.spec.ts
+
+ RUN  v4.1.12 C:/work/dbhuan/sora-restaurant/.claude/worktrees/agent-a136b159cd59e7699/app/fe
+
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  17:54:11
+   Duration  5.43s (transform 1.44s, setup 0ms, import 3.07s, tests 80ms, environment 2.02s)
+

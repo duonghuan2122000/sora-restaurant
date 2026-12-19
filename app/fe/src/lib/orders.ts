@@ -91,6 +91,27 @@ export function cancelOrderItem(token: string, itemId: number): Promise<Cancelle
   })
 }
 
+/** RT-06: payload sự kiện `OrderItemStatusChanged` trên kênh công khai `session.{token}`. */
+export interface ItemStatusEvent {
+  item_id: number
+  batch_id: number
+  status: string
+  cancel_reason: string | null
+}
+
+/**
+ * Áp trạng thái món mới từ sự kiện realtime vào dữ liệu đang hiển thị (tại chỗ, không gọi API).
+ * Trả false nếu không có món (bỏ qua an toàn). Món đã hủy không bị trừ tổng lần nữa nên sự kiện lặp vẫn đúng.
+ */
+export function applyItemStatus(data: SessionOrders, e: ItemStatusEvent): boolean {
+  const item = data.batches.flatMap((b) => b.items).find((i) => i.id === e.item_id)
+  if (!item) return false
+  if (item.status !== 'cancelled' && e.status === 'cancelled') data.total -= item.line_total
+  item.status = e.status
+  item.cancel_reason = e.cancel_reason
+  return true
+}
+
 const ITEM_STATUS: Record<string, string> = {
   pending: 'Chờ xác nhận',
   confirmed: 'Đã xác nhận',

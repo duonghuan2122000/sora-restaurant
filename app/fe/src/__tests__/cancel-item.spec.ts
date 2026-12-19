@@ -32,6 +32,16 @@ vi.mock('@/lib/kdsCards', async (orig) => ({
   fetchKitchenItems: vi.fn<typeof kdsLib.fetchKitchenItems>(),
 }))
 
+// Màn chờ xác nhận nghe kênh realtime (RT-04): thay Echo bằng bản rỗng, không mở WebSocket trong test.
+vi.mock('@/lib/echo', () => ({
+  createEcho: () => ({
+    disconnect: () => {},
+    leaveChannel: () => {},
+    private: (name: string) => ({ name, listen: () => undefined }),
+    connector: { pusher: { connection: { state: 'connected', bind: () => {} } } },
+  }),
+}))
+
 const branch = { id: 2, code: 'q1', name: 'Q1', station: null }
 function setUser(role: AuthRole) {
   setActivePinia(createPinia())

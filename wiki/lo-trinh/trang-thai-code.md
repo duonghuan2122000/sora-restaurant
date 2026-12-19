@@ -2,7 +2,7 @@
 title: Trạng thái code hiện tại
 date: 2026-12-06
 tags: [trang-thai, code, scaffold]
-sources: [app/be, app/fe, .specify/specs/N-03/, .specify/specs/N-04/, .specify/specs/N-05/, .specify/specs/A-01/, .specify/specs/A-02/, .specify/specs/B-07/, .specify/specs/C-09/, .specify/specs/D-02/, .specify/specs/F-02/, .specify/specs/B-08/, .specify/specs/D-06/, .specify/specs/G-01/, .specify/specs/G-03/, .specify/specs/RT-01/, .specify/specs/K-04/, .specify/specs/K-05/]
+sources: [app/be, app/fe, .specify/specs/N-03/, .specify/specs/N-04/, .specify/specs/N-05/, .specify/specs/A-01/, .specify/specs/A-02/, .specify/specs/B-07/, .specify/specs/C-09/, .specify/specs/D-02/, .specify/specs/F-02/, .specify/specs/B-08/, .specify/specs/D-06/, .specify/specs/G-01/, .specify/specs/G-03/, .specify/specs/RT-01/, .specify/specs/RT-04/, .specify/specs/RT-05/, .specify/specs/RT-06/, .specify/specs/K-04/, .specify/specs/K-05/]
 ---
 
 # Trạng thái code hiện tại
@@ -233,6 +233,9 @@ N-01 (spike xác thực cookie session) đã xong. Code mới: BE có bảng `us
 - **K-04** xong (PR #225, FE): màn KDS bấm "Sẵn sàng" từng món/cả thẻ (gọi K-03) + thanh Hoàn tác đếm ngược 10 giây; 409/404 hiện lỗi và tải lại bảng; chế độ Gộp món không có nút chuyển trạng thái. Chi tiết: [[xu-ly-don-va-kds]].
 - **K-05** xong (PR #226, BE+FE): `GET /branches/{branch}/kitchen/settings` trả `kitchen_alert_minutes` cho nhóm quyền KITCHEN; thẻ KDS quá ngưỡng gắn class `sora-kds-card--alert` (`isOverdue` = `waitMinutes >= ngưỡng`, lỗi đọc dùng mặc định 15, không áp dụng chế độ gộp món). Chi tiết: [[xu-ly-don-va-kds]], [[api-chi-nhanh]].
 - **G-03** xong (PR #227, BE+FE): API staff `GET /branches/{branch}/service-requests`, `POST .../{id}/acknowledge`, `POST .../{id}/resolve` (ghi `handled_by`/`handled_at`, khóa dòng chống race); màn `/admin/service-requests` + bàn `calling` nhấp nháy trên sơ đồ bàn (thăm dò 10 giây, chưa realtime). Chi tiết: [[goi-nhan-vien]], [[ban-va-qr]].
+- **RT-04** xong (PR #229, BE+FE): `OrderBatchCreated` (`order.batch.created`, private `branch.{id}.service`, `immediately`) phát khi tạo lượt `pending`; `PendingBatchesView.vue` nghe kênh chi nhánh rồi tải lại danh sách (không replay/auto_confirm). Chi tiết: [[thoi-gian-thuc]].
+- **RT-05** xong (PR #231, BE+FE): `OrderBatchConfirmed`/`OrderItemCancelled` (private `branch.{id}.kitchen`, `immediately`) phát khi xác nhận lượt, auto_confirm, hủy món; KDS `subscribeKitchen` tải lại khi có event, giữ thăm dò 30 giây. Chi tiết: [[thoi-gian-thuc]].
+- **RT-06** xong (PR #230, BE+FE): `OrderItemStatusChanged` (public `session.{token}`, `immediately`, không chứa token trong payload) phát sau commit ở mọi lần đổi trạng thái món; `OrdersView.vue` cập nhật tại chỗ bằng `applyItemStatus` (idempotent). Chi tiết: [[thoi-gian-thuc]], [[luong-khach-goi-mon]].
 - **Q-02** (PR #165) đã có PR nhưng chưa ✅: chờ endpoint BE `price-history`.
 - **R-08** xong (PR #158, BE): `GET /branches/{branch}/reports/revenue/export` ghi CSV vào đĩa `private` (`AWS_PRIVATE_BUCKET`) và trả URL tạm 5 phút. Chưa chạy thật với Garage; file không tự xóa (cần lifecycle bucket). Chưa có FE, chưa xuất top món.
 - **Q-06** xong (PR #156, FE): màn `/admin/menu/bulk-price` (Owner, `BulkPriceView.vue`, `lib/bulkPrice.ts`) dùng API Q-05: xem trước rồi áp dụng; sửa ô thì xóa bản xem trước; hiện chi nhánh giữ giá riêng (BR-13) và món bị bỏ qua.
