@@ -222,3 +222,228 @@ async fn bep_va_chi_nhanh_khac_khong_sua_duoc_luot(app: Application) {
         403
     );
 }
+
+// --- S-05: API hủy món ---
+
+async fn first_item(batch: i64) -> i64 {
+    db::query!("SELECT id FROM order_items WHERE batch_id = {batch} ORDER BY id LIMIT 1")
+        .scalar::<i64>()
+        .await
+        .unwrap()
+        .unwrap()
+}
+
+async fn set_item_status(item: i64, status: &str) {
+    db::query!("UPDATE order_items SET status = {status} WHERE id = {item}")
+        .update()
+        .await
+        .unwrap();
+}
+
+async fn cancel(app: &Application, s: &TestResponse, branch: i64, item: i64, body: serde_json::Value) -> TestResponse {
+    app.post(format!("/branches/{branch}/order-items/{item}/cancel"))
+        .with_cookies_from(s)
+        .header("Accept", "application/json")
+        .json(body)
+        .await
+}
+
+#[laravel::test]
+async fn nhan_vien_huy_mon_cho_xac_nhan_khong_can_ly_do_va_ghi_nhat_ky(app: Application) {
+    let (branch, batch, _) = fixture("s05-a").await;
+    let item = first_item(batch).await;
+    let (s, uid) = login(&app, "staff", &[branch]).await;
+
+    let r = cancel(&app, &s, branch, item, json!({})).await;
+    r.assert_ok();
+    assert_eq!(r.json()["id"], item);
+    assert_eq!(r.json()["status"], "cancelled");
+    assert_eq!(r.json()["cancelled_by"], uid);
+    assert!(r.json()["cancel_reason"].is_null());
+
+    let row = db::query!(
+        "SELECT status, cancel_reason, cancelled_by, CAST(cancelled_at AS CHAR) AS cancelled_at \
+         FROM order_items WHERE id = {item}"
+    )
+    .select_one()
+    .await
+    .unwrap()
+    .unwrap();
+    assert_eq!(row.try_get::<String>("status").unwrap(), "cancelled");
+    assert_eq!(row.try_get::<Option<String>>("cancel_reason").unwrap(), None);
+    assert_eq!(row.try_get::<Option<i64>>("cancelled_by").unwrap(), Some(uid));
+    assert!(row.try_get::<Option<String>>("cancelled_at").unwrap().is_some());
+
+    let log = db::query!(
+        "SELECT user_id, branch_id, entity, entity_id, `before`, `after` FROM audit_logs WHERE action = 'order_item.cancel'"
+    )
+    .select_one()
+    .await
+    .unwrap()
+    .unwrap();
+    assert_eq!(log.try_get::<i64>("user_id").unwrap(), uid);
+    assert_eq!(log.try_get::<i64>("branch_id").unwrap(), branch);
+    assert_eq!(log.try_get::<String>("entity").unwrap(), "order_item");
+    assert_eq!(log.try_get::<String>("entity_id").unwrap(), item.to_string());
+    assert_eq!(log.try_get::<serde_json::Value>("before").unwrap()["status"], "pending");
+    assert_eq!(
+        log.try_get::<serde_json::Value>("after").unwrap()["status"],
+        "cancelled"
+    );
+
+    // Hủy lần hai → 409, không ghi thêm nhật ký.
+    let r = cancel(&app, &s, branch, item, json!({})).await;
+    assert_eq!(r.status().as_u16(), 409);
+    assert_eq!(r.json()["code"], "item_not_cancellable");
+    let n = db::query!("SELECT COUNT(*) AS n FROM audit_logs WHERE action = 'order_item.cancel'")
+        .scalar::<i64>()
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(n, 1);
+}
+
+#[laravel::test]
+async fn quan_ly_va_chu_huy_mon_dang_lam_bat_buoc_ly_do(app: Application) {
+    let (branch, batch, _) = fixture("s05-b").await;
+    let item = first_item(batch).await;
+    set_item_status(item, "cooking").await;
+    let (m, mid) = login(&app, "manager", &[branch]).await;
+
+    // Thiếu lý do / toàn khoảng trắng / quá dài → 422 trường reason, món giữ nguyên.
+    for body in [json!({}), json!({"reason": "   "}), json!({"reason": "x".repeat(501)})] {
+        let r = cancel(&app, &m, branch, item, body).await;
+        assert_eq!(r.status().as_u16(), 422);
+        assert!(r.json()["errors"]["reason"].is_array());
+    }
+    let st = db::query!("SELECT status FROM order_items WHERE id = {item}")
+        .scalar::<String>()
+        .await
+        .unwrap();
+    assert_eq!(st.as_deref(), Some("cooking"));
+
+    // Manager hủy kèm lý do → 200, lưu lý do đã trim, có nhật ký.
+    let r = cancel(&app, &m, branch, item, json!({"reason": "  hết nguyên liệu  "})).await;
+    r.assert_ok();
+    assert_eq!(r.json()["cancel_reason"], "hết nguyên liệu");
+    let row = db::query!("SELECT status, cancel_reason, cancelled_by FROM order_items WHERE id = {item}")
+        .select_one()
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(row.try_get::<String>("status").unwrap(), "cancelled");
+    assert_eq!(
+        row.try_get::<Option<String>>("cancel_reason").unwrap().as_deref(),
+        Some("hết nguyên liệu")
+    );
+    assert_eq!(row.try_get::<Option<i64>>("cancelled_by").unwrap(), Some(mid));
+    let after = db::query!("SELECT `after` FROM audit_logs WHERE action = 'order_item.cancel'")
+        .select_one()
+        .await
+        .unwrap()
+        .unwrap();
+    let after: serde_json::Value = after.try_get("after").unwrap();
+    assert_eq!(after["status"], "cancelled");
+    assert_eq!(after["cancel_reason"], "hết nguyên liệu");
+}
+
+#[laravel::test]
+async fn chu_huy_duoc_mon_dang_lam_va_nhan_vien_thi_khong(app: Application) {
+    let (branch, batch, _) = fixture("s05-c").await;
+    let item1 = first_item(batch).await;
+    set_item_status(item1, "cooking").await;
+    db::query!(
+        "INSERT INTO order_items (batch_id, item_id, item_name_snapshot, unit_price_snapshot, qty, line_total, status, \
+         created_at, updated_at) SELECT batch_id, item_id, 'Bún', 1000, 1, 1000, 'cooking', NOW(), NOW() \
+         FROM order_items WHERE id = {item1}"
+    )
+    .insert()
+    .await
+    .unwrap();
+    let item2 = db::query!("SELECT id FROM order_items WHERE batch_id = {batch} AND item_name_snapshot = 'Bún'")
+        .scalar::<i64>()
+        .await
+        .unwrap()
+        .unwrap();
+
+    // Staff không được hủy món Đang làm kể cả có lý do.
+    let (s, _) = login(&app, "staff", &[branch]).await;
+    let r = cancel(&app, &s, branch, item1, json!({"reason": "khách đổi ý"})).await;
+    assert_eq!(r.status().as_u16(), 403);
+    assert_eq!(r.json()["code"], "forbidden");
+    let st = db::query!("SELECT status FROM order_items WHERE id = {item1}")
+        .scalar::<String>()
+        .await
+        .unwrap();
+    assert_eq!(st.as_deref(), Some("cooking"));
+    assert_eq!(
+        db::query!("SELECT COUNT(*) AS n FROM audit_logs WHERE action = 'order_item.cancel'")
+            .scalar::<i64>()
+            .await
+            .unwrap()
+            .unwrap(),
+        0
+    );
+
+    // Owner hủy được món Đang làm kèm lý do.
+    let (o, oid) = login(&app, "owner", &[]).await;
+    let r = cancel(&app, &o, branch, item2, json!({"reason": "làm sai"})).await;
+    r.assert_ok();
+    assert_eq!(r.json()["cancelled_by"], oid);
+}
+
+#[laravel::test]
+async fn khong_huy_duoc_mon_da_xong_phien_dong_chi_nhanh_khac_va_khoi_bep(app: Application) {
+    let (branch, batch, _) = fixture("s05-d").await;
+    let item = first_item(batch).await;
+    let other = fixture("s05-e").await.0;
+    let other_item = first_item(fixture("s05-f").await.1).await;
+    let (m, _) = login(&app, "manager", &[branch]).await;
+
+    // Món Sẵn sàng / Đã phục vụ → 409 `item_not_cancellable`.
+    for st in ["ready", "served"] {
+        set_item_status(item, st).await;
+        let r = cancel(&app, &m, branch, item, json!({"reason": "x"})).await;
+        assert_eq!(r.status().as_u16(), 409);
+        assert_eq!(r.json()["code"], "item_not_cancellable");
+    }
+    set_item_status(item, "pending").await;
+
+    // Món chi nhánh khác → 404.
+    let r = cancel(&app, &m, branch, other_item, json!({})).await;
+    assert_eq!(r.status().as_u16(), 404);
+    // Không được giao chi nhánh kia → 403.
+    let r = cancel(&app, &m, other, other_item, json!({})).await;
+    assert_eq!(r.status().as_u16(), 403);
+
+    // Phiên đã đóng → 409 `session_closed`.
+    let session: i64 = db::query!("SELECT session_id FROM order_batches WHERE id = {batch}")
+        .scalar::<i64>()
+        .await
+        .unwrap()
+        .unwrap();
+    db::query!("UPDATE table_sessions SET status = 'closed' WHERE id = {session}")
+        .update()
+        .await
+        .unwrap();
+    let r = cancel(&app, &m, branch, item, json!({})).await;
+    assert_eq!(r.status().as_u16(), 409);
+    assert_eq!(r.json()["code"], "session_closed");
+
+    // Bếp không được gọi API hủy món.
+    let (k, _) = login(&app, "kitchen", &[branch]).await;
+    let r = cancel(&app, &k, branch, item, json!({})).await;
+    assert_eq!(r.status().as_u16(), 403);
+}
+
+#[laravel::test]
+async fn ly_do_qua_dai_bi_tu_choi_ke_ca_mon_cho_xac_nhan(app: Application) {
+    let (branch, batch, _) = fixture("s05-g").await;
+    let item = first_item(batch).await;
+    let (s, _) = login(&app, "staff", &[branch]).await;
+    let r = cancel(&app, &s, branch, item, json!({"reason": "x".repeat(501)})).await;
+    assert_eq!(r.status().as_u16(), 422);
+    assert!(r.json()["errors"]["reason"].is_array());
+    let r = cancel(&app, &s, branch, item, json!({"reason": 123})).await;
+    assert_eq!(r.status().as_u16(), 422);
+}
