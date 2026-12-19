@@ -12,6 +12,11 @@ export const customerRoutes: RouteRecordRaw[] = [
         component: () => import('../views/customer/ScanView.vue'),
       },
       {
+        path: 'b/:branchCode',
+        name: 'customer-branch-menu',
+        component: () => import('../views/customer/BranchMenuView.vue'),
+      },
+      {
         path: 'cart',
         name: 'customer-cart',
         component: () => import('../views/customer/CartView.vue'),

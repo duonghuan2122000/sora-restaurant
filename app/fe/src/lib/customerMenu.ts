@@ -1,3 +1,5 @@
+import { api } from '@/lib/api'
+
 /** Hình dạng JSON menu khách theo hợp đồng E-11 (`GET /api/customer/sessions/{token}/menu`). */
 export interface MenuItem {
   id: number
@@ -35,6 +37,15 @@ export interface MenuCategory {
 
 export interface CustomerMenu {
   categories: MenuCategory[]
+}
+
+/** D-09: menu chỉ xem theo mã chi nhánh (`GET /api/customer/branches/{code}/menu`). */
+export interface BranchMenu extends CustomerMenu {
+  branch: { id: number; code: string; name: string }
+}
+
+export function fetchBranchMenu(code: string): Promise<BranchMenu> {
+  return api<BranchMenu>(`/customer/branches/${encodeURIComponent(code)}/menu`)
 }
 
 /** Dữ liệu đầu trang menu khách (F-05): thương hiệu, chi nhánh, bàn, giờ mở cửa, thông báo. */

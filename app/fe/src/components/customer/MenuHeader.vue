@@ -19,7 +19,7 @@ defineProps<{ header: MenuHeader }>()
       </span>
       <div class="sora-menu-header__info">
         <h1 class="sora-menu-header__branch">{{ header.branch.name }}</h1>
-        <p class="sora-menu-header__table">Bàn {{ header.table.name }}</p>
+        <p v-if="header.table.name" class="sora-menu-header__table">Bàn {{ header.table.name }}</p>
       </div>
     </div>
     <p class="sora-menu-header__hours" :class="{ 'sora-menu-header__hours--closed': !header.open }">
