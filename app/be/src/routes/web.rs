@@ -3,8 +3,8 @@ use laravel::prelude::*;
 use crate::http::handlers::{
     areas, auth, branch_hours, branch_item_hours, branch_item_overrides, branch_item_prices, branch_item_sold_out,
     branch_option_sold_out, branch_settings, branches, brand, categories, item_option_groups, kitchen_items,
-    menu_item_status, menu_items, option_groups, orders, pricing, reports, service_batches, service_requests,
-    table_map, table_sessions, tables, uploads, users,
+    menu_item_status, menu_items, option_groups, orders, own_items, pricing, reports, service_batches,
+    service_requests, table_map, table_sessions, tables, uploads, users,
 };
 use crate::http::middleware::branches::require_branch;
 use crate::http::middleware::menu_cache::bump_menu_cache;
@@ -194,6 +194,17 @@ pub fn routes(route: &mut Router) {
             route.get("/branches/{branch}/item-hours", branch_item_hours::index);
             route.put("/branches/{branch}/item-hours/{item}", branch_item_hours::update);
             route.delete("/branches/{branch}/item-hours/{item}", branch_item_hours::destroy);
+        });
+
+    // Món riêng chi nhánh (P-02): tạo/sửa Nháp, gửi duyệt — Owner + Manager đúng chi nhánh.
+    route
+        .middleware(require_roles(MANAGEMENT))
+        .middleware(require_branch)
+        .group(|route| {
+            route.get("/branches/{branch}/own-items", own_items::index);
+            route.post("/branches/{branch}/own-items", own_items::store);
+            route.put("/branches/{branch}/own-items/{id}", own_items::update);
+            route.post("/branches/{branch}/own-items/{id}/submit", own_items::submit);
         });
 
     // Trạng thái Tạm hết theo chi nhánh (E-05): staff và bếp cũng được gọi.

@@ -19,6 +19,7 @@ pub mod menu_item_status;
 pub mod menu_items;
 pub mod option_groups;
 pub mod orders;
+pub mod own_items;
 pub mod pricing;
 pub mod reports;
 pub mod service_batches;

@@ -14,7 +14,7 @@ use crate::services::menu_items as rules;
 
 #[derive(Serialize, Clone)]
 pub struct Item {
-    id: i64,
+    pub(super) id: i64,
     category_id: i64,
     name: String,
     pub(super) price: i64,
@@ -29,7 +29,7 @@ pub struct Item {
     sort: i64,
 }
 
-fn from_row(row: &laravel::db::AnyRow) -> laravel::Result<Item> {
+pub(super) fn from_row(row: &laravel::db::AnyRow) -> laravel::Result<Item> {
     let labels: Option<String> = row.try_get("labels")?;
     Ok(Item {
         id: row.try_get("id")?,
@@ -65,7 +65,7 @@ pub async fn find(id: i64) -> laravel::Result<Item> {
     from_row(&row)
 }
 
-fn invalid(field: &str, message: &str) -> laravel::Error {
+pub(super) fn invalid(field: &str, message: &str) -> laravel::Error {
     laravel::Error::new(422, InvalidInput::new().with(field, message))
 }
 
@@ -116,21 +116,21 @@ fn time_field(body: &Value, key: &str, current: Option<String>) -> Result<Option
     }
 }
 
-struct Draft {
-    category_id: i64,
-    name: String,
-    price: i64,
-    compare_price: Option<i64>,
-    description: Option<String>,
-    image_url: Option<String>,
-    labels: Vec<String>,
-    station: String,
-    status: String,
-    window: Option<(String, String)>,
+pub(super) struct Draft {
+    pub(super) category_id: i64,
+    pub(super) name: String,
+    pub(super) price: i64,
+    pub(super) compare_price: Option<i64>,
+    pub(super) description: Option<String>,
+    pub(super) image_url: Option<String>,
+    pub(super) labels: Vec<String>,
+    pub(super) station: String,
+    pub(super) status: String,
+    pub(super) window: Option<(String, String)>,
 }
 
 /// Gộp body vào món hiện có (hoặc mặc định khi tạo) rồi kiểm toàn bộ.
-async fn merge(body: &Value, current: Option<&Item>) -> laravel::Result<Draft> {
+pub(super) async fn merge(body: &Value, current: Option<&Item>, branch: Option<i64>) -> laravel::Result<Draft> {
     let category_id = match body.get("category_id") {
         Some(v) => v
             .as_i64()
@@ -156,7 +156,7 @@ async fn merge(body: &Value, current: Option<&Item>) -> laravel::Result<Draft> {
             _ => return Err(invalid("name", "Tên món là bắt buộc.")),
         },
     };
-    if rules::name_taken(category_id, &name, current.map(|c| c.id)).await? {
+    if rules::name_taken(category_id, &name, current.map(|c| c.id), branch).await? {
         return Err(invalid("name", "Tên món đã tồn tại trong danh mục."));
     }
 
@@ -280,7 +280,7 @@ pub async fn store(
     Authenticated(user): Authenticated<User>,
     Json(body): Json<Value>,
 ) -> laravel::Result<(StatusCode, Json<Item>)> {
-    let d = merge(&body, None).await?;
+    let d = merge(&body, None, None).await?;
     let scope = branch_scope(&body).await?;
     let key = d.name.to_lowercase();
     let labels = d.labels.join(",");
@@ -331,7 +331,7 @@ pub async fn update(
     Json(body): Json<Value>,
 ) -> laravel::Result<Json<Item>> {
     let before = find(id).await?;
-    let d = merge(&body, Some(&before)).await?;
+    let d = merge(&body, Some(&before), None).await?;
     let key = d.name.to_lowercase();
     let labels = d.labels.join(",");
     let sort = if d.category_id == before.category_id {

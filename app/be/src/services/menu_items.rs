@@ -56,12 +56,19 @@ pub async fn find(id: i64) -> laravel::Result<Option<MenuItem>> {
 }
 
 /// Có món chưa xóa nào khác (trừ `except_id`) trong danh mục trùng tên (không phân biệt hoa thường) không.
-pub async fn name_taken(category_id: i64, name: &str, except_id: Option<i64>) -> laravel::Result<bool> {
+/// Xét món chung, thêm món riêng của `branch_id` nếu có (món riêng không chặn tên của menu chung).
+pub async fn name_taken(
+    category_id: i64,
+    name: &str,
+    except_id: Option<i64>,
+    branch_id: Option<i64>,
+) -> laravel::Result<bool> {
     let key = name.trim().to_lowercase();
     let except = except_id.unwrap_or(0);
     let count = db::query!(
         "SELECT COUNT(*) FROM menu_items WHERE category_id = {category_id} AND name_key = {key} \
-         AND deleted_at IS NULL AND id <> {except}"
+         AND deleted_at IS NULL AND id <> {except} \
+         AND (branch_id IS NULL OR branch_id = {branch_id})"
     )
     .scalar::<i64>()
     .await?

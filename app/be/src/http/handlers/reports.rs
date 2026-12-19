@@ -289,7 +289,7 @@ pub async fn top_items(
                       AND ts.closed_at >= FROM_UNIXTIME({start}) AND ts.closed_at < FROM_UNIXTIME({end}) \
                       AND HOUR(DATE_ADD(oi.created_at, INTERVAL 7 HOUR)) >= {hf} \
                       AND HOUR(DATE_ADD(oi.created_at, INTERVAL 7 HOUR)) < {ht}) sold ON sold.item_id = mi.id \
-         WHERE mi.deleted_at IS NULL AND (mi.branch_id IS NULL OR mi.branch_id = {branch_id}) \
+         WHERE mi.deleted_at IS NULL AND (mi.branch_id IS NULL OR (mi.branch_id = {branch_id} AND mi.approval_status = 'approved')) \
            AND ({cat} = 0 OR mi.category_id = {cat}) \
          GROUP BY mi.id, mi.name, mi.category_id"
     )
