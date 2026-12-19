@@ -334,3 +334,9 @@ Cập nhật: `trang-thai-code.md`, `index.md`, `docs/lo-trinh.md`.
 - **K-05**: thẻ KDS quá ngưỡng đổi màu — endpoint ngưỡng cho nhóm quyền KITCHEN + FE (BE + FE), PR #226.
 - **G-03**: API staff tiếp nhận/xử lý yêu cầu + màn `/admin/service-requests` + bàn nhấp nháy trên sơ đồ bàn (BE + FE), PR #227.
 - Cập nhật page: `xu-ly-don-va-kds.md`, `goi-nhan-vien.md`, `api-chi-nhanh.md`, `ban-va-qr.md`, `trang-thai-code.md`, `index.md`.
+
+## 2026-12-19 — Batch RT-04, RT-05, RT-06
+- **RT-04**: sự kiện `order.batch.created` trên `branch.{id}.service` → màn "Đơn chờ xác nhận" tải lại (BE + FE), PR #229.
+- **RT-05**: sự kiện `OrderBatchConfirmed`/`OrderItemCancelled` trên `branch.{id}.kitchen` → KDS tải lại (BE + FE), PR #231.
+- **RT-06**: sự kiện `OrderItemStatusChanged` trên `session.{token}` → trang "Đơn của bàn" cập nhật tại chỗ (BE + FE), PR #230.
+- Cập nhật page: `thoi-gian-thuc.md`, `xu-ly-don-va-kds.md`, `luong-khach-goi-mon.md`, `trang-thai-code.md`, `index.md`.
