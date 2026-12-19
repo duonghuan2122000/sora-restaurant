@@ -6,10 +6,12 @@ import { ApiError } from '@/lib/api'
 import * as lib from '@/lib/serviceBatches'
 import { useAuthStore } from '@/stores/auth'
 
-vi.mock('@/lib/serviceBatches', () => ({
+vi.mock('@/lib/serviceBatches', async (orig) => ({
+  ...(await orig<typeof lib>()),
   fetchPendingBatches: vi.fn<typeof lib.fetchPendingBatches>(),
   confirmBatch: vi.fn<typeof lib.confirmBatch>(),
   updateBatch: vi.fn<typeof lib.updateBatch>(),
+  cancelItem: vi.fn<typeof lib.cancelItem>(),
 }))
 
 const batch = (id: number, table: string): lib.PendingBatch => ({

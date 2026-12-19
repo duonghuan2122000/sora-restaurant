@@ -38,3 +38,31 @@ export const updateBatch = (branchId: number, id: number, body: BatchPatch) =>
     `/branches/${branchId}/order-batches/${id}`,
     { method: 'PATCH', body: JSON.stringify(body) },
   )
+
+/** Gợi ý lý do hủy món theo BR-09; server nhận lý do tự do tối đa 500 ký tự (S-05). */
+export const CANCEL_REASONS = ['Khách đổi ý', 'Làm sai', 'Hết nguyên liệu'] as const
+export const CANCEL_REASON_MAX = 500
+
+/** Kiểm tra lý do ở client (server vẫn là chốt cuối): trả thông báo lỗi hoặc null. */
+export function validateCancelReason(reason: string, required: boolean): string | null {
+  const trimmed = reason.trim()
+  if (required && !trimmed) return 'Hủy món đang làm phải nhập lý do.'
+  if (trimmed.length > CANCEL_REASON_MAX) return `Lý do tối đa ${CANCEL_REASON_MAX} ký tự.`
+  return null
+}
+
+/** Hợp đồng S-05: POST .../order-items/{id}/cancel, body `{reason?}` — bắt buộc lý do với món đang làm. */
+export interface CancelledItem {
+  id: number
+  status: string
+  cancel_reason: string | null
+  cancelled_by: number
+}
+
+export const cancelItem = (branchId: number, itemId: number, reason?: string | null) => {
+  const trimmed = reason?.trim()
+  return web<CancelledItem>(`/branches/${branchId}/order-items/${itemId}/cancel`, {
+    method: 'POST',
+    body: JSON.stringify(trimmed ? { reason: trimmed } : {}),
+  })
+}

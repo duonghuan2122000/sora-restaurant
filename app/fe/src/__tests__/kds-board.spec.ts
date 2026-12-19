@@ -10,6 +10,11 @@ vi.mock('@/lib/kdsCards', async (orig) => ({
   fetchKitchenItems: vi.fn<typeof lib.fetchKitchenItems>(),
 }))
 
+vi.mock('@/lib/serviceBatches', async (orig) => ({
+  ...(await orig<typeof import('@/lib/serviceBatches')>()),
+  cancelItem: vi.fn<typeof import('@/lib/serviceBatches').cancelItem>(),
+}))
+
 const item = (id: number, batch: number, table: string, extra: Partial<lib.KitchenItem> = {}): lib.KitchenItem => ({
   id, batch_id: batch, session_id: 1, table_name: table, name: 'Phở bò', qty: 2, note: null,
   options: ['Tái'], batch_note: null, cooking_at: new Date().toISOString(), ...extra,

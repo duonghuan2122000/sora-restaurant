@@ -1,8 +1,17 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { ApiError } from '@/lib/api'
-import { confirmBatch, fetchPendingBatches, updateBatch, type BatchPatch, type PendingBatch } from '@/lib/serviceBatches'
+import {
+  cancelItem,
+  confirmBatch,
+  fetchPendingBatches,
+  updateBatch,
+  type BatchPatch,
+  type PendingBatch,
+  type PendingItem,
+} from '@/lib/serviceBatches'
 import { Button } from '@/components/ui/button'
+import CancelItemDialog from '@/components/admin/CancelItemDialog.vue'
 import { useAuthStore } from '@/stores/auth'
 
 const auth = useAuthStore()
@@ -25,7 +34,7 @@ async function load() {
   loading.value = true
   error.value = ''
   try {
-    batches.value = await fetchPendingBatches(branchId.value)
+    batches.value = (await fetchPendingBatches(branchId.value)).filter((b) => b.items.length > 0)
   } catch (e) {
     error.value = generic(e)
   } finally {
@@ -124,6 +133,48 @@ async function save(b: PendingBatch) {
   }
 }
 
+// Hủy món (S-06): món Chờ xác nhận, lý do tùy chọn.
+const cancelTarget = ref<{ batchId: number; item: PendingItem } | null>(null)
+const cancelBusy = ref(false)
+const cancelError = ref('')
+
+function openCancel(b: PendingBatch, it: PendingItem) {
+  cancelTarget.value = { batchId: b.id, item: it }
+  cancelError.value = ''
+}
+
+function closeCancel() {
+  if (cancelBusy.value) return
+  cancelTarget.value = null
+  cancelError.value = ''
+}
+
+async function confirmCancel(reason: string | null) {
+  const target = cancelTarget.value
+  if (!target || branchId.value === null || cancelBusy.value) return
+  cancelBusy.value = true
+  cancelError.value = ''
+  try {
+    await cancelItem(branchId.value, target.item.id, reason)
+    batches.value = batches.value
+      .map((b) => (b.id === target.batchId ? { ...b, items: b.items.filter((it) => it.id !== target.item.id) } : b))
+      .filter((b) => b.items.length > 0)
+    cancelTarget.value = null
+  } catch (e) {
+    const msg = generic(e)
+    // 409/404: món đã được xử lý/xác nhận hoặc phiên đã đóng → đồng bộ lại với server
+    if (e instanceof ApiError && (e.status === 409 || e.status === 404)) {
+      problem.value = msg
+      cancelTarget.value = null
+      await load()
+    } else {
+      cancelError.value = msg
+    }
+  } finally {
+    cancelBusy.value = false
+  }
+}
+
 watch(branchId, () => void load())
 onMounted(load)
 </script>
@@ -167,7 +218,16 @@ onMounted(load)
             <p v-if="b.note" class="sora-batches__note">{{ b.note }}</p>
             <ul class="sora-batches__lines">
               <li v-for="it in b.items" :key="it.id">
-                {{ it.qty }} × {{ it.name }}<em v-if="it.note"> — {{ it.note }}</em>
+                <span>{{ it.qty }} × {{ it.name }}<em v-if="it.note"> — {{ it.note }}</em></span>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  :disabled="busyId === b.id || cancelBusy"
+                  data-testid="cancel-item"
+                  @click="openCancel(b, it)"
+                >
+                  Hủy món
+                </Button>
               </li>
             </ul>
             <div>
@@ -178,6 +238,15 @@ onMounted(load)
         </li>
       </ul>
     </template>
+    <CancelItemDialog
+      v-if="cancelTarget"
+      :label="`${cancelTarget.item.qty} × ${cancelTarget.item.name}`"
+      :required="false"
+      :busy="cancelBusy"
+      :error="cancelError"
+      @confirm="confirmCancel"
+      @close="closeCancel"
+    />
   </div>
 </template>
 
@@ -205,6 +274,14 @@ onMounted(load)
   &__lines {
     margin: 0;
     padding-left: 1rem;
+
+    li {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.25rem 0.5rem;
+    }
   }
 }
 </style>
