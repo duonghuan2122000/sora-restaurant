@@ -102,3 +102,4 @@ CI: `.github/workflows/fe.yml` chạy oxlint, eslint (không `--fix`), `npm run 
 ## Màn KDS (K-02)
 
 - `/kds` = `views/kds/KdsBoardView.vue`; logic ở `lib/kdsCards.ts` (`fetchKitchenItems` theo hợp đồng K-01, `groupByBatch` gom thẻ theo `batch_id`, `waitMinutes`). Bếp không gửi `?station`; owner/manager chọn trạm. Thăm dò 30 giây (realtime ở RT-05).
+- Thẻ quá ngưỡng đổi màu (K-05): `fetchKitchenAlertMinutes` đọc `GET /branches/{id}/kitchen/settings` (`kitchen_alert_minutes`, vai trò Bếp/Quản lý/Chủ); `isOverdue` = `waitMinutes >= ngưỡng` (mặc định `KITCHEN_ALERT_DEFAULT = 15` khi lỗi); thẻ quá giờ gắn class `sora-kds-card--alert`. Chỉ áp dụng lưới thẻ, không áp dụng chế độ gộp món.

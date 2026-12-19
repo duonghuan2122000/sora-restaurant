@@ -58,6 +58,8 @@ pub fn routes(route: &mut Router) {
         .middleware(require_branch)
         .group(|route| {
             route.get("/branches/{branch}/kitchen/items", kitchen_items::index);
+            // K-05: ngưỡng cảnh báo bếp cho thẻ quá giờ.
+            route.get("/branches/{branch}/kitchen/settings", kitchen_items::settings);
             // K-03: Đang làm ↔ Sẵn sàng.
             route.post("/branches/{branch}/kitchen/items/{id}/ready", kitchen_items::ready);
             route.post(

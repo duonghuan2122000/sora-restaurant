@@ -2,8 +2,11 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { ApiError } from '@/lib/api'
 import {
+  fetchKitchenAlertMinutes,
   fetchKitchenItems,
   groupByBatch,
+  isOverdue,
+  KITCHEN_ALERT_DEFAULT,
   mergeItems,
   optionLabels,
   STATION_LABELS,
@@ -28,6 +31,7 @@ const station = ref<Station>('kitchen')
 const cards = ref<KdsCard[]>([])
 const merged = ref(false)
 const mergedItems = computed(() => mergeItems(cards.value.flatMap((c) => c.items)))
+const alertMinutes = ref(KITCHEN_ALERT_DEFAULT)
 const loading = ref(true)
 const error = ref('')
 const now = ref(Date.now())
@@ -41,6 +45,14 @@ async function load(silent = false) {
   if (!silent) loading.value = true
   error.value = ''
   try {
+    // K-05: đọc ngưỡng cảnh báo không chặn hiển thị thẻ; lỗi thì giữ mặc định 15.
+    void fetchKitchenAlertMinutes(branchId.value)
+      .then((s) => {
+        if (Number.isFinite(s?.kitchen_alert_minutes)) alertMinutes.value = s.kitchen_alert_minutes
+      })
+      .catch(() => {
+        alertMinutes.value = KITCHEN_ALERT_DEFAULT
+      })
     cards.value = groupByBatch(
       await fetchKitchenItems(branchId.value, isKitchen.value ? undefined : station.value),
     )
@@ -98,6 +110,9 @@ async function confirmCancel(reason: string | null) {
   }
 }
 
+watch(branchId, () => {
+  alertMinutes.value = KITCHEN_ALERT_DEFAULT
+})
 watch([branchId, station], () => void load())
 onMounted(() => {
   void load()
@@ -139,7 +154,12 @@ onBeforeUnmount(() => clearInterval(timer))
         </li>
       </ul>
       <ul v-else class="sora-kds-board__grid">
-        <li v-for="c in cards" :key="c.batch_id" class="sora-kds-card" data-testid="kds-card">
+        <li
+          v-for="c in cards"
+          :key="c.batch_id"
+          :class="['sora-kds-card', { 'sora-kds-card--alert': isOverdue(c.since, now, alertMinutes) }]"
+          data-testid="kds-card"
+        >
           <div class="sora-kds-card__head">
             <strong class="sora-kds-card__table">{{ c.table_name }}</strong>
             <span data-testid="card-time">{{ time(c.since) }}</span>
@@ -254,6 +274,16 @@ onBeforeUnmount(() => clearInterval(timer))
     background: #facc15;
     color: #1c1917;
     font-weight: 700;
+  }
+
+  // K-05: thẻ quá ngưỡng cảnh báo bếp — viền/nền đỏ, giờ chờ nổi bật trên nền tối KDS.
+  &--alert {
+    border: 2px solid #ef4444;
+    background: rgba(239, 68, 68, 0.18);
+
+    .sora-kds-card__wait {
+      color: #fca5a5;
+    }
   }
 }
 </style>

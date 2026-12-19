@@ -150,6 +150,7 @@ Chủ quán tự sửa món và giá trên trang quản trị (dùng tốt trên
 - Cấu hình theo chi nhánh: bật/tắt cho khách tự gọi món (tắt = menu chỉ để xem), tự động xác nhận đơn, ngưỡng cảnh báo bếp.
   - API (B-07): `GET /branches/{id}/settings` (Owner, Manager chi nhánh được giao) trả `ordering_enabled`, `auto_confirm`, `kitchen_alert_minutes`; `PUT /branches/{id}/settings` chỉ Owner, thay cả ba trường cùng lúc (gửi thiếu trường nào cũng bị 422, tránh hiểu sai trạng thái đang có). Ngưỡng cảnh báo bếp là số nguyên 1–240 phút, mặc định 15. Ghi nhật ký `branch.settings.update`. Việc dùng `ordering_enabled`/`auto_confirm` để chặn gọi món/bỏ xác nhận và dùng ngưỡng để đổi màu thẻ đơn bếp (K-05) nằm ở các hạng mục khác, B-07 chỉ lưu cấu hình.
   - Màn `/admin/branches` có nút "Vận hành" mở hộp thoại 2 lựa chọn bật/tắt + 1 ô số; Owner sửa, Manager chỉ xem.
+  - Ngưỡng cảnh báo bếp cho màn KDS (K-05): `GET /branches/{id}/kitchen/settings` (Owner/Manager/Kitchen, chi nhánh được giao) chỉ trả `kitchen_alert_minutes`; thẻ KDS có thời gian chờ từ ngưỡng trở lên đổi màu cảnh báo, không đọc được ngưỡng thì dùng mặc định 15.
 
 **4.7 Đa chi nhánh / cửa hàng**
 

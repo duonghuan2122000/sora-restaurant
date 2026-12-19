@@ -8,6 +8,7 @@ import { useAuthStore, type AuthRole } from '@/stores/auth'
 vi.mock('@/lib/kdsCards', async (orig) => ({
   ...(await orig<typeof lib>()),
   fetchKitchenItems: vi.fn<typeof lib.fetchKitchenItems>(),
+  fetchKitchenAlertMinutes: vi.fn<typeof lib.fetchKitchenAlertMinutes>(),
 }))
 
 vi.mock('@/lib/serviceBatches', async (orig) => ({
@@ -20,9 +21,16 @@ const item = (id: number, batch: number, table: string, extra: Partial<lib.Kitch
   options: ['Tái'], batch_note: null, cooking_at: new Date().toISOString(), ...extra,
 })
 
-async function mountView(list: lib.KitchenItem[], role: AuthRole = 'kitchen') {
+async function mountView(
+  list: lib.KitchenItem[],
+  role: AuthRole = 'kitchen',
+  threshold: number | 'error' = 15,
+) {
   setActivePinia(createPinia())
   vi.mocked(lib.fetchKitchenItems).mockResolvedValue(list)
+  if (threshold === 'error')
+    vi.mocked(lib.fetchKitchenAlertMinutes).mockRejectedValue(new Error('không đọc được ngưỡng'))
+  else vi.mocked(lib.fetchKitchenAlertMinutes).mockResolvedValue({ kitchen_alert_minutes: threshold })
   useAuthStore().user = {
     id: 1, name: 'U', email: null, phone: null, role,
     branches: [{ id: 2, code: 'q1', name: 'Q1', station: 'kitchen' }],
@@ -96,6 +104,7 @@ describe('KdsBoardView', () => {
   it('lỗi hiện thông báo và nút thử lại', async () => {
     setActivePinia(createPinia())
     vi.mocked(lib.fetchKitchenItems).mockRejectedValue(new Error('x'))
+    vi.mocked(lib.fetchKitchenAlertMinutes).mockResolvedValue({ kitchen_alert_minutes: 15 })
     useAuthStore().user = {
       id: 1, name: 'U', email: null, phone: null, role: 'kitchen',
       branches: [{ id: 2, code: 'q1', name: 'Q1', station: 'kitchen' }],
@@ -109,5 +118,51 @@ describe('KdsBoardView', () => {
     const w = await mountView([item(1, 7, 'B1', { qty: 3 }), item(2, 8, 'B2', { qty: 4 })])
     await w.find('[data-testid="merge-toggle"]').setValue(true)
     expect(w.find('[data-testid="merged-item"]').text()).toContain('Phở bò × 7')
+  })
+})
+
+describe('KdsBoardView — thẻ quá ngưỡng đổi màu (K-05)', () => {
+  beforeEach(() => vi.clearAllMocks())
+
+  const minutesAgo = (m: number) => new Date(Date.now() - m * 60000).toISOString()
+
+  it('isOverdue: tới hoặc vượt ngưỡng là quá giờ', () => {
+    const t = Date.parse('2026-01-01T00:30:00Z')
+    expect(lib.isOverdue('2026-01-01T00:15:00Z', t, 15)).toBe(true)
+    expect(lib.isOverdue('2026-01-01T00:15:01Z', t, 15)).toBe(false)
+    expect(lib.isOverdue('2026-01-01T00:00:00Z', t, 20)).toBe(true)
+    expect(lib.isOverdue('2026-01-01T00:11:00Z', t, 20)).toBe(false)
+  })
+
+  it('thẻ chờ 14 phút giữ màu thường, thẻ chờ 15 phút đổi màu cảnh báo', async () => {
+    const w = await mountView([
+      item(1, 7, 'B01', { cooking_at: minutesAgo(14.5) }),
+      item(2, 8, 'B02', { cooking_at: minutesAgo(15.5) }),
+    ])
+    expect(lib.fetchKitchenAlertMinutes).toHaveBeenCalledWith(2)
+    const cards = w.findAll('[data-testid="kds-card"]')
+    expect(cards[0]!.classes()).not.toContain('sora-kds-card--alert')
+    expect(cards[1]!.classes()).toContain('sora-kds-card--alert')
+  })
+
+  it('dùng ngưỡng chi nhánh đã cấu hình thay cho mặc định', async () => {
+    const w = await mountView(
+      [
+        item(1, 7, 'B01', { cooking_at: minutesAgo(16.5) }),
+        item(2, 8, 'B02', { cooking_at: minutesAgo(20.5) }),
+      ],
+      'kitchen',
+      20,
+    )
+    const cards = w.findAll('[data-testid="kds-card"]')
+    expect(cards[0]!.classes()).not.toContain('sora-kds-card--alert')
+    expect(cards[1]!.classes()).toContain('sora-kds-card--alert')
+  })
+
+  it('không đọc được ngưỡng thì dùng mặc định 15 phút và vẫn hiện thẻ', async () => {
+    const w = await mountView([item(1, 7, 'B01', { cooking_at: minutesAgo(16.5) })], 'kitchen', 'error')
+    expect(w.findAll('[data-testid="kds-card"]')).toHaveLength(1)
+    expect(w.find('[data-testid="kds-card"]').classes()).toContain('sora-kds-card--alert')
+    expect(w.find('[role="alert"]').exists()).toBe(false)
   })
 })
