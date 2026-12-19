@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::json;
 
 use crate::audit::{self, AuditEntry};
-use crate::events::OrderItemStatusChanged;
+use crate::events::{OrderItemStatusChanged, notify_kitchen_batch_confirmed, notify_kitchen_item_cancelled};
 use crate::http::error::ApiError;
 use crate::http::middleware::branches::BranchParam;
 use crate::models::User;
@@ -146,6 +146,9 @@ pub async fn confirm(
             .dispatch()
             .await?;
     }
+
+    // RT-05: sau khi transaction đã commit mới phát sự kiện cho KDS chi nhánh.
+    notify_kitchen_batch_confirmed(branch, id).await;
 
     Ok(Json(Confirmed {
         id,
@@ -380,6 +383,8 @@ pub async fn cancel(
     })
     .await?;
     let (cancelled, batch_id, session_token) = out;
+    // RT-05: món đã hủy xong mới phát sự kiện cho KDS chi nhánh.
+    notify_kitchen_item_cancelled(branch, batch_id, id).await;
     OrderItemStatusChanged::new(
         session_token,
         id,

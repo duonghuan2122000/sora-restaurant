@@ -12,6 +12,7 @@ import {
   mergeItems,
   optionLabels,
   STATION_LABELS,
+  subscribeKitchen,
   undoReady,
   waitMinutes,
   type KdsCard,
@@ -20,8 +21,11 @@ import {
 } from '@/lib/kdsCards'
 import { Button } from '@/components/ui/button'
 import CancelItemDialog from '@/components/admin/CancelItemDialog.vue'
+import ConnectionBanner from '@/components/ConnectionBanner.vue'
 import { cancelItem } from '@/lib/serviceBatches'
 import { useAuthStore } from '@/stores/auth'
+import { useEcho } from '@/composables/useEcho'
+import { useResyncOnReconnect } from '@/composables/useResyncOnReconnect'
 
 const auth = useAuthStore()
 const branchId = computed(() => auth.currentBranch?.id ?? null)
@@ -64,6 +68,17 @@ async function load(silent = false) {
   } finally {
     loading.value = false
   }
+}
+
+// RT-05: nghe kênh bếp của chi nhánh đang chọn; có sự kiện xác nhận/hủy món thì tải lại danh sách.
+const { echo } = useEcho()
+let unsubscribeKitchen: (() => void) | undefined
+useResyncOnReconnect(() => void load(true))
+
+function watchKitchen(id: number | null) {
+  unsubscribeKitchen?.()
+  unsubscribeKitchen = undefined
+  if (id !== null) unsubscribeKitchen = subscribeKitchen(echo, id, () => void load(true))
 }
 
 const time = (iso: string) =>
@@ -189,22 +204,26 @@ async function confirmCancel(reason: string | null) {
   }
 }
 
-watch(branchId, () => {
+watch(branchId, (id) => {
   alertMinutes.value = KITCHEN_ALERT_DEFAULT
+  watchKitchen(id)
 })
 watch([branchId, station], () => {
   clearUndo()
   void load()
 })
 onMounted(() => {
+  watchKitchen(branchId.value)
   void load()
-  // shortcut: thăm dò 30 giây một lần, đổi sang realtime khi làm RT-05.
+  // Lưới an toàn: cập nhật thời gian chờ và thăm dò lại mỗi 30 giây; sự kiện realtime (RT-05) vẫn tải ngay.
   timer = setInterval(() => {
     now.value = Date.now()
     void load(true)
   }, 30000)
 })
 onBeforeUnmount(() => {
+  unsubscribeKitchen?.()
+  unsubscribeKitchen = undefined
   clearInterval(timer)
   clearUndo()
 })
@@ -212,6 +231,7 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="sora-kds-board">
+    <ConnectionBanner />
     <p v-if="branchId === null" data-testid="no-branch">Hãy chọn chi nhánh ở thanh trên.</p>
     <template v-else>
       <label v-if="!isKitchen" class="sora-kds-board__station">

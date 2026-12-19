@@ -1,3 +1,4 @@
+import type Echo from 'laravel-echo'
 import { web } from '@/lib/api'
 
 /** Hợp đồng K-01: GET /branches/{b}/kitchen/items[?station=] → mảng phẳng món `cooking`, cũ nhất lên đầu. */
@@ -33,6 +34,23 @@ export interface KdsCard {
 
 export const fetchKitchenItems = (branchId: number, station?: Station) =>
   web<KitchenItem[]>(`/branches/${branchId}/kitchen/items${station ? `?station=${station}` : ''}`)
+
+/** RT-05: sự kiện backend phát trên kênh bếp (tên trần, Echo cần dấu `.` đầu — N-04). */
+export const KITCHEN_EVENTS = ['OrderBatchConfirmed', 'OrderItemCancelled'] as const
+
+/** RT-05: nghe kênh riêng tư `branch.{id}.kitchen` của chi nhánh; gọi `onChange` mỗi khi có sự kiện. */
+export function subscribeKitchen(
+  echo: Echo<'reverb'>,
+  branchId: number,
+  onChange: () => void,
+): () => void {
+  const name = `branch.${branchId}.kitchen`
+  const channel = echo.private(name)
+  for (const event of KITCHEN_EVENTS) channel.listen(`.${event}`, onChange)
+  return () => {
+    echo.leaveChannel(`private-${name}`)
+  }
+}
 
 /** K-05: ngưỡng cảnh báo bếp mặc định (B-07) và ngưỡng của chi nhánh cho màn KDS. */
 export const KITCHEN_ALERT_DEFAULT = 15

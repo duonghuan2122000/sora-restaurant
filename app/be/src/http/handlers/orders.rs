@@ -11,7 +11,9 @@ use serde::{Deserialize, Serialize};
 use serde_json::json;
 
 use crate::audit::{self, AuditEntry};
-use crate::events::{OrderBatchCreated, OrderItemStatusChanged};
+use crate::events::{
+    OrderBatchCreated, OrderItemStatusChanged, notify_kitchen_batch_confirmed, notify_kitchen_item_cancelled,
+};
 use crate::http::error::ApiError;
 use crate::http::middleware::branches::BranchParam;
 use crate::services::cart::{CartLine, LineError, price_cart};
@@ -251,6 +253,8 @@ pub async fn cancel_item(
         row.try_get::<i64>("batch_id")
     })
     .await?;
+    // RT-05: phát sự kiện hủy món cho KDS chi nhánh sau khi đã commit.
+    notify_kitchen_item_cancelled(branch_id, batch_id, id).await;
     OrderItemStatusChanged::new(token, id, batch_id, "cancelled", Some(GUEST_CANCEL_REASON.to_string()))
         .dispatch()
         .await?;
@@ -426,6 +430,7 @@ async fn broadcast_new_batch(batch_id: i64, session_id: i64, branch_id: i64) -> 
 }
 
 /// Trả kết quả tạo lượt gọi; nếu insert lượt trùng khóa do gửi đồng thời thì tra lại và trả bản ghi đã có.
+/// RT-05: lượt mới tạo ở trạng thái `confirmed` (Tự động xác nhận) phát sự kiện cho KDS chi nhánh; replay không phát lại.
 async fn finish_create(
     session_id: i64,
     branch_id: i64,
@@ -440,6 +445,10 @@ async fn finish_create(
             {
                 // Lượt gọi đã tạo xong: lỗi Reverb chỉ ghi nhận, không làm khách gửi đơn thất bại.
                 laravel::report(error);
+            }
+            // RT-05: lượt tự động xác nhận báo KDS chi nhánh; replay không phát lại.
+            if status == "confirmed" {
+                notify_kitchen_batch_confirmed(branch_id, id).await;
             }
             Ok((
                 StatusCode::CREATED,

@@ -6,6 +6,16 @@ import KdsBoardView from '@/views/kds/KdsBoardView.vue'
 import * as lib from '@/lib/kdsCards'
 import { useAuthStore, type AuthRole } from '@/stores/auth'
 
+// RT-05: view dùng useEcho — giả lập Echo để test không mở kết nối WebSocket thật.
+vi.mock('@/lib/echo', () => ({
+  createEcho: () => ({
+    disconnect: () => {},
+    private: () => ({ listen: () => {} }),
+    leaveChannel: () => {},
+    connector: { pusher: { connection: { state: 'connected', bind: () => {} } } },
+  }),
+}))
+
 vi.mock('@/lib/kdsCards', async (orig) => ({
   ...(await orig<typeof lib>()),
   fetchKitchenItems: vi.fn<typeof lib.fetchKitchenItems>(),
