@@ -104,6 +104,41 @@ async fn tra_anh_mon_trong_menu_hieu_luc(_app: Application) -> laravel::Result<(
     Ok(())
 }
 
+/// E-09: khung giờ bán riêng của chi nhánh thay khung giờ món chung; không có thì dùng món chung.
+#[laravel::test]
+async fn khung_gio_ban_rieng_chi_nhanh(_app: Application) -> laravel::Result<()> {
+    let (a, b) = (branch("a").await, branch("b").await);
+    let cat = category(1).await;
+    let common = item(cat, "common_window", 1000, "on_sale", None).await;
+    let all_day = item(cat, "all_day", 1000, "on_sale", None).await;
+    db::query!("UPDATE menu_items SET time_from = '06:00', time_to = '10:00' WHERE id = {common}")
+        .update()
+        .await?;
+    db::query!(
+        "INSERT INTO branch_item_overrides (branch_id, item_id, time_from, time_to, created_at, updated_at) \
+         VALUES ({a}, {common}, '18:00', '02:00', NOW(), NOW())"
+    )
+    .insert()
+    .await?;
+    db::query!(
+        "INSERT INTO branch_item_overrides (branch_id, item_id, time_from, time_to, created_at, updated_at) \
+         VALUES ({a}, {all_day}, '07:00', '09:00', NOW(), NOW())"
+    )
+    .insert()
+    .await?;
+
+    let menu_a = for_branch(a).await?;
+    let get = |menu: &[app::services::effective_menu::EffectiveItem], id| {
+        menu.iter().find(|i| i.id == id).unwrap().window.clone()
+    };
+    assert_eq!(get(&menu_a, common), Some(("18:00".to_owned(), "02:00".to_owned())));
+    assert_eq!(get(&menu_a, all_day), Some(("07:00".to_owned(), "09:00".to_owned())));
+    let menu_b = for_branch(b).await?;
+    assert_eq!(get(&menu_b, common), Some(("06:00".to_owned(), "10:00".to_owned())));
+    assert_eq!(get(&menu_b, all_day), None);
+    Ok(())
+}
+
 #[laravel::test]
 async fn danh_muc_an_thi_bo_mon(_app: Application) -> laravel::Result<()> {
     let a = branch("a").await;

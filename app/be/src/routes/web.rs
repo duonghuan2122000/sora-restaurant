@@ -1,9 +1,10 @@
 use laravel::prelude::*;
 
 use crate::http::handlers::{
-    areas, auth, branch_hours, branch_item_overrides, branch_item_prices, branch_item_sold_out, branch_option_sold_out,
-    branch_settings, branches, brand, categories, item_option_groups, kitchen_items, menu_item_status, menu_items,
-    option_groups, pricing, reports, service_batches, table_map, table_sessions, tables, uploads, users,
+    areas, auth, branch_hours, branch_item_hours, branch_item_overrides, branch_item_prices, branch_item_sold_out,
+    branch_option_sold_out, branch_settings, branches, brand, categories, item_option_groups, kitchen_items,
+    menu_item_status, menu_items, option_groups, pricing, reports, service_batches, table_map, table_sessions, tables,
+    uploads, users,
 };
 use crate::http::middleware::branches::require_branch;
 use crate::http::middleware::menu_cache::bump_menu_cache;
@@ -167,6 +168,11 @@ pub fn routes(route: &mut Router) {
             route.get("/branches/{branch}/item-prices", branch_item_prices::index);
             route.put("/branches/{branch}/item-prices/{item}", branch_item_prices::update);
             route.delete("/branches/{branch}/item-prices/{item}", branch_item_prices::destroy);
+
+            // Khung giờ bán riêng theo chi nhánh (E-09).
+            route.get("/branches/{branch}/item-hours", branch_item_hours::index);
+            route.put("/branches/{branch}/item-hours/{item}", branch_item_hours::update);
+            route.delete("/branches/{branch}/item-hours/{item}", branch_item_hours::destroy);
         });
 
     // Trạng thái Tạm hết theo chi nhánh (E-05): staff và bếp cũng được gọi.
