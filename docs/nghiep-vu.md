@@ -299,7 +299,7 @@ Tiền lưu bằng số nguyên VNĐ (không dùng số thực). Giá hiệu l�
 - Giá trị món đã phục vụ theo ngày / tuần / tháng; số phiên, số món và giá trị trung bình mỗi bàn.
 - Xem theo từng chi nhánh hoặc tổng hợp toàn chuỗi; so sánh các chi nhánh cạnh nhau (Owner). Manager chỉ thấy chi nhánh mình.
 - Top món bán chạy / bán ế theo số lượng và giá trị; theo danh mục, khung giờ, chi nhánh.
-- Báo cáo hủy món: ai, chi nhánh nào, khi nào, lý do, giá trị.
+- Báo cáo hủy món: ai, chi nhánh nào, khi nào, lý do, giá trị. Xem theo từng chi nhánh, lọc theo ngày hủy (giờ VN), gồm món hủy của mọi phiên kể cả đang mở; món bị hủy do đóng bàn ghi người đóng và lý do "Đóng bàn" (`GET /branches/{branch}/reports/cancellations`, Owner/Manager).
 - Thời gian phục vụ trung bình: từ lúc gọi → xác nhận → sẵn sàng → phục vụ, theo chi nhánh.
 - Xuất Excel/CSV.
 

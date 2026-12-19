@@ -93,7 +93,8 @@ pub async fn close(
         if unfinished > 0 {
             db::query!(
                 "UPDATE order_items i JOIN order_batches b ON b.id = i.batch_id \
-                 SET i.status = 'cancelled', i.updated_at = NOW() \
+                 SET i.status = 'cancelled', i.cancel_reason = 'Đóng bàn', i.cancelled_by = {user.id}, \
+                     i.cancelled_at = NOW(), i.updated_at = NOW() \
                  WHERE b.session_id = {id} AND i.status IN ('pending', 'cooking')"
             )
             .update()

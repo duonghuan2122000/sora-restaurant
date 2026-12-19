@@ -4,6 +4,7 @@ import {
   BadgePercent,
   Bell,
   Building2,
+  CircleX,
   ClipboardList,
   DoorClosed,
   HandPlatter,
@@ -37,7 +38,12 @@ export const adminNav: AdminNavItem[] = [
   { label: 'Tùy chọn', to: '/admin/menu/option-groups', icon: SlidersHorizontal, ownerOnly: true },
   { label: 'Món ăn', to: '/admin/menu/items', icon: UtensilsCrossed, ownerOnly: true },
   { label: 'Sửa giá hàng loạt', to: '/admin/menu/bulk-price', icon: BadgePercent, ownerOnly: true },
-  { label: 'Menu chi nhánh', to: '/admin/menu/branch', icon: UtensilsCrossed, managementOnly: true },
+  {
+    label: 'Menu chi nhánh',
+    to: '/admin/menu/branch',
+    icon: UtensilsCrossed,
+    managementOnly: true,
+  },
   { label: 'Báo hết món', to: '/admin/sold-out', icon: PackageX },
   { label: 'Thương hiệu', to: '/admin/brand', icon: Palette, ownerOnly: true },
   { label: 'Chi nhánh', to: '/admin/branches', icon: Building2, managementOnly: true },
@@ -51,4 +57,5 @@ export const adminNav: AdminNavItem[] = [
   { label: 'Yêu cầu gọi nhân viên', to: '/admin/service-requests', icon: Bell },
   { label: 'Báo cáo', to: '/admin/reports', icon: BarChart3 },
   { label: 'Top món', to: '/admin/reports/top-items', icon: Trophy, managementOnly: true },
+  { label: 'Hủy món', to: '/admin/reports/cancellations', icon: CircleX, managementOnly: true },
 ]

@@ -326,3 +326,131 @@ pub async fn top_items(
         items,
     }))
 }
+
+/// Số dòng mỗi trang của báo cáo hủy món.
+const CANCEL_PAGE: i64 = 50;
+
+#[laravel::query]
+pub struct CancellationQuery {
+    from: Option<String>,
+    to: Option<String>,
+    page: Option<i64>,
+}
+
+#[derive(Serialize)]
+pub struct Cancellation {
+    id: i64,
+    item_name: String,
+    table_name: String,
+    qty: i64,
+    value: i64,
+    reason: Option<String>,
+    /// Tên nhân viên hủy; NULL = khách tự hủy hoặc dữ liệu không ghi người hủy.
+    cancelled_by: Option<String>,
+    /// Giờ VN `YYYY-MM-DD HH:MM`.
+    cancelled_at: String,
+    /// Món đã xuống bếp trước khi hủy (BR-09).
+    cooked: bool,
+}
+
+#[derive(Serialize)]
+pub struct Cancellations {
+    branch_id: i64,
+    branch_name: String,
+    from: String,
+    to: String,
+    page: i64,
+    last_page: i64,
+    /// Tổng của cả khoảng ngày, không chỉ trang đang xem.
+    lines: i64,
+    qty: i64,
+    value: i64,
+    items: Vec<Cancellation>,
+}
+
+/// GET /branches/{branch}/reports/cancellations?from&to&page — món đã hủy (mọi phiên, kể cả đang mở),
+/// lọc theo ngày hủy giờ VN, mới nhất trước.
+pub async fn cancellations(
+    Params(branch_id): Params<i64>,
+    Query(q): Query<CancellationQuery>,
+) -> laravel::Result<Json<Cancellations>> {
+    let (from, to) = date_range(&q.from, &q.to)?;
+    let page = q.page.unwrap_or(1);
+    if !(1..=100_000).contains(&page) {
+        return Err(laravel::Error::new(
+            422,
+            InvalidInput::new().with("page", "page phải từ 1."),
+        ));
+    }
+    let start = from * 86_400 - VN_OFFSET_SECS;
+    let end = (to + 1) * 86_400 - VN_OFFSET_SECS;
+    let offset = (page - 1) * CANCEL_PAGE;
+
+    let branch_name = db::query!("SELECT name FROM branches WHERE id = {branch_id}")
+        .scalar::<String>()
+        .await?
+        .unwrap_or_default();
+    // Dữ liệu cũ (đóng bàn trước R-06) không có `cancelled_at` → lấy `updated_at`.
+    let total = db::query!(
+        "SELECT COUNT(*) AS line_count, CAST(COALESCE(SUM(oi.qty), 0) AS SIGNED) AS qty, \
+                CAST(COALESCE(SUM(oi.line_total), 0) AS SIGNED) AS value \
+         FROM order_items oi \
+         JOIN order_batches ob ON ob.id = oi.batch_id \
+         JOIN table_sessions ts ON ts.id = ob.session_id \
+         WHERE ts.branch_id = {branch_id} AND oi.status = 'cancelled' \
+           AND COALESCE(oi.cancelled_at, oi.updated_at) >= FROM_UNIXTIME({start}) \
+           AND COALESCE(oi.cancelled_at, oi.updated_at) < FROM_UNIXTIME({end})"
+    )
+    .select_one()
+    .await?
+    .expect("COUNT luôn có một dòng");
+    let lines: i64 = total.try_get("line_count")?;
+
+    let rows = db::query!(
+        "SELECT oi.id AS id, oi.item_name_snapshot AS item_name, t.name AS table_name, \
+                CAST(oi.qty AS SIGNED) AS qty, CAST(oi.line_total AS SIGNED) AS value, \
+                oi.cancel_reason AS reason, u.name AS cancelled_by, \
+                DATE_FORMAT(DATE_ADD(COALESCE(oi.cancelled_at, oi.updated_at), INTERVAL 7 HOUR), '%Y-%m-%d %H:%i') AS at, \
+                CAST(oi.cooking_at IS NOT NULL AS SIGNED) AS cooked \
+         FROM order_items oi \
+         JOIN order_batches ob ON ob.id = oi.batch_id \
+         JOIN table_sessions ts ON ts.id = ob.session_id \
+         JOIN tables t ON t.id = ts.table_id \
+         LEFT JOIN users u ON u.id = oi.cancelled_by \
+         WHERE ts.branch_id = {branch_id} AND oi.status = 'cancelled' \
+           AND COALESCE(oi.cancelled_at, oi.updated_at) >= FROM_UNIXTIME({start}) \
+           AND COALESCE(oi.cancelled_at, oi.updated_at) < FROM_UNIXTIME({end}) \
+         ORDER BY COALESCE(oi.cancelled_at, oi.updated_at) DESC, oi.id DESC \
+         LIMIT {CANCEL_PAGE} OFFSET {offset}"
+    )
+    .select()
+    .await?;
+
+    let mut items = Vec::with_capacity(rows.len());
+    for row in &rows {
+        items.push(Cancellation {
+            id: row.try_get("id")?,
+            item_name: row.try_get("item_name")?,
+            table_name: row.try_get("table_name")?,
+            qty: row.try_get("qty")?,
+            value: row.try_get("value")?,
+            reason: row.try_get("reason")?,
+            cancelled_by: row.try_get("cancelled_by")?,
+            cancelled_at: row.try_get("at")?,
+            cooked: row.try_get::<i64>("cooked")? != 0,
+        });
+    }
+
+    Ok(Json(Cancellations {
+        branch_id,
+        branch_name,
+        from: fmt_day(from),
+        to: fmt_day(to),
+        page,
+        last_page: ((lines + CANCEL_PAGE - 1) / CANCEL_PAGE).max(1),
+        lines,
+        qty: total.try_get("qty")?,
+        value: total.try_get("value")?,
+        items,
+    }))
+}
