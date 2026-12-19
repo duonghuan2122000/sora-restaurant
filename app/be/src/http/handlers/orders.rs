@@ -1,6 +1,7 @@
 //! Đơn của bàn (H-06): khách xem mọi lượt gọi trong phiên của mình, xem `.specify/specs/H-06/spec.md`.
 //! H-08: khách tự hủy món còn Chờ xác nhận (lượt gọi và món đều `pending`).
 //! Phiên chỉ xác định qua token phiên; mọi truy vấn lọc theo `session_id` lấy từ token.
+//! S-15: nhân viên thêm món hộ khách vào phiên đang mở (`source = staff`), dùng chung định giá + tạo lượt.
 use laravel::db;
 use laravel::prelude::*;
 use laravel::rate_limit::{self, Limit};
@@ -11,6 +12,7 @@ use serde_json::json;
 
 use crate::audit::{self, AuditEntry};
 use crate::http::error::ApiError;
+use crate::http::middleware::branches::BranchParam;
 use crate::services::cart::{CartLine, LineError, price_cart};
 
 /// BR-17: tối đa 50 dòng mỗi lượt gọi (số phần mỗi dòng 1..=99 do `price_cart` kiểm).
@@ -167,6 +169,11 @@ pub struct ItemIdParam {
     id: i64,
 }
 
+#[derive(Deserialize)]
+pub struct StaffSessionParam {
+    id: i64,
+}
+
 #[derive(Serialize)]
 pub struct CancelledItem {
     id: i64,
@@ -297,6 +304,122 @@ async fn replay(batch_id: i64) -> laravel::Result<(StatusCode, Json<CreatedOrder
     ))
 }
 
+/// Định giá giỏ rồi tạo lượt gọi + món trong transaction (dùng chung khách H-03 và nhân viên S-15).
+/// `None` = chỉ insert lượt lỗi do trùng khóa idempotency (gửi đồng thời); bên gọi tra lại bằng `find_by_key`.
+async fn create_batch(
+    session_id: i64,
+    branch_id: i64,
+    source: &str,
+    auto_confirm: bool,
+    form: &CreateOrder,
+) -> laravel::Result<Option<(i64, String)>> {
+    if form.lines.is_empty() || form.lines.len() > MAX_LINES {
+        return Err(ApiError::abort(
+            422,
+            "invalid_line_count",
+            "Mỗi lượt gọi cần từ 1 đến 50 dòng món.",
+        ));
+    }
+
+    let lines: Vec<CartLine> = form
+        .lines
+        .iter()
+        .map(|l| CartLine {
+            item_id: l.item_id,
+            qty: l.qty,
+            option_ids: l.option_ids.clone().unwrap_or_default(),
+            seen_price: l.seen_price,
+        })
+        .collect();
+    let now_min = (laravel::now().timestamp().as_second() + VN_OFFSET_SECS).rem_euclid(86_400) / 60;
+    let quote = price_cart(branch_id, &lines, now_min).await?;
+    if !quote.is_ok() {
+        let mut input = InvalidInput::new();
+        for (i, l) in quote.lines.iter().enumerate() {
+            if let Err(e) = l {
+                input = input.with(format!("line_{i}"), line_error(e));
+            }
+        }
+        return Err(laravel::Error::new(422, input));
+    }
+
+    let batch_status = if auto_confirm { "confirmed" } else { "pending" };
+    let key = form.idempotency_key.clone();
+    let note = form.note.clone();
+    let created = db::transaction(async |_tx| {
+        let inserted = if auto_confirm {
+            db::query!(
+                "INSERT INTO order_batches (session_id, idempotency_key, source, status, note, confirmed_at, created_at, updated_at) \
+                 VALUES ({session_id}, {key}, {source}, {batch_status}, {note}, NOW(), NOW(), NOW())"
+            )
+            .insert()
+            .await
+        } else {
+            db::query!(
+                "INSERT INTO order_batches (session_id, idempotency_key, source, status, note, created_at, updated_at) \
+                 VALUES ({session_id}, {key}, {source}, {batch_status}, {note}, NOW(), NOW())"
+            )
+            .insert()
+            .await
+        };
+        if inserted.is_err() {
+            return laravel::Result::Ok(None); // trùng khóa do gửi đồng thời; tra lại bên ngoài
+        }
+        let batch_id: i64 = db::query!("SELECT id FROM order_batches WHERE idempotency_key = {key}")
+            .scalar::<i64>()
+            .await?
+            .expect("vừa insert xong");
+        for (priced, input) in quote.lines.iter().zip(&form.lines) {
+            let p = priced.as_ref().expect("đã kiểm is_ok");
+            let options: Vec<_> = p
+                .options
+                .iter()
+                .map(|(id, name, delta)| json!({"id": id, "name": name, "price_delta": delta}))
+                .collect();
+            let options = if options.is_empty() {
+                None
+            } else {
+                Some(serde_json::Value::from(options))
+            };
+            let line_note = input.note.clone();
+            db::query!(
+                "INSERT INTO order_items (batch_id, item_id, item_name_snapshot, unit_price_snapshot, qty, options_snapshot, \
+                 note, line_total, status, confirmed_at, created_at, updated_at) \
+                 VALUES ({batch_id}, {p.item_id}, {p.name}, {p.unit_price}, {p.qty}, {options}, {line_note}, {p.line_total}, \
+                 'pending', IF({auto_confirm}, NOW(), NULL), NOW(), NOW())"
+            )
+            .insert()
+            .await?;
+        }
+        laravel::Result::Ok(Some(batch_id))
+    })
+    .await?;
+
+    Ok(created.map(|id| (id, batch_status.to_owned())))
+}
+
+/// Trả kết quả tạo lượt gọi; nếu insert lượt trùng khóa do gửi đồng thời thì tra lại và trả bản ghi đã có.
+async fn finish_create(
+    session_id: i64,
+    key: &str,
+    created: Option<(i64, String)>,
+) -> laravel::Result<(StatusCode, Json<CreatedOrder>)> {
+    match created {
+        Some((id, status)) => Ok((
+            StatusCode::CREATED,
+            Json(CreatedOrder {
+                id,
+                status,
+                replayed: false,
+            }),
+        )),
+        None => match find_by_key(key).await? {
+            Some((id, owner)) if owner == session_id => replay(id).await,
+            _ => Err(ApiError::conflict("Khóa gửi đã được dùng, hãy thử lại.")),
+        },
+    }
+}
+
 /// POST /customer/sessions/{token}/orders
 pub async fn create(
     Params(token): Params<String>,
@@ -348,99 +471,46 @@ pub async fn create(
         ));
     }
 
-    if form.lines.is_empty() || form.lines.len() > MAX_LINES {
+    let created = create_batch(session_id, branch_id, "guest", auto_confirm, &form).await?;
+    finish_create(session_id, &key, created).await
+}
+
+/// POST /branches/{branch}/sessions/{id}/orders — nhân viên thêm món hộ khách (S-15), `source = staff`.
+/// 404 phiên không thuộc chi nhánh | 409 `session_closed` | 422 như `/customer/sessions/{token}/orders`.
+pub async fn staff_create(
+    Params(BranchParam { branch }): Params<BranchParam>,
+    Params(StaffSessionParam { id }): Params<StaffSessionParam>,
+    form: ValidRequest<CreateOrder>,
+) -> laravel::Result<(StatusCode, Json<CreatedOrder>)> {
+    let session =
+        db::query!("SELECT id, branch_id, status FROM table_sessions WHERE id = {id} AND branch_id = {branch}")
+            .select_one()
+            .await?;
+    let Some(session) = session else {
+        return Err(ApiError::not_found("Không tìm thấy phiên bàn."));
+    };
+    if session.try_get::<String>("status")? != "open" {
         return Err(ApiError::abort(
-            422,
-            "invalid_line_count",
-            "Mỗi lượt gọi cần từ 1 đến 50 dòng món.",
+            409,
+            "session_closed",
+            "Phiên đã đóng, không gửi được món.",
         ));
     }
+    let branch_id: i64 = session.try_get("branch_id")?;
 
-    let lines: Vec<CartLine> = form
-        .lines
-        .iter()
-        .map(|l| CartLine {
-            item_id: l.item_id,
-            qty: l.qty,
-            option_ids: l.option_ids.clone().unwrap_or_default(),
-            seen_price: l.seen_price,
-        })
-        .collect();
-    let now_min = (laravel::now().timestamp().as_second() + VN_OFFSET_SECS).rem_euclid(86_400) / 60;
-    let quote = price_cart(branch_id, &lines, now_min).await?;
-    if !quote.is_ok() {
-        let mut input = InvalidInput::new();
-        for (i, l) in quote.lines.iter().enumerate() {
-            if let Err(e) = l {
-                input = input.with(format!("line_{i}"), line_error(e));
-            }
+    let key = form.idempotency_key.clone();
+    if let Some((batch_id, owner)) = find_by_key(&key).await? {
+        if owner != id {
+            return Err(ApiError::conflict("Khóa gửi đã được dùng, hãy thử lại."));
         }
-        return Err(laravel::Error::new(422, input));
+        return replay(batch_id).await;
     }
 
-    let batch_status = if auto_confirm { "confirmed" } else { "pending" };
-    let note = form.note.clone();
-    let created = db::transaction(async |_tx| {
-        let inserted = if auto_confirm {
-            db::query!(
-                "INSERT INTO order_batches (session_id, idempotency_key, source, status, note, confirmed_at, created_at, updated_at) \
-                 VALUES ({session_id}, {key}, 'guest', {batch_status}, {note}, NOW(), NOW(), NOW())"
-            )
-            .insert()
-            .await
-        } else {
-            db::query!(
-                "INSERT INTO order_batches (session_id, idempotency_key, source, status, note, created_at, updated_at) \
-                 VALUES ({session_id}, {key}, 'guest', {batch_status}, {note}, NOW(), NOW())"
-            )
-            .insert()
-            .await
-        };
-        if inserted.is_err() {
-            return laravel::Result::Ok(None); // trùng khóa do gửi đồng thời; tra lại bên ngoài
-        }
-        let batch_id: i64 = db::query!("SELECT id FROM order_batches WHERE idempotency_key = {key}")
-            .scalar::<i64>()
-            .await?
-            .expect("vừa insert xong");
-        for (priced, input) in quote.lines.iter().zip(&form.lines) {
-            let p = priced.as_ref().expect("đã kiểm is_ok");
-            let options: Vec<_> = p
-                .options
-                .iter()
-                .map(|(id, name, delta)| json!({"id": id, "name": name, "price_delta": delta}))
-                .collect();
-            let options = if options.is_empty() {
-                None
-            } else {
-                Some(serde_json::Value::from(options))
-            };
-            let line_note = input.note.clone();
-            db::query!(
-                "INSERT INTO order_items (batch_id, item_id, item_name_snapshot, unit_price_snapshot, qty, options_snapshot, \
-                 note, line_total, status, confirmed_at, created_at, updated_at) \
-                 VALUES ({batch_id}, {p.item_id}, {p.name}, {p.unit_price}, {p.qty}, {options}, {line_note}, {p.line_total}, \
-                 'pending', IF({auto_confirm}, NOW(), NULL), NOW(), NOW())"
-            )
-            .insert()
-            .await?;
-        }
-        laravel::Result::Ok(Some(batch_id))
-    })
-    .await?;
-
-    match created {
-        Some(id) => Ok((
-            StatusCode::CREATED,
-            Json(CreatedOrder {
-                id,
-                status: batch_status.to_owned(),
-                replayed: false,
-            }),
-        )),
-        None => match find_by_key(&key).await? {
-            Some((id, owner)) if owner == session_id => replay(id).await,
-            _ => Err(ApiError::conflict("Khóa gửi đã được dùng, hãy thử lại.")),
-        },
-    }
+    // Nhân viên thêm hộ không bị chặn bởi cờ `ordering_enabled` (dành cho khách tự gọi); vẫn áp dụng `auto_confirm`.
+    let auto_confirm: bool = db::query!("SELECT auto_confirm FROM branches WHERE id = {branch_id}")
+        .scalar::<bool>()
+        .await?
+        .unwrap_or(false);
+    let created = create_batch(id, branch_id, "staff", auto_confirm, &form).await?;
+    finish_create(id, &key, created).await
 }

@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
+import { createMemoryHistory, createRouter } from 'vue-router'
 import TableMapView from '@/views/admin/TableMapView.vue'
 import { ApiError } from '@/lib/api'
 import * as map from '@/lib/tableMap'
@@ -24,6 +25,8 @@ const t = (id: number, status: map.TableStatus): map.MapTable => ({
 })
 const areas: map.MapArea[] = [{ id: 1, name: 'T1', tables: [t(1, 'occupied'), t(2, 'empty'), t(3, 'calling'), t(4, 'empty')] }]
 
+let lastRouter: ReturnType<typeof createRouter>
+
 async function mountView() {
   setActivePinia(createPinia())
   vi.mocked(map.fetchTableMap).mockResolvedValue(areas)
@@ -31,7 +34,16 @@ async function mountView() {
     id: 1, name: 'U', email: null, phone: null, role: 'staff',
     branches: [{ id: 2, code: 'q1', name: 'Q1', station: null }],
   }
-  const w = mount(TableMapView)
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [
+      { path: '/admin/table-map', name: 'admin-table-map', component: TableMapView },
+      { path: '/admin/sessions/:id/order', name: 'admin-session-order', component: { template: '<p/>' } },
+    ],
+  })
+  await router.push({ name: 'admin-table-map' })
+  lastRouter = router
+  const w = mount(TableMapView, { global: { plugins: [router] } })
   await flushPromises()
   return w
 }
@@ -88,6 +100,19 @@ describe('gộp bàn', () => {
     await w.find('[data-testid="merge-confirm"]').trigger('click')
     await flushPromises()
     expect(w.find('[data-testid="merge-panel"]').text()).toContain('Phiên đã đóng.')
+  })
+})
+
+describe('thêm món hộ khách (S-15)', () => {
+  it('bàn có phiên có nút Thêm món mở màn thêm món của đúng phiên', async () => {
+    vi.mocked(map.fetchTableMap).mockClear()
+    const w = await mountView()
+    const btns = w.findAll('[data-testid="add-items"]')
+    expect(btns).toHaveLength(2) // 2 bàn có khách, bàn trống không có
+    await btns[0]!.trigger('click')
+    await flushPromises()
+    expect(lastRouter.currentRoute.value.name).toBe('admin-session-order')
+    expect(lastRouter.currentRoute.value.params.id).toBe('10')
   })
 })
 
