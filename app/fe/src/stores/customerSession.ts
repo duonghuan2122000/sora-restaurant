@@ -37,15 +37,33 @@ export const useCustomerSessionStore = defineStore('customerSession', () => {
       method: 'POST',
     })
     current.value = result
-    try {
-      sessionStorage.setItem(KEY, JSON.stringify(result))
-    } catch {
-      // Chế độ riêng tư có thể chặn lưu trữ; phiên vẫn dùng được trong bộ nhớ.
-    }
+    persist()
     return result
   }
 
-  return { current, scan }
+  function persist() {
+    try {
+      sessionStorage.setItem(KEY, JSON.stringify(current.value))
+    } catch {
+      // Chế độ riêng tư có thể chặn lưu trữ; phiên vẫn dùng được trong bộ nhớ.
+    }
+  }
+
+  /** RT-07: bàn đã đóng — lưu lại để tải lại trang vẫn thấy "Cảm ơn quý khách" (BR-06). */
+  function close() {
+    if (!current.value) return
+    current.value.session.status = 'closed'
+    persist()
+  }
+
+  /** RT-07: phiên chuyển sang bàn khác; token giữ nguyên. */
+  function moveTo(table: ScanResult['table']) {
+    if (!current.value) return
+    current.value.table = table
+    persist()
+  }
+
+  return { current, scan, close, moveTo }
 })
 
 /** Câu thông báo cho khách từ lỗi quét; mã lạ rơi về thông báo chung của API. */

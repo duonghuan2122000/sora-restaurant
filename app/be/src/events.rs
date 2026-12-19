@@ -91,6 +91,32 @@ impl OrderItemStatusChanged {
     }
 }
 
+/// RT-07: phiên bàn vừa đóng (nhân viên đóng hoặc tự đóng BR-11) → khách đang mở trang thấy "Cảm ơn quý khách".
+#[derive(Event, Serialize)]
+#[event(broadcast(public = "session.{session_token}", immediately))]
+pub struct TableSessionClosed {
+    #[serde(skip)]
+    pub(crate) session_token: String,
+}
+
+/// RT-07: phiên bàn vừa chuyển sang bàn khác → khách đang mở trang đổi theo bàn mới.
+#[derive(Event, Serialize)]
+#[event(broadcast(public = "session.{session_token}", immediately))]
+pub struct TableSessionMoved {
+    pub from_table_id: i64,
+    pub table_id: i64,
+    pub table_name: String,
+    #[serde(skip)]
+    pub(crate) session_token: String,
+}
+
+/// Phát sự kiện đóng bàn; lỗi phát chỉ báo cáo, không làm hỏng thao tác đã lưu.
+pub async fn notify_session_closed(session_token: String) {
+    if let Err(error) = (TableSessionClosed { session_token }).dispatch().await {
+        laravel::report(error);
+    }
+}
+
 /// RT-04: lượt gọi mới chờ xác nhận — màn nhân viên chi nhánh `branch_id` tải lại danh sách chờ.
 /// Phát ngay (không qua queue) để trễ dưới 2 giây (`docs/yeu-cau-phi-chuc-nang.md` mục 1.4).
 #[derive(Event, Serialize)]

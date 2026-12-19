@@ -33,7 +33,8 @@ if (channelToken) {
   })
 }
 onUnmounted(() => {
-  if (channelToken) echo.leaveChannel(`session.${channelToken}`)
+  // Chỉ gỡ listener của trang này: kênh còn được khung khách nghe (RT-07).
+  if (channelToken) echo.channel(`session.${channelToken}`).stopListening('.OrderItemStatusChanged')
 })
 
 async function load() {

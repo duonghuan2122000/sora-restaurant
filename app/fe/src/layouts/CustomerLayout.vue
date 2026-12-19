@@ -1,10 +1,25 @@
 <script setup lang="ts">
-import { RouterView } from 'vue-router'
+import { computed, ref } from 'vue'
+import { RouterView, useRoute } from 'vue-router'
 import { UtensilsCrossed } from 'lucide-vue-next'
 import ThemeToggle from '@/components/ThemeToggle.vue'
+import SessionChannel from '@/components/customer/SessionChannel.vue'
+import { useCustomerSessionStore } from '@/stores/customerSession'
 import { CUSTOMER_FOOTER_ID, useCustomerShell } from './useCustomerShell'
 
 const { subtitle, hasFooter } = useCustomerShell()
+
+// RT-07: nghe kênh phiên ở khung chung để mọi trang khách đều được báo đóng bàn/chuyển bàn.
+const session = useCustomerSessionStore()
+const route = useRoute()
+const movedTo = ref<string | null>(null)
+// Quét QR mới và thực đơn chi nhánh (chỉ xem) không phụ thuộc phiên cũ.
+const closed = computed(
+  () =>
+    session.current?.session.status === 'closed' &&
+    route.name !== 'customer-scan' &&
+    route.name !== 'customer-branch-menu',
+)
 </script>
 
 <template>
@@ -19,7 +34,23 @@ const { subtitle, hasFooter } = useCustomerShell()
         <ThemeToggle compact />
       </header>
       <main class="sora-customer__body">
-        <RouterView />
+        <SessionChannel
+          v-if="session.current"
+          :key="session.current.session.token"
+          :token="session.current.session.token"
+          @moved="movedTo = $event"
+        />
+        <div v-if="closed" class="sora-customer__closed" data-test="session-closed">
+          <h2>Cảm ơn quý khách!</h2>
+          <p>Bàn đã được đóng. Hẹn gặp lại quý khách. Nếu muốn gọi thêm, vui lòng quét lại mã QR tại bàn.</p>
+        </div>
+        <template v-else>
+          <p v-if="movedTo" role="status" class="sora-customer__moved" data-test="session-moved">
+            Bàn của bạn đã được chuyển sang {{ movedTo }}.
+            <button type="button" aria-label="Đóng thông báo" @click="movedTo = null">✕</button>
+          </p>
+          <RouterView />
+        </template>
       </main>
       <footer
         :id="CUSTOMER_FOOTER_ID"
@@ -91,6 +122,22 @@ const { subtitle, hasFooter } = useCustomerShell()
     overflow-y: auto;
     overflow-x: hidden;
     padding: 0 14px 14px;
+  }
+
+  &__closed {
+    padding: 48px 0;
+    text-align: center;
+  }
+
+  &__moved {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 10px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: var(--muted);
+    font-size: 14px;
   }
 
   &__footer {

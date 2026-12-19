@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { defineComponent, h } from 'vue'
+import { createPinia } from 'pinia'
 import CustomerLayout from '@/layouts/CustomerLayout.vue'
 import CustomerFooter from '@/components/customer/CustomerFooter.vue'
 import { resetCustomerShell, useCustomerSubtitle } from '@/layouts/useCustomerShell'
@@ -22,7 +23,7 @@ async function mountAt(path: string, child?: ReturnType<typeof defineComponent>)
   await router.isReady()
   const wrapper = mount(
     { template: '<RouterView />' },
-    { global: { plugins: [router] }, attachTo: document.body },
+    { global: { plugins: [createPinia(), router] }, attachTo: document.body },
   )
   await flushPromises()
   return wrapper

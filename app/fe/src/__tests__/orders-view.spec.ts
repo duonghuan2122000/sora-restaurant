@@ -11,6 +11,7 @@ const echoMocks = vi.hoisted(() => {
     listen: vi.fn<Listen>((event, cb) => {
       listeners.set(event, cb)
     }),
+    stopListening: vi.fn<(event: string) => void>(),
   }
   const echo = {
     channel: vi.fn<(name: string) => typeof channel>(() => channel),
@@ -244,7 +245,7 @@ describe('cập nhật trạng thái món realtime (RT-06)', () => {
     expect(w.find('[data-test="total"]').text()).toContain('50.000')
 
     w.unmount()
-    expect(echoMocks.echo.leaveChannel).toHaveBeenCalledWith('session.tok')
+    expect(echoMocks.channel.stopListening).toHaveBeenCalledWith('.OrderItemStatusChanged')
   })
 
   it('mất kết nối hiện "Mất kết nối", nối lại thì tự tải lại đơn (BR-12)', async () => {
