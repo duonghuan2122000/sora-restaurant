@@ -36,6 +36,55 @@ fn presign_body(content_type: &str, size: i64) -> serde_json::Value {
     serde_json::json!({"purpose": "item", "content_type": content_type, "size": size})
 }
 
+/// Ứng dụng có địa chỉ kho nội bộ (`AWS_ENDPOINT`) tách khỏi địa chỉ trình duyệt truy cập được (B-11).
+fn app_voi_dia_chi_cong_khai() -> Application {
+    app::testing::configure()
+        .with_envs([
+            ("AWS_BUCKET", "sora-media"),
+            ("AWS_DEFAULT_REGION", "garage"),
+            ("AWS_ENDPOINT", "http://garage:3900"),
+            ("AWS_PUBLIC_ENDPOINT", "http://localhost:3900"),
+            ("AWS_URL", "http://sora-media.web.garage.localhost:3902"),
+            ("AWS_USE_PATH_STYLE_ENDPOINT", "true"),
+            ("AWS_ACCESS_KEY_ID", "test-key"),
+            ("AWS_SECRET_ACCESS_KEY", "test-secret"),
+        ])
+        .create()
+}
+
+/// B-11: URL ký sẵn cho trình duyệt tải lên phải dùng `AWS_PUBLIC_ENDPOINT`, không dùng host nội bộ `garage:3900`
+/// (chữ ký gắn với host nên trình duyệt không thể tự đổi sang địa chỉ công khai).
+#[laravel::test(app = app_voi_dia_chi_cong_khai)]
+async fn presign_ky_url_bang_dia_chi_cong_khai(app: Application) -> laravel::Result<()> {
+    let login = login(&app).await?;
+    let response = app
+        .post("/uploads/presign")
+        .with_cookies_from(&login)
+        .json(presign_body("image/png", 10))
+        .await;
+    response.assert_ok();
+    let url = response.json()["upload"]["url"]
+        .as_str()
+        .unwrap_or_default()
+        .to_string();
+    assert!(
+        url.starts_with("http://localhost:3900/sora-media/uploads/item/"),
+        "{url}"
+    );
+    assert!(url.contains("X-Amz-Signature="), "{url}");
+    assert!(!url.contains("garage:3900"), "{url}");
+    Ok(())
+}
+
+/// B-11: URL hiển thị ảnh trả về sau khi xác nhận phải trỏ tới `AWS_URL` (địa chỉ đọc công khai của Garage).
+#[laravel::test(app = app_voi_dia_chi_cong_khai)]
+async fn url_hien_thi_anh_dung_dia_chi_cong_khai(app: Application) -> laravel::Result<()> {
+    let _ = app;
+    let url = storage::disk("s3_public")?.url("uploads/logo/a.png").await?;
+    assert_eq!(url, "http://sora-media.web.garage.localhost:3902/uploads/logo/a.png");
+    Ok(())
+}
+
 #[laravel::test]
 async fn chua_dang_nhap_bi_tu_choi(app: Application) {
     app.post("/uploads/presign")

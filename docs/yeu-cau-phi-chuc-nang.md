@@ -39,18 +39,20 @@ AWS_ACCESS_KEY_ID=<key Garage>
 AWS_SECRET_ACCESS_KEY=<secret Garage>
 AWS_DEFAULT_REGION=garage          # khớp s3_region trong cấu hình Garage
 AWS_BUCKET=sora-media
-AWS_ENDPOINT=https://s3.sora.internal
+AWS_ENDPOINT=https://s3.sora.internal # BE kết nối kho (địa chỉ nội bộ)
+AWS_PUBLIC_ENDPOINT=https://s3.sora.vn # địa chỉ S3 API trình duyệt truy cập được, dùng ký URL tải lên
 AWS_USE_PATH_STYLE_ENDPOINT=true
 AWS_URL=https://media.sora.vn      # domain công khai/CDN phục vụ ảnh
 ```
 
-- Ảnh món, logo, ảnh bìa: bucket cho phép đọc công khai, URL tạo bằng `storage::disk("s3")?.url(...)` (dùng `AWS_URL`). Framework không tự đổi ACL; quyền đọc do chính sách bucket trên Garage quyết định.
+- Ảnh món, logo, ảnh bìa: bucket cho phép đọc công khai; đĩa `s3_public` (`src/config/filesystems.rs`) cùng bucket với `s3` nhưng ký URL tải lên bằng `AWS_PUBLIC_ENDPOINT` (fallback `AWS_ENDPOINT` nếu trống) và tạo URL hiển thị bằng `AWS_URL` (`storage::disk("s3_public")?.url(...)`). Chữ ký SigV4 gắn với host nên URL tải lên trả cho trình duyệt phải ký bằng địa chỉ trình duyệt truy cập được; các thao tác đọc/ghi/xóa của BE vẫn dùng đĩa `s3` với `AWS_ENDPOINT` nội bộ. Framework không tự đổi ACL; quyền đọc do chính sách bucket trên Garage quyết định.
+- Trình duyệt tải ảnh thẳng lên bucket `sora-media` (`PUT` cross-origin từ origin FE) nên bucket cần CORS: `docker/garage/init.sh` đặt bằng `aws s3api put-bucket-cors` cho `AllowedOrigins = FRONTEND_URL`, method `PUT, GET, HEAD`, header `*`.
 - File nội bộ (xuất báo cáo, PDF in QR): bucket riêng tư, phát URL tạm bằng `storage::temporary_url(..., 5.minutes())`.
   - **R-08**: đĩa `private` (`src/config/filesystems.rs`) trỏ bucket `AWS_PRIVATE_BUCKET` (`sora-private`), dùng chung endpoint/khóa `AWS_*`; `GET /branches/{branch}/reports/revenue/export` ghi CSV `exports/revenue/<branch>/<uuid>.csv` và trả `{url, filename, expires_in: 300}`.
-- Tải ảnh từ trình duyệt: dùng `storage::temporary_upload_url` để trình duyệt tải thẳng lên Garage; backend kiểm tra loại file và kích thước, rồi nén về WebP ≤ 300 KB.
+- Tải ảnh từ trình duyệt: dùng `storage::temporary_upload_url` trên đĩa `s3_public` để trình duyệt tải thẳng lên Garage; backend kiểm tra loại file và kích thước, rồi nén về WebP ≤ 300 KB.
 - **API tải ảnh (N-21)**, nhóm `web` (cần session; không có tiền tố `/api`), code `app/be/src/http/handlers/uploads.rs`, test `tests/uploads.rs`:
-  - `POST /uploads/presign` `{purpose: logo|cover|item, content_type: image/jpeg|png|webp, size: 1..5242880}` → `{key: "uploads/<purpose>/<uuid>.<jpg|png|webp>", upload: {url, method, headers}, expires_in: 300, max_size}`; sai loại/cỡ/mục đích → 422 `validation_failed` kèm `errors.<trường>`.
-  - `POST /uploads/confirm` `{key}` → kiểm key đúng mẫu do server sinh (sai → 422), file tồn tại (không → 404), dung lượng thực ≤ 5 MB và byte đầu đúng JPEG/PNG/WebP khớp đuôi; sai thì **xóa file** và trả 422; đúng → `{path, url, content_type, size}` (idempotent). Chưa đăng nhập → 401. **Nén (N-22)**: sau khi qua kiểm tra, ảnh được cắt vuông phần giữa, thu nhỏ về ≤ 1200 px, nén WebP lossy ≤ 300 KB (`src/services/images.rs`, crate `image` + `webp`); lưu thành `uploads/<purpose>/<uuid>.webp`, xóa ảnh gốc nếu khác đuôi, `path/url/content_type/size` trả về là của ảnh đã nén; WebP vuông ≤ 300 KB giữ nguyên; ảnh hỏng không giải mã được → xóa file, 422. **Chỉ Owner + Manager** (A-04, `require_roles(MANAGEMENT)`): Staff/Kitchen → 403 `forbidden`.
+  - `POST /uploads/presign` `{purpose: logo|cover|item, content_type: image/jpeg|png|webp, size: 1..5242880}` → `{key: "uploads/<purpose>/<uuid>.<jpg|png|webp>", upload: {url, method, headers}, expires_in: 300, max_size}` — `upload.url` ký bằng `AWS_PUBLIC_ENDPOINT`; sai loại/cỡ/mục đích → 422 `validation_failed` kèm `errors.<trường>`.
+  - `POST /uploads/confirm` `{key}` → kiểm key đúng mẫu do server sinh (sai → 422), file tồn tại (không → 404), dung lượng thực ≤ 5 MB và byte đầu đúng JPEG/PNG/WebP khớp đuôi; sai thì **xóa file** và trả 422; đúng → `{path, url, content_type, size}` (idempotent; `url` dựng từ `AWS_URL`). Chưa đăng nhập → 401. **Nén (N-22)**: sau khi qua kiểm tra, ảnh được cắt vuông phần giữa, thu nhỏ về ≤ 1200 px, nén WebP lossy ≤ 300 KB (`src/services/images.rs`, crate `image` + `webp`); lưu thành `uploads/<purpose>/<uuid>.webp`, xóa ảnh gốc nếu khác đuôi, `path/url/content_type/size` trả về là của ảnh đã nén; WebP vuông ≤ 300 KB giữ nguyên; ảnh hỏng không giải mã được → xóa file, 422. **Chỉ Owner + Manager** (A-04, `require_roles(MANAGEMENT)`): Staff/Kitchen → 403 `forbidden`.
 
 **Đã kiểm chứng với Garage 2.6.0 (spike N-02, bằng chứng ở `.specify/specs/N-02/evidence/`, test `app/be/tests/garage_spike.rs`):**
 
