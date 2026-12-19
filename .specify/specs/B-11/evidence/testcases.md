@@ -1,7 +1,7 @@
 # Test cases B-11 — Sửa lỗi tải logo/ảnh bìa lên Garage
 
 Ngày chạy: 2026-12-19. Môi trường: Windows, Rust 1.99.1, MariaDB cục bộ (cổng 3307) qua `app/be/.env.testing` (không commit).
-Docker daemon không khả dụng (`npipe:////./pipe/kiri` không tồn tại) và không có `agent-browser` → TC-007 chưa chạy.
+TC-007 chạy lại cùng ngày trên Docker Kiri (Docker 27.5.1, Compose v5.2.0) với `docker compose up -d --build` + `migrate-seed`, trình duyệt `agent-browser` 0.45.1 (Chrome 159 headless) — dùng `.env` tạo tại chỗ từ `.env.example` (không commit).
 
 | Mã | Task | Input | Expected | Actual | Kết quả |
 |----|------|-------|----------|--------|---------|
@@ -11,7 +11,7 @@ Docker daemon không khả dụng (`npipe:////./pipe/kiri` không tồn tại) v
 | TC-004 | T006 | `cargo test --test roles` (kiểm tra quyền vẫn dùng `s3`/`s3_public` fake) | 4/4 pass | 4 passed; 0 failed | PASS |
 | TC-005 | T006 | `cargo fmt --check` và `cargo clippy --all-targets -- -D warnings` | Không lỗi, không cảnh báo | fmt OK, clippy Finished không cảnh báo | PASS |
 | TC-006 | T006 | `cargo test` toàn bộ backend | Toàn bộ pass | `uploads`, `roles` và các test khác chạy pass; riêng `tests/customer_menu.rs::menu_duoc_cache_va_xoa_khi_doi_gia` panic tại dòng 117 (`Option::unwrap()` trên `None`) — không liên quan B-11 (không sửa code sản phẩm, chạy riêng vẫn lỗi) | FAIL (không liên quan) |
-| TC-007 | T007 | Docker Compose thật + trình duyệt headless (`agent-browser`): đăng nhập Owner, `/admin/brand`, tải logo PNG, lưu, mở lại xem hiển thị | Logo tải lên Garage thành công và hiển thị lại | Không chạy được: `docker ps` lỗi kết nối daemon (`open //./pipe/kiri: The system cannot find the file specified`), `agent-browser` không có trong PATH | FAIL (bị chặn — môi trường) |
+| TC-007 | T007 | Docker Compose thật (Docker Kiri) + `agent-browser` headless: đăng nhập `owner@sora.test`, `/admin/brand`, tải logo PNG, lưu, mở lại xem hiển thị | Logo tải lên Garage thành công và hiển thị lại | `POST /uploads/presign` 200 trả URL `http://localhost:3900/sora-media/uploads/logo/<uuid>.png?...` (không chứa `garage:3900`); preflight `OPTIONS` tới `localhost:3900` 200; `PUT` 200; `POST /uploads/confirm` 200; `GET http://sora-media.web.garage.localhost:3902/uploads/logo/<uuid>.webp` 200, hai thẻ `<img>` đều `naturalWidth > 0`; bấm Lưu thành công, mở lại `/admin/brand` logo vẫn hiển thị (API `/api/brand` trả `logo_url` đúng). Ảnh chụp: `evidence/result.png` | PASS |
 
 ## Log tổng kết
 
@@ -32,4 +32,15 @@ $ cargo test --test roles
 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
 ```
 
-Không có ảnh chụp màn hình (không có thay đổi giao diện; không chạy được trình duyệt).
+TC-007 — trích network capture của `agent-browser` khi tải logo:
+
+```text
+POST http://localhost:8000/uploads/presign (Fetch) 200
+OPTIONS http://localhost:3900/sora-media/uploads/logo/<uuid>.png?... (Other) 200
+PUT http://localhost:3900/sora-media/uploads/logo/<uuid>.png?... (XHR) 200
+POST http://localhost:8000/uploads/confirm (Fetch) 200
+GET http://sora-media.web.garage.localhost:3902/uploads/logo/<uuid>.webp (Image) 200
+```
+
+Ảnh chụp màn hình: `.specify/specs/B-11/evidence/result.png` (trang `/admin/brand` sau khi lưu logo, ảnh hiển thị ở khung Logo và vùng xem trước).
+Ghi chú: ảnh bìa dùng cùng cơ chế `ImageUploader`/`purpose=cover`; chưa thao tác riêng trong phiên này.
