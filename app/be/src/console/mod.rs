@@ -26,7 +26,7 @@ pub async fn reopen_sold_out() -> laravel::Result<()> {
 /// trong nhật ký (tối đa một lần mỗi 6 giờ cho mỗi phiên), không tự đóng.
 pub async fn stale_sessions() -> laravel::Result<()> {
     let rows = db::query!(
-        "SELECT s.id, s.branch_id, \
+        "SELECT s.id, s.branch_id, s.token, \
            EXISTS(SELECT 1 FROM order_items i JOIN order_batches b ON b.id = i.batch_id \
                   WHERE b.session_id = s.id AND i.status <> 'cancelled') AS has_items \
          FROM table_sessions s WHERE s.status = 'open' \
@@ -52,6 +52,7 @@ pub async fn stale_sessions() -> laravel::Result<()> {
                     .after(json!({"status": "closed", "reason": "idle_6h"})),
             )
             .await?;
+            crate::events::notify_session_closed(r.try_get("token")?).await;
         } else {
             let warned = db::query!(
                 "SELECT COUNT(*) FROM audit_logs WHERE action = 'session.stale_warning' AND entity = 'table_session' \

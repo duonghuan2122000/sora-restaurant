@@ -76,6 +76,11 @@ pub struct BatchView {
 #[derive(Serialize)]
 pub struct SessionView {
     status: String,
+    /// Bàn hiện tại của phiên (RT-07: trang khách đồng bộ lại sau khi mất kết nối).
+    table_id: i64,
+    table_name: String,
+    /// Các bàn đã gộp vào phiên (khách ngồi ở đó không bị coi là "đã chuyển bàn").
+    merged_table_ids: Vec<i64>,
 }
 
 #[derive(Serialize)]
@@ -88,9 +93,12 @@ pub struct OrdersResponse {
 
 /// GET /customer/sessions/{token}/orders
 pub async fn list(Params(token): Params<String>) -> laravel::Result<Json<OrdersResponse>> {
-    let session = db::query!("SELECT id, status FROM table_sessions WHERE token = {token}")
-        .select_one()
-        .await?;
+    let session = db::query!(
+        "SELECT s.id, s.status, s.table_id, t.name AS table_name FROM table_sessions s \
+         JOIN tables t ON t.id = s.table_id WHERE s.token = {token}"
+    )
+    .select_one()
+    .await?;
     let Some(session) = session else {
         return Err(ApiError::abort(
             404,
@@ -100,6 +108,12 @@ pub async fn list(Params(token): Params<String>) -> laravel::Result<Json<OrdersR
     };
     let session_id: i64 = session.try_get("id")?;
     let session_status: String = session.try_get("status")?;
+    let merged_table_ids = db::query!("SELECT table_id FROM session_tables WHERE session_id = {session_id}")
+        .select()
+        .await?
+        .iter()
+        .map(|r| r.try_get("table_id"))
+        .collect::<Result<Vec<i64>, _>>()?;
 
     let mut batches = Vec::new();
     for row in db::query!(
@@ -156,7 +170,12 @@ pub async fn list(Params(token): Params<String>) -> laravel::Result<Json<OrdersR
     }
 
     Ok(Json(OrdersResponse {
-        session: SessionView { status: session_status },
+        session: SessionView {
+            status: session_status,
+            table_id: session.try_get("table_id")?,
+            table_name: session.try_get("table_name")?,
+            merged_table_ids,
+        },
         batches,
         total,
     }))

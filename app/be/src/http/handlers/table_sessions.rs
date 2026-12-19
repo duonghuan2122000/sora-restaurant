@@ -7,6 +7,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::json;
 
 use crate::audit::{self, AuditEntry};
+use crate::events::{TableSessionMoved, notify_session_closed};
 use crate::http::error::ApiError;
 use crate::http::middleware::branches::BranchParam;
 use crate::models::User;
@@ -65,9 +66,9 @@ pub async fn close(
     Params(SessionParam { id }): Params<SessionParam>,
     Query(q): Query<CloseQuery>,
 ) -> laravel::Result<Json<SessionRow>> {
-    db::transaction(async |_tx| {
+    let token = db::transaction(async |_tx| {
         // Khóa phiên để hai người đóng cùng lúc chỉ một người thắng.
-        let Some(s) = db::query!("SELECT status FROM table_sessions WHERE id = {id} AND branch_id = {branch} FOR UPDATE")
+        let Some(s) = db::query!("SELECT status, token FROM table_sessions WHERE id = {id} AND branch_id = {branch} FOR UPDATE")
             .select_one()
             .await?
         else {
@@ -117,9 +118,12 @@ pub async fn close(
                 .after(json!({"status": "closed", "forced_items": unfinished})),
         )
         .await?;
-        laravel::Result::Ok(())
+        let token: String = s.try_get("token")?;
+        laravel::Result::Ok(token)
     })
     .await?;
+    // RT-07: chỉ phát sau khi đã commit.
+    notify_session_closed(token).await;
 
     let r = db::query!(
         "SELECT s.id, s.status, t.name AS table_name, s.items_total, \
@@ -212,9 +216,9 @@ pub async fn move_table(
         .get("table_id")
         .and_then(|v| v.as_i64())
         .ok_or_else(|| invalid("Bàn đích là bắt buộc."))?;
-    db::transaction(async |_tx| {
+    let (token, from) = db::transaction(async |_tx| {
         let Some(s) = db::query!(
-            "SELECT table_id, status FROM table_sessions WHERE id = {id} AND branch_id = {branch} FOR UPDATE"
+            "SELECT table_id, status, token FROM table_sessions WHERE id = {id} AND branch_id = {branch} FOR UPDATE"
         )
         .select_one()
         .await?
@@ -258,7 +262,7 @@ pub async fn move_table(
                 .after(json!({"table_id": target})),
         )
         .await?;
-        laravel::Result::Ok(())
+        laravel::Result::Ok((s.try_get::<String>("token")?, from))
     })
     .await?;
 
@@ -269,7 +273,20 @@ pub async fn move_table(
     )
     .select_one()
     .await?;
-    Ok(Json(row(&r.expect("vừa cập nhật"))?))
+    let session = row(&r.expect("vừa cập nhật"))?;
+    // RT-07: khách đang mở trang ở bàn cũ được báo và chuyển theo.
+    if let Err(error) = (TableSessionMoved {
+        from_table_id: from,
+        table_id: target,
+        table_name: session.table_name.clone(),
+        session_token: token,
+    })
+    .dispatch()
+    .await
+    {
+        laravel::report(error);
+    }
+    Ok(Json(session))
 }
 
 /// POST /branches/{branch}/sessions/{id}/merge — gộp phiên nguồn vào phiên `{id}` (S-18). Body `{"source_session_id": N}`.

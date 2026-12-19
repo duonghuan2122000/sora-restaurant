@@ -69,7 +69,7 @@ export interface OrderBatch {
   items: OrderItem[]
 }
 export interface SessionOrders {
-  session: { status: string }
+  session: { status: string; table_id?: number; table_name?: string; merged_table_ids?: number[] }
   batches: OrderBatch[]
   total: number
 }
@@ -110,6 +110,13 @@ export function applyItemStatus(data: SessionOrders, e: ItemStatusEvent): boolea
   item.status = e.status
   item.cancel_reason = e.cancel_reason
   return true
+}
+
+/** RT-07: payload sự kiện `TableSessionMoved` trên kênh `session.{token}` (`TableSessionClosed` không có payload). */
+export interface SessionMovedEvent {
+  from_table_id: number
+  table_id: number
+  table_name: string
 }
 
 const ITEM_STATUS: Record<string, string> = {
