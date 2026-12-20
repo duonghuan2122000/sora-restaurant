@@ -8,6 +8,7 @@ import * as menuLib from '@/lib/customerMenu'
 import * as ordersLib from '@/lib/tableOrders'
 import { useAuthStore } from '@/stores/auth'
 import { useCartStore } from '@/stores/cart'
+import { fakeCustomerMenu } from './fixtures/menu'
 
 vi.mock('@/lib/customerMenu', async (orig) => {
   const actual = await orig<typeof import('@/lib/customerMenu')>()
@@ -21,7 +22,7 @@ const sel = { itemId: 101, variantId: null, toppingIds: [], note: '' }
 
 const branchMenu: menuLib.BranchMenu = {
   branch: { id: 2, code: 'q1', name: 'Q1' },
-  categories: menuLib.fakeCustomerMenu.categories,
+  categories: fakeCustomerMenu.categories,
 }
 
 async function mountView(withBranch = true) {

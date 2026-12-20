@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
 import MenuItemList from '@/components/customer/MenuItemList.vue'
-import { fakeCustomerMenu } from '@/lib/customerMenu'
+import { fakeCustomerMenu } from './fixtures/menu'
 
 describe('MenuItemCard / MenuItemList (F-07)', () => {
   const items = fakeCustomerMenu.categories.flatMap((c) => c.items)

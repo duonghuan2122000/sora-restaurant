@@ -17,12 +17,42 @@ export interface MenuItem {
   image_url?: string | null
   /** Nhãn hiển thị: Món mới, Bán chạy, Cay, Chay. */
   labels?: string[]
-  /** Biến thể (size): chọn đúng 1, bắt buộc. `price` là giá của biến thể. */
-  variants?: { id: number; name: string; price: number; sold_out?: boolean }[]
-  /** Topping/thêm: chọn từ `topping_min` đến `topping_max` (mặc định 0 và số topping). */
-  toppings?: { id: number; name: string; price_delta: number; sold_out?: boolean }[]
-  topping_min?: number
-  topping_max?: number
+  /** Nhóm tùy chọn (C-11); mỗi nhóm chọn từ `min_select` đến `max_select`. */
+  option_groups?: OptionGroup[]
+  /** Khung giờ bán `HH:MM` giờ VN; `null` = cả ngày. */
+  window?: [string, string] | null
+}
+
+export interface OptionGroup {
+  id: number
+  name: string
+  min_select: number
+  max_select: number
+  options: { id: number; name: string; price_delta: number; sold_out?: boolean }[]
+}
+
+const VN_TIME = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Asia/Ho_Chi_Minh',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+})
+
+/** BR-08: menu được cache ở server nên khách tự so khung giờ; cùng quy tắc `in_window` của BE (qua nửa đêm). */
+export function withWindows<T extends CustomerMenu>(menu: T, now = new Date()): T {
+  const t = VN_TIME.format(now)
+  return {
+    ...menu,
+    categories: menu.categories.map((c) => ({
+      ...c,
+      items: c.items.map((i) => {
+        if (!i.window) return i
+        const [from, to] = i.window
+        const open = from <= to ? t >= from && t < to : t >= from || t < to
+        return { ...i, available_now: open, sale_from: from }
+      }),
+    })),
+  }
 }
 
 /** Món gọi được = còn hàng, trong khung giờ bán, và chi nhánh đang mở (BR-07, BR-08). */
@@ -44,8 +74,13 @@ export interface BranchMenu extends CustomerMenu {
   branch: { id: number; code: string; name: string }
 }
 
-export function fetchBranchMenu(code: string): Promise<BranchMenu> {
-  return api<BranchMenu>(`/customer/branches/${encodeURIComponent(code)}/menu`)
+export async function fetchBranchMenu(code: string): Promise<BranchMenu> {
+  return withWindows(await api<BranchMenu>(`/customer/branches/${encodeURIComponent(code)}/menu`))
+}
+
+/** E-11: menu của phiên bàn (chi nhánh suy ra từ token). Chưa áp khung giờ — nơi dùng gọi `withWindows`. */
+export function fetchSessionMenu(token: string): Promise<CustomerMenu> {
+  return api<CustomerMenu>(`/customer/sessions/${encodeURIComponent(token)}/menu`)
 }
 
 /** Dữ liệu đầu trang menu khách (F-05): thương hiệu, chi nhánh, bàn, giờ mở cửa, thông báo. */
@@ -70,70 +105,4 @@ export const fakeMenuHeader: MenuHeader = {
   open: true,
   next_open_text: null,
   notice: 'Wi-Fi: sora-guest / mật khẩu 12345678',
-}
-
-/** Dữ liệu giả dùng chung cho các màn hình menu khách trong lúc chưa nối API thật (F-05…F-12). */
-export const fakeCustomerMenu: CustomerMenu = {
-  categories: [
-    {
-      id: 1,
-      name: 'Khai vị',
-      items: [
-        {
-          id: 101,
-          category_id: 1,
-          name: 'Gỏi cuốn tôm thịt',
-          price: 45000,
-          compare_price: null,
-          station: 'quay',
-          sold_out: false,
-          description: 'Tôm, thịt, rau sống cuốn bánh tráng, chấm tương.',
-          labels: ['Bán chạy'],
-        },
-        {
-          id: 102,
-          category_id: 1,
-          name: 'Chả giò',
-          price: 55000,
-          compare_price: 65000,
-          station: 'bep',
-          sold_out: true,
-        },
-      ],
-    },
-    {
-      id: 2,
-      name: 'Món chính',
-      items: [
-        {
-          id: 201,
-          category_id: 2,
-          name: 'Bún bò Huế',
-          price: 59000,
-          compare_price: null,
-          station: 'bep',
-          sold_out: false,
-          labels: ['Cay', 'Món mới'],
-          variants: [
-            { id: 1, name: 'Nhỏ', price: 59000 },
-            { id: 2, name: 'Lớn', price: 69000 },
-          ],
-          toppings: [
-            { id: 11, name: 'Thêm giò', price_delta: 10000 },
-            { id: 12, name: 'Thêm chả', price_delta: 8000 },
-          ],
-          topping_max: 2,
-        },
-        {
-          id: 202,
-          category_id: 2,
-          name: 'Cơm sườn nướng',
-          price: 65000,
-          compare_price: 75000,
-          station: 'bep',
-          sold_out: false,
-        },
-      ],
-    },
-  ],
 }

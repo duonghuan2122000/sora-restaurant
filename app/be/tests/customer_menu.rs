@@ -148,3 +148,41 @@ async fn menu_duoc_cache_va_xoa_khi_doi_gia(app: Application) -> laravel::Result
     app.get("/api/customer/sessions/nope/menu").await.assert_status(404);
     Ok(())
 }
+
+#[laravel::test]
+async fn menu_co_nhom_tuy_chon_va_het_theo_chi_nhanh(app: Application) -> laravel::Result<()> {
+    let b = branch("tc").await;
+    let it = item("Trà sữa").await;
+    session(b, "tok-tc").await;
+    db::query!("INSERT INTO option_groups (name, min_select, max_select, created_at, updated_at) VALUES ('Size', 1, 1, NOW(), NOW())")
+        .insert()
+        .await?;
+    let g = db::query!("SELECT MAX(id) FROM option_groups")
+        .scalar::<i64>()
+        .await?
+        .unwrap();
+    db::query!(
+        "INSERT INTO item_option_groups (item_id, group_id, created_at, updated_at) VALUES ({it}, {g}, NOW(), NOW())"
+    )
+    .insert()
+    .await?;
+    db::query!("INSERT INTO options (group_id, name, price_delta, sold_out, created_at, updated_at) VALUES ({g}, 'Lớn', 5000, 0, NOW(), NOW())")
+        .insert()
+        .await?;
+    let opt = db::query!("SELECT MAX(id) FROM options")
+        .scalar::<i64>()
+        .await?
+        .unwrap();
+    db::query!("INSERT INTO branch_option_overrides (branch_id, option_id, sold_out, created_at, updated_at) VALUES ({b}, {opt}, 1, NOW(), NOW())")
+        .insert()
+        .await?;
+
+    app.get("/api/customer/sessions/tok-tc/menu")
+        .await
+        .assert_ok()
+        .assert_json_path("categories.0.items.0.option_groups.0.min_select", 1)
+        .assert_json_path("categories.0.items.0.option_groups.0.options.0.price_delta", 5000)
+        .assert_json_path("categories.0.items.0.option_groups.0.options.0.sold_out", true);
+
+    Ok(())
+}

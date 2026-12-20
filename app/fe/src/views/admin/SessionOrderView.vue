@@ -10,6 +10,7 @@ import { ApiError } from '@/lib/api'
 import { lineTotal, type LineSelection } from '@/lib/cartLine'
 import { fetchBranchMenu, type BranchMenu, type MenuItem } from '@/lib/customerMenu'
 import { formatVnd } from '@/lib/format'
+import { unitPrice } from '@/lib/itemDetail'
 import { parseLineIssues, type LineIssue } from '@/lib/orders'
 import { matchesQuery } from '@/lib/searchText'
 import { submitStaffOrder } from '@/lib/tableOrders'
@@ -79,7 +80,8 @@ const blocked = computed(() => Object.values(issues.value).some((i) => i.kind ==
 const rows = computed(() =>
   cart.lines.map((l) => {
     const item = items.value.get(l.itemId)
-    const price = seen.value[l.key] ?? item?.price ?? 0
+    const base = seen.value[l.key] ?? item?.price ?? 0
+    const price = item ? base + unitPrice(item, l.toppingIds) - item.price : base
     return { line: l, name: item?.name ?? 'Món không còn trong menu', price, total: lineTotal(price, [], l.qty) }
   }),
 )

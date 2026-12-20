@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
 import MenuItemList from '@/components/customer/MenuItemList.vue'
-import { isOrderable, fakeCustomerMenu, type MenuItem } from '@/lib/customerMenu'
+import { isOrderable, type MenuItem } from '@/lib/customerMenu'
+import { fakeCustomerMenu } from './fixtures/menu'
 
 const base = fakeCustomerMenu.categories[0]!.items[0]!
 const breakfast: MenuItem = { ...base, id: 900, name: 'Phở sáng', available_now: false, sale_from: '6:00' }

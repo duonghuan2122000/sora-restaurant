@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { fakeCustomerMenu } from '@/lib/customerMenu'
+import { fakeCustomerMenu } from './fixtures/menu'
 
 describe('fakeCustomerMenu', () => {
   it('có ít nhất 2 danh mục, mỗi danh mục có ít nhất 1 món', () => {
