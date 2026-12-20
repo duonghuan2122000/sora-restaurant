@@ -4,6 +4,16 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import { ApiError } from '@/lib/api'
 import { fetchBranchMenu, type BranchMenu } from '@/lib/customerMenu'
 import { hourMap, validateItemHours } from '@/lib/branchMenu'
+// RT-08: màn này nghe kênh menu; test không mở kết nối thật.
+vi.mock('@/lib/echo', () => ({
+  createEcho: () => ({
+    channel: () => ({ listen: () => {} }),
+    leaveChannel: () => {},
+    disconnect: () => {},
+    connector: { pusher: { connection: { state: 'connected', bind: () => {} } } },
+  }),
+}))
+
 import BranchMenuView from '@/views/customer/BranchMenuView.vue'
 
 const apiMock = vi.hoisted(() => vi.fn<(...a: unknown[]) => Promise<unknown>>())

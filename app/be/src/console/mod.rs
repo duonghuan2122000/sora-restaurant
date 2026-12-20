@@ -1,5 +1,6 @@
 //! Lịch chạy nền (E-12).
 use crate::audit::{self, AuditEntry};
+use crate::services::menu_cache;
 use laravel::db;
 use laravel::schedule::{self, Schedule};
 use serde_json::json;
@@ -13,12 +14,18 @@ fn schedule(schedule: &mut Schedule) {
 
 /// Mở bán lại mọi món Tạm hết đã bật cờ "tự mở bán lại vào đầu ngày mai".
 pub async fn reopen_sold_out() -> laravel::Result<()> {
+    let branches = db::query!("SELECT DISTINCT branch_id FROM branch_item_overrides WHERE reopen_next_day = 1")
+        .select()
+        .await?;
     db::query!(
         "UPDATE branch_item_overrides SET sold_out = 0, reopen_next_day = 0, updated_at = CURRENT_TIMESTAMP \
          WHERE reopen_next_day = 1"
     )
     .update()
     .await?;
+    for row in branches {
+        menu_cache::bump(Some(row.try_get("branch_id")?)).await?;
+    }
     Ok(())
 }
 

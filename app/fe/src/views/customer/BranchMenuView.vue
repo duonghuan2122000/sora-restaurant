@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { ApiError } from '@/lib/api'
 import { Button } from '@/components/ui/button'
@@ -14,6 +14,8 @@ import {
 } from '@/lib/customerMenu'
 import { matchesQuery } from '@/lib/searchText'
 import { useCustomerSubtitle } from '@/layouts/useCustomerShell'
+import { useEcho } from '@/composables/useEcho'
+import { useResyncOnReconnect } from '@/composables/useResyncOnReconnect'
 
 const route = useRoute()
 const code = computed(() => String(route.params.branchCode ?? ''))
@@ -71,7 +73,36 @@ async function load() {
   }
 }
 
-onMounted(load)
+// RT-08 (BR-01): nghe kênh công khai `branch.{id}.menu`, hết món/đổi giá thì cập nhật ngay.
+const { echo } = useEcho()
+let channel = ''
+let latest = 0
+
+/** Tải lại ngầm: giữ nguyên ô tìm và vị trí cuộn; lỗi mạng thì giữ menu cũ. */
+async function refresh() {
+  const seq = ++latest
+  try {
+    const next = await fetchBranchMenu(code.value)
+    if (seq === latest) menu.value = next
+  } catch (e) {
+    // Chi nhánh tạm đóng / mã hết hiệu lực: tải lại để hiện đúng thông báo.
+    if (seq === latest && e instanceof ApiError && e.code in errorMessages) await load()
+  }
+}
+
+onMounted(async () => {
+  await load()
+  if (!menu.value) return
+  channel = `branch.${menu.value.branch.id}.menu`
+  echo.channel(channel).listen('.MenuChanged', refresh)
+})
+onUnmounted(() => {
+  latest++
+  if (channel) echo.leaveChannel(channel)
+})
+useResyncOnReconnect(() => {
+  if (channel) void refresh()
+})
 </script>
 
 <template>

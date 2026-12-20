@@ -1,5 +1,5 @@
 //! Menu khách cache theo chi nhánh (E-11). Khóa chứa số phiên bản chung `menu:version`;
-//! đổi menu chung hoặc ghi đè → `bump()` → mọi khóa cũ bị bỏ (hết hạn dần sau TTL).
+//! đổi menu chung hoặc ghi đè → `bump(..)` → mọi khóa cũ bị bỏ (hết hạn dần sau TTL).
 //! shortcut: bump xóa cache mọi chi nhánh (kể cả khi chỉ đổi ghi đè một chi nhánh), tách theo chi nhánh khi tải menu lớn.
 use laravel::cache;
 use laravel::db;
@@ -7,6 +7,7 @@ use laravel::prelude::*;
 use serde::{Deserialize, Serialize};
 
 use super::effective_menu::{self, EffectiveItem};
+use crate::events::MenuChanged;
 
 const VERSION_KEY: &str = "menu:version";
 
@@ -22,9 +23,25 @@ pub struct CustomerMenu {
     pub categories: Vec<MenuCategory>,
 }
 
-/// Xóa cache menu khách của mọi chi nhánh.
-pub async fn bump() -> laravel::Result<()> {
+/// Xóa cache menu khách rồi báo kênh `branch.{id}.menu` (RT-08).
+/// `branch_id = None`: đổi menu chung → báo mọi chi nhánh đang hoạt động.
+/// Lỗi phát (vd. Reverb tạm lỗi) chỉ báo cáo, không làm hỏng thao tác đã lưu.
+pub async fn bump(branch_id: Option<i64>) -> laravel::Result<()> {
     cache::increment_or_add(VERSION_KEY, 1, 365.days()).await?;
+    let ids = match branch_id {
+        Some(id) => vec![id],
+        None => db::query!("SELECT id FROM branches WHERE status = 'active'")
+            .select()
+            .await?
+            .iter()
+            .map(|r| r.try_get::<i64>("id"))
+            .collect::<Result<_, _>>()?,
+    };
+    for branch_id in ids {
+        if let Err(error) = (MenuChanged { branch_id }).dispatch().await {
+            laravel::report(error);
+        }
+    }
     Ok(())
 }
 
