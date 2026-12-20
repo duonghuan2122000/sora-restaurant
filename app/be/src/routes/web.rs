@@ -154,6 +154,8 @@ pub fn routes(route: &mut Router) {
             route.get("/branches/{branch}/reports/top-items", reports::top_items);
             // Báo cáo hủy món (R-06).
             route.get("/branches/{branch}/reports/cancellations", reports::cancellations);
+            // Thời gian phục vụ trung bình (R-07).
+            route.get("/branches/{branch}/reports/service-times", reports::service_times);
         });
 
     // Khu vực của chi nhánh (D-01): Owner + Manager, Manager chỉ chi nhánh được giao.

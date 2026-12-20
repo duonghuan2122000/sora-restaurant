@@ -301,7 +301,7 @@ Tiền lưu bằng số nguyên VNĐ (không dùng số thực). Giá hiệu l�
 - Xem theo từng chi nhánh hoặc tổng hợp toàn chuỗi; so sánh các chi nhánh cạnh nhau (Owner). Manager chỉ thấy chi nhánh mình.
 - Top món bán chạy / bán ế theo số lượng và giá trị; theo danh mục, khung giờ, chi nhánh.
 - Báo cáo hủy món: ai, chi nhánh nào, khi nào, lý do, giá trị. Xem theo từng chi nhánh, lọc theo ngày hủy (giờ VN), gồm món hủy của mọi phiên kể cả đang mở; món bị hủy do đóng bàn ghi người đóng và lý do "Đóng bàn" (`GET /branches/{branch}/reports/cancellations`, Owner/Manager).
-- Thời gian phục vụ trung bình: từ lúc gọi → xác nhận → sẵn sàng → phục vụ, theo chi nhánh.
+- Thời gian phục vụ trung bình: từ lúc gọi → xác nhận → sẵn sàng → phục vụ, theo chi nhánh. Tính theo dòng món đã phục vụ (không nhân số lượng) của mọi phiên kể cả đang mở, lọc theo ngày phục vụ (giờ VN); dòng thiếu mốc nào thì không tính vào chặng đó (`GET /branches/{branch}/reports/service-times`, Owner/Manager).
 - Xuất Excel/CSV.
 
 Yêu cầu phi chức năng (hiệu năng, bảo mật, dữ liệu) và công nghệ sử dụng nằm ở file riêng [yeu-cau-phi-chuc-nang.md](yeu-cau-phi-chuc-nang.md). Công nghệ đã chốt: backend Laravel for Rust 0.1.6 (API), MySQL, frontend create-vue + shadcn-vue tách riêng gọi API, lưu file trên Garage (S3), thời gian thực qua Broadcasting + Reverb.
