@@ -117,6 +117,14 @@ pub async fn notify_session_closed(session_token: String) {
     }
 }
 
+/// RT-08: menu chi nhánh vừa đổi (hết món, đổi giá...) → khách đang xem tải lại menu (BR-01).
+/// Không kèm dữ liệu món: menu hiệu lực luôn lấy từ API.
+#[derive(Event, Serialize)]
+#[event(broadcast(public = "branch.{branch_id}.menu", immediately))]
+pub struct MenuChanged {
+    pub branch_id: i64,
+}
+
 /// RT-04: lượt gọi mới chờ xác nhận — màn nhân viên chi nhánh `branch_id` tải lại danh sách chờ.
 /// Phát ngay (không qua queue) để trễ dưới 2 giây (`docs/yeu-cau-phi-chuc-nang.md` mục 1.4).
 #[derive(Event, Serialize)]
