@@ -86,3 +86,7 @@ Trễ dưới 2 giây từ lúc khách gửi đơn tới lúc nhân viên thấy
 - **RT-07** (PR #235, BE+FE): `TableSessionClosed` (đóng bàn, tự đóng BR-11) và `TableSessionMoved` phát sau commit trên `session.{token}`; `SessionChannel.vue` ở `CustomerLayout` cho mọi trang khách. Trang con dùng chung kênh chỉ `stopListening`, không `leaveChannel`. `GET /customer/sessions/{token}/orders` thêm `session.table_id|table_name|merged_table_ids`. Chưa có sự kiện gộp bàn/mở lại phiên; khách ở bàn đã gộp không đổi theo bàn chính.
 
 Liên quan: [[luong-khach-goi-mon]].
+
+## Menu (RT-08)
+
+- **RT-08** (PR #239 + #242, BE+FE): `MenuChanged` trên `branch.{id}.menu`; menu chi nhánh, menu tại bàn, giỏ, xác nhận cập nhật ngay (BR-01). Menu trả `option_groups`; server chặn tùy chọn hết tại chi nhánh. Đầu trang menu (giờ mở cửa, thông báo) còn dữ liệu giả.

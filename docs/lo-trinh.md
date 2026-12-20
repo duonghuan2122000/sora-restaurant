@@ -284,7 +284,7 @@ Có thể bắt đầu sau N-05; mỗi hạng mục chỉ thêm một nhóm sự
 | ✅ RT-05 | Sự kiện đã xác nhận / hủy món → KDS | BE+FE | 2 | RT-01, RT-03, K-02 | |
 | ✅ RT-06 | Kênh `session.{token}`: trạng thái món | BE+FE | 2 | RT-03, H-07 | |
 | ✅ RT-07 | Kênh `session.{token}`: đóng bàn, chuyển bàn | BE+FE | 2 | RT-06, S-09, S-17 | |
-| RT-08 | Kênh `branch.{id}.menu`: hết món, đổi giá | BE+FE | 3 | RT-03, E-11, F-07 | Menu khách cập nhật ngay (BR-01) |
+| ✅ RT-08 | Kênh `branch.{id}.menu`: hết món, đổi giá | BE+FE | 3 | RT-03, E-11, F-07 | Menu khách cập nhật ngay (BR-01) |
 | RT-09 | Âm thanh khi có lượt gọi mới / thẻ KDS mới | FE | 2 | RT-04, RT-05 | Nút bật âm thanh (trình duyệt chặn tự phát) |
 | RT-10 | Nhắc lượt gọi chờ quá 3 phút | FE | 2 | RT-09 | Tô đỏ, nhắc lại âm thanh |
 | RT-11 | Sự kiện gọi nhân viên + món sẵn sàng | BE+FE | 2 | RT-04, G-03, S-11 | |
@@ -305,7 +305,7 @@ Có thể bắt đầu sau N-05; mỗi hạng mục chỉ thêm một nhóm sự
 | ✅ R-04 | API top món bán chạy / bán ế (danh mục, khung giờ) | BE | 2 | R-00 | |
 | ✅ R-05 | Màn top món | FE | 2 | R-04 (hđ) | |
 | ✅ R-06 | Báo cáo hủy món: API + màn | BE+FE | 3 | R-00, S-05 | Ai, chi nhánh, lúc nào, lý do, giá trị |
-| R-07 | Thời gian phục vụ trung bình: API + màn | BE+FE | 3 | R-00, S-10 | Gọi → xác nhận → sẵn sàng → phục vụ |
+| ✅ R-07 | Thời gian phục vụ trung bình: API + màn | BE+FE | 3 | R-00, S-10 | Gọi → xác nhận → sẵn sàng → phục vụ |
 | ✅ R-08 | Xuất CSV | BE | 3 | R-01, N-02 | Bucket riêng tư, tải bằng URL tạm |
 | R-09 | Tổng hợp toàn chuỗi (Owner) | BE+FE | 2 | R-02 | |
 | R-10 | So sánh chi nhánh cạnh nhau (Owner) | BE+FE | 3 | R-09 | |
@@ -328,7 +328,7 @@ Có thể bắt đầu sau N-05; mỗi hạng mục chỉ thêm một nhóm sự
 | ✅ P-01 | Migration `item_approvals`, cột `approval_status` | BE | 2 | C-03 | |
 | ✅ P-02 | API Manager tạo/sửa món riêng ở trạng thái Nháp, gửi duyệt | BE | 3 | P-01, A-05 | Món riêng không hiện ở chi nhánh khác |
 | P-03 | Màn món riêng của chi nhánh (Manager) | FE | 3 | P-02 (hđ), C-07 | Hiện trạng thái và lý do từ chối |
-| P-04 | API Owner duyệt / từ chối (bắt buộc lý do) | BE | 2 | P-02, N-10 | Ghi nhật ký |
+| ✅ P-04 | API Owner duyệt / từ chối (bắt buộc lý do) | BE | 2 | P-02, N-10 | Ghi nhật ký |
 | P-05 | Màn hàng chờ duyệt (Owner) | FE | 3 | P-04 (hđ) | |
 | P-06 | Menu khách chỉ lấy món riêng Đã duyệt | BE | 2 | P-04, E-10 | |
 | P-07 | Sửa món đã duyệt → lưu bản đề xuất, khách vẫn thấy bản cũ | BE | 3 | P-06 | Tên/giá/ảnh/mô tả phải duyệt lại; báo hết món thì không |
@@ -546,7 +546,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [x] `RT-05` — Sự kiện đã xác nhận / hủy món → KDS
 - [x] `RT-06` — Kênh `session.{token}`: trạng thái món
 - [x] `RT-07` — Kênh `session.{token}`: đóng bàn, chuyển bàn
-- [ ] `RT-08` — Kênh `branch.{id}.menu`: hết món, đổi giá
+- [x] `RT-08` — Kênh `branch.{id}.menu`: hết món, đổi giá
 - [ ] `RT-09` — Âm thanh khi có lượt gọi mới / thẻ KDS mới
 - [ ] `RT-10` — Nhắc lượt gọi chờ quá 3 phút
 - [ ] `RT-11` — Sự kiện gọi nhân viên + món sẵn sàng
@@ -561,7 +561,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [x] `R-04` — API top món bán chạy / bán ế (danh mục, khung giờ)
 - [x] `R-05` — Màn top món
 - [x] `R-06` — Báo cáo hủy món: API + màn
-- [ ] `R-07` — Thời gian phục vụ trung bình: API + màn
+- [x] `R-07` — Thời gian phục vụ trung bình: API + màn
 - [x] `R-08` — Xuất CSV
 - [ ] `R-09` — Tổng hợp toàn chuỗi (Owner)
 - [ ] `R-10` — So sánh chi nhánh cạnh nhau (Owner)
@@ -580,7 +580,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [x] `P-01` — Migration `item_approvals`, cột `approval_status`
 - [x] `P-02` — API Manager tạo/sửa món riêng ở trạng thái Nháp, gửi duyệt
 - [ ] `P-03` — Màn món riêng của chi nhánh (Manager)
-- [ ] `P-04` — API Owner duyệt / từ chối (bắt buộc lý do)
+- [x] `P-04` — API Owner duyệt / từ chối (bắt buộc lý do)
 - [ ] `P-05` — Màn hàng chờ duyệt (Owner)
 - [ ] `P-06` — Menu khách chỉ lấy món riêng Đã duyệt
 - [ ] `P-07` — Sửa món đã duyệt → lưu bản đề xuất, khách vẫn thấy bản cũ

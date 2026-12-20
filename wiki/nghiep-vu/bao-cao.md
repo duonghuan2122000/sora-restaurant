@@ -33,3 +33,7 @@ MVP chỉ cần R-00…R-03 (doanh thu theo ngày/tuần/tháng của 1 chi nhá
 ## Báo cáo hủy món (2026-12-19)
 
 - **R-06** (PR #233, BE+FE): `GET /branches/{branch}/reports/cancellations?from&to&page` (Owner/Manager), màn `/admin/reports/cancellations` (ai, chi nhánh, lúc nào, lý do, giá trị; 50 dòng/trang). Đóng bàn cưỡng bức ghi người hủy, `cancelled_at`, lý do "Đóng bàn". Toàn chuỗi để R-09; chưa lọc theo người/lý do, chưa xuất CSV.
+
+## Thời gian phục vụ
+
+- **R-07** (PR #237, BE+FE): `GET /branches/{branch}/reports/service-times?from&to` (Owner/Manager), màn `/admin/reports/service-times`. Tính theo dòng món `served` (mọi phiên, không nhân số lượng), lọc ngày phục vụ giờ VN (mặc định 7 ngày, tối đa 92); dòng thiếu mốc không tính vào chặng đó; đơn tự xác nhận có chặng xác nhận = 0. Chưa chia theo ngày/trạm, chưa xuất CSV.
