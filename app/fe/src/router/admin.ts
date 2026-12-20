@@ -120,6 +120,12 @@ export const adminRoutes: RouteRecordRaw[] = [
         component: () => import('../views/admin/CancellationsView.vue'),
       },
       {
+        path: 'reports/service-times',
+        name: 'admin-service-times',
+        meta: { managementOnly: true },
+        component: () => import('../views/admin/ServiceTimesView.vue'),
+      },
+      {
         path: 'staff',
         name: 'admin-staff',
         meta: { managementOnly: true },

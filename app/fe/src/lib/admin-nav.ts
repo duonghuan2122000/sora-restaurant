@@ -15,6 +15,7 @@ import {
   Palette,
   QrCode,
   SlidersHorizontal,
+  Timer,
   Trophy,
   UtensilsCrossed,
   Users,
@@ -58,4 +59,10 @@ export const adminNav: AdminNavItem[] = [
   { label: 'Báo cáo', to: '/admin/reports', icon: BarChart3 },
   { label: 'Top món', to: '/admin/reports/top-items', icon: Trophy, managementOnly: true },
   { label: 'Hủy món', to: '/admin/reports/cancellations', icon: CircleX, managementOnly: true },
+  {
+    label: 'Thời gian phục vụ',
+    to: '/admin/reports/service-times',
+    icon: Timer,
+    managementOnly: true,
+  },
 ]

@@ -454,3 +454,89 @@ pub async fn cancellations(
         items,
     }))
 }
+
+/// Một chặng phục vụ: trung bình (giây, `None` khi không có dòng món nào đủ hai mốc) và số dòng đã tính.
+#[derive(Serialize)]
+pub struct Stage {
+    seconds: Option<i64>,
+    lines: i64,
+}
+
+#[laravel::query]
+pub struct ServiceTimeQuery {
+    from: Option<String>,
+    to: Option<String>,
+}
+
+#[derive(Serialize)]
+pub struct ServiceTimes {
+    branch_id: i64,
+    branch_name: String,
+    from: String,
+    to: String,
+    /// Số dòng món đã phục vụ trong khoảng.
+    lines: i64,
+    /// Gọi → xác nhận.
+    confirm: Stage,
+    /// Xác nhận → sẵn sàng.
+    prepare: Stage,
+    /// Sẵn sàng → phục vụ.
+    serve: Stage,
+    /// Gọi → phục vụ.
+    total: Stage,
+}
+
+/// GET /branches/{branch}/reports/service-times?from&to — thời gian phục vụ trung bình (R-07) của món
+/// `served` (mọi phiên, kể cả đang mở), lọc theo ngày phục vụ giờ VN. `created_at` của dòng món là lúc gọi.
+pub async fn service_times(
+    Params(branch_id): Params<i64>,
+    Query(q): Query<ServiceTimeQuery>,
+) -> laravel::Result<Json<ServiceTimes>> {
+    let (from, to) = date_range(&q.from, &q.to)?;
+    let start = from * 86_400 - VN_OFFSET_SECS;
+    let end = (to + 1) * 86_400 - VN_OFFSET_SECS;
+
+    let branch_name = db::query!("SELECT name FROM branches WHERE id = {branch_id}")
+        .scalar::<String>()
+        .await?
+        .unwrap_or_default();
+    // AVG/COUNT bỏ qua NULL: dòng thiếu mốc không tính vào chặng đó.
+    let row = db::query!(
+        "SELECT COUNT(*) AS line_count, \
+                CAST(ROUND(AVG(TIMESTAMPDIFF(SECOND, oi.created_at, oi.confirmed_at))) AS SIGNED) AS confirm_s, \
+                COUNT(TIMESTAMPDIFF(SECOND, oi.created_at, oi.confirmed_at)) AS confirm_n, \
+                CAST(ROUND(AVG(TIMESTAMPDIFF(SECOND, oi.confirmed_at, oi.ready_at))) AS SIGNED) AS prepare_s, \
+                COUNT(TIMESTAMPDIFF(SECOND, oi.confirmed_at, oi.ready_at)) AS prepare_n, \
+                CAST(ROUND(AVG(TIMESTAMPDIFF(SECOND, oi.ready_at, oi.served_at))) AS SIGNED) AS serve_s, \
+                COUNT(TIMESTAMPDIFF(SECOND, oi.ready_at, oi.served_at)) AS serve_n, \
+                CAST(ROUND(AVG(TIMESTAMPDIFF(SECOND, oi.created_at, oi.served_at))) AS SIGNED) AS total_s, \
+                COUNT(TIMESTAMPDIFF(SECOND, oi.created_at, oi.served_at)) AS total_n \
+         FROM order_items oi \
+         JOIN order_batches ob ON ob.id = oi.batch_id \
+         JOIN table_sessions ts ON ts.id = ob.session_id \
+         WHERE ts.branch_id = {branch_id} AND oi.status = 'served' \
+           AND oi.served_at >= FROM_UNIXTIME({start}) AND oi.served_at < FROM_UNIXTIME({end})"
+    )
+    .select_one()
+    .await?
+    .expect("COUNT luôn có một dòng");
+
+    let stage = |seconds: &str, lines: &str| -> laravel::Result<Stage> {
+        Ok(Stage {
+            seconds: row.try_get(seconds)?,
+            lines: row.try_get(lines)?,
+        })
+    };
+
+    Ok(Json(ServiceTimes {
+        branch_id,
+        branch_name,
+        from: fmt_day(from),
+        to: fmt_day(to),
+        lines: row.try_get("line_count")?,
+        confirm: stage("confirm_s", "confirm_n")?,
+        prepare: stage("prepare_s", "prepare_n")?,
+        serve: stage("serve_s", "serve_n")?,
+        total: stage("total_s", "total_n")?,
+    }))
+}
