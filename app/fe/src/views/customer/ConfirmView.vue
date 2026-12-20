@@ -5,7 +5,8 @@ import { Button } from '@/components/ui/button'
 import CustomerFooter from '@/components/customer/CustomerFooter.vue'
 import { ApiError } from '@/lib/api'
 import { lineTotal } from '@/lib/cartLine'
-import { fakeCustomerMenu } from '@/lib/customerMenu'
+import { useSessionMenu } from '@/composables/useSessionMenu'
+import { lineProblem, unitPrice } from '@/lib/itemDetail'
 import { formatVnd } from '@/lib/format'
 import { parseLineIssues, submitOrder, type LineIssue } from '@/lib/orders'
 import { useCartStore } from '@/stores/cart'
@@ -15,18 +16,29 @@ const cart = useCartStore()
 const session = useCustomerSessionStore()
 const router = useRouter()
 
-// shortcut: giá hiển thị lấy từ menu giả như CartView; server tính lại khi gửi.
-const items = new Map(fakeCustomerMenu.categories.flatMap((c) => c.items).map((i) => [i.id, i]))
-// Giá khách đã đồng ý (BR-02) theo khóa dòng; chưa có thì dùng giá trên menu.
+const updated = ref(false)
+const { menu, items, error: menuError, reload } = useSessionMenu(() => {
+  // Menu mới là nguồn giá: bỏ giá đã đồng ý và lỗi cũ (BR-02).
+  seen.value = {}
+  issues.value = {}
+  updated.value = true
+})
+// Giá một phần gốc khách đã đồng ý (BR-02) theo khóa dòng; chưa có thì dùng giá trên menu.
 const seen = ref<Record<string, number>>({})
 const issues = ref<Record<string, LineIssue>>({})
-const blocked = computed(() => Object.values(issues.value).some((i) => i.kind === 'blocked'))
 const rows = computed(() =>
   cart.lines.map((l) => {
-    const item = items.get(l.itemId)
-    const price = seen.value[l.key] ?? item?.price ?? 0
-    return { line: l, name: item?.name ?? 'Món không còn trong menu', price, total: lineTotal(price, [], l.qty) }
+    const item = items.value.get(l.itemId)
+    const base = seen.value[l.key] ?? item?.price ?? 0
+    const price = item ? base + unitPrice(item, l.toppingIds) - item.price : 0
+    const name = item?.name ?? (menu.value ? 'Món không còn trong menu' : 'Đang tải…')
+    const problem = menu.value ? lineProblem(item, l) : null
+    return { line: l, name, base, price, problem, total: lineTotal(price, [], l.qty) }
   }),
+)
+const blocked = computed(
+  () =>
+    rows.value.some((r) => r.problem) || Object.values(issues.value).some((i) => i.kind === 'blocked'),
 )
 function dropLine(key: string) {
   cart.remove(key)
@@ -61,10 +73,12 @@ async function send() {
     keyFor = snap
   }
   sending.value = true
+  updated.value = false
   error.value = null
   issues.value = {}
   try {
-    await submitOrder(token, key, cart.lines, seen.value)
+    const prices = Object.fromEntries(rows.value.map((r) => [r.line.key, r.base]))
+    await submitOrder(token, key, cart.lines, prices)
     cart.clear()
     await router.replace({ name: 'customer-home' })
   } catch (e) {
@@ -72,6 +86,10 @@ async function send() {
       issues.value = parseLineIssues(e.errors, cart.lines)
       if (Object.keys(issues.value).length) {
         error.value = 'Một số món cần bạn xem lại trước khi gửi.'
+        // Phòng khi lỡ sự kiện realtime: lấy giá/trạng thái mới, giữ lỗi theo dòng để khách xác nhận.
+        const kept = issues.value
+        await reload()
+        issues.value = kept
         return
       }
     }
@@ -93,6 +111,10 @@ async function send() {
         <span>{{ r.line.qty }} × {{ r.name }}</span>
         <span>{{ formatVnd(r.total) }}</span>
         <small v-if="r.line.note" class="sora-confirm__note">{{ r.line.note }}</small>
+        <div v-if="r.problem && !issues[r.line.key]" class="sora-confirm__issue" role="alert" data-test="problem">
+          {{ r.problem }}
+          <Button size="sm" variant="outline" data-test="drop" @click="dropLine(r.line.key)">Bỏ món</Button>
+        </div>
         <div v-if="issues[r.line.key]" class="sora-confirm__issue" role="alert" data-test="issue">
           <template v-if="issues[r.line.key]!.kind === 'price_changed'">
             Giá mới {{ formatVnd((issues[r.line.key] as { new: number }).new) }}
@@ -103,14 +125,19 @@ async function send() {
         </div>
       </li>
     </ul>
-    <p v-if="error" class="sora-confirm__error" role="alert" data-test="error">{{ error }}</p>
+    <p v-if="updated && rows.length" class="sora-confirm__note" role="status" data-test="updated">
+      Thực đơn vừa cập nhật, vui lòng kiểm tra lại giá trước khi gửi.
+    </p>
+    <p v-if="error || menuError" class="sora-confirm__error" role="alert" data-test="error">
+      {{ error || menuError }}
+    </p>
 
     <CustomerFooter>
       <div class="sora-confirm__footer">
         <span>
           Tổng <b data-test="sum">{{ formatVnd(total) }}</b>
         </span>
-        <Button data-test="send" :disabled="sending || !rows.length || blocked" @click="send">
+        <Button data-test="send" :disabled="sending || !menu || !rows.length || blocked" @click="send">
           {{ sending ? 'Đang gửi…' : 'Xác nhận gửi đơn' }}
         </Button>
       </div>

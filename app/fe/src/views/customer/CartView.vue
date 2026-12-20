@@ -3,21 +3,23 @@ import { computed } from 'vue'
 import { Minus, Plus, Trash2 } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
 import CustomerFooter from '@/components/customer/CustomerFooter.vue'
-import { fakeCustomerMenu } from '@/lib/customerMenu'
+import { useSessionMenu } from '@/composables/useSessionMenu'
+import { lineProblem, unitPrice } from '@/lib/itemDetail'
 import { lineTotal } from '@/lib/cartLine'
 import { formatVnd } from '@/lib/format'
 import { useCartStore } from '@/stores/cart'
 
 const cart = useCartStore()
 
-// shortcut: giá = giá món (menu giả chưa có biến thể/topping), nối giá thật khi E-11 có biến thể.
-const items = new Map(fakeCustomerMenu.categories.flatMap((c) => c.items).map((i) => [i.id, i]))
+const { menu, items, error } = useSessionMenu()
 
 const rows = computed(() =>
   cart.lines.map((l) => {
-    const item = items.get(l.itemId)
-    const price = item?.price ?? 0
-    return { line: l, name: item?.name ?? 'Món không còn trong menu', price, total: lineTotal(price, [], l.qty) }
+    const item = items.value.get(l.itemId)
+    const price = item ? unitPrice(item, l.toppingIds) : 0
+    const name = item?.name ?? (menu.value ? 'Món không còn trong menu' : 'Đang tải…')
+    const problem = menu.value ? lineProblem(item, l) : null
+    return { line: l, name, price, problem, total: lineTotal(price, [], l.qty) }
   }),
 )
 const total = computed(() => rows.value.reduce((s, r) => s + r.total, 0))
@@ -40,6 +42,9 @@ function onNote(key: string, e: Event) {
           <span class="sora-cart__total">{{ formatVnd(r.total) }}</span>
         </div>
         <small class="sora-cart__price">{{ formatVnd(r.price) }}</small>
+        <small v-if="r.problem" class="sora-cart__problem" role="alert" data-test="problem">
+          {{ r.problem }}
+        </small>
         <input
           class="sora-cart__note"
           type="text"
@@ -62,6 +67,8 @@ function onNote(key: string, e: Event) {
         </div>
       </li>
     </ul>
+
+    <p v-if="error" class="sora-cart__problem" role="alert">{{ error }}</p>
 
     <CustomerFooter>
       <div class="sora-cart__footer">
@@ -107,6 +114,10 @@ function onNote(key: string, e: Event) {
     display: flex;
     justify-content: space-between;
     gap: 8px;
+  }
+
+  &__problem {
+    color: var(--destructive);
   }
 
   &__price {

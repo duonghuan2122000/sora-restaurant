@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
 import CategoryBar from '@/components/customer/CategoryBar.vue'
-import { fakeCustomerMenu } from '@/lib/customerMenu'
+import { fakeCustomerMenu } from './fixtures/menu'
 
 describe('CategoryBar (F-06)', () => {
   const props = { categories: fakeCustomerMenu.categories, modelValue: 1 }

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { Button } from '@/components/ui/button'
 import CategoryBar from '@/components/customer/CategoryBar.vue'
 import CustomerFooter from '@/components/customer/CustomerFooter.vue'
@@ -10,24 +10,26 @@ import type { LineSelection } from '@/lib/cartLine'
 import MenuItemList from '@/components/customer/MenuItemList.vue'
 import MenuHeader from '@/components/customer/MenuHeader.vue'
 import {
-  fakeCustomerMenu,
   fakeMenuHeader,
-  type MenuItem,
   type MenuHeader as MenuHeaderData,
 } from '@/lib/customerMenu'
 import { matchesQuery } from '@/lib/searchText'
+import { useSessionMenu } from '@/composables/useSessionMenu'
 import { useCustomerSubtitle } from '@/layouts/useCustomerShell'
 import { useCustomerSessionStore } from '@/stores/customerSession'
 
 const session = useCustomerSessionStore()
 const cart = useCartStore()
-const picked = ref<MenuItem | null>(null)
+const { menu, items, error } = useSessionMenu()
+// Giữ id để tấm chi tiết theo menu mới nhất; món bị gỡ thì tự đóng.
+const pickedId = ref<number | null>(null)
+const picked = computed(() => (pickedId.value === null ? undefined : items.value.get(pickedId.value)))
 const calling = ref(false)
 function onAdd(sel: LineSelection, qty: number) {
   cart.add(sel, qty)
-  picked.value = null
+  pickedId.value = null
 }
-// Chi nhánh/bàn lấy từ phiên quét; phần còn lại là dữ liệu giả đến khi nối API menu (E-11).
+// Chi nhánh/bàn lấy từ phiên quét; giờ mở cửa, thông báo còn là dữ liệu giả (chưa có API đầu trang).
 const header = computed<MenuHeaderData>(() => ({
   ...fakeMenuHeader,
   ...(session.current && { branch: session.current.branch, table: session.current.table }),
@@ -36,15 +38,15 @@ useCustomerSubtitle(() =>
   session.current ? `${session.current.branch.name} · Bàn ${session.current.table.name}` : '',
 )
 
-// Danh mục rỗng không hiện (dữ liệu giả đến khi nối API menu).
+// Danh mục rỗng không hiện.
 const query = ref('')
 // Lọc theo tên món (bỏ dấu); danh mục không còn món khớp thì ẩn.
 const categories = computed(() =>
-  fakeCustomerMenu.categories
+  (menu.value?.categories ?? [])
     .map((c) => ({ ...c, items: c.items.filter((i) => matchesQuery(i.name, query.value)) }))
     .filter((c) => c.items.length > 0),
 )
-const activeId = ref<number | null>(categories.value[0]?.id ?? null)
+const activeId = ref<number | null>(null)
 const sectionId = (id: number) => `sora-cat-${id}`
 
 function goTo(id: number) {
@@ -64,11 +66,21 @@ onMounted(() => {
     },
     { rootMargin: '-48px 0px -70% 0px' },
   )
+  observeSections()
+})
+/** Menu tải sau khi mount nên quan sát lại mỗi khi danh sách mục đổi. */
+function observeSections() {
+  activeId.value ??= categories.value[0]?.id ?? null
+  observer?.disconnect()
   for (const c of categories.value) {
     const el = document.getElementById(sectionId(c.id))
-    if (el) observer.observe(el)
+    if (el) observer?.observe(el)
   }
-})
+}
+watch(
+  () => categories.value.map((c) => c.id).join(),
+  () => void nextTick(observeSections),
+)
 onBeforeUnmount(() => observer?.disconnect())
 </script>
 
@@ -83,7 +95,9 @@ onBeforeUnmount(() => observer?.disconnect())
       aria-label="Tìm món"
     />
     <CategoryBar :categories="categories" :model-value="activeId" @select="goTo" />
-    <p v-if="!categories.length" class="sora-customer-home__empty">Không tìm thấy món phù hợp.</p>
+    <p v-if="error" class="sora-customer-home__empty" role="alert">{{ error }}</p>
+    <p v-else-if="!menu" class="sora-customer-home__empty" role="status">Đang tải thực đơn…</p>
+    <p v-else-if="!categories.length" class="sora-customer-home__empty">Không tìm thấy món phù hợp.</p>
     <section
       v-for="c in categories"
       :id="sectionId(c.id)"
@@ -91,12 +105,12 @@ onBeforeUnmount(() => observer?.disconnect())
       class="sora-customer-home__cat"
     >
       <h2 class="sora-customer-home__title">{{ c.name }}</h2>
-      <MenuItemList :items="c.items" :branch-open="header.open" @select="picked = $event" />
+      <MenuItemList :items="c.items" :branch-open="header.open" @select="pickedId = $event.id" />
     </section>
     <ItemDetailSheet
       v-if="picked"
       :item="picked"
-      @close="picked = null"
+      @close="pickedId = null"
       @add="onAdd"
     />
     <CallStaffSheet
@@ -106,7 +120,10 @@ onBeforeUnmount(() => observer?.disconnect())
     />
     <CustomerFooter>
       <Button class="flex-1" variant="outline" :disabled="!session.current" @click="calling = true">Gọi nhân viên</Button>
-      <Button class="flex-1" :disabled="!header.open">Xem giỏ</Button>
+      <Button v-if="header.open" class="flex-1" as-child>
+        <RouterLink :to="{ name: 'customer-cart' }">Xem giỏ<template v-if="cart.count"> ({{ cart.count }})</template></RouterLink>
+      </Button>
+      <Button v-else class="flex-1" disabled>Xem giỏ</Button>
     </CustomerFooter>
   </section>
 </template>

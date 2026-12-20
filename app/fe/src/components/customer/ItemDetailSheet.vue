@@ -4,30 +4,39 @@ import { Button } from '@/components/ui/button'
 import { formatVnd } from '@/lib/format'
 import type { LineSelection } from '@/lib/cartLine'
 import type { MenuItem } from '@/lib/customerMenu'
-import { NOTE_MAX, QTY_MAX, toppingRange, unitPrice, validateSelection } from '@/lib/itemDetail'
+import { NOTE_MAX, QTY_MAX, unitPrice, validateSelection } from '@/lib/itemDetail'
+import type { OptionGroup } from '@/lib/customerMenu'
 
 const props = defineProps<{ item: MenuItem }>()
 const emit = defineEmits<{ close: []; add: [sel: LineSelection, qty: number] }>()
 
-const variantId = ref<number | null>(
-  props.item.variants?.length === 1 ? props.item.variants[0]!.id : null,
-)
-const toppingIds = ref<number[]>([])
+const chosen = ref<number[]>([])
 const note = ref('')
 const qty = ref(1)
 const tried = ref(false)
 
-const range = computed(() => toppingRange(props.item))
 const sel = computed<LineSelection>(() => ({
   itemId: props.item.id,
-  variantId: variantId.value,
-  toppingIds: toppingIds.value,
+  variantId: null,
+  toppingIds: chosen.value,
   note: note.value,
 }))
 const errors = computed(() => validateSelection(props.item, sel.value))
-const total = computed(() => unitPrice(props.item, variantId.value, toppingIds.value) * qty.value)
-// Đã đủ số topping tối đa thì khóa các ô chưa chọn.
-const full = computed(() => toppingIds.value.length >= range.value[1])
+const total = computed(() => unitPrice(props.item, chosen.value) * qty.value)
+
+/** Nhóm bắt buộc chọn đúng 1 → nút radio. */
+const single = (g: OptionGroup) => g.min_select === 1 && g.max_select === 1
+const picks = (g: OptionGroup) => g.options.filter((o) => chosen.value.includes(o.id)).length
+function toggle(g: OptionGroup, id: number) {
+  if (single(g)) {
+    const others = chosen.value.filter((c) => !g.options.some((o) => o.id === c))
+    chosen.value = [...others, id]
+  } else {
+    chosen.value = chosen.value.includes(id)
+      ? chosen.value.filter((c) => c !== id)
+      : [...chosen.value, id]
+  }
+}
 
 function submit() {
   tried.value = true
@@ -41,24 +50,23 @@ function submit() {
       <h2 class="sora-item-sheet__title">{{ item.name }}</h2>
       <p v-if="item.description" class="sora-item-sheet__desc">{{ item.description }}</p>
 
-      <fieldset v-if="item.variants?.length" class="sora-item-sheet__group">
-        <legend>Chọn 1 (bắt buộc)</legend>
-        <label v-for="v in item.variants" :key="v.id" class="sora-item-sheet__opt">
-          <input v-model="variantId" type="radio" :value="v.id" :disabled="v.sold_out" />
-          {{ v.name }}<span>{{ formatVnd(v.price) }}</span>
-        </label>
-      </fieldset>
-
-      <fieldset v-if="item.toppings?.length" class="sora-item-sheet__group">
-        <legend>Thêm (chọn {{ range[0] }}–{{ range[1] }})</legend>
-        <label v-for="t in item.toppings" :key="t.id" class="sora-item-sheet__opt">
+      <fieldset v-for="g in item.option_groups ?? []" :key="g.id" class="sora-item-sheet__group">
+        <legend>
+          {{ g.name }}
+          {{ single(g) ? '(bắt buộc)' : `(chọn ${g.min_select}–${g.max_select})` }}
+        </legend>
+        <label v-for="o in g.options" :key="o.id" class="sora-item-sheet__opt">
           <input
-            v-model="toppingIds"
-            type="checkbox"
-            :value="t.id"
-            :disabled="t.sold_out || (full && !toppingIds.includes(t.id))"
+            :type="single(g) ? 'radio' : 'checkbox'"
+            :name="`group-${g.id}`"
+            :value="o.id"
+            :checked="chosen.includes(o.id)"
+            :disabled="
+              !chosen.includes(o.id) && (o.sold_out || (!single(g) && picks(g) >= g.max_select))
+            "
+            @change="toggle(g, o.id)"
           />
-          {{ t.name }}<span>+{{ formatVnd(t.price_delta) }}</span>
+          {{ o.name }}<span>+{{ formatVnd(o.price_delta) }}</span>
         </label>
       </fieldset>
 

@@ -13,3 +13,14 @@
 ## Tổng kết
 - BE `cargo test` (MySQL 8): 416 pass, 0 fail. Sau đó chỉ xóa 1 import thừa và `cargo fmt`; chạy lại các file test phần menu: pass; `clippy -D warnings`, `fmt --check` qua.
 - FE `vitest run`: 83 file, 520/520 pass; `npm run build`, oxlint, eslint qua.
+
+## Bổ sung 2026-12-21: menu tại bàn, giỏ, xác nhận dùng API thật
+
+| Input | Expected / Actual | Kết quả |
+|---|---|---|
+| Menu phiên có nhóm tùy chọn, tùy chọn hết theo chi nhánh | trả `option_groups`, `sold_out=true` | PASS |
+| Đổi giá khi đang ở giỏ (BE + Reverb + Vite thật) | tổng 65.000 → 70.000, không tải lại (`gio-doi-gia.png`) | PASS |
+| Hết món khi đang ở màn xác nhận | báo "Món vừa hết", khóa gửi (`xac-nhan-het-mon.png`) | PASS |
+| Mở bán lại rồi gửi đơn | đơn lưu đơn giá 70.000, tùy chọn "Lớn" | PASS |
+
+BE `cargo test` 417 pass; FE `vitest run` 523 pass; build, lint, clippy qua.

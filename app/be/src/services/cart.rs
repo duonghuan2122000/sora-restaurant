@@ -1,8 +1,6 @@
 //! Kiểm tra và định giá giỏ ở server (H-02): lỗi theo từng dòng, giá luôn tính lại từ menu hiệu lực (BR-01/02/08).
 //! shortcut: chưa xét khung giờ của danh mục (chỉ của món), nâng cấp khi F/H cần.
-use laravel::db;
-
-use crate::services::effective_menu::{self, EffectiveItem};
+use crate::services::effective_menu::{self, EffectiveItem, MenuOption};
 use crate::services::opening_hours::parse_hm;
 
 pub struct CartLine {
@@ -79,14 +77,6 @@ pub async fn price_cart(branch_id: i64, lines: &[CartLine], now_min: i64) -> lar
     Ok(Quote { lines: out, total })
 }
 
-struct Opt {
-    id: i64,
-    group: i64,
-    name: String,
-    delta: i64,
-    sold_out: bool,
-}
-
 async fn price_line(
     menu: &[EffectiveItem],
     l: &CartLine,
@@ -109,39 +99,16 @@ async fn price_line(
             to: to.clone(),
         }));
     }
-    let id = l.item_id;
-    let rows = db::query!(
-        "SELECT o.id, o.group_id, o.name, o.price_delta, o.sold_out, g.min_select, g.max_select \
-         FROM item_option_groups i JOIN option_groups g ON g.id = i.group_id AND g.deleted_at IS NULL \
-         JOIN options o ON o.group_id = g.id AND o.deleted_at IS NULL WHERE i.item_id = {id}"
-    )
-    .select()
-    .await?;
-    let mut avail = Vec::new();
-    let mut groups: Vec<(i64, i64, i64)> = Vec::new();
-    for r in &rows {
-        let group: i64 = r.try_get("group_id")?;
-        avail.push(Opt {
-            id: r.try_get("id")?,
-            group,
-            name: r.try_get("name")?,
-            delta: r.try_get("price_delta")?,
-            sold_out: r.try_get::<i64>("sold_out")? != 0,
-        });
-        if !groups.iter().any(|g| g.0 == group) {
-            groups.push((group, r.try_get("min_select")?, r.try_get("max_select")?));
-        }
-    }
-    let mut chosen: Vec<&Opt> = Vec::new();
+    let mut chosen: Vec<&MenuOption> = Vec::new();
     for oid in &l.option_ids {
-        match avail.iter().find(|a| a.id == *oid) {
-            Some(a) if !a.sold_out && !chosen.iter().any(|c| c.id == *oid) => chosen.push(a),
+        match it.option_groups.iter().flat_map(|g| &g.options).find(|o| o.id == *oid) {
+            Some(o) if !o.sold_out && !chosen.iter().any(|c| c.id == *oid) => chosen.push(o),
             _ => return Ok(Err(LineError::InvalidOption)),
         }
     }
-    for (g, min, max) in &groups {
-        let n = chosen.iter().filter(|c| c.group == *g).count() as i64;
-        if n < *min || n > *max {
+    for g in &it.option_groups {
+        let n = g.options.iter().filter(|o| chosen.iter().any(|c| c.id == o.id)).count() as i64;
+        if n < g.min_select || n > g.max_select {
             return Ok(Err(LineError::InvalidOption));
         }
     }
@@ -153,15 +120,15 @@ async fn price_line(
             new: it.price,
         }));
     }
-    let unit_price = it.price + chosen.iter().map(|c| c.delta).sum::<i64>();
+    let unit_price = it.price + chosen.iter().map(|c| c.price_delta).sum::<i64>();
     Ok(Ok(PricedLine {
-        item_id: id,
+        item_id: it.id,
         name: it.name.clone(),
         station: it.station.clone(),
         qty: l.qty,
         unit_price,
         line_total: unit_price * l.qty,
-        options: chosen.iter().map(|c| (c.id, c.name.clone(), c.delta)).collect(),
+        options: chosen.iter().map(|c| (c.id, c.name.clone(), c.price_delta)).collect(),
     }))
 }
 
