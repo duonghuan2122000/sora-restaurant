@@ -165,3 +165,5 @@ Catalog toàn bộ page trong wiki. Đọc page này trước khi trả lời c�
 | `.specify/specs/RT-07/` | 2026-12-19 | Kênh phiên: đóng/chuyển bàn (wiki-note, evidence) |
 | `.specify/specs/R-06/` | 2026-12-19 | Báo cáo hủy món (wiki-note, evidence) |
 | `.specify/specs/P-02/` | 2026-12-19 | API món riêng chi nhánh (wiki-note, evidence) |
+| `.specify/specs/R-07/` | 2026-12-20 | Báo cáo thời gian phục vụ (wiki-note, evidence) |
+| `.specify/specs/P-04/` | 2026-12-20 | API duyệt món riêng (wiki-note, evidence) |
