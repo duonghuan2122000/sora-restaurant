@@ -209,6 +209,16 @@ pub fn routes(route: &mut Router) {
             route.post("/branches/{branch}/own-items/{id}/submit", own_items::submit);
         });
 
+    // Duyệt / từ chối món riêng (P-04): chỉ Owner.
+    route
+        .middleware(require_roles(OWNER))
+        .middleware(require_branch)
+        .middleware(bump_menu_cache)
+        .group(|route| {
+            route.post("/branches/{branch}/own-items/{id}/approve", own_items::approve);
+            route.post("/branches/{branch}/own-items/{id}/reject", own_items::reject);
+        });
+
     // Trạng thái Tạm hết theo chi nhánh (E-05): staff và bếp cũng được gọi.
     route
         .middleware(require_roles(STAFF_ANY))
