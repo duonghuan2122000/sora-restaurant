@@ -87,3 +87,4 @@ Toàn bộ page nghiệp vụ (mỗi page trỏ về mã hạng mục/làn tươ
 
 Cập nhật 2026-12-19: xong thêm RT-07, R-06, P-02.
 Cập nhật 2026-12-20: xong thêm R-07, P-04.
+Cập nhật 2026-12-21: xong thêm RT-08.

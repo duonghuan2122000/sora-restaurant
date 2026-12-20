@@ -351,3 +351,6 @@ Cập nhật: `trang-thai-code.md`, `index.md`, `docs/lo-trinh.md`.
 - **R-07** (PR #237, BE+FE): `GET /branches/{branch}/reports/service-times?from&to` (Owner/Manager), màn `/admin/reports/service-times`. Tính theo dòng món `served` (mọi phiên, không nhân số lượng), lọc ngày phục vụ giờ VN (mặc định 7 ngày, tối đa 92); dòng thiếu mốc không tính vào chặng đó; đơn tự xác nhận có chặng xác nhận = 0. Chưa chia theo ngày/trạm, chưa xuất CSV.
 - **P-04** (PR #238, BE): `POST /branches/{branch}/own-items/{id}/approve|reject` (chỉ Owner, chỉ món Chờ duyệt, sai trạng thái 409 `item_not_pending`); lý do từ chối bắt buộc ≤ 500 ký tự; duyệt kiểm lại luật món; ghi bản `item_approvals` mới nhất, audit, xóa cache menu. Chưa có API hàng chờ toàn chuỗi (P-05); `approve` chưa áp `proposed` cho bản sửa món đã duyệt (P-07).
 - Cập nhật page: `bao-cao.md`, `mon-rieng-va-duyet.md`, `trang-thai-code.md`, `lo-trinh-trien-khai.md`, `index.md`.
+
+## 2026-12-21 — RT-08
+- **RT-08** (PR #239 + #242, BE+FE): `MenuChanged` trên `branch.{id}.menu`; menu chi nhánh, menu tại bàn, giỏ, xác nhận cập nhật ngay (BR-01). Menu trả `option_groups`; server chặn tùy chọn hết tại chi nhánh. Đầu trang menu (giờ mở cửa, thông báo) còn dữ liệu giả.

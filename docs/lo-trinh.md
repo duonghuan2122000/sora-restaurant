@@ -284,7 +284,7 @@ Có thể bắt đầu sau N-05; mỗi hạng mục chỉ thêm một nhóm sự
 | ✅ RT-05 | Sự kiện đã xác nhận / hủy món → KDS | BE+FE | 2 | RT-01, RT-03, K-02 | |
 | ✅ RT-06 | Kênh `session.{token}`: trạng thái món | BE+FE | 2 | RT-03, H-07 | |
 | ✅ RT-07 | Kênh `session.{token}`: đóng bàn, chuyển bàn | BE+FE | 2 | RT-06, S-09, S-17 | |
-| RT-08 | Kênh `branch.{id}.menu`: hết món, đổi giá | BE+FE | 3 | RT-03, E-11, F-07 | Menu khách cập nhật ngay (BR-01) |
+| ✅ RT-08 | Kênh `branch.{id}.menu`: hết món, đổi giá | BE+FE | 3 | RT-03, E-11, F-07 | Menu khách cập nhật ngay (BR-01) |
 | RT-09 | Âm thanh khi có lượt gọi mới / thẻ KDS mới | FE | 2 | RT-04, RT-05 | Nút bật âm thanh (trình duyệt chặn tự phát) |
 | RT-10 | Nhắc lượt gọi chờ quá 3 phút | FE | 2 | RT-09 | Tô đỏ, nhắc lại âm thanh |
 | RT-11 | Sự kiện gọi nhân viên + món sẵn sàng | BE+FE | 2 | RT-04, G-03, S-11 | |
@@ -546,7 +546,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [x] `RT-05` — Sự kiện đã xác nhận / hủy món → KDS
 - [x] `RT-06` — Kênh `session.{token}`: trạng thái món
 - [x] `RT-07` — Kênh `session.{token}`: đóng bàn, chuyển bàn
-- [ ] `RT-08` — Kênh `branch.{id}.menu`: hết món, đổi giá
+- [x] `RT-08` — Kênh `branch.{id}.menu`: hết món, đổi giá
 - [ ] `RT-09` — Âm thanh khi có lượt gọi mới / thẻ KDS mới
 - [ ] `RT-10` — Nhắc lượt gọi chờ quá 3 phút
 - [ ] `RT-11` — Sự kiện gọi nhân viên + món sẵn sàng
