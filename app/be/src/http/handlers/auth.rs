@@ -52,7 +52,7 @@ fn ip_limit() -> Limit {
 
 /// POST /auth/login — phone hoặc email + mật khẩu; sai hoặc tài khoản tắt đều trả 422 `invalid_credentials`,
 /// sai quá nhiều lần trả 429 `too_many_requests` (kể cả khi mật khẩu đúng).
-pub async fn login(auth: Auth<User>, form: ValidRequest<Login>) -> laravel::Result<Json<User>> {
+pub async fn login(auth: Auth<User>, form: ValidRequest<Login>) -> laravel::Result<Json<Me>> {
     let login = form.login.trim().replace(' ', "").to_lowercase();
     let ip = form.request().ip();
     let login_key = format!("login:{login}|{ip}");
@@ -73,11 +73,16 @@ pub async fn login(auth: Auth<User>, form: ValidRequest<Login>) -> laravel::Resu
 
     rate_limit::clear(&login_key).await?;
     auth.login(&user).await?;
-    Ok(Json(user))
+    Ok(Json(with_branches(user).await?))
 }
 
 /// GET /auth/me — chưa đăng nhập → 401; kèm các chi nhánh được giao.
 pub async fn me(Authenticated(user): Authenticated<User>) -> laravel::Result<Json<Me>> {
+    Ok(Json(with_branches(user).await?))
+}
+
+/// Cùng một hình dạng cho `login` và `me`: FE dùng thẳng kết quả đăng nhập để chọn chi nhánh.
+async fn with_branches(user: User) -> laravel::Result<Me> {
     let rows = db::query!(
         "SELECT b.id, b.code, b.name, ub.station FROM user_branches ub \
          JOIN branches b ON b.id = ub.branch_id WHERE ub.user_id = {user.id} ORDER BY b.id"
@@ -97,14 +102,14 @@ pub async fn me(Authenticated(user): Authenticated<User>) -> laravel::Result<Jso
         })
         .collect::<laravel::Result<Vec<_>>>()?;
 
-    Ok(Json(Me {
+    Ok(Me {
         id: user.id,
         name: user.name,
         email: user.email,
         phone: user.phone,
         role: user.role,
         branches,
-    }))
+    })
 }
 
 /// GET /auth/branches/{branch} — chi nhánh làm việc của người dùng (A-05); kiểm chi nhánh do `require_branch`.

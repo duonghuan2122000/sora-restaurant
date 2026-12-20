@@ -222,3 +222,19 @@ async fn deactivating_an_account_ends_its_existing_session(app: Application) -> 
 
     Ok(())
 }
+
+#[laravel::test]
+async fn login_returns_assigned_branches_like_me(app: Application) -> laravel::Result<()> {
+    let user = make_staff("0901234568", true).await?;
+    let branch = make_branch("Q1").await?;
+    assign(&user, branch, Some("bep")).await?;
+
+    app.post("/auth/login")
+        .json(serde_json::json!({"login": "0901234568", "password": "secret-pass"}))
+        .await
+        .assert_ok()
+        .assert_json_path("branches.0.id", branch)
+        .assert_json_path("branches.0.station", "bep");
+
+    Ok(())
+}
