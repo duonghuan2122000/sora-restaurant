@@ -212,3 +212,74 @@ async fn phan_quyen_theo_chi_nhanh_va_khong_lo_qua_api_menu_chung(app: Applicati
     .assert_status(422);
     Ok(())
 }
+
+#[laravel::test]
+async fn owner_duyet_hoac_tu_choi_co_ly_do(app: Application) -> laravel::Result<()> {
+    let (a, b) = (branch("p04-a").await, branch("p04-b").await);
+    let cat = category().await;
+    let manager = login(&app, "manager", &[a]).await;
+    let owner = login(&app, "owner", &[]).await;
+
+    let res = post(&app, &manager, format!("/branches/{a}/own-items"), item(cat, "Bún cá")).await;
+    res.assert_status(201);
+    let id = res.json()["id"].as_i64().unwrap();
+    let url = format!("/branches/{a}/own-items/{id}");
+
+    // Còn Nháp thì chưa duyệt được.
+    post(&app, &owner, format!("{url}/approve"), json!({}))
+        .await
+        .assert_status(409);
+    post(&app, &manager, format!("{url}/submit"), json!({}))
+        .await
+        .assert_ok();
+
+    // Manager không được tự duyệt; chi nhánh khác không thấy món; lý do bắt buộc.
+    post(&app, &manager, format!("{url}/approve"), json!({}))
+        .await
+        .assert_status(403);
+    post(&app, &manager, format!("{url}/reject"), json!({"reason": "x"}))
+        .await
+        .assert_status(403);
+    post(&app, &owner, format!("/branches/{b}/own-items/{id}/approve"), json!({}))
+        .await
+        .assert_status(404);
+    for body in [json!({}), json!({"reason": "   "}), json!({"reason": "a".repeat(501)})] {
+        post(&app, &owner, format!("{url}/reject"), body)
+            .await
+            .assert_status(422);
+    }
+
+    let res = post(&app, &owner, format!("{url}/reject"), json!({"reason": " Giá cao "})).await;
+    res.assert_ok();
+    assert_eq!(res.json()["approval_status"], "rejected");
+    assert_eq!(res.json()["reject_reason"], "Giá cao");
+    assert!(!visible(a, id).await);
+    post(&app, &owner, format!("{url}/approve"), json!({}))
+        .await
+        .assert_status(409);
+
+    // Gửi lại rồi duyệt: chỉ lần gửi mới nhất đổi, lần cũ giữ kết quả từ chối.
+    post(&app, &manager, format!("{url}/submit"), json!({}))
+        .await
+        .assert_ok();
+    let res = post(&app, &owner, format!("{url}/approve"), json!({})).await;
+    res.assert_ok();
+    assert_eq!(res.json()["approval_status"], "approved");
+    assert!(visible(a, id).await && !visible(b, id).await);
+    for decision in ["rejected", "approved"] {
+        let count = db::query!(
+            "SELECT COUNT(*) FROM item_approvals WHERE item_id = {id} AND decision = {decision} \
+             AND decided_by IS NOT NULL AND decided_at IS NOT NULL"
+        )
+        .scalar::<i64>()
+        .await?;
+        assert_eq!(count, Some(1));
+    }
+    let audits = db::query!(
+        "SELECT COUNT(*) FROM audit_logs WHERE branch_id = {a} AND action IN ('own_item.approve', 'own_item.reject')"
+    )
+    .scalar::<i64>()
+    .await?;
+    assert_eq!(audits, Some(2));
+    Ok(())
+}
