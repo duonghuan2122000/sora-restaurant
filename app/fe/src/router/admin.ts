@@ -19,6 +19,12 @@ export const adminRoutes: RouteRecordRaw[] = [
         component: () => import('../views/admin/BrandView.vue'),
       },
       {
+        path: 'menu/pending-approvals',
+        name: 'admin-pending-approvals',
+        meta: { ownerOnly: true },
+        component: () => import('../views/admin/PendingApprovalsView.vue'),
+      },
+      {
         path: 'menu/categories',
         name: 'admin-menu-categories',
         meta: { ownerOnly: true },
