@@ -25,6 +25,8 @@ import ConnectionBanner from '@/components/ConnectionBanner.vue'
 import { cancelItem } from '@/lib/serviceBatches'
 import { useAuthStore } from '@/stores/auth'
 import { useEcho } from '@/composables/useEcho'
+import AlertSoundToggle from '@/components/AlertSoundToggle.vue'
+import { useAlertSound } from '@/composables/useAlertSound'
 import { useResyncOnReconnect } from '@/composables/useResyncOnReconnect'
 
 const auth = useAuthStore()
@@ -36,6 +38,8 @@ const canCancel = computed(() => auth.user?.role === 'owner' || auth.user?.role 
 const station = ref<Station>('kitchen')
 
 const cards = ref<KdsCard[]>([])
+const { beepIfNew } = useAlertSound()
+let loaded = false
 const merged = ref(false)
 const mergedItems = computed(() => mergeItems(cards.value.flatMap((c) => c.items)))
 const alertMinutes = ref(KITCHEN_ALERT_DEFAULT)
@@ -60,9 +64,12 @@ async function load(silent = false) {
       .catch(() => {
         alertMinutes.value = KITCHEN_ALERT_DEFAULT
       })
+    const prevIds = silent && loaded ? cards.value.map((c) => c.batch_id) : null
     cards.value = groupByBatch(
       await fetchKitchenItems(branchId.value, isKitchen.value ? undefined : station.value),
     )
+    beepIfNew(prevIds, cards.value.map((c) => c.batch_id))
+    loaded = true
   } catch (e) {
     error.value = e instanceof ApiError ? e.message : 'Đã có lỗi xảy ra, vui lòng thử lại.'
   } finally {
@@ -232,6 +239,7 @@ onBeforeUnmount(() => {
 <template>
   <div class="sora-kds-board">
     <ConnectionBanner />
+    <AlertSoundToggle />
     <p v-if="branchId === null" data-testid="no-branch">Hãy chọn chi nhánh ở thanh trên.</p>
     <template v-else>
       <label v-if="!isKitchen" class="sora-kds-board__station">
