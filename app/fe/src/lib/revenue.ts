@@ -55,3 +55,15 @@ export function fetchRevenue(
     `/branches/${branchId}/reports/revenue?from=${from}&to=${to}&group=${group}`,
   )
 }
+
+/** Hợp đồng R-09: doanh thu từng chi nhánh + tổng toàn chuỗi (chỉ Owner). */
+export interface ChainRevenue {
+  from: string
+  to: string
+  branches: (RevenueTotals & { branch_id: number; code: string; name: string })[]
+  totals: RevenueTotals
+}
+
+export function fetchChainRevenue(from: string, to: string): Promise<ChainRevenue> {
+  return web<ChainRevenue>(`/reports/revenue/chain?from=${from}&to=${to}`)
+}

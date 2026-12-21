@@ -175,6 +175,63 @@ async fn revenue_data(branch_id: i64, q: &RevenueQuery) -> laravel::Result<Reven
 }
 
 #[derive(Serialize)]
+pub struct ChainBranch {
+    branch_id: i64,
+    code: String,
+    name: String,
+    #[serde(flatten)]
+    totals: Totals,
+}
+
+#[derive(Serialize)]
+pub struct ChainRevenue {
+    from: String,
+    to: String,
+    branches: Vec<ChainBranch>,
+    totals: Totals,
+}
+
+/// GET /reports/revenue/chain?from&to — Owner: doanh thu từng chi nhánh + tổng toàn chuỗi (R-09).
+/// Tái dùng `revenue_data` nên cùng định nghĩa doanh thu và cùng giới hạn khoảng ngày (422).
+pub async fn chain_revenue(Query(q): Query<RevenueQuery>) -> laravel::Result<Json<ChainRevenue>> {
+    let q = RevenueQuery {
+        group: Some("day".into()),
+        ..q
+    };
+    let rows = db::query!("SELECT id, code, name FROM branches ORDER BY id")
+        .select()
+        .await?;
+    let (mut branches, mut sum) = (Vec::new(), (0, 0, 0));
+    let (mut from, mut to) = (String::new(), String::new());
+    for row in &rows {
+        let branch_id: i64 = row.try_get("id")?;
+        let r = revenue_data(branch_id, &q).await?;
+        (from, to) = (r.from, r.to);
+        sum = (
+            sum.0 + r.totals.sessions,
+            sum.1 + r.totals.items,
+            sum.2 + r.totals.revenue,
+        );
+        branches.push(ChainBranch {
+            branch_id,
+            code: row.try_get("code")?,
+            name: row.try_get("name")?,
+            totals: r.totals,
+        });
+    }
+    if rows.is_empty() {
+        let (f, t) = date_range(&q.from, &q.to)?;
+        (from, to) = (fmt_day(f), fmt_day(t));
+    }
+    Ok(Json(ChainRevenue {
+        from,
+        to,
+        branches,
+        totals: totals(sum.0, sum.1, sum.2),
+    }))
+}
+
+#[derive(Serialize)]
 pub struct Export {
     url: String,
     filename: String,
