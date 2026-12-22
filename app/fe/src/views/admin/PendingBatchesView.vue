@@ -14,6 +14,8 @@ import { Button } from '@/components/ui/button'
 import CancelItemDialog from '@/components/admin/CancelItemDialog.vue'
 import ConnectionBanner from '@/components/ConnectionBanner.vue'
 import { useEcho } from '@/composables/useEcho'
+import AlertSoundToggle from '@/components/AlertSoundToggle.vue'
+import { useAlertSound } from '@/composables/useAlertSound'
 import { useResyncOnReconnect } from '@/composables/useResyncOnReconnect'
 import { useAuthStore } from '@/stores/auth'
 
@@ -22,6 +24,8 @@ const branchId = computed(() => auth.currentBranch?.id ?? null)
 const { echo } = useEcho()
 
 const batches = ref<PendingBatch[]>([])
+const { beepIfNew } = useAlertSound()
+let loaded = false
 const loading = ref(true)
 const error = ref('')
 const problem = ref('')
@@ -38,7 +42,10 @@ async function load(silent = false) {
   if (!silent) loading.value = true
   error.value = ''
   try {
+    const prevIds = silent && loaded ? batches.value.map((b) => b.id) : null
     batches.value = (await fetchPendingBatches(branchId.value)).filter((b) => b.items.length > 0)
+    beepIfNew(prevIds, batches.value.map((b) => b.id))
+    loaded = true
   } catch (e) {
     error.value = generic(e)
   } finally {
@@ -212,6 +219,7 @@ watch(
 <template>
   <div class="sora-batches">
     <ConnectionBanner />
+    <AlertSoundToggle />
     <p v-if="branchId === null" data-testid="no-branch">Hãy chọn chi nhánh ở thanh trên.</p>
     <template v-else>
       <p v-if="problem" role="alert" data-testid="problem">{{ problem }}</p>
