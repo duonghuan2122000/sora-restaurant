@@ -354,3 +354,8 @@ Cập nhật: `trang-thai-code.md`, `index.md`, `docs/lo-trinh.md`.
 
 ## 2026-12-21 — RT-08
 - **RT-08** (PR #239 + #242, BE+FE): `MenuChanged` trên `branch.{id}.menu`; menu chi nhánh, menu tại bàn, giỏ, xác nhận cập nhật ngay (BR-01). Menu trả `option_groups`; server chặn tùy chọn hết tại chi nhánh. Đầu trang menu (giờ mở cửa, thông báo) còn dữ liệu giả.
+
+## 2026-12-21 — Batch RT-09, P-05, R-09
+- **RT-09**: âm thanh khi có lượt gọi mới (FE), PR #244.
+- **P-05**: màn Owner duyệt món chờ duyệt (FE), PR #243.
+- **R-09**: doanh thu toàn chuỗi (BE+FE), PR #245.

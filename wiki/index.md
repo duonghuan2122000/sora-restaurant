@@ -167,3 +167,6 @@ Catalog toàn bộ page trong wiki. Đọc page này trước khi trả lời c�
 | `.specify/specs/P-02/` | 2026-12-19 | API món riêng chi nhánh (wiki-note, evidence) |
 | `.specify/specs/R-07/` | 2026-12-20 | Báo cáo thời gian phục vụ (wiki-note, evidence) |
 | `.specify/specs/P-04/` | 2026-12-20 | API duyệt món riêng (wiki-note, evidence) |
+| `.specify/specs/RT-09/` | 2026-12-21 | Âm thanh khi có lượt gọi mới (wiki-note) |
+| `.specify/specs/P-05/` | 2026-12-21 | Màn Owner duyệt món chờ duyệt (wiki-note) |
+| `.specify/specs/R-09/` | 2026-12-21 | Doanh thu toàn chuỗi (wiki-note) |
