@@ -114,6 +114,10 @@ pub fn routes(route: &mut Router) {
         route.post("/branches", branches::store);
         route.put("/branches/{branch}", branches::update);
     });
+    // Tổng hợp doanh thu toàn chuỗi (R-09): chỉ Owner.
+    route.middleware(require_roles(OWNER)).group(|route| {
+        route.get("/reports/revenue/chain", reports::chain_revenue);
+    });
     // Giờ mở cửa + ngày nghỉ (B-06): Owner sửa, Owner/Manager xem.
     route
         .middleware(require_roles(OWNER))

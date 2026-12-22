@@ -246,3 +246,39 @@ async fn xuat_csv_vao_bucket_rieng_tra_url_tam(app: Application) -> laravel::Res
         .assert_unauthorized();
     Ok(())
 }
+
+#[laravel::test]
+async fn tong_hop_toan_chuoi_chi_owner(app: Application) {
+    let (a, ta, ia) = branch("sora-a").await;
+    let (b, tb, ib) = branch("sora-b").await;
+    session(a, ta, ia, "a1", "closed", vn_ts(0, 10), &[(2, 200, "served")]).await;
+    session(a, ta, ia, "a2", "open", vn_ts(0, 11), &[(1, 999, "served")]).await;
+    session(b, tb, ib, "b1", "closed", vn_ts(0, 10), &[(1, 700, "served")]).await;
+
+    let (_, s) = login_as(&app, "owner").await;
+    app.get("/reports/revenue/chain")
+        .with_cookies_from(&s)
+        .header("Accept", "application/json")
+        .await
+        .assert_ok()
+        .assert_json_path("branches.0.revenue", 200)
+        .assert_json_path("branches.1.revenue", 700)
+        .assert_json_path("totals.revenue", 900)
+        .assert_json_path("totals.sessions", 2);
+    app.get("/reports/revenue/chain?from=abc")
+        .with_cookies_from(&s)
+        .header("Accept", "application/json")
+        .await
+        .assert_unprocessable();
+
+    let (manager, m) = login_as(&app, "manager").await;
+    db::query!("INSERT INTO user_branches (user_id, branch_id) VALUES ({manager.id}, {a})")
+        .insert()
+        .await
+        .unwrap();
+    app.get("/reports/revenue/chain")
+        .with_cookies_from(&m)
+        .header("Accept", "application/json")
+        .await
+        .assert_forbidden();
+}

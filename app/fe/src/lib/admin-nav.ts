@@ -64,6 +64,7 @@ export const adminNav: AdminNavItem[] = [
   { label: 'Chờ bưng', to: '/admin/ready', icon: HandPlatter },
   { label: 'Yêu cầu gọi nhân viên', to: '/admin/service-requests', icon: Bell },
   { label: 'Báo cáo', to: '/admin/reports', icon: BarChart3 },
+  { label: 'Toàn chuỗi', to: '/admin/reports/chain', icon: BarChart3, ownerOnly: true },
   { label: 'Top món', to: '/admin/reports/top-items', icon: Trophy, managementOnly: true },
   { label: 'Hủy món', to: '/admin/reports/cancellations', icon: CircleX, managementOnly: true },
   {
