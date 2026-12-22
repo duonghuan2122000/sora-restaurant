@@ -8,6 +8,8 @@ import * as map from '@/lib/tableMap'
 import * as mv from '@/lib/tableMove'
 import { useAuthStore } from '@/stores/auth'
 
+vi.mock('@/lib/echo', () => import('./fixtures/echo'))
+
 vi.mock('@/lib/tableMap', async (orig) => {
   const actual = await orig<typeof import('@/lib/tableMap')>()
   return { ...actual, fetchTableMap: vi.fn<typeof actual.fetchTableMap>() }

@@ -3,6 +3,8 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { ApiError } from '@/lib/api'
 import { fetchReadyItems, serveItem, type ReadyItem } from '@/lib/readyItems'
 import { Button } from '@/components/ui/button'
+import ConnectionBanner from '@/components/ConnectionBanner.vue'
+import { useServiceChannel } from '@/composables/useServiceChannel'
 import { useAuthStore } from '@/stores/auth'
 
 const auth = useAuthStore()
@@ -17,17 +19,20 @@ const busyId = ref<number | null>(null)
 const generic = (e: unknown) =>
   e instanceof ApiError ? e.message : 'Đã có lỗi xảy ra, vui lòng thử lại.'
 
-async function load() {
+async function load(silent = false) {
   if (branchId.value === null) {
     loading.value = false
     return
   }
-  loading.value = true
-  error.value = ''
+  if (!silent) {
+    loading.value = true
+    error.value = ''
+  }
   try {
     items.value = await fetchReadyItems(branchId.value)
+    if (silent) error.value = ''
   } catch (e) {
-    error.value = generic(e)
+    if (!silent) error.value = generic(e)
   } finally {
     loading.value = false
   }
@@ -49,19 +54,21 @@ async function serve(it: ReadyItem) {
   }
 }
 
+useServiceChannel(branchId, '.order.ready.changed', () => void load(true))
 watch(branchId, () => void load())
-onMounted(load)
+onMounted(() => void load())
 </script>
 
 <template>
   <div class="sora-ready">
+    <ConnectionBanner />
     <p v-if="branchId === null" data-testid="no-branch">Hãy chọn chi nhánh ở thanh trên.</p>
     <template v-else>
       <p v-if="problem" role="alert" data-testid="problem">{{ problem }}</p>
       <p v-if="loading" role="status">Đang tải…</p>
       <div v-else-if="error" role="alert">
         <p>{{ error }}</p>
-        <Button variant="outline" @click="load">Thử lại</Button>
+        <Button variant="outline" @click="load()">Thử lại</Button>
       </div>
       <p v-else-if="items.length === 0" data-testid="empty">Không có món nào chờ bưng.</p>
       <ul v-else class="sora-ready__list">

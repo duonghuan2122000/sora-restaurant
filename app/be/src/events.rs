@@ -136,3 +136,23 @@ pub struct OrderBatchCreated {
     pub source: String,
     pub(crate) branch_id: i64,
 }
+
+/// RT-11: khách gọi nhân viên → màn nhân viên chi nhánh tải lại yêu cầu (và sơ đồ bàn), kêu âm thanh.
+#[derive(Event, Serialize)]
+#[event(broadcast(
+    name = "service.request.created",
+    private = "branch.{branch_id}.service",
+    immediately
+))]
+pub struct ServiceRequestCreated {
+    pub request_id: i64,
+    pub(crate) branch_id: i64,
+}
+
+/// RT-11: bếp báo Sẵn sàng (hoặc hoàn tác) → màn "Chờ bưng" tải lại danh sách.
+/// Không kèm dữ liệu món: danh sách luôn lấy từ API.
+#[derive(Event, Serialize)]
+#[event(broadcast(name = "order.ready.changed", private = "branch.{branch_id}.service", immediately))]
+pub struct ReadyItemsChanged {
+    pub(crate) branch_id: i64,
+}

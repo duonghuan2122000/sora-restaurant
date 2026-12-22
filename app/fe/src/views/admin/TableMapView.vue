@@ -5,6 +5,7 @@ import { ApiError } from '@/lib/api'
 import { fetchTableMap, sittingText, STATE_LABEL, tableState, type MapArea, type MapTable } from '@/lib/tableMap'
 import { emptyTables, mergeSession, mergeSources, moveSession, openSession } from '@/lib/tableMove'
 import { Button } from '@/components/ui/button'
+import { useServiceChannel } from '@/composables/useServiceChannel'
 import { useAuthStore } from '@/stores/auth'
 
 const auth = useAuthStore()
@@ -100,10 +101,12 @@ async function confirmMerge() {
   }
 }
 
+// RT-11: khách gọi nhân viên thì bàn nhấp nháy ngay.
+useServiceChannel(branchId, '.service.request.created', () => void load(true))
 watch(branchId, () => void load())
 onMounted(() => {
   void load()
-  // ponytail: thăm dò 10 giây/lần để thấy bàn đang gọi nhân viên; realtime ở RT-11.
+  // Gọi nhân viên đến qua realtime (RT-11); thăm dò cho các thay đổi trạng thái bàn khác.
   timer = setInterval(() => void load(true), 10000)
 })
 onBeforeUnmount(() => clearInterval(timer))

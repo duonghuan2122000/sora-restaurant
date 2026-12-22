@@ -1,5 +1,7 @@
 //! K-01: món cần làm theo trạm (`GET /branches/{branch}/kitchen/items`).
+use app::events::ReadyItemsChanged;
 use app::models::User;
+use laravel::broadcast;
 use laravel::db;
 use laravel::model::create;
 use laravel::testing::TestResponse;
@@ -364,4 +366,25 @@ async fn nguong_canh_bao_chan_staff_khac_chi_nhanh_va_chua_dang_nhap(app: Applic
         .header("Accept", "application/json")
         .await;
     assert_eq!(r.status().as_u16(), 401);
+}
+
+/// RT-11: bấm Sẵn sàng và hoàn tác đều báo màn "Chờ bưng"; thao tác bị từ chối thì không.
+#[laravel::test]
+async fn san_sang_va_hoan_tac_phat_su_kien_cho_bung(app: Application) {
+    let branch = fixture("rt11-a").await;
+    let s = login(&app, "kitchen", &[branch], Some("kitchen")).await;
+    let pho = item(branch, "Phở").await;
+    let broadcasts = broadcast::fake();
+    let ready = format!("/branches/{branch}/kitchen/items/{pho}/ready");
+
+    post(&app, &s, ready.clone(), json!({})).await.assert_ok();
+    assert_eq!(post(&app, &s, ready, json!({})).await.status().as_u16(), 409);
+    broadcasts.assert_broadcasted_times::<ReadyItemsChanged>(1);
+
+    let undo = format!("/branches/{branch}/kitchen/items/undo");
+    post(&app, &s, undo, json!({"ids": [pho]})).await.assert_ok();
+    broadcasts.assert_broadcasted_times::<ReadyItemsChanged>(2);
+    broadcasts.assert_broadcasted_where::<ReadyItemsChanged>(|event| {
+        event.channels == [format!("private-branch.{branch}.service")]
+    });
 }

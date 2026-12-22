@@ -5,6 +5,9 @@ import ReadyItemsView from '@/views/admin/ReadyItemsView.vue'
 import { ApiError } from '@/lib/api'
 import * as lib from '@/lib/readyItems'
 import { useAuthStore } from '@/stores/auth'
+import { emit } from './fixtures/echo'
+
+vi.mock('@/lib/echo', () => import('./fixtures/echo'))
 
 vi.mock('@/lib/readyItems', () => ({
   fetchReadyItems: vi.fn<typeof lib.fetchReadyItems>(),
@@ -60,5 +63,13 @@ describe('ReadyItemsView', () => {
     expect(w.find('[data-testid="problem"]').text()).toContain('đã được bưng')
     expect(lib.fetchReadyItems).toHaveBeenCalledTimes(2)
     expect(w.find('[data-testid="empty"]').exists()).toBe(true)
+  })
+
+  it('RT-11: sự kiện món sẵn sàng → tải lại danh sách', async () => {
+    const w = await mountView([])
+    vi.mocked(lib.fetchReadyItems).mockResolvedValue([item(1, 'B01')])
+    emit('branch.2.service', '.order.ready.changed')
+    await flushPromises()
+    expect(w.findAll('[data-testid="ready-item"]')).toHaveLength(1)
   })
 })

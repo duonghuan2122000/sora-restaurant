@@ -5,6 +5,9 @@ import ServiceRequestsView from '@/views/admin/ServiceRequestsView.vue'
 import { ApiError } from '@/lib/api'
 import * as lib from '@/lib/serviceRequests'
 import { useAuthStore } from '@/stores/auth'
+import { emit } from './fixtures/echo'
+
+vi.mock('@/lib/echo', () => import('./fixtures/echo'))
 
 vi.mock('@/lib/serviceRequests', async (orig) => {
   const actual = await orig<typeof import('@/lib/serviceRequests')>()
@@ -136,6 +139,14 @@ describe('ServiceRequestsView (G-03)', () => {
     expect(w.find('[role="alert"]').text()).toContain('Lỗi máy chủ')
     vi.mocked(lib.fetchServiceRequests).mockResolvedValue([req(1)])
     await w.find('[role="alert"] button').trigger('click')
+    await flushPromises()
+    expect(w.findAll('[data-testid="request-item"]')).toHaveLength(1)
+  })
+
+  it('RT-11: sự kiện gọi nhân viên → tải lại danh sách', async () => {
+    const w = await mountView([])
+    vi.mocked(lib.fetchServiceRequests).mockResolvedValue([req(1)])
+    emit('branch.2.service', '.service.request.created')
     await flushPromises()
     expect(w.findAll('[data-testid="request-item"]')).toHaveLength(1)
   })
