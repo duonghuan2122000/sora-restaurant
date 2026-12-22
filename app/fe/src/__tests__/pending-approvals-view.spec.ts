@@ -22,6 +22,15 @@ const mk = (id: number, status: lib.OwnItem['approval_status']): lib.OwnItem => 
   description: null,
   approval_status: status,
   reject_reason: null,
+  category_id: 1,
+  compare_price: null,
+  image_url: null,
+  labels: [],
+  station: 'kitchen',
+  status: 'on_sale',
+  time_from: null,
+  time_to: null,
+  sort: id,
 })
 
 async function mountView(branches: AuthBranch[] = [branch]) {

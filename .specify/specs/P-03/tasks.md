@@ -1,0 +1,5 @@
+- [X] T001 Cho Manager đọc danh mục trong app/be/src/routes/web.rs, kèm test trong app/be/tests
+- [X] T002 Test màn hình app/fe/src/__tests__/own-items-view.spec.ts
+- [X] T003 Client trong app/fe/src/lib/ownItems.ts, prop ownBranchId trong app/fe/src/components/admin/MenuItemFormDialog.vue
+- [X] T004 app/fe/src/views/admin/OwnItemsView.vue, router/admin.ts, lib/admin-nav.ts
+- [X] T005 Chạy test/build/lint, chụp bằng chứng .specify/specs/P-03/evidence/
