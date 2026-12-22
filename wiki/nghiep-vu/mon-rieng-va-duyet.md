@@ -40,3 +40,8 @@ Nháp (draft) → Chờ duyệt (pending) → Đã duyệt (approved) | Từ ch�
 ## Duyệt / từ chối
 
 - **P-04** (PR #238, BE): `POST /branches/{branch}/own-items/{id}/approve|reject` (chỉ Owner, chỉ món Chờ duyệt, sai trạng thái 409 `item_not_pending`); lý do từ chối bắt buộc ≤ 500 ký tự; duyệt kiểm lại luật món; ghi bản `item_approvals` mới nhất, audit, xóa cache menu. Chưa có API hàng chờ toàn chuỗi (P-05); `approve` chưa áp `proposed` cho bản sửa món đã duyệt (P-07).
+
+## Cập nhật 2026-12-22
+
+- **P-03** (PR #248, FE): `/admin/menu/own-items` (Owner, Manager): danh sách, trạng thái, lý do từ chối, tạo/sửa món Nháp hoặc Từ chối, gửi duyệt; chưa có xóa. `GET /menu/categories` mở cho Manager (chỉ đọc). Tồn đọng: `GET /menu/items` vẫn chỉ Owner, màn Menu chi nhánh có thể lỗi 403 với Manager (cần kiểm).
+- **P-06** (PR #247, test): menu khách, giỏ, gửi đơn đã lọc món riêng `approved` đúng chi nhánh từ P-02 (`services/effective_menu.rs`). Lưu ý P-07: món đã duyệt chờ duyệt lại phải giữ `approved`, bản đề xuất lưu riêng.

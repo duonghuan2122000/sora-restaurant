@@ -170,3 +170,6 @@ Catalog toàn bộ page trong wiki. Đọc page này trước khi trả lời c�
 | `.specify/specs/RT-09/` | 2026-12-21 | Âm thanh khi có lượt gọi mới (wiki-note) |
 | `.specify/specs/P-05/` | 2026-12-21 | Màn Owner duyệt món chờ duyệt (wiki-note) |
 | `.specify/specs/R-09/` | 2026-12-21 | Doanh thu toàn chuỗi (wiki-note) |
+| `.specify/specs/RT-11/` | 2026-12-22 | Sự kiện gọi nhân viên + món sẵn sàng (wiki-note, evidence) |
+| `.specify/specs/P-06/` | 2026-12-22 | Test món riêng đã duyệt ở menu khách (wiki-note, evidence) |
+| `.specify/specs/P-03/` | 2026-12-22 | Màn món riêng của chi nhánh (wiki-note, evidence) |

@@ -287,7 +287,7 @@ Có thể bắt đầu sau N-05; mỗi hạng mục chỉ thêm một nhóm sự
 | ✅ RT-08 | Kênh `branch.{id}.menu`: hết món, đổi giá | BE+FE | 3 | RT-03, E-11, F-07 | Menu khách cập nhật ngay (BR-01) |
 | ✅ RT-09 | Âm thanh khi có lượt gọi mới / thẻ KDS mới | FE | 2 | RT-04, RT-05 | Nút bật âm thanh (trình duyệt chặn tự phát) |
 | RT-10 | Nhắc lượt gọi chờ quá 3 phút | FE | 2 | RT-09 | Tô đỏ, nhắc lại âm thanh |
-| RT-11 | Sự kiện gọi nhân viên + món sẵn sàng | BE+FE | 2 | RT-04, G-03, S-11 | |
+| ✅ RT-11 | Sự kiện gọi nhân viên + món sẵn sàng | BE+FE | 2 | RT-04, G-03, S-11 | |
 | ✅ RT-12 | Đồng bộ lại dữ liệu sau khi nối lại | FE | 3 | RT-03 | Tải lại danh sách của màn đang mở |
 
 ## 7. Đợt 4 — Báo cáo, giá, món riêng
@@ -327,10 +327,10 @@ Có thể bắt đầu sau N-05; mỗi hạng mục chỉ thêm một nhóm sự
 | --- | --- | --- | --- | --- | --- |
 | ✅ P-01 | Migration `item_approvals`, cột `approval_status` | BE | 2 | C-03 | |
 | ✅ P-02 | API Manager tạo/sửa món riêng ở trạng thái Nháp, gửi duyệt | BE | 3 | P-01, A-05 | Món riêng không hiện ở chi nhánh khác |
-| P-03 | Màn món riêng của chi nhánh (Manager) | FE | 3 | P-02 (hđ), C-07 | Hiện trạng thái và lý do từ chối |
+| ✅ P-03 | Màn món riêng của chi nhánh (Manager) | FE | 3 | P-02 (hđ), C-07 | Hiện trạng thái và lý do từ chối |
 | ✅ P-04 | API Owner duyệt / từ chối (bắt buộc lý do) | BE | 2 | P-02, N-10 | Ghi nhật ký |
 | ✅ P-05 | Màn hàng chờ duyệt (Owner) | FE | 3 | P-04 (hđ) | |
-| P-06 | Menu khách chỉ lấy món riêng Đã duyệt | BE | 2 | P-04, E-10 | |
+| ✅ P-06 | Menu khách chỉ lấy món riêng Đã duyệt | BE | 2 | P-04, E-10 | |
 | P-07 | Sửa món đã duyệt → lưu bản đề xuất, khách vẫn thấy bản cũ | BE | 3 | P-06 | Tên/giá/ảnh/mô tả phải duyệt lại; báo hết món thì không |
 | P-08 | Thông báo món chờ duyệt / kết quả duyệt | BE+FE | 2 | P-04, RT-02 | Qua kênh `user.{id}` |
 
@@ -549,7 +549,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [x] `RT-08` — Kênh `branch.{id}.menu`: hết món, đổi giá
 - [x] `RT-09` — Âm thanh khi có lượt gọi mới / thẻ KDS mới
 - [ ] `RT-10` — Nhắc lượt gọi chờ quá 3 phút
-- [ ] `RT-11` — Sự kiện gọi nhân viên + món sẵn sàng
+- [x] `RT-11` — Sự kiện gọi nhân viên + món sẵn sàng
 - [x] `RT-12` — Đồng bộ lại dữ liệu sau khi nối lại
 
 ### Làn R — Báo cáo
@@ -579,9 +579,9 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 
 - [x] `P-01` — Migration `item_approvals`, cột `approval_status`
 - [x] `P-02` — API Manager tạo/sửa món riêng ở trạng thái Nháp, gửi duyệt
-- [ ] `P-03` — Màn món riêng của chi nhánh (Manager)
+- [x] `P-03` — Màn món riêng của chi nhánh (Manager)
 - [x] `P-04` — API Owner duyệt / từ chối (bắt buộc lý do)
 - [x] `P-05` — Màn hàng chờ duyệt (Owner)
-- [ ] `P-06` — Menu khách chỉ lấy món riêng Đã duyệt
+- [x] `P-06` — Menu khách chỉ lấy món riêng Đã duyệt
 - [ ] `P-07` — Sửa món đã duyệt → lưu bản đề xuất, khách vẫn thấy bản cũ
 - [ ] `P-08` — Thông báo món chờ duyệt / kết quả duyệt

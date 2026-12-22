@@ -66,7 +66,7 @@ Món hủy không tính vào tổng nhưng vẫn lưu kèm người hủy và l�
 | --- | --- | --- |
 | Lượt gọi mới | Staff chi nhánh | `order.batch.created` trên `branch.{id}.service` → màn "Đơn chờ xác nhận" tải lại (RT-04) |
 | Lượt gọi được xác nhận, hủy món | Kitchen liên quan chi nhánh | `OrderBatchConfirmed`/`OrderItemCancelled` trên `branch.{id}.kitchen` → KDS tải lại (RT-05) |
-| Món sẵn sàng | Staff | Danh sách "Chờ bưng" (RT-11 chưa làm, hiện thăm dò) |
+| Món sẵn sàng | Staff | Danh sách "Chờ bưng" (realtime `order.ready.changed`, RT-11) |
 | Gọi nhân viên | Staff | Bàn nhấp nháy (G-03: chưa realtime, hiện thăm dò 10 giây — xem [[goi-nhan-vien]]) |
 | Đổi trạng thái món, hủy món | Khách tại bàn | `OrderItemStatusChanged` trên `session.{token}` → trang "Đơn của bàn" cập nhật tại chỗ (RT-06) |
 | Đóng bàn, chuyển bàn | Khách tại bàn | Cập nhật trang "Đơn của bàn" (RT-07 chưa làm) |

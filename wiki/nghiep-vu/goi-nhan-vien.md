@@ -31,9 +31,9 @@ Khách tại bàn gửi yêu cầu nhanh tới nhân viên chi nhánh mà không
   - `POST /branches/{branch}/service-requests/{id}/acknowledge` — `pending` → `acknowledged`; không còn `pending` → 409 `request_not_pending`.
   - `POST /branches/{branch}/service-requests/{id}/resolve` — `pending`/`acknowledged` → `resolved`; đã xong → 409 `request_resolved`.
   - Lỗi chung: 409 `session_closed` khi phiên đóng, 404 khi yêu cầu ngoài chi nhánh.
-- **Quy tắc hiển thị**: bàn ở trạng thái `calling` (và nhấp nháy trên sơ đồ bàn) khi còn yêu cầu `pending`; đã tiếp nhận thì bàn thôi nhấp nháy nhưng vẫn nằm trong danh sách đang mở. Chưa realtime — cả màn yêu cầu và sơ đồ bàn thăm dò 10 giây (thay ở RT-11).
+- **Quy tắc hiển thị**: bàn ở trạng thái `calling` (và nhấp nháy trên sơ đồ bàn) khi còn yêu cầu `pending`; đã tiếp nhận thì bàn thôi nhấp nháy nhưng vẫn nằm trong danh sách đang mở. Realtime từ RT-11 (`service.request.created`, có âm thanh ở màn Yêu cầu); vẫn giữ thăm dò 10 giây vì thao tác từ thiết bị khác chưa có sự kiện.
 - **FE**: màn `/admin/service-requests` (`views/admin/ServiceRequestsView.vue`, `lib/serviceRequests.ts` phần staff, mục điều hướng `admin-nav.ts`) có nút Tiếp nhận / Xử lý xong; `TableMapView.vue` thêm keyframes `sora-map-blink` cho bàn `calling`. Test: `app/be/tests/service_request_staff.rs` (5 ca), `service-requests.spec.ts` (7 ca), `table-map.spec.ts`.
 - Không thêm migration (dùng cột `service_requests` đã có từ G-01).
 
 ## Liên quan
-[[luong-khach-goi-mon]] (bước 7) · [[ban-va-qr]] (sơ đồ bàn, "Gọi nhân viên" là 1 trạng thái màu) · [[quet-qr-mo-phien]] (phiên bàn) · [[thoi-gian-thuc]] (kênh `branch.{id}.service` sẽ báo yêu cầu mới — RT-04/RT-11, chưa làm) · [[lo-trinh-trien-khai]] (Làn G)
+[[luong-khach-goi-mon]] (bước 7) · [[ban-va-qr]] (sơ đồ bàn, "Gọi nhân viên" là 1 trạng thái màu) · [[quet-qr-mo-phien]] (phiên bàn) · [[thoi-gian-thuc]] (kênh `branch.{id}.service` báo lượt gọi và yêu cầu mới — RT-04, RT-11) · [[lo-trinh-trien-khai]] (Làn G)

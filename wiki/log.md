@@ -359,3 +359,8 @@ Cập nhật: `trang-thai-code.md`, `index.md`, `docs/lo-trinh.md`.
 - **RT-09**: âm thanh khi có lượt gọi mới (FE), PR #244.
 - **P-05**: màn Owner duyệt món chờ duyệt (FE), PR #243.
 - **R-09**: doanh thu toàn chuỗi (BE+FE), PR #245.
+
+## 2026-12-22 — Batch RT-11, P-06, P-03
+- **RT-11**: sự kiện gọi nhân viên + món sẵn sàng (BE+FE), PR #249.
+- **P-06**: test menu khách chỉ lấy món riêng đã duyệt, PR #247.
+- **P-03**: màn món riêng của chi nhánh (FE), PR #248.

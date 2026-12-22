@@ -15,7 +15,7 @@ Backend phát sự kiện qua queue tới Reverb; Reverb giữ kết nối WebSo
 
 | Kênh | Loại | Ai nghe | Sự kiện |
 | --- | --- | --- | --- |
-| `branch.{id}.service` | private | Staff, Manager của chi nhánh | Lượt gọi mới (`order.batch.created`, RT-04); gọi nhân viên, món sẵn sàng (RT-11) |
+| `branch.{id}.service` | private | Staff, Manager của chi nhánh | Lượt gọi mới (`order.batch.created`, RT-04); gọi nhân viên (`service.request.created`), món sẵn sàng và hoàn tác (`order.ready.changed`) — RT-11 |
 | `branch.{id}.kitchen` | private | Kitchen của chi nhánh | Lượt gọi đã xác nhận (`OrderBatchConfirmed`), hủy món (`OrderItemCancelled`) — RT-05 |
 | `branch.{id}.menu` | public | Khách đang xem menu chi nhánh | Món hết, đổi giá (RT-08) |
 | `session.{token}` | public, tên kênh chứa token phiên | Khách tại bàn | Trạng thái món (`OrderItemStatusChanged`, RT-06); đóng/chuyển bàn (RT-07) |
