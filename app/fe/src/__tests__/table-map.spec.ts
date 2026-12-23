@@ -3,8 +3,11 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import TableMapView from '@/views/admin/TableMapView.vue'
 import { ApiError } from '@/lib/api'
+import { emit } from './fixtures/echo'
 import * as lib from '@/lib/tableMap'
 import { useAuthStore } from '@/stores/auth'
+
+vi.mock('@/lib/echo', () => import('./fixtures/echo'))
 
 vi.mock('@/lib/tableMap', async (orig) => {
   const actual = await orig<typeof import('@/lib/tableMap')>()
@@ -70,6 +73,15 @@ describe('TableMapView', () => {
   it('chưa có khu vực → thông báo rỗng', async () => {
     const w = await mountView([])
     expect(w.find('[data-testid="empty"]').exists()).toBe(true)
+    w.unmount()
+  })
+
+  it('RT-11: sự kiện gọi nhân viên → bàn nhấp nháy ngay', async () => {
+    const w = await mountView([{ id: 1, name: 'Tầng 1', tables: [t(1)] }])
+    vi.mocked(lib.fetchTableMap).mockResolvedValue([{ id: 1, name: 'Tầng 1', tables: [t(1, { status: 'calling' })] }])
+    emit('branch.2.service', '.service.request.created')
+    await flushPromises()
+    expect(w.find('[data-testid="table"]').attributes('data-state')).toBe('call')
     w.unmount()
   })
 })

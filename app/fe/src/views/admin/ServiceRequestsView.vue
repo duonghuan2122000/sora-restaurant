@@ -11,6 +11,10 @@ import {
   type StaffServiceRequest,
 } from '@/lib/serviceRequests'
 import { Button } from '@/components/ui/button'
+import ConnectionBanner from '@/components/ConnectionBanner.vue'
+import AlertSoundToggle from '@/components/AlertSoundToggle.vue'
+import { useAlertSound } from '@/composables/useAlertSound'
+import { useServiceChannel } from '@/composables/useServiceChannel'
 import { useAuthStore } from '@/stores/auth'
 
 const auth = useAuthStore()
@@ -22,6 +26,8 @@ const error = ref('')
 const problem = ref('')
 const busyId = ref<number | null>(null)
 let timer: ReturnType<typeof setInterval> | undefined
+const { beepIfNew } = useAlertSound()
+let loaded = false
 
 async function load(silent = false) {
   if (branchId.value === null) {
@@ -33,7 +39,10 @@ async function load(silent = false) {
     error.value = ''
   }
   try {
+    const prevIds = silent && loaded ? items.value.map((i) => i.id) : null
     items.value = await fetchServiceRequests(branchId.value)
+    beepIfNew(prevIds, items.value.map((i) => i.id))
+    loaded = true
     if (silent) error.value = ''
   } catch (e) {
     if (!silent) error.value = staffRequestError(e)
@@ -61,10 +70,11 @@ async function run(item: StaffServiceRequest, action: 'acknowledge' | 'resolve')
 const time = (iso: string) =>
   new Date(iso.replace(' ', 'T')).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
 
+useServiceChannel(branchId, '.service.request.created', () => void load(true))
 watch(branchId, () => void load())
 onMounted(() => {
   void load()
-  // ponytail: thăm dò 10 giây/lần, đổi sang realtime khi làm RT-11.
+  // Yêu cầu mới đến qua realtime (RT-11); thăm dò để thấy thiết bị khác tiếp nhận / xử lý xong.
   timer = setInterval(() => void load(true), 10000)
 })
 onBeforeUnmount(() => clearInterval(timer))
@@ -72,6 +82,8 @@ onBeforeUnmount(() => clearInterval(timer))
 
 <template>
   <div class="sora-requests">
+    <ConnectionBanner />
+    <AlertSoundToggle />
     <p v-if="branchId === null" data-testid="no-branch">Hãy chọn chi nhánh ở thanh trên.</p>
     <template v-else>
       <p v-if="problem" role="alert" data-testid="problem">{{ problem }}</p>

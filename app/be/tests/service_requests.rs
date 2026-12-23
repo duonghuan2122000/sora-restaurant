@@ -1,4 +1,6 @@
 //! G-01: `POST /api/customer/sessions/{token}/service-requests` — khách gọi nhân viên.
+use app::events::ServiceRequestCreated;
+use laravel::broadcast;
 use laravel::db;
 use laravel::testing::prelude::*;
 use serde_json::json;
@@ -210,4 +212,31 @@ async fn vuot_rate_limit_chung_bi_tu_choi(app: Application) {
         .await
         .assert_status(429)
         .assert_json_path("code", "too_many_requests");
+}
+
+/// RT-11: chỉ yêu cầu tạo thành công mới phát sự kiện lên kênh của đúng chi nhánh.
+#[laravel::test]
+async fn goi_nhan_vien_phat_su_kien_mot_lan(app: Application) {
+    let token = open_session("rt11-q1").await;
+    let branch = db::query!("SELECT branch_id FROM table_sessions WHERE token = {token}")
+        .scalar::<i64>()
+        .await
+        .unwrap()
+        .unwrap();
+    let broadcasts = broadcast::fake();
+    let url = format!("/api/customer/sessions/{token}/service-requests");
+
+    app.post(url.clone())
+        .json(json!({"type": "call_staff"}))
+        .await
+        .assert_status(201);
+    app.post(url)
+        .json(json!({"type": "call_staff"}))
+        .await
+        .assert_status(409);
+
+    broadcasts.assert_broadcasted_times::<ServiceRequestCreated>(1);
+    broadcasts.assert_broadcasted_where::<ServiceRequestCreated>(|event| {
+        event.channels == [format!("private-branch.{branch}.service")]
+    });
 }

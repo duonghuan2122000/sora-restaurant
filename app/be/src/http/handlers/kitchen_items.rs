@@ -5,7 +5,7 @@ use laravel::prelude::*;
 use laravel::validation::InvalidInput;
 use serde::{Deserialize, Serialize};
 
-use crate::events::OrderItemStatusChanged;
+use crate::events::{OrderItemStatusChanged, ReadyItemsChanged};
 use crate::http::error::ApiError;
 use crate::http::handlers::users::STATIONS;
 use crate::http::middleware::branches::BranchParam;
@@ -172,6 +172,10 @@ async fn move_items(branch: i64, station: &str, ids: &[i64], to_ready: bool) -> 
         laravel::Result::Ok(moved)
     })
     .await?;
+    // RT-11: một sự kiện cho cả thao tác; lỗi phát không làm hỏng thao tác đã lưu.
+    if let Err(error) = (ReadyItemsChanged { branch_id: branch }).dispatch().await {
+        laravel::report(error);
+    }
     let status = if to_ready { "ready" } else { "cooking" };
     for (item_id, batch_id, session_token) in moved {
         OrderItemStatusChanged::new(session_token, item_id, batch_id, status, None)

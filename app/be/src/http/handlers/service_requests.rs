@@ -10,6 +10,7 @@ use laravel::time::Timestamp;
 use laravel::validation::ValidRequest;
 use serde::{Deserialize, Serialize};
 
+use crate::events::ServiceRequestCreated;
 use crate::http::error::ApiError;
 use crate::http::middleware::branches::BranchParam;
 use crate::models::User;
@@ -57,11 +58,12 @@ pub struct ServiceRequestView {
 
 struct Session {
     id: i64,
+    branch_id: i64,
     status: String,
 }
 
 async fn find_session(token: &str) -> laravel::Result<Session> {
-    let row = db::query!("SELECT id, status FROM table_sessions WHERE token = {token}")
+    let row = db::query!("SELECT id, branch_id, status FROM table_sessions WHERE token = {token}")
         .select_one()
         .await?;
     let Some(row) = row else {
@@ -73,6 +75,7 @@ async fn find_session(token: &str) -> laravel::Result<Session> {
     };
     Ok(Session {
         id: row.try_get("id")?,
+        branch_id: row.try_get("branch_id")?,
         status: row.try_get("status")?,
     })
 }
@@ -167,6 +170,15 @@ pub async fn create(
         laravel::Result::Ok(id)
     })
     .await?;
+
+    // Yêu cầu đã lưu: lỗi Reverb chỉ ghi nhận, không làm khách gửi thất bại.
+    let event = ServiceRequestCreated {
+        request_id: created,
+        branch_id: session.branch_id,
+    };
+    if let Err(error) = event.dispatch().await {
+        laravel::report(error);
+    }
 
     Ok((
         StatusCode::CREATED,
