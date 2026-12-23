@@ -255,3 +255,9 @@ N-01 (spike xác thực cookie session) đã xong. Code mới: BE có bảng `us
 - **RT-09** xong (PR #244, FE): `composables/useAlertSound.ts` (beep WebAudio, không file âm thanh, mặc định tắt) + `components/AlertSoundToggle.vue`, gắn ở `/admin/orders` và `/kds`; kêu khi lần tải lại im lặng thấy id lượt gọi/thẻ mới (không kêu lần tải đầu hay đổi chi nhánh/trạm); không lưu trạng thái bật qua tải lại; chưa nghe thử trên trình duyệt thật.
 - **P-05** xong (PR #243, FE): `/admin/menu/pending-approvals` (ownerOnly, mục "Món chờ duyệt"): liệt kê món riêng `pending` của chi nhánh đang chọn (`GET /branches/{id}/own-items`), nút Duyệt và Từ chối (lý do bắt buộc, gửi đã trim); 409 `item_not_pending` báo lỗi rồi tải lại; chưa gộp theo toàn chuỗi vì BE chưa có API đó.
 - **R-09** xong (PR #245, BE+FE): `GET /reports/revenue/chain?from&to` (chỉ Owner; mặc định 7 ngày, tối đa 92; 422 sai ngày) trả `{from, to, branches:[{branch_id, code, name, sessions, items, revenue, avg_per_session}], totals}` bằng cách tái dùng `revenue_data` của R-01 theo từng chi nhánh (gồm chi nhánh ngừng hoạt động); màn `/admin/reports/chain` (mục "Toàn chuỗi"); chỉ theo ngày.
+
+## Batch 2026-12-22
+
+- **RT-11** (PR #249, BE+FE): `useServiceChannel.ts`; màn Yêu cầu, Chờ bưng, Sơ đồ bàn tự tải lại.
+- **P-03** (PR #248, FE), **P-06** (PR #247, test) — xem [[mon-rieng-va-duyet]].
+- Lỗi phát hiện, chưa sửa: chi nhánh bật `auto_confirm` tạo món `pending` trong khi KDS chỉ lấy `cooking`, nên đơn tự xác nhận không hiện ở bếp (`handlers/orders.rs`).
