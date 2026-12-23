@@ -1,4 +1,4 @@
-//! C-01: API danh mục menu chung (`/menu/categories`), chỉ Owner.
+//! C-01: API danh mục menu chung (`/menu/categories`): ghi chỉ Owner, Manager được đọc.
 use app::models::User;
 use laravel::db;
 use laravel::model::create;
@@ -198,11 +198,12 @@ async fn vai_tro_khac_owner_bi_403_chua_dang_nhap_401(app: Application) -> larav
     for role in ["manager", "staff", "kitchen"] {
         let session = login_as(&app, role).await?;
         add(&app, &session, json!({"name": "X"})).await.assert_status(403);
+        // Manager đọc được (P-03), còn ghi vẫn chỉ Owner.
         app.get("/menu/categories")
             .with_cookies_from(&session)
             .header("Accept", "application/json")
             .await
-            .assert_status(403);
+            .assert_status(if role == "manager" { 200 } else { 403 });
         app.put("/menu/categories/1")
             .with_cookies_from(&session)
             .header("Accept", "application/json")

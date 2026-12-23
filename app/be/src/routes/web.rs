@@ -239,12 +239,16 @@ pub fn routes(route: &mut Router) {
             );
         });
 
-    // Danh mục menu chung (C-01): chỉ Owner.
+    // Đọc danh mục: Manager cần để tạo món riêng (P-03).
+    route.middleware(require_roles(MANAGEMENT)).group(|route| {
+        route.get("/menu/categories", categories::index);
+    });
+
+    // Danh mục menu chung (C-01): ghi chỉ Owner.
     route
         .middleware(require_roles(OWNER))
         .middleware(bump_menu_cache)
         .group(|route| {
-            route.get("/menu/categories", categories::index);
             route.post("/menu/categories", categories::store);
             route.post("/menu/categories/reorder", categories::reorder);
             route.get("/menu/categories/{id}", categories::show);

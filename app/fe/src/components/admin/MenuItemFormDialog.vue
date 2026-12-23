@@ -25,11 +25,14 @@ import {
   validateMenuItem,
   type MenuItem,
 } from '@/lib/menuItems'
+import { saveOwnItem } from '@/lib/ownItems'
 
 const props = defineProps<{
   /** Món cần sửa; không có = tạo mới. */
   item?: MenuItem | null
   categories: Category[]
+  /** Có = món riêng của chi nhánh này (P-03): không chọn chi nhánh, không giá riêng, không nhóm tùy chọn. */
+  ownBranchId?: number
 }>()
 const emit = defineEmits<{ saved: [MenuItem]; close: [] }>()
 
@@ -50,7 +53,7 @@ const branchIds = ref<number[]>([])
 const branchError = ref('')
 
 onMounted(async () => {
-  if (props.item) return
+  if (props.item || props.ownBranchId !== undefined) return
   try {
     branches.value = await fetchBranchList()
   } catch {
@@ -76,6 +79,9 @@ async function submit() {
   }
   busy.value = true
   try {
+    if (props.ownBranchId !== undefined) {
+      return emit('saved', await saveOwnItem(props.ownBranchId, form, props.item?.id))
+    }
     // BR-13: đổi giá chung mà có chi nhánh giữ giá riêng → hỏi xác nhận trước khi lưu.
     if (props.item && Number(form.price) !== props.item.price) {
       kept.value = await fetchPriceOverrides(props.item.id)
@@ -237,7 +243,7 @@ async function confirmPrice() {
       </div>
       <small class="sora-item-form__hint">Để trống cả hai ô là theo khung giờ của danh mục / cả ngày.</small>
 
-      <fieldset v-if="!item" class="sora-item-form__branches" data-testid="branch-scope">
+      <fieldset v-if="!item && ownBranchId === undefined" class="sora-item-form__branches" data-testid="branch-scope">
         <legend>Áp dụng cho chi nhánh</legend>
         <label class="sora-item-form__check">
           <input v-model="scope" type="radio" name="branch_scope" value="all" />
@@ -259,8 +265,8 @@ async function confirmPrice() {
         <FieldError :errors="errs.all('branch_ids')" />
       </fieldset>
 
-      <ItemOptionGroupsSection v-if="item" :item-id="item.id" />
-      <small v-else class="sora-item-form__hint">Lưu món trước, sau đó sửa món để gắn nhóm tùy chọn.</small>
+      <ItemOptionGroupsSection v-if="item && ownBranchId === undefined" :item-id="item.id" />
+      <small v-else-if="ownBranchId === undefined" class="sora-item-form__hint">Lưu món trước, sau đó sửa món để gắn nhóm tùy chọn.</small>
 
       <FieldError :errors="extra" />
       <p
