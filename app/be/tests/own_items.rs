@@ -283,3 +283,97 @@ async fn owner_duyet_hoac_tu_choi_co_ly_do(app: Application) -> laravel::Result<
     assert_eq!(audits, Some(2));
     Ok(())
 }
+
+/// Tên mọi món trong phản hồi menu khách.
+async fn menu_names(app: &Application, url: &str) -> Vec<String> {
+    let res = app.get(url).await;
+    res.assert_ok();
+    res.json()["categories"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .flat_map(|c| c["items"].as_array().unwrap())
+        .map(|i| i["name"].as_str().unwrap().to_owned())
+        .collect()
+}
+
+/// P-06: mọi đường khách dùng món (menu QR bàn, menu mã chi nhánh, gửi đơn, cache) chỉ nhận món riêng Đã duyệt.
+#[laravel::test]
+async fn khach_chi_thay_va_goi_duoc_mon_rieng_da_duyet(app: Application) -> laravel::Result<()> {
+    let (a, b) = (branch("p06-a").await, branch("p06-b").await);
+    let cat = category().await;
+    let manager = login(&app, "manager", &[a]).await;
+    let owner = login(&app, "owner", &[]).await;
+
+    // Mỗi chi nhánh một phiên bàn mở.
+    for (branch, code) in [(a, "p06-a"), (b, "p06-b")] {
+        db::query!("INSERT INTO areas (branch_id, name, name_key, sort) VALUES ({branch}, 'A', 'a', 1)")
+            .insert()
+            .await?;
+        let area = db::query!("SELECT id FROM areas WHERE branch_id = {branch}")
+            .scalar::<i64>()
+            .await?;
+        db::query!(
+            "INSERT INTO tables (branch_id, area_id, name, name_key, seats, qr_token, active) \
+             VALUES ({branch}, {area}, 'B1', 'b1', 4, {code}, 1)"
+        )
+        .insert()
+        .await?;
+        let table = db::query!("SELECT id FROM tables WHERE branch_id = {branch}")
+            .scalar::<i64>()
+            .await?;
+        db::query!(
+            "INSERT INTO table_sessions (branch_id, table_id, token, status, opened_at) \
+             VALUES ({branch}, {table}, {code}, 'open', NOW())"
+        )
+        .insert()
+        .await?;
+    }
+
+    let res = post(&app, &manager, format!("/branches/{a}/own-items"), item(cat, "Bún cá")).await;
+    res.assert_status(201);
+    let id = res.json()["id"].as_i64().unwrap();
+    let url = format!("/branches/{a}/own-items/{id}");
+
+    let menus = ["/api/customer/sessions/p06-a/menu", "/api/customer/branches/p06-a/menu"];
+    let order = |token: &str, key: &str| {
+        app.post(format!("/api/customer/sessions/{token}/orders"))
+            .json(json!({"idempotency_key": key, "lines": [{"item_id": id, "qty": 1}]}))
+    };
+    // Khách không thấy, không gọi được (kể cả khi biết id món).
+    let blocked = async |key: &str| {
+        for menu in menus {
+            assert!(menu_names(&app, menu).await.is_empty(), "{key}: {menu}");
+        }
+        let res = order("p06-a", key).await;
+        res.assert_status(422);
+        assert!(res.json().to_string().contains("unavailable"), "{key}");
+    };
+
+    blocked("p06-draft-01").await;
+    post(&app, &manager, format!("{url}/submit"), json!({}))
+        .await
+        .assert_ok();
+    blocked("p06-pending-1").await;
+    post(&app, &owner, format!("{url}/reject"), json!({"reason": "Giá cao"}))
+        .await
+        .assert_ok();
+    blocked("p06-rejected1").await;
+    post(&app, &manager, format!("{url}/submit"), json!({}))
+        .await
+        .assert_ok();
+
+    // Menu rỗng vừa được cache ở trên; duyệt qua API phải xóa cache ngay.
+    post(&app, &owner, format!("{url}/approve"), json!({}))
+        .await
+        .assert_ok();
+    for menu in menus {
+        assert_eq!(menu_names(&app, menu).await, ["Bún cá"], "{menu}");
+    }
+    order("p06-a", "p06-approved1").await.assert_status(201);
+
+    // Chi nhánh khác: không thấy, không gọi được dù món đã duyệt.
+    assert!(menu_names(&app, "/api/customer/sessions/p06-b/menu").await.is_empty());
+    order("p06-b", "p06-other-001").await.assert_status(422);
+    Ok(())
+}
