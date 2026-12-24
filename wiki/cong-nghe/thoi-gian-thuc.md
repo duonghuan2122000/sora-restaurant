@@ -19,7 +19,7 @@ Backend phát sự kiện qua queue tới Reverb; Reverb giữ kết nối WebSo
 | `branch.{id}.kitchen` | private | Kitchen của chi nhánh | Lượt gọi đã xác nhận (`OrderBatchConfirmed`), hủy món (`OrderItemCancelled`) — RT-05 |
 | `branch.{id}.menu` | public | Khách đang xem menu chi nhánh | Món hết, đổi giá (RT-08) |
 | `session.{token}` | public, tên kênh chứa token phiên | Khách tại bàn | Trạng thái món (`OrderItemStatusChanged`, RT-06); đóng/chuyển bàn (RT-07) |
-| `user.{id}` | private | Từng người dùng | Thông báo cá nhân (duyệt món, giá chung thay đổi) |
+| `user.{id}` | private | Từng người dùng | Thông báo cá nhân: `OwnItemPending`/`OwnItemDecided` (P-08, món riêng gửi/duyệt/từ chối) |
 
 - Kênh private được ủy quyền trong `src/routes/channels.rs` theo vai trò và chi nhánh được giao; kênh không đăng ký thì không ai nghe được.
 - Frontend: `laravel-echo` + `pusher-js` với `broadcaster: 'reverb'`; theo dõi trạng thái kết nối để tự nối lại và đồng bộ (BR-12, xem [[quy-tac-nghiep-vu]]).
@@ -63,7 +63,7 @@ Backend phát sự kiện qua queue tới Reverb; Reverb giữ kết nối WebSo
 - Còn lại: gắn sự kiện thật vào 2 kênh này (RT-04/RT-05).
 
 ## Trạng thái code hiện tại
-`app/be/src/routes/channels.rs` có các kênh nghiệp vụ thật: `branch.{id}.service`, `branch.{id}.kitchen` (RT-01), `user.{id}` (RT-02); kênh công khai `session.{token}` dùng từ RT-06. Kênh thử `spike.private`/`spike.denied`/`spike.reverb` (N-03/N-05) vẫn giữ vì test cũ còn dùng. Sự kiện nghiệp vụ đã gắn: `order.batch.created` trên `branch.{id}.service` (RT-04), `OrderBatchConfirmed`/`OrderItemCancelled` trên `branch.{id}.kitchen` (RT-05), `OrderItemStatusChanged` trên `session.{token}` (RT-06). Phía frontend đã dùng `useEcho` + `ConnectionBanner` + `useResyncOnReconnect` ở màn đơn chờ xác nhận (RT-04), KDS (RT-05), trang "Đơn của bàn" (RT-06). Còn lại: gọi nhân viên/món sẵn sàng (RT-11), đóng/chuyển bàn (RT-07), menu (RT-08).
+`app/be/src/routes/channels.rs` có các kênh nghiệp vụ thật: `branch.{id}.service`, `branch.{id}.kitchen` (RT-01), `user.{id}` (RT-02); kênh công khai `session.{token}` dùng từ RT-06. Kênh thử `spike.private`/`spike.denied`/`spike.reverb` (N-03/N-05) vẫn giữ vì test cũ còn dùng. Sự kiện nghiệp vụ đã gắn: `order.batch.created` trên `branch.{id}.service` (RT-04), `OrderBatchConfirmed`/`OrderItemCancelled` trên `branch.{id}.kitchen` (RT-05), `OrderItemStatusChanged` trên `session.{token}` (RT-06). Phía frontend đã dùng `useEcho` + `ConnectionBanner` + `useResyncOnReconnect` ở màn đơn chờ xác nhận (RT-04), KDS (RT-05), trang "Đơn của bàn" (RT-06). Kênh `user.{id}` (RT-02) nay có sự kiện thật từ P-08. Còn lại: đóng/chuyển bàn (RT-07), menu (RT-08).
 
 ## Kết quả RT-04, RT-05, RT-06 (đã chốt)
 

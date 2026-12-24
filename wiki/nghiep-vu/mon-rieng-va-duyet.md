@@ -45,3 +45,7 @@ Nháp (draft) → Chờ duyệt (pending) → Đã duyệt (approved) | Từ ch�
 
 - **P-03** (PR #248, FE): `/admin/menu/own-items` (Owner, Manager): danh sách, trạng thái, lý do từ chối, tạo/sửa món Nháp hoặc Từ chối, gửi duyệt; chưa có xóa. `GET /menu/categories` mở cho Manager (chỉ đọc). Tồn đọng: `GET /menu/items` vẫn chỉ Owner, màn Menu chi nhánh có thể lỗi 403 với Manager (cần kiểm).
 - **P-06** (PR #247, test): menu khách, giỏ, gửi đơn đã lọc món riêng `approved` đúng chi nhánh từ P-02 (`services/effective_menu.rs`). Lưu ý P-07: món đã duyệt chờ duyệt lại phải giữ `approved`, bản đề xuất lưu riêng.
+
+## Cập nhật 2026-12-24 — P-08
+
+- **P-08** (PR #254, BE+FE): gửi duyệt (P-02) phát `OwnItemPending` tới mọi `role = 'owner'` trên kênh `user.{id}`; duyệt/từ chối (P-04) phát `OwnItemDecided` tới đúng người `submitted_by` của lần gửi duyệt gần nhất, kèm lý do nếu từ chối. FE: toast `OwnItemNotifications.vue` gắn ở `AdminLayout`, tự ẩn 8 giây, không lưu lịch sử.
