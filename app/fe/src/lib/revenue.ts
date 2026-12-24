@@ -67,3 +67,26 @@ export interface ChainRevenue {
 export function fetchChainRevenue(from: string, to: string): Promise<ChainRevenue> {
   return web<ChainRevenue>(`/reports/revenue/chain?from=${from}&to=${to}`)
 }
+
+/** Cột số liệu so sánh được giữa các chi nhánh (R-10). */
+export const COMPARE_COLUMNS = ['sessions', 'items', 'revenue', 'avg_per_session'] as const
+export type CompareColumn = (typeof COMPARE_COLUMNS)[number]
+
+/** `branch_id` → cột nào chi nhánh đó đạt cao nhất/thấp nhất. Rỗng nếu < 2 chi nhánh (R-10 FR-004). */
+export function compareBranches(
+  branches: ChainRevenue['branches'],
+): Map<number, { high: Set<CompareColumn>; low: Set<CompareColumn> }> {
+  const marks = new Map<number, { high: Set<CompareColumn>; low: Set<CompareColumn> }>()
+  if (branches.length < 2) return marks
+  for (const b of branches) marks.set(b.branch_id, { high: new Set(), low: new Set() })
+  for (const col of COMPARE_COLUMNS) {
+    const values = branches.map((b) => b[col])
+    const max = Math.max(...values)
+    const min = Math.min(...values)
+    for (const b of branches) {
+      if (b[col] === max) marks.get(b.branch_id)!.high.add(col)
+      if (b[col] === min) marks.get(b.branch_id)!.low.add(col)
+    }
+  }
+  return marks
+}
