@@ -4,6 +4,7 @@ import { ApiError } from '@/lib/api'
 import {
   acknowledgeServiceRequest,
   fetchServiceRequests,
+  isRequestOverdue,
   REQUEST_STATUS_LABEL,
   requestTypeLabel,
   resolveServiceRequest,
@@ -26,8 +27,23 @@ const error = ref('')
 const problem = ref('')
 const busyId = ref<number | null>(null)
 let timer: ReturnType<typeof setInterval> | undefined
-const { beepIfNew } = useAlertSound()
+let clock: ReturnType<typeof setInterval> | undefined
+const { beep, beepIfNew } = useAlertSound()
+const now = ref(Date.now())
 let loaded = false
+
+// RT-10: id đang tô đỏ (chờ quá 3 phút).
+const overdueIds = computed(() => items.value.filter((i) => isRequestOverdue(i, now.value)).map((i) => i.id))
+
+// Tập id đã "ghi nhận" là quá hạn ở lần kiểm tra trước — null nghĩa là chưa kiểm tra lần nào,
+// dùng để không kêu ở lần kiểm tra đầu tiên dù khi đó đã có sẵn yêu cầu quá hạn.
+let seenOverdue: number[] | null = null
+
+function checkOverdueBeep() {
+  const current = overdueIds.value
+  if (seenOverdue !== null && current.some((id) => !seenOverdue!.includes(id))) beep()
+  seenOverdue = current
+}
 
 async function load(silent = false) {
   if (branchId.value === null) {
@@ -48,6 +64,7 @@ async function load(silent = false) {
     if (!silent) error.value = staffRequestError(e)
   } finally {
     loading.value = false
+    checkOverdueBeep()
   }
 }
 
@@ -76,8 +93,16 @@ onMounted(() => {
   void load()
   // Yêu cầu mới đến qua realtime (RT-11); thăm dò để thấy thiết bị khác tiếp nhận / xử lý xong.
   timer = setInterval(() => void load(true), 10000)
+  // RT-10: tick mỗi giây để cập nhật class tô đỏ và nhắc âm thanh khi có yêu cầu vừa vượt ngưỡng, không gọi API.
+  clock = setInterval(() => {
+    now.value = Date.now()
+    checkOverdueBeep()
+  }, 1000)
 })
-onBeforeUnmount(() => clearInterval(timer))
+onBeforeUnmount(() => {
+  clearInterval(timer)
+  clearInterval(clock)
+})
 </script>
 
 <template>
@@ -94,7 +119,14 @@ onBeforeUnmount(() => clearInterval(timer))
       </div>
       <p v-else-if="items.length === 0" data-testid="empty">Chưa có yêu cầu nào cần xử lý.</p>
       <ul v-else class="sora-requests__list">
-        <li v-for="it in items" :key="it.id" class="sora-requests__item" data-testid="request-item">
+        <li
+          v-for="it in items"
+          :key="it.id"
+          class="sora-requests__item"
+          :class="{ 'sora-requests__item--overdue': isRequestOverdue(it, now) }"
+          :data-overdue="isRequestOverdue(it, now)"
+          data-testid="request-item"
+        >
           <div class="sora-requests__head">
             <strong>{{ it.table_name }}</strong>
             <span class="sora-requests__type">{{ requestTypeLabel(it.type) }}</span>
@@ -148,6 +180,11 @@ onBeforeUnmount(() => clearInterval(timer))
     border: 1px solid var(--border);
     border-radius: 0.5rem;
     background: var(--card);
+
+    &--overdue {
+      border-color: #dc2626;
+      background: #fee2e2;
+    }
   }
 
   &__head {
