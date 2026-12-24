@@ -1,0 +1,15 @@
+
+ RUN  v4.1.12 /home/user/sora-restaurant/.claude/worktrees/agent-acb110107ac95c7ab/app/fe
+
+
+ Test Files  89 passed (89)
+      Tests  544 passed (544)
+   Start at  13:56:16
+   Duration  37.54s (transform 6.24s, setup 0ms, import 36.78s, tests 8.86s, environment 54.07s)
+
+--- build ---
+dist/assets/TableListView-BouI-VNk.js               34.31 kB │ gzip: 13.19 kB
+dist/assets/echo-Bi958Niy.js                        92.85 kB │ gzip: 25.91 kB
+dist/assets/index-Di284lu0.js                      160.22 kB │ gzip: 59.61 kB
+
+✓ built in 1.56s

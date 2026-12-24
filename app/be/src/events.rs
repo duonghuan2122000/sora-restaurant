@@ -156,3 +156,64 @@ pub struct ServiceRequestCreated {
 pub struct ReadyItemsChanged {
     pub(crate) branch_id: i64,
 }
+
+/// P-08: món riêng vừa được gửi duyệt → kênh cá nhân `user.{id}` của từng Owner.
+#[derive(Event, Serialize)]
+#[event(broadcast(name = "own-item.pending", private = "user.{user_id}", immediately))]
+pub struct OwnItemPending {
+    pub item_id: i64,
+    pub item_name: String,
+    pub branch_id: i64,
+    #[serde(skip)]
+    pub(crate) user_id: i64,
+}
+
+/// P-08: món riêng vừa được duyệt/từ chối → kênh cá nhân `user.{id}` của người đã gửi duyệt.
+#[derive(Event, Serialize)]
+#[event(broadcast(name = "own-item.decided", private = "user.{user_id}", immediately))]
+pub struct OwnItemDecided {
+    pub item_id: i64,
+    pub item_name: String,
+    /// "approved" hoặc "rejected".
+    pub status: String,
+    pub reject_reason: Option<String>,
+    #[serde(skip)]
+    pub(crate) user_id: i64,
+}
+
+/// Phát thông báo chờ duyệt tới một Owner; lỗi phát chỉ báo cáo, không làm hỏng thao tác đã lưu.
+pub async fn notify_own_item_pending(user_id: i64, item_id: i64, item_name: String, branch_id: i64) {
+    if let Err(error) = (OwnItemPending {
+        item_id,
+        item_name,
+        branch_id,
+        user_id,
+    })
+    .dispatch()
+    .await
+    {
+        laravel::report(error);
+    }
+}
+
+/// Phát kết quả duyệt tới người đã gửi; lỗi phát chỉ báo cáo, không làm hỏng thao tác đã lưu.
+pub async fn notify_own_item_decided(
+    user_id: i64,
+    item_id: i64,
+    item_name: String,
+    status: &str,
+    reject_reason: Option<String>,
+) {
+    if let Err(error) = (OwnItemDecided {
+        item_id,
+        item_name,
+        status: status.to_string(),
+        reject_reason,
+        user_id,
+    })
+    .dispatch()
+    .await
+    {
+        laravel::report(error);
+    }
+}

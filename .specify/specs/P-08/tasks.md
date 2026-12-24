@@ -1,0 +1,10 @@
+- [x] T001 Thêm sự kiện `OwnItemPending`/`OwnItemDecided` + hàm phát trong `app/be/src/events.rs`
+- [x] T002 Đổi `name` thành `pub(super)` trong `Item` (`app/be/src/http/handlers/menu_items.rs`)
+- [x] T003 Phát `OwnItemPending` cho mọi Owner trong `submit()` (`app/be/src/http/handlers/own_items.rs`)
+- [x] T004 Phát `OwnItemDecided` cho người đã gửi trong `decide()` (`app/be/src/http/handlers/own_items.rs`)
+- [x] T005 [P] Test BE: `app/be/tests/own_item_notifications.rs` (2 kịch bản)
+- [x] T006 [P] Composable FE `app/fe/src/composables/useUserChannel.ts`
+- [x] T007 Component FE `app/fe/src/components/admin/OwnItemNotifications.vue` + gắn vào `AdminLayout.vue`
+- [x] T008 [P] Test FE: `app/fe/src/__tests__/own-item-notifications.spec.ts` + cập nhật fixture `echo.ts` (payload) và mock Echo ở `admin-layout.spec.ts`/`login-view.spec.ts`
+- [x] T009 Chạy `cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test` (BE) — log `evidence/cargo-test.log`
+- [x] T010 Chạy `npm run build && npx vitest run && npm run lint` (FE) — log `evidence/fe-test.log`
