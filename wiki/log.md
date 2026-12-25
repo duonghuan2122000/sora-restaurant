@@ -369,3 +369,7 @@ Cập nhật: `trang-thai-code.md`, `index.md`, `docs/lo-trinh.md`.
 - **RT-10**: nhắc lượt gọi chờ quá 3 phút (FE), PR #253.
 - **R-10**: so sánh chi nhánh cạnh nhau trên báo cáo toàn chuỗi (FE), PR #252.
 - **P-08**: thông báo món chờ duyệt / kết quả duyệt qua kênh user.{id} (BE+FE), PR #254.
+
+## 2026-12-25 — P-07 (Q-02 vẫn chưa xong, chờ BE)
+- **P-07**: sửa món đã duyệt lưu bản đề xuất, khách vẫn thấy bản cũ (BE), PR #256.
+- Kiểm lại Q-02: chưa đánh ✅ vì chưa có endpoint BE `price-history` — giữ nguyên để không báo sai trạng thái.

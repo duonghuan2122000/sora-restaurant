@@ -176,3 +176,4 @@ Catalog toàn bộ page trong wiki. Đọc page này trước khi trả lời c�
 | `.specify/specs/RT-10/` | 2026-12-24 | Nhắc lượt gọi chờ quá 3 phút (wiki-note, evidence) |
 | `.specify/specs/R-10/` | 2026-12-24 | So sánh chi nhánh cạnh nhau (wiki-note, evidence) |
 | `.specify/specs/P-08/` | 2026-12-24 | Thông báo món chờ duyệt / kết quả duyệt (wiki-note, evidence) |
+| `.specify/specs/P-07/` | 2026-12-25 | Sửa món đã duyệt lưu bản đề xuất (wiki-note, evidence) |

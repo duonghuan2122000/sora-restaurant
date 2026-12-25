@@ -49,3 +49,7 @@ Nháp (draft) → Chờ duyệt (pending) → Đã duyệt (approved) | Từ ch�
 ## Cập nhật 2026-12-24 — P-08
 
 - **P-08** (PR #254, BE+FE): gửi duyệt (P-02) phát `OwnItemPending` tới mọi `role = 'owner'` trên kênh `user.{id}`; duyệt/từ chối (P-04) phát `OwnItemDecided` tới đúng người `submitted_by` của lần gửi duyệt gần nhất, kèm lý do nếu từ chối. FE: toast `OwnItemNotifications.vue` gắn ở `AdminLayout`, tự ẩn 8 giây, không lưu lịch sử.
+
+## Cập nhật 2026-12-25 — P-07
+
+- **P-07** (PR #256, BE): món riêng chi nhánh đang Đã duyệt khi bị sửa tên/giá/ảnh/mô tả/nhãn/trạm/khung giờ → lưu thành đề xuất chờ Owner duyệt lại (tái dùng bảng `item_approvals`, không thêm cột mới: dòng mới nhất `decision IS NULL` khi `approval_status = 'approved'` là đang có đề xuất `edit_pending`); món giữ `approved` suốt quá trình nên khách không mất món khỏi menu. Owner duyệt mới áp giá trị đề xuất; từ chối thì giữ nguyên bản cũ. Báo hết/mở bán lại tách route riêng (`PATCH .../own-items/{id}/status`), luôn áp ngay không cần duyệt. Đang có đề xuất chờ duyệt thì chặn gửi thêm (409 `edit_pending`).
