@@ -214,7 +214,7 @@ Món hủy không tính vào tổng nhưng vẫn lưu kèm người hủy và l�
 
 **Xác nhận đơn**
 
-- Chế độ mặc định: nhân viên xác nhận từng lượt gọi trước khi xuống bếp (chặn khách gọi đùa). Chủ quán có thể bật **Tự động xác nhận** để đơn xuống bếp ngay.
+- Chế độ mặc định: nhân viên xác nhận từng lượt gọi trước khi xuống bếp (chặn khách gọi đùa). Chủ quán có thể bật **Tự động xác nhận** để đơn xuống bếp ngay (món vào thẳng Đang làm, khách không tự hủy được nữa).
 - Lượt gọi chờ quá 3 phút chưa xác nhận → nhắc lại bằng âm thanh và tô đỏ trên màn hình nhân viên.
 - Nhân viên có thể sửa lượt gọi trước khi xác nhận (bớt món, sửa ghi chú) và thêm món hộ khách.
 

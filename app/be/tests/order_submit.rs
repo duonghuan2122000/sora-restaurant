@@ -123,6 +123,14 @@ async fn auto_confirm_xac_nhan_ngay(app: Application) {
         .await
         .assert_status(201)
         .assert_json_path("status", "confirmed");
+    // KDS chỉ lấy món `cooking`: đơn tự xác nhận phải vào thẳng trạng thái này.
+    let cooking =
+        db::query!("SELECT COUNT(*) AS n FROM order_items WHERE status = 'cooking' AND cooking_at IS NOT NULL")
+            .scalar::<i64>()
+            .await
+            .unwrap()
+            .unwrap();
+    assert_eq!(cooking, 1);
 }
 
 #[laravel::test]

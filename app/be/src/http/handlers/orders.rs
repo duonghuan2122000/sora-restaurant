@@ -411,9 +411,10 @@ async fn create_batch(
             let line_note = input.note.clone();
             db::query!(
                 "INSERT INTO order_items (batch_id, item_id, item_name_snapshot, unit_price_snapshot, qty, options_snapshot, \
-                 note, line_total, status, confirmed_at, created_at, updated_at) \
+                 note, line_total, status, confirmed_at, cooking_at, created_at, updated_at) \
                  VALUES ({batch_id}, {p.item_id}, {p.name}, {p.unit_price}, {p.qty}, {options}, {line_note}, {p.line_total}, \
-                 'pending', IF({auto_confirm}, NOW(), NULL), NOW(), NOW())"
+                 IF({auto_confirm}, 'cooking', 'pending'), IF({auto_confirm}, NOW(), NULL), IF({auto_confirm}, NOW(), NULL), \
+                 NOW(), NOW())"
             )
             .insert()
             .await?;

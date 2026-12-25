@@ -42,7 +42,7 @@ Món hủy không tính vào tổng nhưng vẫn lưu kèm người hủy và l�
 - FE: màn `SessionOrderView.vue` (route `/admin/sessions/:id/order`, `submitStaffOrder` trong `lib/tableOrders.ts`) dùng lại menu chi nhánh (`fetchBranchMenu`), `CategoryBar`, `MenuItemList`, `ItemDetailSheet`, `useCartStore`, `parseLineIssues`; nút "Thêm món" trên bàn có phiên ở sơ đồ bàn (`TableMapView.vue`). Test `session-order.spec.ts`, `staff_order.rs`.
 
 ## Xác nhận đơn
-- Mặc định: **nhân viên xác nhận từng lượt gọi** trước khi xuống bếp (chặn khách gọi đùa) — `branches.auto_confirm = false`. Chủ quán có thể bật **Tự động xác nhận**.
+- Mặc định: **nhân viên xác nhận từng lượt gọi** trước khi xuống bếp (chặn khách gọi đùa) — `branches.auto_confirm = false`. Chủ quán có thể bật **Tự động xác nhận**. Khi bật, món vào thẳng `cooking` (khách không tự hủy được nữa).
 - Lượt gọi chờ quá 3 phút chưa xác nhận → nhắc bằng âm thanh + tô đỏ trên màn Staff.
 - Nhân viên có thể sửa lượt gọi trước khi xác nhận (bớt món, sửa ghi chú) và thêm món hộ khách.
 
