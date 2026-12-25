@@ -1,0 +1,20 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.30s
+     Running tests/auth.rs (/root/.cargo/build/laravel-rust/debug/deps/auth-e2932a01f1f7909c)
+
+running 13 tests
+test cors_covers_group_root_paths ... ok
+test deactivating_an_account_ends_its_existing_session ... ok
+test expired_session_is_rejected ... ok
+test inactive_account_cannot_log_in ... ok
+test login_accepts_phone_number ... ok
+test login_me_logout_flow ... ok
+test login_returns_assigned_branches_like_me ... ok
+test me_requires_login ... ok
+test only_the_frontend_origin_is_allowed_by_cors ... ok
+test me_lists_assigned_branches ... ok
+test unknown_account_gets_the_same_error_as_a_wrong_password ... ok
+test wrong_password_is_rejected ... ok
+test me_returns_empty_branch_list_when_none_assigned ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+

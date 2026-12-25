@@ -2,6 +2,7 @@ use app::models::User;
 use laravel::db;
 use laravel::model::create;
 use laravel::testing::prelude::*;
+use laravel::time::ToSpan;
 
 async fn make_user() -> laravel::Result<User> {
     create!(User {
@@ -71,6 +72,30 @@ async fn login_me_logout_flow(app: Application) -> laravel::Result<()> {
     app.get("/auth/me")
         .header("Accept", "application/json")
         .with_cookies_from(&logout)
+        .await
+        .assert_unauthorized();
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn expired_session_is_rejected(app: Application) -> laravel::Result<()> {
+    make_user().await?;
+
+    let login = app
+        .post("/auth/login")
+        .json(serde_json::json!({"login": "spike@sora.test", "password": "secret-pass"}))
+        .await;
+    login.assert_ok();
+
+    app.get("/auth/me").with_cookies_from(&login).await.assert_ok();
+
+    // Vượt SESSION_LIFETIME mặc định (120 phút) để giả lập session hết hạn, không cần chờ thật.
+    app.travel(121.minutes());
+
+    app.get("/auth/me")
+        .header("Accept", "application/json")
+        .with_cookies_from(&login)
         .await
         .assert_unauthorized();
 
