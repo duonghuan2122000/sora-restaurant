@@ -343,8 +343,28 @@ Vá lỗ hổng kiểm thử đã ghi nhận ở `yeu-cau-phi-chuc-nang.md`/audi
 | --- | --- | --- | --- | --- | --- |
 | T-01 | Test phiên đăng nhập hết hạn/bị khóa giữa chừng bị từ chối | BE | 2 | A-02 | Request với session đã hết hạn hoặc tài khoản vừa bị khóa (A-09) trả 401, không dùng được API cũ bằng session đó |
 | T-02 | Test chặn hồi quy N+1 ở báo cáo tổng hợp toàn chuỗi | BE | 2 | R-09 | Đếm số câu lệnh SQL khi tăng số chi nhánh không tăng tuyến tính; test đỏ nếu sau này ai thêm lại vòng lặp gọi `revenue_data()` theo từng chi nhánh |
-| T-03 | Test luồng đầy đủ: quét QR → gọi món → bếp xác nhận → phục vụ → đóng bàn | BE | 3 | H-03, K-03, S-10, S-07 | Một kịch bản tích hợp đi hết các bước, đối chiếu trạng thái cuối của bàn/đơn/món khớp từng bước |
+| T-03 | Test luồng đầy đủ: quét QR → gọi món → bếp xác nhận → phục vụ → đóng bàn | E2E (agent-browser) | 3 | H-03, K-03, S-10, S-07 | Chạy thật qua trình duyệt (không mock), đối chiếu trạng thái cuối của bàn/đơn/món khớp từng bước, kèm ảnh chụp mỗi bước làm bằng chứng |
 | T-04 | Test 2 nhân viên cùng thao tác một món (concurrency) | BE | 3 | S-05 | Hai yêu cầu đồng thời hủy cùng `order_item` đang Chờ xác nhận → chỉ một thành công, cái sau nhận lỗi rõ ràng, không lưu dữ liệu mâu thuẫn |
+
+#### Chi tiết test case
+
+- **T-01** (`cargo test`, không cần agent-browser — chỉ gọi API trực tiếp):
+  1. Đăng nhập lấy session hợp lệ, gọi một API bất kỳ → 200.
+  2. Xóa/làm hết hạn session đó thẳng trong DB (giả lập hết hạn, không cần chờ thật), gọi lại cùng API bằng cookie cũ → 401 `unauthenticated`.
+  3. Đăng nhập lại, Owner/Manager khóa tài khoản đó (A-09) ở giữa phiên đang mở, request kế tiếp bằng session cũ → 401 (đã xử lý ở A-09, ở đây chỉ thêm test hồi quy).
+- **T-02** (`cargo test`, không cần agent-browser — đếm query thật qua log/hook của DB test):
+  1. Seed 1 chi nhánh, gọi báo cáo tổng hợp toàn chuỗi (R-09), đếm số câu lệnh SQL thực thi.
+  2. Seed thêm N chi nhánh (vd. 5, 10), gọi lại, đếm số câu lệnh SQL.
+  3. Assert số câu lệnh không tăng theo N (hằng số hoặc tăng rất chậm, không tuyến tính) — đỏ nếu code quay lại gọi `revenue_data()` trong vòng lặp theo chi nhánh.
+- **T-03** (**bắt buộc dùng `agent-browser`**, chạy trên app thật đã khởi động — đọc `CLAUDE.md` gốc, `agent-browser skills get core` nếu chưa dùng lần nào trong phiên):
+  1. Mở tab khách: quét QR (vào thẳng URL bàn), chọn món, gửi đơn — chụp ảnh sau khi gửi thành công.
+  2. Mở tab nhân viên phục vụ (đăng nhập `staff`): thấy lượt gọi Chờ xác nhận, xác nhận — chụp ảnh.
+  3. Mở tab bếp (đăng nhập `kitchen`): thấy món ở trạm đúng, chuyển Đang làm → Sẵn sàng — chụp ảnh.
+  4. Quay lại tab phục vụ: thấy món ở "Chờ bưng", đánh dấu Đã phục vụ — chụp ảnh.
+  5. Đóng bàn (phục vụ hoặc quản lý) — chụp ảnh màn sơ đồ bàn về Trống.
+  6. Đối chiếu dữ liệu cuối qua API (`order_batches`/`order_items`/`table_sessions`) khớp đúng trạng thái đã thấy trên UI ở từng bước.
+  Lưu ảnh từng bước vào `.specify/specs/T-03/evidence/` làm bằng chứng — đây là tiêu chí xong thay cho `cargo test`/`npm run test:unit` thuần (T-03 không viết test tự động tái chạy được bằng agent-browser, chỉ ghi lại bằng chứng đã chạy qua UI thật một lần; nếu muốn tái chạy tự động, cân nhắc Playwright ở phạm vi riêng, ngoài T-03).
+- **T-04** (`cargo test`, không dùng agent-browser — race condition cần độ chính xác thời gian mà trình duyệt không đảm bảo): gửi 2 request hủy cùng `order_item_id` gần như đồng thời (spawn 2 task async), assert đúng 1 cái trả 200, cái còn lại trả lỗi rõ ràng (409/404 tùy trạng thái), không có dòng dữ liệu nào ở trạng thái mâu thuẫn sau cùng.
 
 ## 8. Giai đoạn 2 và 3 (chưa chia nhỏ)
 
