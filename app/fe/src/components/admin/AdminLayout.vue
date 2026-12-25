@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import ThemeToggle from '@/components/ThemeToggle.vue'
 import BranchSwitcher from '@/components/BranchSwitcher.vue'
 import LogoutButton from '@/components/LogoutButton.vue'
+import OwnItemNotifications from '@/components/admin/OwnItemNotifications.vue'
 import { adminNav } from '@/lib/admin-nav'
 import { useAuthStore } from '@/stores/auth'
 
@@ -114,6 +115,7 @@ onBeforeUnmount(() => {
         <RouterView />
       </main>
     </div>
+    <OwnItemNotifications />
   </div>
 </template>
 

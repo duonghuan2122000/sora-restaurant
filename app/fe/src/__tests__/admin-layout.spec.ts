@@ -1,9 +1,12 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { routes } from '@/router'
 import AdminLayout from '@/components/admin/AdminLayout.vue'
+
+// P-08: OwnItemNotifications mở kênh `user.{id}`; không cần Echo thật trong test giao diện.
+vi.mock('@/lib/echo', () => import('./fixtures/echo'))
 
 async function setup(path = '/admin') {
   const router = createRouter({ history: createMemoryHistory(), routes })

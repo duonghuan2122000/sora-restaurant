@@ -16,7 +16,7 @@ use crate::services::menu_items as rules;
 pub struct Item {
     pub(super) id: i64,
     category_id: i64,
-    name: String,
+    pub(super) name: String,
     pub(super) price: i64,
     pub(super) compare_price: Option<i64>,
     description: Option<String>,

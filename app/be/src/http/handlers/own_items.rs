@@ -7,6 +7,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
 use crate::audit::{self, AuditEntry};
+use crate::events::{notify_own_item_decided, notify_own_item_pending};
 use crate::http::error::ApiError;
 use crate::http::handlers::menu_items::{Item, from_row, merge};
 use crate::models::User;
@@ -189,6 +190,11 @@ pub async fn submit(
         laravel::Result::Ok(after)
     })
     .await?;
+    let owners = db::query!("SELECT id FROM users WHERE role = 'owner'").select().await?;
+    for row in &owners {
+        let owner_id: i64 = row.try_get("id")?;
+        notify_own_item_pending(owner_id, id, after.item.name.clone(), branch).await;
+    }
     Ok(Json(after))
 }
 
@@ -200,7 +206,7 @@ async fn decide(user: i64, branch: i64, id: i64, reason: Option<String>) -> lara
         Some(_) => ("rejected", "own_item.reject"),
         None => ("approved", "own_item.approve"),
     };
-    db::transaction(async |_tx| {
+    let after = db::transaction(async |_tx| {
         let before = lock(branch, id).await?;
         if before.approval_status != "pending" {
             return Err(ApiError::abort(
@@ -213,6 +219,11 @@ async fn decide(user: i64, branch: i64, id: i64, reason: Option<String>) -> lara
             // Menu chung có thể đã đổi từ lúc gửi (vd. thêm món trùng tên).
             merge(&json!({}), Some(&before.item), Some(branch)).await?;
         }
+        let submitted_by =
+            db::query!("SELECT submitted_by FROM item_approvals WHERE item_id = {id} ORDER BY id DESC LIMIT 1")
+                .scalar::<i64>()
+                .await?
+                .unwrap_or_default();
         db::query!(
             "UPDATE item_approvals SET decision = {status}, decided_by = {user}, decided_at = NOW(), \
              reject_reason = {reason}, updated_at = NOW() WHERE item_id = {id} ORDER BY id DESC LIMIT 1"
@@ -224,9 +235,12 @@ async fn decide(user: i64, branch: i64, id: i64, reason: Option<String>) -> lara
             .await?;
         let after = find(branch, id).await?;
         log(action, user, branch, Some(json!(before)), &after).await?;
-        laravel::Result::Ok(after)
+        laravel::Result::Ok((after, submitted_by))
     })
-    .await
+    .await?;
+    let (after, submitted_by) = after;
+    notify_own_item_decided(submitted_by, after.item.id, after.item.name.clone(), status, reason).await;
+    Ok(after)
 }
 
 /// POST /branches/{branch}/own-items/{id}/approve — chỉ Owner.

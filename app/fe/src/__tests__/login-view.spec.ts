@@ -6,6 +6,9 @@ import { routes } from '@/router'
 import { installAuthGuard } from '@/router/guard'
 import { useAuthStore } from '@/stores/auth'
 
+// P-08: OwnItemNotifications (trong AdminLayout) mở kênh `user.{id}`; không cần Echo thật ở đây.
+vi.mock('@/lib/echo', () => import('./fixtures/echo'))
+
 const user = {
   id: 1,
   name: 'Chủ',
