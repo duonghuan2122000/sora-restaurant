@@ -268,3 +268,7 @@ N-01 (spike xác thực cookie session) đã xong. Code mới: BE có bảng `us
 - **RT-10** (PR #253, FE): tô đỏ + nhắc âm thanh khi yêu cầu khách quá 3 phút ở `pending`, màn `/admin/service-requests`. Xem [[goi-nhan-vien]].
 - **R-10** (PR #252, FE): đánh dấu chi nhánh cao/thấp nhất theo cột, dòng trung bình, sắp xếp theo cột trên `/admin/reports/chain` (R-09); không đổi API.
 - **P-08** (PR #254, BE+FE) — xem [[mon-rieng-va-duyet]].
+
+## 2026-12-25 — P-07
+
+- **P-07** (PR #256, BE) — xem [[mon-rieng-va-duyet]].

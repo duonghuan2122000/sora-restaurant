@@ -372,3 +372,6 @@ Cập nhật: `trang-thai-code.md`, `index.md`, `docs/lo-trinh.md`.
 
 ## 2026-12-25 — Q-07
 - **Q-07**: API đọc lịch sử giá của món `GET /menu-items/{id}/price-history` (BE), khớp hợp đồng FE đã chốt ở Q-02 (PR #165, chưa ✅ từ lúc đó). Q-02 nay đánh dấu ✅ cùng lúc.
+
+## 2026-12-25 — P-07
+- **P-07**: sửa món đã duyệt lưu bản đề xuất, khách vẫn thấy bản cũ (BE), PR #256.
