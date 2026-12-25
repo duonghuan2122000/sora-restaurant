@@ -341,10 +341,10 @@ Vá lỗ hổng kiểm thử đã ghi nhận ở `yeu-cau-phi-chuc-nang.md`/audi
 
 | Mã | Hạng mục | Phạm vi | Giờ | Phụ thuộc | Tiêu chí xong |
 | --- | --- | --- | --- | --- | --- |
-| T-01 | Test phiên đăng nhập hết hạn/bị khóa giữa chừng bị từ chối | BE | 2 | A-02 | Request với session đã hết hạn hoặc tài khoản vừa bị khóa (A-09) trả 401, không dùng được API cũ bằng session đó |
-| T-02 | Test chặn hồi quy N+1 ở báo cáo tổng hợp toàn chuỗi | BE | 2 | R-09 | Đếm số câu lệnh SQL khi tăng số chi nhánh không tăng tuyến tính; test đỏ nếu sau này ai thêm lại vòng lặp gọi `revenue_data()` theo từng chi nhánh |
+| ✅ T-01 | Test phiên đăng nhập hết hạn/bị khóa giữa chừng bị từ chối | BE | 2 | A-02 | Request với session đã hết hạn hoặc tài khoản vừa bị khóa (A-09) trả 401, không dùng được API cũ bằng session đó |
+| ✅ T-02 | Test chặn hồi quy N+1 ở báo cáo tổng hợp toàn chuỗi | BE | 2 | R-09 | Đếm số câu lệnh SQL khi tăng số chi nhánh không tăng tuyến tính; test đỏ nếu sau này ai thêm lại vòng lặp gọi `revenue_data()` theo từng chi nhánh |
 | T-03 | Test luồng đầy đủ: quét QR → gọi món → bếp xác nhận → phục vụ → đóng bàn | E2E (agent-browser) | 3 | H-03, K-03, S-10, S-07 | Chạy thật qua trình duyệt (không mock), đối chiếu trạng thái cuối của bàn/đơn/món khớp từng bước, kèm ảnh chụp mỗi bước làm bằng chứng |
-| T-04 | Test 2 nhân viên cùng thao tác một món (concurrency) | BE | 3 | S-05 | Hai yêu cầu đồng thời hủy cùng `order_item` đang Chờ xác nhận → chỉ một thành công, cái sau nhận lỗi rõ ràng, không lưu dữ liệu mâu thuẫn |
+| ✅ T-04 | Test 2 nhân viên cùng thao tác một món (concurrency) | BE | 3 | S-05 | Hai yêu cầu đồng thời hủy cùng `order_item` đang Chờ xác nhận → chỉ một thành công, cái sau nhận lỗi rõ ràng, không lưu dữ liệu mâu thuẫn |
 
 #### Chi tiết test case
 
@@ -621,7 +621,7 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 
 ### Làn T — Kiểm thử bổ sung
 
-- [ ] `T-01` — Test phiên đăng nhập hết hạn/bị khóa giữa chừng bị từ chối
-- [ ] `T-02` — Test chặn hồi quy N+1 ở báo cáo tổng hợp toàn chuỗi
+- [x] `T-01` — Test phiên đăng nhập hết hạn/bị khóa giữa chừng bị từ chối
+- [x] `T-02` — Test chặn hồi quy N+1 ở báo cáo tổng hợp toàn chuỗi
 - [ ] `T-03` — Test luồng đầy đủ: quét QR → gọi món → bếp xác nhận → phục vụ → đóng bàn
-- [ ] `T-04` — Test 2 nhân viên cùng thao tác một món (concurrency)
+- [x] `T-04` — Test 2 nhân viên cùng thao tác một món (concurrency)

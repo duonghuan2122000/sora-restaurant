@@ -37,6 +37,7 @@ Catalog toàn bộ page trong wiki. Đọc page này trước khi trả lời c�
 - [[mon-an-menu]] — bảng `menu_items` (giá nguyên VNĐ, xóa mềm), `count_items` nối thật, xóa danh mục còn món 409 (C-03)
 - [[kiem-vai-tro]] — middleware `require_roles(<nhóm>)` khai báo vai trò theo nhóm route, 401/403, nhóm OWNER/MANAGEMENT/SERVICE/KITCHEN/STAFF_ANY (A-04)
 - [[nhom-tuy-chon]] — `option_groups`/`options`: CRUD Owner-only, không `branch_id`, xóa nhóm kéo theo xóa mềm lựa chọn (C-09); gắn nhóm vào món `item_option_groups` (C-11)
+- [[kiem-thu-be]] — mẫu test hồi quy BE: giả lập hết hạn session (`app.travel`, T-01), đếm query chặn N+1 (`db::listen`, T-02), race condition bằng `tokio::join!` (T-04)
 - [[quet-qr-mo-phien]] — `POST /api/customer/scan/{token}`: xác định bàn/chi nhánh chỉ qua token, mã lỗi riêng, tạo/tham gia phiên bàn (F-02); FE `/m/t/:token` + trang lỗi thân thiện (F-03)
 
 ## Lộ trình & trạng thái (`lo-trinh/`)
@@ -178,3 +179,6 @@ Catalog toàn bộ page trong wiki. Đọc page này trước khi trả lời c�
 | `.specify/specs/P-08/` | 2026-12-24 | Thông báo món chờ duyệt / kết quả duyệt (wiki-note, evidence) |
 | `.specify/specs/Q-07/` | 2026-12-25 | API đọc lịch sử giá của món (spec, plan, tasks, evidence) |
 | `.specify/specs/P-07/` | 2026-12-25 | Sửa món đã duyệt lưu bản đề xuất (wiki-note, evidence) |
+| `.specify/specs/T-01/` | 2026-12-25 | Test phiên đăng nhập hết hạn (spec, plan, tasks, evidence) |
+| `.specify/specs/T-02/` | 2026-12-25 | Test chặn N+1 báo cáo tổng hợp toàn chuỗi (spec, plan, tasks, evidence) |
+| `.specify/specs/T-04/` | 2026-12-25 | Test concurrency hủy món (spec, plan, tasks, evidence) |

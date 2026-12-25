@@ -272,3 +272,9 @@ N-01 (spike xác thực cookie session) đã xong. Code mới: BE có bảng `us
 ## 2026-12-25 — P-07
 
 - **P-07** (PR #256, BE) — xem [[mon-rieng-va-duyet]].
+
+## Batch 2026-12-25 — T-01, T-02, T-04
+
+- **T-01** (PR #264, BE): test hết hạn session bằng `app.travel(...)`. Xem [[kiem-thu-be]].
+- **T-02** (PR #263, BE): sửa N+1 thật ở `chain_revenue` (R-09) + test hồi quy đếm query. Xem [[kiem-thu-be]], [[bao-cao]].
+- **T-04** (PR #265, BE): test concurrency hủy món bằng `tokio::join!`. Xem [[kiem-thu-be]].
