@@ -332,7 +332,7 @@ Có thể bắt đầu sau N-05; mỗi hạng mục chỉ thêm một nhóm sự
 | ✅ P-04 | API Owner duyệt / từ chối (bắt buộc lý do) | BE | 2 | P-02, N-10 | Ghi nhật ký |
 | ✅ P-05 | Màn hàng chờ duyệt (Owner) | FE | 3 | P-04 (hđ) | |
 | ✅ P-06 | Menu khách chỉ lấy món riêng Đã duyệt | BE | 2 | P-04, E-10 | |
-| P-07 | Sửa món đã duyệt → lưu bản đề xuất, khách vẫn thấy bản cũ | BE | 3 | P-06 | Tên/giá/ảnh/mô tả phải duyệt lại; báo hết món thì không |
+| ✅ P-07 | Sửa món đã duyệt → lưu bản đề xuất, khách vẫn thấy bản cũ | BE | 3 | P-06 | Tên/giá/ảnh/mô tả phải duyệt lại; báo hết món thì không |
 | ✅ P-08 | Thông báo món chờ duyệt / kết quả duyệt | BE+FE | 2 | P-04, RT-02 | Qua kênh `user.{id}` |
 
 ## 8. Giai đoạn 2 và 3 (chưa chia nhỏ)
@@ -585,5 +585,5 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [x] `P-04` — API Owner duyệt / từ chối (bắt buộc lý do)
 - [x] `P-05` — Màn hàng chờ duyệt (Owner)
 - [x] `P-06` — Menu khách chỉ lấy món riêng Đã duyệt
-- [ ] `P-07` — Sửa món đã duyệt → lưu bản đề xuất, khách vẫn thấy bản cũ
+- [x] `P-07` — Sửa món đã duyệt → lưu bản đề xuất, khách vẫn thấy bản cũ
 - [x] `P-08` — Thông báo món chờ duyệt / kết quả duyệt
