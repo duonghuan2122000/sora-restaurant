@@ -315,11 +315,12 @@ Có thể bắt đầu sau N-05; mỗi hạng mục chỉ thêm một nhóm sự
 | Mã | Hạng mục | Phạm vi | Giờ | Phụ thuộc | Tiêu chí xong |
 | --- | --- | --- | --- | --- | --- |
 | ✅ Q-01 | Migration `price_history` + ghi khi đổi giá chung và giá chi nhánh | BE | 2 | C-04, E-03 | |
-| Q-02 | Xem lịch sử giá của món | FE | 2 | Q-01 (hđ) | Thời điểm, người sửa, cũ → mới |
+| Q-02 | Xem lịch sử giá của món | FE | 2 | Q-01 (hđ) | Thời điểm, người sửa, cũ → mới; FE đã xong (PR #165) nhưng gọi API chưa tồn tại — chỉ thật sự chạy được sau `Q-07` |
 | ✅ Q-03 | API đổi giá chung kèm danh sách chi nhánh đang giữ giá riêng | BE | 2 | Q-01 | BR-13: tùy chọn áp đè lên giá riêng |
 | ✅ Q-04 | Màn xác nhận đổi giá chung (BR-13) | FE | 2 | Q-03 (hđ) | |
 | ✅ Q-05 | API sửa giá hàng loạt (%, số tiền, phạm vi) + xem trước | BE | 3 | Q-01 | Làm tròn theo cấu hình |
 | ✅ Q-06 | Màn sửa giá hàng loạt + xem trước | FE | 3 | Q-05 (hđ) | |
+| Q-07 | API đọc lịch sử giá của món (`GET /menu-items/{id}/price-history`) | BE | 1 | Q-01 | Khớp hợp đồng FE đã có ở Q-02 (`items: [{id, branch_id, branch_name, old_price, new_price, changed_by, changed_at}]`), mới nhất trước |
 
 ### Làn P — Món riêng chi nhánh & duyệt · Bảng: `item_approvals`, cột `approval_status`
 
@@ -569,9 +570,10 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 ### Làn Q — Lịch sử giá & sửa giá hàng loạt
 
 - [x] `Q-01` — Migration `price_history` + ghi khi đổi giá chung và giá chi nhánh
-- [ ] `Q-02` — Xem lịch sử giá của món
+- [ ] `Q-02` — Xem lịch sử giá của món (FE xong — PR #165 — nhưng chưa dùng được thật, chờ `Q-07`)
 - [x] `Q-03` — API đổi giá chung kèm danh sách chi nhánh đang giữ giá riêng
 - [x] `Q-04` — Màn xác nhận đổi giá chung (BR-13)
+- [ ] `Q-07` — API đọc lịch sử giá của món
 - [x] `Q-05` — API sửa giá hàng loạt (%, số tiền, phạm vi) + xem trước
 - [x] `Q-06` — Màn sửa giá hàng loạt + xem trước
 
