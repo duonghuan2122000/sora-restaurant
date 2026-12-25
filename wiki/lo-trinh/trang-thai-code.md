@@ -236,7 +236,8 @@ N-01 (spike xác thực cookie session) đã xong. Code mới: BE có bảng `us
 - **RT-04** xong (PR #229, BE+FE): `OrderBatchCreated` (`order.batch.created`, private `branch.{id}.service`, `immediately`) phát khi tạo lượt `pending`; `PendingBatchesView.vue` nghe kênh chi nhánh rồi tải lại danh sách (không replay/auto_confirm). Chi tiết: [[thoi-gian-thuc]].
 - **RT-05** xong (PR #231, BE+FE): `OrderBatchConfirmed`/`OrderItemCancelled` (private `branch.{id}.kitchen`, `immediately`) phát khi xác nhận lượt, auto_confirm, hủy món; KDS `subscribeKitchen` tải lại khi có event, giữ thăm dò 30 giây. Chi tiết: [[thoi-gian-thuc]].
 - **RT-06** xong (PR #230, BE+FE): `OrderItemStatusChanged` (public `session.{token}`, `immediately`, không chứa token trong payload) phát sau commit ở mọi lần đổi trạng thái món; `OrdersView.vue` cập nhật tại chỗ bằng `applyItemStatus` (idempotent). Chi tiết: [[thoi-gian-thuc]], [[luong-khach-goi-mon]].
-- **Q-02** (PR #165) đã có PR nhưng chưa ✅: chờ endpoint BE `price-history`.
+- **Q-07** xong (BE): `GET /menu-items/{id}/price-history` (`handlers/pricing.rs::history`, nhóm `MANAGEMENT` — Owner + Manager, không giới hạn theo chi nhánh được giao vì là dữ liệu toàn hệ thống của món), đọc `price_history` (Q-01) LEFT JOIN `branches` (branch_id NULL = giá chung), mới nhất trước; trả `{"items": [...]}` khớp đúng hợp đồng FE đã chốt ở Q-02. **Q-02 nay đã ✅** (FE từ PR #165 + endpoint này).
+- **Q-02** (PR #165) FE xong từ trước, nay chạy được thật nhờ Q-07.
 - **R-08** xong (PR #158, BE): `GET /branches/{branch}/reports/revenue/export` ghi CSV vào đĩa `private` (`AWS_PRIVATE_BUCKET`) và trả URL tạm 5 phút. Chưa chạy thật với Garage; file không tự xóa (cần lifecycle bucket). Chưa có FE, chưa xuất top món.
 - **Q-06** xong (PR #156, FE): màn `/admin/menu/bulk-price` (Owner, `BulkPriceView.vue`, `lib/bulkPrice.ts`) dùng API Q-05: xem trước rồi áp dụng; sửa ô thì xóa bản xem trước; hiện chi nhánh giữ giá riêng (BR-13) và món bị bỏ qua.
 

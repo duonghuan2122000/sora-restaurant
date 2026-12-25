@@ -1,10 +1,11 @@
 //! Q-01: ghi `price_history` khi đổi giá chung (C-04) và giá riêng chi nhánh (E-03).
+//! Q-07: đọc lại lịch sử giá qua `GET /menu-items/{id}/price-history`.
 use app::models::User;
 use laravel::db;
 use laravel::model::create;
 use laravel::testing::TestResponse;
 use laravel::testing::prelude::*;
-use serde_json::json;
+use serde_json::{Value, json};
 
 async fn login_owner(app: &Application) -> laravel::Result<TestResponse> {
     create!(User {
@@ -143,5 +144,141 @@ async fn gia_rieng_chi_nhanh_dat_moi_doi_va_tro_ve_gia_chung(app: Application) -
         .await
         .assert_ok();
     assert_eq!(count_history(item, Some(b)).await?, 3);
+    Ok(())
+}
+
+async fn login_role(app: &Application, role: &str, branches: &[i64]) -> laravel::Result<TestResponse> {
+    let email = format!("{role}-q07@sora.test");
+    create!(User {
+        name: "Người thử",
+        email: email.clone(),
+        password: "secret-pass",
+        role: role
+    })
+    .await?;
+    let user_id: i64 = db::query!("SELECT id FROM users WHERE email = {email}")
+        .scalar::<i64>()
+        .await?
+        .unwrap();
+    for b in branches {
+        db::query!("INSERT INTO user_branches (user_id, branch_id) VALUES ({user_id}, {b})")
+            .insert()
+            .await?;
+    }
+    let response = app
+        .post("/auth/login")
+        .json(json!({"login": email, "password": "secret-pass"}))
+        .await;
+    response.assert_ok();
+    Ok(response)
+}
+
+#[laravel::test]
+async fn lich_su_gia_moi_nhat_truoc_gom_ca_gia_chung_va_rieng(app: Application) -> laravel::Result<()> {
+    let owner = login_owner(&app).await?;
+    let cat = category(&app, &owner, "A").await;
+    let item = new_item(&app, &owner, cat, "Trà đào", 30000).await;
+    let b = branch("q07-b1").await;
+
+    app.put(format!("/menu/items/{item}"))
+        .with_cookies_from(&owner)
+        .header("Accept", "application/json")
+        .json(json!({"price": 32000}))
+        .await
+        .assert_ok();
+    app.put(format!("/branches/{b}/item-prices/{item}"))
+        .with_cookies_from(&owner)
+        .header("Accept", "application/json")
+        .json(json!({"price": 35000}))
+        .await
+        .assert_ok();
+
+    let res = app
+        .get(format!("/menu-items/{item}/price-history"))
+        .with_cookies_from(&owner)
+        .header("Accept", "application/json")
+        .await;
+    res.assert_ok();
+    let items = res.json()["items"].as_array().unwrap().clone();
+    assert_eq!(items.len(), 2);
+    // Mới nhất trước: giá riêng (đặt sau) đứng trước giá chung.
+    assert_eq!(items[0]["branch_id"], json!(b));
+    assert_eq!(items[0]["new_price"], json!(35000));
+    assert_eq!(items[1]["branch_id"], Value::Null);
+    assert_eq!(items[1]["new_price"], json!(32000));
+    assert_eq!(items[1]["changed_by"], json!("Người thử"));
+    Ok(())
+}
+
+#[laravel::test]
+async fn lich_su_gia_mon_chua_doi_gia_tra_rong(app: Application) -> laravel::Result<()> {
+    let owner = login_owner(&app).await?;
+    let cat = category(&app, &owner, "A").await;
+    let item = new_item(&app, &owner, cat, "Phở", 50000).await;
+
+    let res = app
+        .get(format!("/menu-items/{item}/price-history"))
+        .with_cookies_from(&owner)
+        .header("Accept", "application/json")
+        .await;
+    res.assert_ok();
+    assert_eq!(res.json()["items"].as_array().unwrap().len(), 0);
+    Ok(())
+}
+
+#[laravel::test]
+async fn lich_su_gia_mon_khong_ton_tai_404(app: Application) -> laravel::Result<()> {
+    let owner = login_owner(&app).await?;
+    app.get("/menu-items/999999/price-history")
+        .with_cookies_from(&owner)
+        .header("Accept", "application/json")
+        .await
+        .assert_status(404);
+    Ok(())
+}
+
+#[laravel::test]
+async fn manager_xem_duoc_du_chi_nhanh_doi_gia_rieng_khong_thuoc_minh(app: Application) -> laravel::Result<()> {
+    let owner = login_owner(&app).await?;
+    let cat = category(&app, &owner, "A").await;
+    let item = new_item(&app, &owner, cat, "Trà sữa", 30000).await;
+    let other_branch = branch("q07-b2").await;
+    let managed_branch = branch("q07-b3").await;
+
+    app.put(format!("/branches/{other_branch}/item-prices/{item}"))
+        .with_cookies_from(&owner)
+        .header("Accept", "application/json")
+        .json(json!({"price": 33000}))
+        .await
+        .assert_ok();
+
+    let manager = login_role(&app, "manager", &[managed_branch]).await?;
+    let res = app
+        .get(format!("/menu-items/{item}/price-history"))
+        .with_cookies_from(&manager)
+        .header("Accept", "application/json")
+        .await;
+    res.assert_ok();
+    assert_eq!(res.json()["items"].as_array().unwrap().len(), 1);
+    Ok(())
+}
+
+#[laravel::test]
+async fn khach_bep_khong_xem_duoc_lich_su_gia(app: Application) -> laravel::Result<()> {
+    let owner = login_owner(&app).await?;
+    let cat = category(&app, &owner, "A").await;
+    let item = new_item(&app, &owner, cat, "Phở", 50000).await;
+
+    app.get(format!("/menu-items/{item}/price-history"))
+        .header("Accept", "application/json")
+        .await
+        .assert_status(401);
+
+    let kitchen = login_role(&app, "kitchen", &[]).await?;
+    app.get(format!("/menu-items/{item}/price-history"))
+        .with_cookies_from(&kitchen)
+        .header("Accept", "application/json")
+        .await
+        .assert_status(403);
     Ok(())
 }

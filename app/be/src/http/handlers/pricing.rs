@@ -1,7 +1,9 @@
 //! Đổi giá chung kèm chi nhánh giữ giá riêng (Q-03, BR-13) và sửa giá hàng loạt (Q-05). Chỉ Owner.
+//! Lịch sử giá (Q-07): Owner + Manager.
 use laravel::auth::Authenticated;
 use laravel::db;
 use laravel::prelude::*;
+use laravel::time::Timestamp;
 use laravel::validation::InvalidInput;
 use serde::Serialize;
 use serde_json::{Value, json};
@@ -47,6 +49,50 @@ async fn holders(item: i64) -> laravel::Result<Vec<BranchPrice>> {
 pub async fn overrides(Params(id): Params<i64>) -> laravel::Result<Json<Vec<BranchPrice>>> {
     menu_items::find(id).await?;
     Ok(Json(holders(id).await?))
+}
+
+#[derive(Serialize)]
+pub struct PriceHistoryEntry {
+    id: i64,
+    branch_id: Option<i64>,
+    branch_name: Option<String>,
+    old_price: i64,
+    new_price: i64,
+    changed_by: String,
+    changed_at: Timestamp,
+}
+
+#[derive(Serialize)]
+pub struct PriceHistoryList {
+    items: Vec<PriceHistoryEntry>,
+}
+
+/// GET /menu-items/{id}/price-history (Q-07) — lịch sử đổi giá chung + riêng chi nhánh của món,
+/// mới nhất trước. Owner/Manager xem toàn bộ, không giới hạn theo chi nhánh được giao (BR mục 4.5).
+pub async fn history(Params(id): Params<i64>) -> laravel::Result<Json<PriceHistoryList>> {
+    menu_items::find(id).await?;
+    let rows = db::query!(
+        "SELECT ph.id, ph.branch_id, b.name AS branch_name, ph.old_price, ph.new_price, u.name AS changed_by, \
+         ph.changed_at FROM price_history ph LEFT JOIN branches b ON b.id = ph.branch_id \
+         JOIN users u ON u.id = ph.changed_by WHERE ph.item_id = {id} ORDER BY ph.changed_at DESC, ph.id DESC"
+    )
+    .select()
+    .await?;
+    let items = rows
+        .iter()
+        .map(|r| {
+            Ok(PriceHistoryEntry {
+                id: r.try_get("id")?,
+                branch_id: r.try_get("branch_id")?,
+                branch_name: r.try_get("branch_name")?,
+                old_price: r.try_get("old_price")?,
+                new_price: r.try_get("new_price")?,
+                changed_by: r.try_get("changed_by")?,
+                changed_at: r.try_get("changed_at")?,
+            })
+        })
+        .collect::<laravel::Result<Vec<_>>>()?;
+    Ok(Json(PriceHistoryList { items }))
 }
 
 /// PUT /menu/items/{id}/base-price — body `{ "price": int, "override_branches": bool }`.

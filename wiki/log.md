@@ -369,3 +369,6 @@ Cập nhật: `trang-thai-code.md`, `index.md`, `docs/lo-trinh.md`.
 - **RT-10**: nhắc lượt gọi chờ quá 3 phút (FE), PR #253.
 - **R-10**: so sánh chi nhánh cạnh nhau trên báo cáo toàn chuỗi (FE), PR #252.
 - **P-08**: thông báo món chờ duyệt / kết quả duyệt qua kênh user.{id} (BE+FE), PR #254.
+
+## 2026-12-25 — Q-07
+- **Q-07**: API đọc lịch sử giá của món `GET /menu-items/{id}/price-history` (BE), khớp hợp đồng FE đã chốt ở Q-02 (PR #165, chưa ✅ từ lúc đó). Q-02 nay đánh dấu ✅ cùng lúc.

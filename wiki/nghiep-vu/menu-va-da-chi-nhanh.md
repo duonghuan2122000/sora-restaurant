@@ -44,7 +44,7 @@ Chủ quán tự sửa món/giá trên trang quản trị (dùng tốt trên đi
 ## Sửa giá
 - Giá mới áp dụng cho lượt gọi gửi **sau** thời điểm lưu; món đã gửi giữ giá cũ (đơn lưu snapshot).
 - Khách đang để món trong giỏ được báo "Giá đã thay đổi" khi gửi đơn.
-- Lưu `price_history`: thời điểm, người sửa, giá cũ → mới.
+- Lưu `price_history`: thời điểm, người sửa, giá cũ → mới. Đọc lại qua `GET /menu-items/{id}/price-history` (Q-07), Owner/Manager xem toàn bộ, không giới hạn theo chi nhánh.
 - Sửa giá hàng loạt: tăng/giảm %/số tiền cho cả danh mục, có xem trước.
 
 ## Thông tin thương hiệu & chi nhánh
