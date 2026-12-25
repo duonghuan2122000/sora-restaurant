@@ -244,6 +244,11 @@ pub fn routes(route: &mut Router) {
         route.get("/menu/categories", categories::index);
     });
 
+    // Lịch sử giá của món (Q-07): Owner + Manager, không giới hạn theo chi nhánh được giao.
+    route.middleware(require_roles(MANAGEMENT)).group(|route| {
+        route.get("/menu-items/{id}/price-history", pricing::history);
+    });
+
     // Danh mục menu chung (C-01): ghi chỉ Owner.
     route
         .middleware(require_roles(OWNER))
