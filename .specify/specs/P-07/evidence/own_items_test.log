@@ -1,0 +1,11 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.18s
+     Running tests/own_items.rs (/root/.cargo/build/laravel-rust/debug/deps/own_items-bc51e8cbe6e8ea3f)
+
+running 4 tests
+test phan_quyen_theo_chi_nhanh_va_khong_lo_qua_api_menu_chung ... ok
+test tao_sua_gui_duyet_khong_lo_ra_menu ... ok
+test owner_duyet_hoac_tu_choi_co_ly_do ... ok
+test khach_chi_thay_va_goi_duoc_mon_rieng_da_duyet ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+

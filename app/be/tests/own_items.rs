@@ -141,20 +141,50 @@ async fn tao_sua_gui_duyet_khong_lo_ra_menu(app: Application) -> laravel::Result
     res.assert_ok();
     assert_eq!(res.json()["reject_reason"], Value::Null);
 
-    // Đã duyệt: chỉ hiện ở đúng chi nhánh, chưa sửa được (P-07).
+    // Đã duyệt: sửa không ghi đè bản khách đang thấy, chỉ lưu đề xuất chờ duyệt lại (P-07).
     db::query!("UPDATE menu_items SET approval_status = 'approved' WHERE id = {id}")
         .update()
         .await?;
+    db::query!("UPDATE item_approvals SET decision = 'approved' WHERE item_id = {id} ORDER BY id DESC LIMIT 1")
+        .update()
+        .await?;
     assert!(visible(a, id).await && !visible(b, id).await);
-    put(&app, &manager, url, json!({"price": 1000}))
+    let res = put(
+        &app,
+        &manager,
+        url.clone(),
+        json!({"price": 1000, "name": "Bún cá đặc biệt"}),
+    )
+    .await;
+    res.assert_ok();
+    assert_eq!(res.json()["price"], 50000, "khách vẫn thấy giá cũ");
+    assert_eq!(res.json()["name"], "Bún cá", "khách vẫn thấy tên cũ");
+    assert_eq!(res.json()["edit_pending"], true);
+    let menu = for_branch(a).await?;
+    let shown = menu.iter().find(|i| i.id == id).expect("món vẫn hiện");
+    assert_eq!(shown.price, 50000);
+
+    // Đang có đề xuất chờ duyệt: không gửi thêm được.
+    put(&app, &manager, url.clone(), json!({"price": 2000}))
         .await
         .assert_status(409);
+
+    // Báo hết món không cần duyệt, kể cả khi đang có đề xuất sửa chờ duyệt.
+    let res = app
+        .patch(format!("{url}/status"))
+        .with_cookies_from(&manager)
+        .header("Accept", "application/json")
+        .json(json!({"status": "sold_out"}))
+        .await;
+    res.assert_ok();
+    assert_eq!(res.json()["status"], "sold_out");
+    assert_eq!(res.json()["edit_pending"], true, "báo hết không đụng đề xuất sửa");
 
     let audits = db::query!("SELECT COUNT(*) FROM audit_logs WHERE branch_id = {a} AND action LIKE 'own_item.%'")
         .scalar::<i64>()
         .await?
         .unwrap_or(0);
-    assert_eq!(audits, 5);
+    assert_eq!(audits, 7);
     Ok(())
 }
 
@@ -281,6 +311,34 @@ async fn owner_duyet_hoac_tu_choi_co_ly_do(app: Application) -> laravel::Result<
     .scalar::<i64>()
     .await?;
     assert_eq!(audits, Some(2));
+
+    // P-07: sửa món đã duyệt chỉ là đề xuất — từ chối thì bản khách thấy giữ nguyên, không bị khóa Từ chối.
+    let res = put(&app, &manager, url.clone(), json!({"price": 70000})).await;
+    res.assert_ok();
+    assert_eq!(res.json()["edit_pending"], true);
+    let res = post(
+        &app,
+        &owner,
+        format!("{url}/reject"),
+        json!({"reason": "Giá đề xuất quá cao"}),
+    )
+    .await;
+    res.assert_ok();
+    assert_eq!(res.json()["approval_status"], "approved");
+    assert_eq!(res.json()["price"], 55000, "giá cũ vẫn giữ nguyên");
+    assert_eq!(res.json()["edit_pending"], false);
+    assert_eq!(res.json()["reject_reason"], "Giá đề xuất quá cao");
+    assert!(visible(a, id).await);
+
+    // Gửi đề xuất khác rồi được duyệt: áp dụng vào bản hiển thị, vẫn ở trạng thái Đã duyệt.
+    let res = put(&app, &manager, url.clone(), json!({"price": 65000})).await;
+    res.assert_ok();
+    let res = post(&app, &owner, format!("{url}/approve"), json!({})).await;
+    res.assert_ok();
+    assert_eq!(res.json()["approval_status"], "approved");
+    assert_eq!(res.json()["price"], 65000);
+    assert_eq!(res.json()["edit_pending"], false);
+    assert_eq!(res.json()["reject_reason"], Value::Null);
     Ok(())
 }
 
