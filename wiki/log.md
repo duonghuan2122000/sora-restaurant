@@ -364,3 +364,8 @@ Cập nhật: `trang-thai-code.md`, `index.md`, `docs/lo-trinh.md`.
 - **RT-11**: sự kiện gọi nhân viên + món sẵn sàng (BE+FE), PR #249.
 - **P-06**: test menu khách chỉ lấy món riêng đã duyệt, PR #247.
 - **P-03**: màn món riêng của chi nhánh (FE), PR #248.
+
+## 2026-12-24 — Batch RT-10, R-10, P-08
+- **RT-10**: nhắc lượt gọi chờ quá 3 phút (FE), PR #253.
+- **R-10**: so sánh chi nhánh cạnh nhau trên báo cáo toàn chuỗi (FE), PR #252.
+- **P-08**: thông báo món chờ duyệt / kết quả duyệt qua kênh user.{id} (BE+FE), PR #254.

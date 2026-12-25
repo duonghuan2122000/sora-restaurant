@@ -173,3 +173,6 @@ Catalog toàn bộ page trong wiki. Đọc page này trước khi trả lời c�
 | `.specify/specs/RT-11/` | 2026-12-22 | Sự kiện gọi nhân viên + món sẵn sàng (wiki-note, evidence) |
 | `.specify/specs/P-06/` | 2026-12-22 | Test món riêng đã duyệt ở menu khách (wiki-note, evidence) |
 | `.specify/specs/P-03/` | 2026-12-22 | Màn món riêng của chi nhánh (wiki-note, evidence) |
+| `.specify/specs/RT-10/` | 2026-12-24 | Nhắc lượt gọi chờ quá 3 phút (wiki-note, evidence) |
+| `.specify/specs/R-10/` | 2026-12-24 | So sánh chi nhánh cạnh nhau (wiki-note, evidence) |
+| `.specify/specs/P-08/` | 2026-12-24 | Thông báo món chờ duyệt / kết quả duyệt (wiki-note, evidence) |

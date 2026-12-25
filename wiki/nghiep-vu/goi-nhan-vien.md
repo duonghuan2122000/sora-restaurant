@@ -27,7 +27,7 @@ Khách tại bàn gửi yêu cầu nhanh tới nhân viên chi nhánh mà không
 
 - **Luồng trạng thái**: `pending` (khách vừa gọi) → `acknowledged` (nhân viên tiếp nhận) → `resolved` (xử lý xong); cho phép `pending` → `resolved` trực tiếp. Ghi `handled_by` + `handled_at`, khóa dòng chống race.
 - **API** (`app/be/src/http/handlers/service_requests.rs`, nhóm `SERVICE` + `require_branch`; bếp/khác chi nhánh 403):
-  - `GET /branches/{branch}/service-requests` — yêu cầu của các phiên `open`, trạng thái `pending`/`acknowledged`, cũ nhất trước.
+  - `GET /branches/{branch}/service-requests` — yêu cầu của các phiên `open`, trạng thái `pending`/`acknowledged`, cũ nhất trước. **RT-10** (FE): quá 3 phút ở `pending` thì tô đỏ và nhắc lại âm thanh (ngưỡng cố định, không theo cấu hình chi nhánh, khác K-05 dùng `kitchen_alert_minutes`).
   - `POST /branches/{branch}/service-requests/{id}/acknowledge` — `pending` → `acknowledged`; không còn `pending` → 409 `request_not_pending`.
   - `POST /branches/{branch}/service-requests/{id}/resolve` — `pending`/`acknowledged` → `resolved`; đã xong → 409 `request_resolved`.
   - Lỗi chung: 409 `session_closed` khi phiên đóng, 404 khi yêu cầu ngoài chi nhánh.
@@ -36,4 +36,4 @@ Khách tại bàn gửi yêu cầu nhanh tới nhân viên chi nhánh mà không
 - Không thêm migration (dùng cột `service_requests` đã có từ G-01).
 
 ## Liên quan
-[[luong-khach-goi-mon]] (bước 7) · [[ban-va-qr]] (sơ đồ bàn, "Gọi nhân viên" là 1 trạng thái màu) · [[quet-qr-mo-phien]] (phiên bàn) · [[thoi-gian-thuc]] (kênh `branch.{id}.service` báo lượt gọi và yêu cầu mới — RT-04, RT-11) · [[lo-trinh-trien-khai]] (Làn G)
+[[luong-khach-goi-mon]] (bước 7) · [[ban-va-qr]] (sơ đồ bàn, "Gọi nhân viên" là 1 trạng thái màu) · [[quet-qr-mo-phien]] (phiên bàn) · [[thoi-gian-thuc]] (kênh `branch.{id}.service` báo lượt gọi và yêu cầu mới — RT-04, RT-11; RT-10 nhắc lại quá hạn) · [[lo-trinh-trien-khai]] (Làn G)
