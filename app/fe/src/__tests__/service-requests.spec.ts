@@ -5,7 +5,18 @@ import ServiceRequestsView from '@/views/admin/ServiceRequestsView.vue'
 import { ApiError } from '@/lib/api'
 import * as lib from '@/lib/serviceRequests'
 import { useAuthStore } from '@/stores/auth'
+import { useAlertSound } from '@/composables/useAlertSound'
 import { emit } from './fixtures/echo'
+
+const beepStart = vi.fn<() => void>()
+
+class FakeAudioContext {
+  currentTime = 0
+  destination = {}
+  resume = vi.fn<() => Promise<void>>(() => Promise.resolve())
+  createGain = () => ({ gain: { value: 0 }, connect: () => {} })
+  createOscillator = () => ({ frequency: { value: 0 }, connect: () => {}, start: beepStart, stop: () => {} })
+}
 
 vi.mock('@/lib/echo', () => import('./fixtures/echo'))
 
@@ -58,6 +69,9 @@ async function mountView(list: lib.StaffServiceRequest[] | Error, withBranch = t
 describe('ServiceRequestsView (G-03)', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    beepStart.mockClear()
+    vi.stubGlobal('AudioContext', FakeAudioContext)
+    useAlertSound().disable()
     vi.mocked(lib.acknowledgeServiceRequest).mockResolvedValue({
       id: 1, status: 'acknowledged', handled_by: 1, handled_at: 'x',
     })
@@ -149,5 +163,57 @@ describe('ServiceRequestsView (G-03)', () => {
     emit('branch.2.service', '.service.request.created')
     await flushPromises()
     expect(w.findAll('[data-testid="request-item"]')).toHaveLength(1)
+  })
+
+  describe('RT-10: nhắc lượt gọi chờ quá 3 phút', () => {
+    beforeEach(() => {
+      vi.useFakeTimers()
+      vi.setSystemTime(new Date('2026-12-19T10:10:00'))
+    })
+    afterEach(() => vi.useRealTimers())
+
+    it('pending quá 3 phút → tô đỏ; chưa quá thì không', async () => {
+      const w = await mountView([
+        req(1, { created_at: '2026-12-19 10:09:00' }), // mới 1 phút → chưa quá
+        req(2, { created_at: '2026-12-19 10:00:00' }), // 10 phút → quá hạn
+      ])
+      const items = w.findAll('[data-testid="request-item"]')
+      expect(items[0]!.attributes('data-overdue')).toBe('false')
+      expect(items[1]!.attributes('data-overdue')).toBe('true')
+    })
+
+    it('đã acknowledged dù tạo lâu vẫn không tô đỏ', async () => {
+      const w = await mountView([
+        req(1, { created_at: '2026-12-19 10:00:00', status: 'acknowledged', handled_by: 9, handled_by_name: 'Lan' }),
+      ])
+      expect(w.find('[data-testid="request-item"]').attributes('data-overdue')).toBe('false')
+    })
+
+    it('lần tải đầu đã có yêu cầu quá hạn → tô đỏ ngay nhưng không kêu', async () => {
+      await mountView([req(1, { created_at: '2026-12-19 10:00:00' })])
+      expect(beepStart).not.toHaveBeenCalled()
+    })
+
+    it('phát sinh overdue mới ở lần tải sau (đã bật âm thanh) → kêu đúng 1 lần', async () => {
+      const w = await mountView([req(1, { created_at: '2026-12-19 10:08:30' })]) // chưa quá 3 phút
+      await w.find('[data-testid="sound-toggle"]').trigger('click')
+      beepStart.mockClear()
+      vi.setSystemTime(new Date('2026-12-19T10:12:00')) // giờ đã quá 3 phút
+      vi.advanceTimersByTime(10000) // chu kỳ thăm dò
+      await flushPromises()
+      expect(w.find('[data-testid="request-item"]').attributes('data-overdue')).toBe('true')
+      expect(beepStart).toHaveBeenCalledTimes(1)
+    })
+
+    it('tiếp nhận yêu cầu đang tô đỏ → hết tô đỏ', async () => {
+      const w = await mountView([req(1, { created_at: '2026-12-19 10:00:00' })])
+      expect(w.find('[data-testid="request-item"]').attributes('data-overdue')).toBe('true')
+      vi.mocked(lib.fetchServiceRequests).mockResolvedValue([
+        req(1, { created_at: '2026-12-19 10:00:00', status: 'acknowledged', handled_by: 9, handled_by_name: 'Lan' }),
+      ])
+      await w.find('[data-testid="acknowledge"]').trigger('click')
+      await flushPromises()
+      expect(w.find('[data-testid="request-item"]').attributes('data-overdue')).toBe('false')
+    })
   })
 })

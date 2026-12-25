@@ -98,3 +98,13 @@ export function staffRequestError(e: unknown): string {
   if (e instanceof ApiError) return staffErrorMessages[e.code] ?? e.message
   return 'Đã có lỗi xảy ra, vui lòng thử lại.'
 }
+
+// RT-10: nhắc lượt gọi chờ quá 3 phút — chỉ áp dụng cho yêu cầu còn "Chờ xử lý".
+export const OVERDUE_MINUTES = 3
+
+export function isRequestOverdue(item: StaffServiceRequest, nowMs: number): boolean {
+  if (item.status !== 'pending') return false
+  const createdMs = new Date(item.created_at.replace(' ', 'T')).getTime()
+  if (Number.isNaN(createdMs)) return false
+  return nowMs - createdMs >= OVERDUE_MINUTES * 60_000
+}
