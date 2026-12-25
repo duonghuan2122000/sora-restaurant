@@ -335,6 +335,17 @@ Có thể bắt đầu sau N-05; mỗi hạng mục chỉ thêm một nhóm sự
 | ✅ P-07 | Sửa món đã duyệt → lưu bản đề xuất, khách vẫn thấy bản cũ | BE | 3 | P-06 | Tên/giá/ảnh/mô tả phải duyệt lại; báo hết món thì không |
 | ✅ P-08 | Thông báo món chờ duyệt / kết quả duyệt | BE+FE | 2 | P-04, RT-02 | Qua kênh `user.{id}` |
 
+### Làn T — Kiểm thử bổ sung · không tạo bảng mới
+
+Vá lỗ hổng kiểm thử đã ghi nhận ở `yeu-cau-phi-chuc-nang.md`/audit nhưng chưa có test, và phủ các luồng xuyên nhiều làn mà test theo từng hạng mục không chạm tới (mỗi test theo lane chỉ kiểm riêng endpoint/màn của lane đó).
+
+| Mã | Hạng mục | Phạm vi | Giờ | Phụ thuộc | Tiêu chí xong |
+| --- | --- | --- | --- | --- | --- |
+| T-01 | Test phiên đăng nhập hết hạn/bị khóa giữa chừng bị từ chối | BE | 2 | A-02 | Request với session đã hết hạn hoặc tài khoản vừa bị khóa (A-09) trả 401, không dùng được API cũ bằng session đó |
+| T-02 | Test chặn hồi quy N+1 ở báo cáo tổng hợp toàn chuỗi | BE | 2 | R-09 | Đếm số câu lệnh SQL khi tăng số chi nhánh không tăng tuyến tính; test đỏ nếu sau này ai thêm lại vòng lặp gọi `revenue_data()` theo từng chi nhánh |
+| T-03 | Test luồng đầy đủ: quét QR → gọi món → bếp xác nhận → phục vụ → đóng bàn | BE | 3 | H-03, K-03, S-10, S-07 | Một kịch bản tích hợp đi hết các bước, đối chiếu trạng thái cuối của bàn/đơn/món khớp từng bước |
+| T-04 | Test 2 nhân viên cùng thao tác một món (concurrency) | BE | 3 | S-05 | Hai yêu cầu đồng thời hủy cùng `order_item` đang Chờ xác nhận → chỉ một thành công, cái sau nhận lỗi rõ ràng, không lưu dữ liệu mâu thuẫn |
+
 ## 8. Giai đoạn 2 và 3 (chưa chia nhỏ)
 
 Sẽ chia thành hạng mục dưới 4 giờ khi MVP chạy ổn tại chi nhánh đầu tiên.
@@ -587,3 +598,10 @@ Bản phản chiếu dễ tick của các dấu `✅`/`🚧` trong bảng ở m�
 - [x] `P-06` — Menu khách chỉ lấy món riêng Đã duyệt
 - [x] `P-07` — Sửa món đã duyệt → lưu bản đề xuất, khách vẫn thấy bản cũ
 - [x] `P-08` — Thông báo món chờ duyệt / kết quả duyệt
+
+### Làn T — Kiểm thử bổ sung
+
+- [ ] `T-01` — Test phiên đăng nhập hết hạn/bị khóa giữa chừng bị từ chối
+- [ ] `T-02` — Test chặn hồi quy N+1 ở báo cáo tổng hợp toàn chuỗi
+- [ ] `T-03` — Test luồng đầy đủ: quét QR → gọi món → bếp xác nhận → phục vụ → đóng bàn
+- [ ] `T-04` — Test 2 nhân viên cùng thao tác một món (concurrency)
