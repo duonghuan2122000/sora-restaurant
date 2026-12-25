@@ -213,6 +213,15 @@ pub fn routes(route: &mut Router) {
             route.post("/branches/{branch}/own-items/{id}/submit", own_items::submit);
         });
 
+    // Báo hết / mở bán lại món riêng chi nhánh (P-07): không cần duyệt, kể cả khi đã duyệt.
+    route
+        .middleware(require_roles(MANAGEMENT))
+        .middleware(require_branch)
+        .middleware(bump_menu_cache)
+        .group(|route| {
+            route.patch("/branches/{branch}/own-items/{id}/status", own_items::update_status);
+        });
+
     // Duyệt / từ chối món riêng (P-04): chỉ Owner.
     route
         .middleware(require_roles(OWNER))
