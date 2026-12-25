@@ -1,0 +1,8 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.21s
+     Running tests/service_batches.rs (/root/.cargo/build/laravel-rust/debug/deps/service_batches-ca26c5cd62bbdf4e)
+
+running 1 test
+test hai_nhan_vien_huy_dong_thoi_cung_mon_chi_mot_thanh_cong ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 14 filtered out; finished in 0.09s
+
