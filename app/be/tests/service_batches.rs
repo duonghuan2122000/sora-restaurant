@@ -637,3 +637,42 @@ async fn serve_chan_sai_quyen_sai_chi_nhanh_va_phien_dong(app: Application) {
         Some("ready")
     );
 }
+
+/// T-04: hai nhân viên cùng hủy một món Chờ xác nhận gần như đồng thời →
+/// chỉ một request thắng (200), request còn lại nhận lỗi rõ ràng, không có
+/// trạng thái mâu thuẫn (đúng 1 dòng `cancelled`, đúng 1 nhật ký hủy).
+#[laravel::test]
+async fn hai_nhan_vien_huy_dong_thoi_cung_mon_chi_mot_thanh_cong(app: Application) {
+    let (branch, batch, _) = fixture("t04-a").await;
+    let item = first_item(batch).await;
+    let (s1, _) = login(&app, "staff", &[branch]).await;
+    let (s2, _) = login(&app, "manager", &[branch]).await;
+
+    let (r1, r2) = tokio::join!(
+        cancel(&app, &s1, branch, item, json!({})),
+        cancel(&app, &s2, branch, item, json!({})),
+    );
+
+    let codes = [r1.status().as_u16(), r2.status().as_u16()];
+    let ok_count = codes.iter().filter(|c| **c == 200).count();
+    assert_eq!(ok_count, 1, "phải có đúng 1 request thắng, codes = {codes:?}");
+    let loser = if r1.status().as_u16() == 200 { &r2 } else { &r1 };
+    assert_eq!(loser.status().as_u16(), 409);
+    assert_eq!(loser.json()["code"], "item_not_cancellable");
+
+    let row = db::query!("SELECT status, cancelled_by FROM order_items WHERE id = {item}")
+        .select_one()
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(row.try_get::<String>("status").unwrap(), "cancelled");
+    assert!(row.try_get::<Option<i64>>("cancelled_by").unwrap().is_some());
+
+    let n =
+        db::query!("SELECT COUNT(*) AS n FROM audit_logs WHERE action = 'order_item.cancel' AND entity_id = {item}")
+            .scalar::<i64>()
+            .await
+            .unwrap()
+            .unwrap_or(0);
+    assert_eq!(n, 1, "chỉ được ghi đúng 1 nhật ký hủy cho món này");
+}
