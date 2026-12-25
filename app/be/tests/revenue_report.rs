@@ -282,3 +282,62 @@ async fn tong_hop_toan_chuoi_chi_owner(app: Application) {
         .await
         .assert_forbidden();
 }
+
+/// Chi nhánh trống (không bàn/món) — đủ cho đếm số câu lệnh SQL của `/reports/revenue/chain`.
+async fn plain_branch(code: &str) {
+    db::query!("INSERT INTO branches (code, name, status) VALUES ({code}, {code}, 'active')")
+        .insert()
+        .await
+        .unwrap();
+}
+
+/// T-02: số câu lệnh SQL của `/reports/revenue/chain` không được tăng theo số chi nhánh — đỏ nếu
+/// code quay lại gọi `revenue_data()` trong vòng lặp theo từng chi nhánh (N+1).
+#[laravel::test]
+async fn khong_n_cong_1_khi_tang_so_chi_nhanh(app: Application) {
+    use std::sync::Arc;
+    use std::sync::atomic::{AtomicI64, Ordering};
+
+    let count = Arc::new(AtomicI64::new(0));
+    let counter = count.clone();
+    db::listen(move |query| {
+        // Chỉ đếm 2 câu lệnh riêng của `chain_revenue` (danh sách chi nhánh + doanh thu gộp một lần),
+        // không đếm các câu lệnh của request khác (vd. đăng nhập) hay của `revenue_data()` (SQL khác).
+        if query.sql.starts_with("SELECT id, code, name FROM branches")
+            || query.sql.starts_with("SELECT ts.branch_id AS branch_id")
+        {
+            counter.fetch_add(1, Ordering::SeqCst);
+        }
+    });
+
+    let (_, s) = login_as(&app, "owner").await;
+
+    plain_branch("sora-n1").await;
+    count.store(0, Ordering::SeqCst);
+    app.get("/reports/revenue/chain")
+        .with_cookies_from(&s)
+        .header("Accept", "application/json")
+        .await
+        .assert_ok();
+    let with_1 = count.load(Ordering::SeqCst);
+
+    for i in 0..9 {
+        plain_branch(&format!("sora-n{i}-extra")).await;
+    }
+    count.store(0, Ordering::SeqCst);
+    app.get("/reports/revenue/chain")
+        .with_cookies_from(&s)
+        .header("Accept", "application/json")
+        .await
+        .assert_ok();
+    let with_10 = count.load(Ordering::SeqCst);
+
+    assert_eq!(
+        with_1, 2,
+        "1 chi nhánh: phải đúng 2 câu lệnh (danh sách + doanh thu gộp)"
+    );
+    assert_eq!(
+        with_10, with_1,
+        "10 chi nhánh vẫn phải cùng số câu lệnh như 1 chi nhánh (không N+1)"
+    );
+}

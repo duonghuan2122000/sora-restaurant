@@ -192,40 +192,58 @@ pub struct ChainRevenue {
 }
 
 /// GET /reports/revenue/chain?from&to — Owner: doanh thu từng chi nhánh + tổng toàn chuỗi (R-09).
-/// Tái dùng `revenue_data` nên cùng định nghĩa doanh thu và cùng giới hạn khoảng ngày (422).
+/// Cùng định nghĩa doanh thu và giới hạn khoảng ngày (422) với `revenue_data`, nhưng gộp doanh thu mọi
+/// chi nhánh trong MỘT câu truy vấn (`GROUP BY branch_id`) thay vì lặp `revenue_data()` theo từng chi nhánh
+/// — tránh N+1 khi số chi nhánh tăng (T-02).
 pub async fn chain_revenue(Query(q): Query<RevenueQuery>) -> laravel::Result<Json<ChainRevenue>> {
-    let q = RevenueQuery {
-        group: Some("day".into()),
-        ..q
-    };
+    let (from, to) = date_range(&q.from, &q.to)?;
+    let start = from * 86_400 - VN_OFFSET_SECS;
+    let end = (to + 1) * 86_400 - VN_OFFSET_SECS;
+
     let rows = db::query!("SELECT id, code, name FROM branches ORDER BY id")
         .select()
         .await?;
+    let agg = db::query!(
+        "SELECT ts.branch_id AS branch_id, \
+                CAST(COUNT(DISTINCT ts.id) AS SIGNED) AS sessions, \
+                CAST(COALESCE(SUM(CASE WHEN oi.status = 'served' THEN oi.qty END), 0) AS SIGNED) AS items, \
+                CAST(COALESCE(SUM(CASE WHEN oi.status = 'served' THEN oi.line_total END), 0) AS SIGNED) AS revenue \
+         FROM table_sessions ts \
+         LEFT JOIN order_batches ob ON ob.session_id = ts.id \
+         LEFT JOIN order_items oi ON oi.batch_id = ob.id \
+         WHERE ts.status = 'closed' \
+           AND ts.closed_at >= FROM_UNIXTIME({start}) AND ts.closed_at < FROM_UNIXTIME({end}) \
+         GROUP BY ts.branch_id"
+    )
+    .select()
+    .await?;
+    let mut by_branch = std::collections::HashMap::new();
+    for row in &agg {
+        by_branch.insert(
+            row.try_get::<i64>("branch_id")?,
+            (
+                row.try_get::<i64>("sessions")?,
+                row.try_get::<i64>("items")?,
+                row.try_get::<i64>("revenue")?,
+            ),
+        );
+    }
+
     let (mut branches, mut sum) = (Vec::new(), (0, 0, 0));
-    let (mut from, mut to) = (String::new(), String::new());
     for row in &rows {
         let branch_id: i64 = row.try_get("id")?;
-        let r = revenue_data(branch_id, &q).await?;
-        (from, to) = (r.from, r.to);
-        sum = (
-            sum.0 + r.totals.sessions,
-            sum.1 + r.totals.items,
-            sum.2 + r.totals.revenue,
-        );
+        let (s, i, r) = by_branch.get(&branch_id).copied().unwrap_or_default();
+        sum = (sum.0 + s, sum.1 + i, sum.2 + r);
         branches.push(ChainBranch {
             branch_id,
             code: row.try_get("code")?,
             name: row.try_get("name")?,
-            totals: r.totals,
+            totals: totals(s, i, r),
         });
     }
-    if rows.is_empty() {
-        let (f, t) = date_range(&q.from, &q.to)?;
-        (from, to) = (fmt_day(f), fmt_day(t));
-    }
     Ok(Json(ChainRevenue {
-        from,
-        to,
+        from: fmt_day(from),
+        to: fmt_day(to),
         branches,
         totals: totals(sum.0, sum.1, sum.2),
     }))
