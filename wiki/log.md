@@ -375,3 +375,9 @@ Cập nhật: `trang-thai-code.md`, `index.md`, `docs/lo-trinh.md`.
 
 ## 2026-12-25 — P-07
 - **P-07**: sửa món đã duyệt lưu bản đề xuất, khách vẫn thấy bản cũ (BE), PR #256.
+
+## 2026-12-25 — T-01, T-02, T-04 (batch)
+- **T-01**: test session hết hạn bị từ chối (BE), PR #264.
+- **T-02**: test chặn hồi quy N+1 ở báo cáo tổng hợp toàn chuỗi (BE), PR #263 — phát hiện và sửa luôn N+1 thật ở `chain_revenue`.
+- **T-04**: test 2 nhân viên cùng hủy một món, concurrency (BE), PR #265.
+- Trang mới: [[kiem-thu-be]] — tổng hợp 3 mẫu test.
